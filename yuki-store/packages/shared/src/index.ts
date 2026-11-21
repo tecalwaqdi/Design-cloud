@@ -70,23 +70,40 @@ export function slugify(text: string): string {
     .slice(0, 120);
 }
 
+export const PAYMENT_BADGES = ["mada", "visa", "mastercard", "applepay", "stcpay", "tabby", "tamara"] as const;
+
 export const themeSettingsSchema = z.object({
   storeName: localized,
   tagline: z.string().default(""),
   logoUrl: z.string().default(""),
   faviconUrl: z.string().default(""),
-  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#7C3AED"),
-  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F59E0B"),
-  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0B0B12"),
-  textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F5F5F7"),
-  fontFamily: z.string().default("IBM Plex Sans Arabic"),
+  // YUKI identity: dark charcoal + gold
+  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C9A04A"),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#D9B45B"),
+  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#141416"),
+  cardColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#1D1D21"),
+  textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F4F4F5"),
+  fontFamily: z.string().default("Readex Pro"),
   announcement: z.object({ enabled: z.boolean(), text: z.string(), link: z.string() }).default({ enabled: false, text: "", link: "" }),
   whatsapp: z.string().default(""),
-  social: z.record(z.string()).default({}),
+  social: z
+    .object({ instagram: z.string().default(""), tiktok: z.string().default(""), snapchat: z.string().default(""), x: z.string().default(""), youtube: z.string().default("") })
+    .default({}),
   footerText: z.string().default(""),
+  paymentBadges: z.array(z.enum(PAYMENT_BADGES)).default(["stcpay", "applepay", "mastercard", "visa", "mada"]),
+  /** Home layout: category circles + one product carousel per category. */
+  home: z
+    .object({
+      showCategoryCircles: z.boolean().default(true),
+      categorySections: z.boolean().default(true),
+      productsPerSection: z.number().int().min(2).max(24).default(10),
+      showHero: z.boolean().default(false),
+    })
+    .default({}),
 });
 export type ThemeSettings = z.infer<typeof themeSettingsSchema>;
 
 export const DEFAULT_THEME: ThemeSettings = themeSettingsSchema.parse({
   storeName: { ar: "يوكي ستور", en: "YUKI STORE" },
+  footerText: "يوكي ستور يوفر لك أفضل الخدمات والاشتراكات الرقمية في مكان واحد، من تطبيقات بلس والاشتراكات الترفيهية إلى البطاقات والأكواد الرقمية، مع دعم مباشر، وتجربة شراء سهلة وآمنة.",
 });

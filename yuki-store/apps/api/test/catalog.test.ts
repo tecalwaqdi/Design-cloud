@@ -53,6 +53,7 @@ describe("catalog", () => {
 
     const boot = await s.get("/v1/store/bootstrap");
     expect(boot.json.theme.storeName.ar).toBe("يوكي ستور");
+    expect(boot.json.theme.primaryColor).toBe("#C9A04A");
     expect(boot.json.categories).toHaveLength(1);
   });
 
@@ -62,5 +63,29 @@ describe("catalog", () => {
     expect((await a.put("/v1/admin/settings/theme", { ...theme, primaryColor: "red" })).status).toBe(422);
     expect((await a.put("/v1/admin/settings/theme", { ...theme, primaryColor: "#123456" })).status).toBe(200);
     expect((await client().get("/v1/store/bootstrap")).json.theme.primaryColor).toBe("#123456");
+  });
+});
+
+describe("home sections & pages", () => {
+  it("groups products per category and serves only published pages", async () => {
+    const { c: a } = await setupOwner();
+    const hulk = await a.post("/v1/admin/categories", { nameAr: "اشتراكات هولك HULK", nameEn: "hulk", sortOrder: 1 });
+    const falcon = await a.post("/v1/admin/categories", { nameAr: "اشتراك فالكون FALCON", nameEn: "falcon", sortOrder: 2 });
+    await a.post("/v1/admin/categories", { nameAr: "قسم فارغ", nameEn: "empty", sortOrder: 3 });
+    await a.post("/v1/admin/products", { type: "digital_code", status: "active", nameAr: "هولك سنة", price: 245, categoryIds: [hulk.json.id] });
+    await a.post("/v1/admin/products", { type: "digital_code", status: "active", nameAr: "فالكون 3 أشهر", price: 79, categoryIds: [falcon.json.id] });
+    const s = client();
+    const home = await s.get("/v1/store/home");
+    expect(home.json.sections.map((x: any) => x.name)).toEqual(["اشتراكات هولك HULK", "اشتراك فالكون FALCON"]);
+    expect(home.json.sections[0].items[0].price).toBe(245);
+
+    expect((await a.post("/v1/admin/pages/starters")).json.created).toBe(4);
+    expect((await a.post("/v1/admin/pages/starters")).json.created).toBe(0);
+    expect((await s.get("/v1/store/pages/privacy")).status).toBe(404); // drafts hidden
+    const pages = (await a.get("/v1/admin/pages")).json;
+    const privacy = pages.find((p: any) => p.slug === "privacy");
+    await a.put(`/v1/admin/pages/${privacy.id}`, { ...privacy, status: "published" });
+    expect((await s.get("/v1/store/pages/privacy")).json.title).toBe("سياسة الخصوصية والاستخدام");
+    expect((await s.get("/v1/store/bootstrap")).json.footerPages).toEqual([{ slug: "privacy", title: "سياسة الخصوصية والاستخدام" }]);
   });
 });

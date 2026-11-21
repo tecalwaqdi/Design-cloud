@@ -9,6 +9,7 @@ import { CustomersPage } from "./pages/Customers";
 import { StaffPage } from "./pages/Staff";
 import { AuditPage } from "./pages/Audit";
 import { SettingsPage } from "./pages/Settings";
+import { PagesPage } from "./pages/Pages";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
@@ -17,6 +18,7 @@ const NAV = [
   { to: "/customers", label: "العملاء", icon: "☺", perm: "customers.view" },
   { to: "/staff", label: "الموظفون والصلاحيات", icon: "⚿", perm: "staff.manage" },
   { to: "/audit", label: "سجل الأنشطة", icon: "≡", perm: "audit.view" },
+  { to: "/pages", label: "الصفحات والسياسات", icon: "▤", perm: "design.edit" },
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
@@ -63,6 +65,7 @@ function Shell() {
             <Route path="/staff" element={<StaffPage />} />
             <Route path="/audit" element={<AuditPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/pages" element={<PagesPage />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </main>

@@ -5,6 +5,7 @@ import { ApiError } from "./lib/http";
 import { adminAuth } from "./routes/admin/auth";
 import { adminCatalog } from "./routes/admin/catalog";
 import { adminMisc } from "./routes/admin/misc";
+import { adminPages } from "./routes/admin/pages";
 import { adminStaff } from "./routes/admin/staff";
 import { storeAuth } from "./routes/store/auth";
 import { storeCatalog } from "./routes/store/catalog";
@@ -29,6 +30,7 @@ app.route("/v1/admin/auth", adminAuth);
 app.route("/v1/admin", adminStaff);
 app.route("/v1/admin", adminCatalog);
 app.route("/v1/admin", adminMisc);
+app.route("/v1/admin", adminPages);
 app.route("/v1/store/auth", storeAuth);
 app.route("/v1/store", storeCatalog);
 

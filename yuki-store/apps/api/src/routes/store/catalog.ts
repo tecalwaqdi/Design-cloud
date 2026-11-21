@@ -34,20 +34,36 @@ const sqlNorm = (col: SQL | typeof schema.products.nameAr) =>
 export const storeCatalog = new Hono<AppEnv>()
   .get("/bootstrap", async (c) => {
     const db = getDb(c.env.DB);
-    const [theme, cats] = await Promise.all([
+    const [theme, cats, footerPages] = await Promise.all([
       getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME),
       db.select().from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(asc(schema.categories.sortOrder)),
+      db.select({ slug: schema.pages.slug, title: schema.pages.title }).from(schema.pages).where(and(eq(schema.pages.status, "published"), eq(schema.pages.showInFooter, true))).orderBy(asc(schema.pages.sortOrder)),
     ]);
     c.header("cache-control", "public, max-age=30");
-    return c.json({ theme, categories: cats.map((x) => ({ id: x.id, slug: x.slug, name: x.nameAr, imageUrl: x.imageUrl, parentId: x.parentId })) });
+    return c.json({ theme, footerPages, categories: cats.map((x) => ({ id: x.id, slug: x.slug, name: x.nameAr, imageUrl: x.imageUrl, parentId: x.parentId })) });
   })
+  /** Home: one product carousel per active top-level category (YUKI layout) + latest products. */
   .get("/home", async (c) => {
     const db = getDb(c.env.DB);
-    const [latest, best] = await Promise.all([
-      db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(12),
-      db.select().from(schema.products).where(visible()).orderBy(desc(schema.products.salesCount)).limit(8),
-    ]);
-    return c.json({ latest: latest.map(card), bestSellers: best.map(card) });
+    const theme = await getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME);
+    const per = theme.home.productsPerSection;
+    const cats = await db.select().from(schema.categories).where(and(eq(schema.categories.isActive, true), isNull(schema.categories.parentId))).orderBy(asc(schema.categories.sortOrder), asc(schema.categories.nameAr));
+    const links = cats.length ? await db.select().from(schema.productCategories).where(inArray(schema.productCategories.categoryId, cats.map((x) => x.id))) : [];
+    const productIds = [...new Set(links.map((l) => l.productId))];
+    const products = productIds.length ? await db.select().from(schema.products).where(and(visible(), inArray(schema.products.id, productIds))).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)) : [];
+    const sections = cats
+      .map((cat) => {
+        const ids = new Set(links.filter((l) => l.categoryId === cat.id).map((l) => l.productId));
+        return { slug: cat.slug, name: cat.nameAr, items: products.filter((p) => ids.has(p.id)).slice(0, per).map(card) };
+      })
+      .filter((s) => s.items.length > 0);
+    const latest = await db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(per);
+    return c.json({ sections, latest: latest.map(card) });
+  })
+  .get("/pages/:slug", async (c) => {
+    const p = await getDb(c.env.DB).select().from(schema.pages).where(and(eq(schema.pages.slug, c.req.param("slug")), eq(schema.pages.status, "published"))).get();
+    if (!p) throw new ApiError(404, "not_found", "الصفحة غير موجودة");
+    return c.json({ slug: p.slug, title: p.title, content: p.content, seoTitle: p.seoTitle, seoDescription: p.seoDescription, updatedAt: p.updatedAt });
   })
   .get("/products", async (c) => {
     const q = c.req.query();

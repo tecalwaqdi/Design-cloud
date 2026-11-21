@@ -2,33 +2,43 @@ import { Hono, type Context } from "hono";
 import { raw } from "hono/html";
 import type { Child, FC } from "hono/jsx";
 import type { ThemeSettings } from "@yuki/shared";
-import { CSS, JS, SW, WA_ICON } from "./assets";
+import { CSS, ICONS, JS, PAY_BADGES, SW } from "./assets";
 
 interface Env {
   API: Fetcher;
 }
 
 type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string };
-type Boot = { theme: ThemeSettings; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
+type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
+type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "2";
+const ASSET_VER = "4";
 
-/** Internal call to the API worker via service binding (no public network hop). */
-async function call<T>(c: Context<{ Bindings: Env }>, path: string): Promise<{ status: number; data: T }> {
+/** Internal call to the private API worker via service binding. */
+async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
   const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store${path}`, { headers: { "cf-connecting-ip": c.req.header("cf-connecting-ip") ?? "" } }));
   return { status: res.status, data: (await res.json()) as T };
 }
 
-const sar = (v: number) => `${v.toLocaleString("en-US", { maximumFractionDigits: 2 })} ر.س`;
 const origin = (c: Context) => new URL(c.req.url).origin;
+const num = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Price with the Saudi Riyal sign (private-use glyph from the embedded font). */
+const Sar: FC<{ v: number }> = ({ v }) => (
+  <>
+    {num(v)}
+    <i class="sar" aria-label="ريال سعودي">{"\uE900"}</i>
+  </>
+);
+const waLink = (n: string, text?: string) => `https://wa.me/${n.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
-const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: string; image?: string | null; active?: string; jsonLd?: object; children?: Child; noindex?: boolean }> = (p) => {
+const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: string; image?: string | null; jsonLd?: object; children?: Child; noindex?: boolean }> = (p) => {
   const t = p.boot.theme;
   const name = t.storeName.ar;
   const fontParam = encodeURIComponent(t.fontFamily).replace(/%20/g, "+");
+  const socials = (Object.entries(t.social) as [keyof typeof ICONS, string][]).filter(([, url]) => url);
   return (
     <html lang="ar" dir="rtl">
       <head>
@@ -49,7 +59,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
-        <style>{raw(`:root{--primary:${t.primaryColor};--accent:${t.accentColor};--bg:${t.backgroundColor};--fg:${t.textColor};--card:color-mix(in srgb,${t.textColor} 6%,${t.backgroundColor});--line:color-mix(in srgb,${t.textColor} 14%,transparent);--font:'${t.fontFamily.replace(/'/g, "")}'}`)}</style>
+        <style>{raw(`:root{--primary:${t.primaryColor};--accent:${t.accentColor};--bg:${t.backgroundColor};--fg:${t.textColor};--card:${t.cardColor};--line:color-mix(in srgb,${t.textColor} 11%,transparent);--font:'${t.fontFamily.replace(/'/g, "")}'}`)}</style>
         {p.jsonLd && <script type="application/ld+json">{raw(JSON.stringify(p.jsonLd).replace(/</g, "\\u003c"))}</script>}
       </head>
       <body>
@@ -59,77 +69,101 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <header class="site">
           <div class="container">
             <div class="bar">
-              <a class="logo" href="/">
-                {t.logoUrl ? <img src={t.logoUrl} alt={name} /> : null}
-                <span>{name}</span>
+              <a class="logo" href="/" aria-label={name}>
+                {t.logoUrl ? <img src={t.logoUrl} alt={name} width={44} height={44} /> : <span>{name}</span>}
               </a>
-              <form class="search" action="/search" role="search">
-                <input id="q" name="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث" />
-                <div id="suggest" class="suggest" />
-              </form>
-              <div class="nav-actions">
-                <a class="icon-btn" href="/account" aria-label="حسابي">حسابي</a>
+              <div class="hicons">
+                <button class="hicon" id="search-toggle" aria-label="بحث">{raw(ICONS.search)}</button>
+                <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}</a>
+                <a class="hicon" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
+                <button class="hicon" id="menu-toggle" aria-label="القائمة">{raw(ICONS.menu)}</button>
               </div>
             </div>
-            {p.boot.categories.length > 0 && (
-              <nav class="cats" aria-label="الأقسام">
-                {p.boot.categories.filter((x) => !x.parentId).map((x) => (
-                  <a href={`/c/${encodeURIComponent(x.slug)}`} class={p.active === x.slug ? "active" : ""}>{x.name}</a>
-                ))}
-              </nav>
-            )}
+            <form class="searchbar" action="/search" role="search">
+              <input id="q" name="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث" />
+              <div id="suggest" class="suggest" />
+            </form>
           </div>
         </header>
+        <div class="drawer-bg" />
+        <nav class="drawer" aria-label="القائمة">
+          <a href="/">الرئيسية</a>
+          <a href="/search">جميع المنتجات</a>
+          {p.boot.categories.length > 0 && <h3>الأقسام</h3>}
+          {p.boot.categories.filter((x) => !x.parentId).map((x) => <a href={`/c/${encodeURIComponent(x.slug)}`}>{x.name}</a>)}
+          <h3>حسابي</h3>
+          <a href="/account">حسابي</a>
+          <a href="/cart">السلة</a>
+          {p.boot.footerPages.length > 0 && <h3>معلومات</h3>}
+          {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
+        </nav>
         <main class="container">{p.children}</main>
         <footer class="site">
-          <div class="container cols">
-            <div>
-              <b>{name}</b>
-              {t.footerText && <p style="white-space:pre-line">{t.footerText}</p>}
+          <div class="container">
+            <div class="fcols">
+              <div>
+                <div class="f-brand">{t.logoUrl && <img src={t.logoUrl} alt="" width={44} height={44} />}<span>{name}</span></div>
+                {t.footerText && <p class="f-desc">{t.footerText}</p>}
+                {socials.length > 0 && (
+                  <div class="socials">
+                    {socials.map(([k, url]) => <a href={url} target="_blank" rel="noopener" aria-label={k}>{raw(ICONS[k] ?? "")}</a>)}
+                  </div>
+                )}
+              </div>
+              <div>
+                <h4>المتجر</h4>
+                <a href="/">الرئيسية</a>
+                <a href="/search">جميع المنتجات</a>
+                {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
+              </div>
+              <div>
+                <h4>حسابي</h4>
+                <a href="/account">حسابي</a>
+                <a href="/account#orders">طلباتي</a>
+                <a href="/cart">السلة</a>
+              </div>
             </div>
-            <div>
-              <b>روابط</b>
-              <p><a href="/search">كل المنتجات</a><br /><a href="/account">حسابي</a></p>
+            <div class="f-bottom">
+              جميع الحقوق محفوظة © {new Date().getFullYear()} {name}
+              {t.paymentBadges.length > 0 && <div class="pays">{t.paymentBadges.map((b) => <span class="pay" title={b}>{raw(PAY_BADGES[b] ?? b)}</span>)}</div>}
             </div>
-            <div>© {new Date().getFullYear()} {name}</div>
           </div>
         </footer>
-        {t.whatsapp && (
-          <a class="wa-float" href={`https://wa.me/${t.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{raw(WA_ICON)}</a>
-        )}
+        {t.whatsapp && <a class="wa-float" href={waLink(t.whatsapp)} target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{raw(ICONS.whatsapp)}</a>}
         <script src={`/assets/app.js?v=${ASSET_VER}`} defer />
       </body>
     </html>
   );
 };
 
-const ProductCard: FC<{ p: Card }> = ({ p }) => {
-  const off = p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
-  return (
-    <a class="card" href={`/p/${encodeURIComponent(p.slug)}`}>
-      <div class="img">{p.image ? <img src={p.image} alt={p.name} loading="lazy" width={400} height={400} /> : "✦"}</div>
-      <div class="body">
-        <div class="name">{p.name}</div>
-        {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span style="opacity:.7">({p.ratingCount})</span></div>}
-        <div class="price">
-          <b>{sar(p.price)}</b>
-          {p.compareAtPrice && <s>{sar(p.compareAtPrice)}</s>}
-          {off > 0 && <span class="tag off">-{off}%</span>}
-        </div>
+const ProductCard: FC<{ p: Card }> = ({ p }) => (
+  <div class="card">
+    <a class="img" href={`/p/${encodeURIComponent(p.slug)}`}>{p.image ? <img src={p.image} alt={p.name} loading="lazy" width={400} height={400} /> : "✦"}</a>
+    <div class="body">
+      <a class="name" href={`/p/${encodeURIComponent(p.slug)}`}>{p.name}</a>
+      {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))}</div>}
+      <div class="price">
+        <b><Sar v={p.price} /></b>
+        {p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}
       </div>
-    </a>
-  );
-};
+      {/* Until the cart ships (phase 3) this opens the product page. */}
+      <a class="addbtn" href={`/p/${encodeURIComponent(p.slug)}`}>{raw(ICONS.bag)} أضف للسلة</a>
+    </div>
+  </div>
+);
 
+const Rail: FC<{ items: Card[] }> = ({ items }) => <div class="rail">{items.map((p) => <ProductCard p={p} />)}</div>;
 const Grid: FC<{ items: Card[] }> = ({ items }) =>
   items.length ? <div class="grid">{items.map((p) => <ProductCard p={p} />)}</div> : <div class="empty">لا توجد منتجات حاليًا</div>;
 
-// ─── Security headers ───
+// ─── Security headers ────────────────────────────────────────────────────────
+
 app.use("*", async (c, next) => {
   await next();
   c.res.headers.set("x-content-type-options", "nosniff");
   c.res.headers.set("referrer-policy", "strict-origin-when-cross-origin");
   c.res.headers.set("x-frame-options", "SAMEORIGIN");
+  c.res.headers.set("strict-transport-security", "max-age=31536000");
   if (c.res.headers.get("content-type")?.includes("text/html") && !c.res.headers.has("cache-control")) c.res.headers.set("cache-control", "no-cache");
 });
 
@@ -151,39 +185,26 @@ app.all("/api/*", async (c) => {
 });
 
 app.get("/manifest.webmanifest", async (c) => {
-  const { data: b } = await call<Boot>(c, "/bootstrap");
-  const t = b.theme;
+  const t = (await call<Boot>(c, "/bootstrap")).data.theme;
   return c.json(
-    {
-      name: t.storeName.ar,
-      short_name: t.storeName.ar,
-      lang: "ar",
-      dir: "rtl",
-      start_url: "/",
-      display: "standalone",
-      background_color: t.backgroundColor,
-      theme_color: t.primaryColor,
-      icons: t.logoUrl ? [{ src: t.logoUrl, sizes: "512x512", purpose: "any" }] : [],
-    },
+    { name: t.storeName.ar, short_name: t.storeName.ar, lang: "ar", dir: "rtl", start_url: "/", display: "standalone", background_color: t.backgroundColor, theme_color: t.backgroundColor, icons: t.logoUrl ? [{ src: t.logoUrl, sizes: "512x512", purpose: "any" }] : [] },
     200,
     { "content-type": "application/manifest+json" },
   );
 });
 
-app.get("/robots.txt", (c) => c.text(`User-agent: *\nDisallow: /account\nDisallow: /login\nDisallow: /api/\nSitemap: ${origin(c)}/sitemap.xml\n`));
+app.get("/robots.txt", (c) => c.text(`User-agent: *\nDisallow: /account\nDisallow: /login\nDisallow: /cart\nDisallow: /api/\nSitemap: ${origin(c)}/sitemap.xml\n`));
 
 app.get("/sitemap.xml", async (c) => {
-  const [{ data: b }, products] = await Promise.all([call<Boot>(c, "/bootstrap"), (async () => {
-    const all: Card[] = [];
-    for (let page = 1; page <= 20; page++) {
-      const { data } = await call<{ items: Card[]; hasMore: boolean }>(c, `/products?perPage=60&page=${page}`);
-      all.push(...data.items);
-      if (!data.hasMore) break;
-    }
-    return all;
-  })()]);
+  const { data: b } = await call<Boot>(c, "/bootstrap");
+  const products: Card[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data } = await call<{ items: Card[]; hasMore: boolean }>(c, `/products?perPage=60&page=${page}`);
+    products.push(...data.items);
+    if (!data.hasMore) break;
+  }
   const o = origin(c);
-  const urls = [`${o}/`, ...b.categories.map((x) => `${o}/c/${encodeURIComponent(x.slug)}`), ...products.map((p) => `${o}/p/${encodeURIComponent(p.slug)}`)];
+  const urls = [`${o}/`, ...b.categories.map((x) => `${o}/c/${encodeURIComponent(x.slug)}`), ...b.footerPages.map((x) => `${o}/pages/${encodeURIComponent(x.slug)}`), ...products.map((p) => `${o}/p/${encodeURIComponent(p.slug)}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${u}</loc></url>`).join("")}</urlset>`;
   return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" });
 });
@@ -191,37 +212,30 @@ app.get("/sitemap.xml", async (c) => {
 // ─── Pages ───────────────────────────────────────────────────────────────────
 
 app.get("/", async (c) => {
-  const [{ data: b }, { data: home }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ latest: Card[]; bestSellers: Card[] }>(c, "/home")]);
+  const [{ data: b }, { data: home }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ sections: { slug: string; name: string; items: Card[] }[]; latest: Card[] }>(c, "/home")]);
   const t = b.theme;
   const o = origin(c);
+  const topCats = b.categories.filter((x) => !x.parentId);
+  const sections = t.home.categorySections && home.sections.length ? home.sections : [{ slug: "", name: "أحدث المنتجات", items: home.latest }];
   return c.html(
-    <Layout boot={b} title={t.storeName.ar + (t.tagline ? ` | ${t.tagline}` : "")} description={t.tagline || undefined} canonical={`${o}/`} image={t.logoUrl || null}
+    <Layout boot={b} title={t.storeName.ar + (t.tagline ? ` | ${t.tagline}` : "")} description={t.tagline || t.footerText.slice(0, 160) || undefined} canonical={`${o}/`} image={t.logoUrl || null}
       jsonLd={{ "@context": "https://schema.org", "@type": "Organization", name: t.storeName.ar, url: o, logo: t.logoUrl || undefined }}>
-      <section class="hero">
-        <h1>{t.storeName.ar}</h1>
-        <p>{t.tagline || "اشتراكات وخدمات رقمية بتسليم سريع"}</p>
-      </section>
-      {b.categories.length > 0 && (
-        <>
-          <h2 class="section">الأقسام</h2>
-          <div class="grid">
-            {b.categories.filter((x) => !x.parentId).map((x) => (
-              <a class="card" href={`/c/${encodeURIComponent(x.slug)}`}>
-                <div class="img">{x.imageUrl ? <img src={x.imageUrl} alt={x.name} loading="lazy" /> : "◆"}</div>
-                <div class="body"><div class="name">{x.name}</div></div>
-              </a>
-            ))}
-          </div>
-        </>
+      {t.home.showCategoryCircles && topCats.length > 0 && (
+        <nav class="circles" aria-label="الأقسام">
+          {topCats.map((x) => (
+            <a class="circle" href={`/c/${encodeURIComponent(x.slug)}`}>
+              <div class="ring">{x.imageUrl ? <img src={x.imageUrl} alt={x.name} loading="lazy" /> : <span>◆</span>}</div>
+              {x.name}
+            </a>
+          ))}
+        </nav>
       )}
-      <h2 class="section">أحدث المنتجات <a href="/search">عرض الكل</a></h2>
-      <Grid items={home.latest} />
-      {home.bestSellers.some((p) => p.ratingCount > 0) && (
-        <>
-          <h2 class="section">الأكثر مبيعًا</h2>
-          <Grid items={home.bestSellers} />
-        </>
-      )}
+      {sections.map((s) => (
+        <section class="section">
+          <h2>{s.slug ? <a href={`/c/${encodeURIComponent(s.slug)}`}>{s.name}</a> : s.name}</h2>
+          {s.items.length ? <Rail items={s.items} /> : <div class="empty">لا توجد منتجات حاليًا</div>}
+        </section>
+      ))}
     </Layout>,
   );
 });
@@ -238,6 +252,14 @@ const SortBar: FC<{ action: string; q?: string; sort?: string }> = ({ action, q,
   </form>
 );
 
+const Pager: FC<{ base: string; page: number; hasMore: boolean }> = ({ base, page, hasMore }) =>
+  page > 1 || hasMore ? (
+    <div class="toolbar" style="justify-content:center">
+      {page > 1 && <a class="btn ghost" href={`${base}&page=${page - 1}`}>السابق</a>}
+      {hasMore && <a class="btn ghost" href={`${base}&page=${page + 1}`}>التالي</a>}
+    </div>
+  ) : null;
+
 app.get("/c/:slug", async (c) => {
   const slug = c.req.param("slug");
   const sort = c.req.query("sort") ?? "";
@@ -248,12 +270,10 @@ app.get("/c/:slug", async (c) => {
     call<{ items: Card[]; hasMore: boolean }>(c, `/products?category=${encodeURIComponent(slug)}&sort=${sort}&page=${page}`),
   ]);
   if (cat.status === 404) return notFound(c, b);
-  const o = origin(c);
   return c.html(
-    <Layout boot={b} active={slug} title={`${cat.data.seoTitle || cat.data.nameAr} | ${b.theme.storeName.ar}`} description={cat.data.seoDescription || cat.data.description || undefined} canonical={`${o}/c/${encodeURIComponent(slug)}${page > 1 ? `?page=${page}` : ""}`}>
-      <div class="crumbs"><a href="/">الرئيسية</a> / {cat.data.nameAr}</div>
-      <h1>{cat.data.nameAr}</h1>
-      {cat.data.description && <p style="opacity:.8">{cat.data.description}</p>}
+    <Layout boot={b} title={`${cat.data.seoTitle || cat.data.nameAr} | ${b.theme.storeName.ar}`} description={cat.data.seoDescription || cat.data.description || undefined} canonical={`${origin(c)}/c/${encodeURIComponent(slug)}${page > 1 ? `?page=${page}` : ""}`}>
+      <h1 class="title">{cat.data.nameAr}</h1>
+      {cat.data.description && <p style="opacity:.8;text-align:center">{cat.data.description}</p>}
       <SortBar action={`/c/${encodeURIComponent(slug)}`} sort={sort} />
       <Grid items={list.data.items} />
       <Pager base={`/c/${encodeURIComponent(slug)}?sort=${sort}`} page={page} hasMore={list.data.hasMore} />
@@ -261,22 +281,14 @@ app.get("/c/:slug", async (c) => {
   );
 });
 
-const Pager: FC<{ base: string; page: number; hasMore: boolean }> = ({ base, page, hasMore }) =>
-  page > 1 || hasMore ? (
-    <div class="toolbar" style="justify-content:center">
-      {page > 1 && <a class="btn ghost" href={`${base}&page=${page - 1}`}>السابق</a>}
-      {hasMore && <a class="btn ghost" href={`${base}&page=${page + 1}`}>التالي</a>}
-    </div>
-  ) : null;
-
 app.get("/search", async (c) => {
   const q = c.req.query("q") ?? "";
   const sort = c.req.query("sort") ?? "";
   const page = Math.max(1, Number(c.req.query("page")) || 1);
   const [{ data: b }, { data: list }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ items: Card[]; hasMore: boolean }>(c, `/products?q=${encodeURIComponent(q)}&sort=${sort}&page=${page}`)]);
   return c.html(
-    <Layout boot={b} title={q ? `نتائج البحث: ${q}` : `كل المنتجات | ${b.theme.storeName.ar}`} noindex={!!q} canonical={q ? undefined : `${origin(c)}/search`}>
-      <h1>{q ? `نتائج البحث عن «${q}»` : "كل المنتجات"}</h1>
+    <Layout boot={b} title={q ? `نتائج البحث: ${q}` : `جميع المنتجات | ${b.theme.storeName.ar}`} noindex={!!q} canonical={q ? undefined : `${origin(c)}/search`}>
+      <h1 class="title">{q ? `نتائج البحث عن «${q}»` : "جميع المنتجات"}</h1>
       <SortBar action="/search" q={q} sort={sort} />
       <Grid items={list.items} />
       <Pager base={`/search?q=${encodeURIComponent(q)}&sort=${sort}`} page={page} hasMore={list.hasMore} />
@@ -295,12 +307,10 @@ app.get("/p/:slug", async (c) => {
     return notFound(c, b);
   }
   const p = res.data;
-  const o = origin(c);
-  const url = `${o}/p/${encodeURIComponent(p.slug)}`;
+  const url = `${origin(c)}/p/${encodeURIComponent(p.slug)}`;
   const off = p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
-  const waText = encodeURIComponent(`مرحبًا، أستفسر عن: ${p.name}\n${url}`);
   return c.html(
-    <Layout boot={b} active={p.categories[0]?.slug} title={`${p.seoTitle || p.name} | ${b.theme.storeName.ar}`} description={p.seoDescription || p.shortDescription || p.description.slice(0, 160)} canonical={url} image={p.images[0]?.url}
+    <Layout boot={b} title={`${p.seoTitle || p.name} | ${b.theme.storeName.ar}`} description={p.seoDescription || p.shortDescription || p.description.slice(0, 160)} canonical={url} image={p.images[0]?.url}
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "Product",
@@ -319,8 +329,8 @@ app.get("/p/:slug", async (c) => {
         </div>
         <div class="info">
           <h1>{p.name}</h1>
-          {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span style="opacity:.7">{p.rating.toFixed(1)} ({p.ratingCount} تقييم)</span></div>}
-          <div class="price"><b>{sar(p.price)}</b>{p.compareAtPrice && <s>{sar(p.compareAtPrice)}</s>}{off > 0 && <span class="tag off">وفّر {off}%</span>}</div>
+          {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span style="opacity:.7;color:var(--fg)">{p.rating.toFixed(1)} ({p.ratingCount} تقييم)</span></div>}
+          <div class="price"><b><Sar v={p.price} /></b>{p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}{off > 0 && <span class="tag off">وفّر {off}%</span>}</div>
           <div class="hint">السعر شامل الضريبة</div>
           <div class="meta">
             {p.deliveryMode === "automatic" && <span class="tag">⚡ تسليم فوري بعد الدفع</span>}
@@ -328,20 +338,46 @@ app.get("/p/:slug", async (c) => {
             {p.durationDays && <span class="tag">المدة: {p.durationDays} يوم</span>}
           </div>
           {p.shortDescription && <p>{p.shortDescription}</p>}
-          <div class="notice">إتمام الشراء والدفع الإلكتروني يُفعَّلان في المرحلة القادمة. للطلب الآن تواصل معنا.</div>
           <div class="stack">
             <button class="btn" disabled>أضف للسلة (قريبًا)</button>
-            {b.theme.whatsapp && <a class="btn wa" href={`https://wa.me/${b.theme.whatsapp.replace(/\D/g, "")}?text=${waText}`} target="_blank" rel="noopener">اطلب عبر واتساب</a>}
+            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أرغب بطلب: ${p.name}\n${url}`)} target="_blank" rel="noopener">اطلب عبر واتساب</a>}
           </div>
           {p.description && <div class="desc">{p.description}</div>}
         </div>
       </div>
       {p.similar.length > 0 && (
-        <>
-          <h2 class="section">منتجات مشابهة</h2>
-          <Grid items={p.similar} />
-        </>
+        <section class="section">
+          <h2>منتجات مشابهة</h2>
+          <Rail items={p.similar} />
+        </section>
       )}
+    </Layout>,
+  );
+});
+
+app.get("/pages/:slug", async (c) => {
+  const slug = c.req.param("slug");
+  const [{ data: b }, res] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ title: string; content: string; seoTitle: string; seoDescription: string }>(c, `/pages/${encodeURIComponent(slug)}`)]);
+  if (res.status === 404) return notFound(c, b);
+  const pg = res.data;
+  return c.html(
+    <Layout boot={b} title={`${pg.seoTitle || pg.title} | ${b.theme.storeName.ar}`} description={pg.seoDescription || undefined} canonical={`${origin(c)}/pages/${encodeURIComponent(slug)}`}>
+      <h1 class="title">{pg.title}</h1>
+      <div class="page-content">{pg.content.replace(/^#+\s*/gm, "")}</div>
+    </Layout>,
+  );
+});
+
+app.get("/cart", async (c) => {
+  const { data: b } = await call<Boot>(c, "/bootstrap");
+  return c.html(
+    <Layout boot={b} title={`السلة | ${b.theme.storeName.ar}`} noindex>
+      <div class="panel" style="text-align:center">
+        <h1>السلة</h1>
+        <p class="hint">السلة والدفع الإلكتروني قيد التفعيل. للطلب الآن تواصل معنا عبر واتساب.</p>
+        {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, "مرحبًا، أرغب بالطلب")} target="_blank" rel="noopener">اطلب عبر واتساب</a>}
+        <p><a class="btn ghost" href="/">تصفّح المنتجات</a></p>
+      </div>
     </Layout>,
   );
 });
@@ -385,8 +421,8 @@ app.get("/account", async (c) => {
       <div class="panel" style="max-width:640px">
         <h1>أهلًا {me.name ?? ""}</h1>
         <p class="hint" dir="ltr" style="text-align:right">{me.phone}</p>
-        <div class="meta"><span class="tag">الرصيد: {sar(me.wallet)}</span><span class="tag">النقاط: {me.points}</span><span class="tag">رمز الإحالة: {me.referralCode}</span></div>
-        <div class="notice">الطلبات والفواتير والاشتراكات تظهر هنا بعد تفعيل الشراء (المرحلة القادمة).</div>
+        <div class="meta"><span class="tag">الرصيد: <Sar v={me.wallet} /></span><span class="tag">النقاط: {me.points}</span><span class="tag">رمز الإحالة: {me.referralCode}</span></div>
+        <div class="notice" id="orders">طلباتك وفواتيرك واشتراكاتك تظهر هنا بعد تفعيل الشراء.</div>
         <form id="account" class="stack">
           <input class="field" name="name" value={me.name ?? ""} placeholder="الاسم" />
           <input class="field" name="email" type="email" dir="ltr" value={me.email ?? ""} placeholder="البريد الإلكتروني (اختياري)" />
@@ -397,15 +433,15 @@ app.get("/account", async (c) => {
           <button class="btn">حفظ</button>
           <div class="hint" id="saved" />
         </form>
-        <p><button class="btn ghost" id="logout">تسجيل الخروج</button></p>
+        <p><button class="btn ghost" data-logout>تسجيل الخروج</button></p>
       </div>
     </Layout>,
   );
 });
 
-app.get("/offline", async (c) => c.html(<html lang="ar" dir="rtl"><body style="font-family:system-ui;text-align:center;padding:60px">لا يوجد اتصال بالإنترنت حاليًا</body></html>));
+app.get("/offline", (c) => c.html(<html lang="ar" dir="rtl"><body style="font-family:system-ui;text-align:center;padding:60px;background:#141416;color:#eee">لا يوجد اتصال بالإنترنت حاليًا</body></html>));
 
-async function notFound(c: Context<{ Bindings: Env }>, b?: Boot) {
+async function notFound(c: C, b?: Boot) {
   const boot = b ?? (await call<Boot>(c, "/bootstrap")).data;
   return c.html(
     <Layout boot={boot} title="الصفحة غير موجودة" noindex>
@@ -415,7 +451,7 @@ async function notFound(c: Context<{ Bindings: Env }>, b?: Boot) {
   );
 }
 
-/** Unknown paths: honour legacy redirects (e.g. old RMZ/Salla URLs) before 404. */
+/** Unknown paths: honour legacy redirects (old RMZ/Salla URLs) before 404. */
 app.notFound(async (c) => {
   const path = new URL(c.req.url).pathname;
   const r = await call<{ to: string | null; code?: number }>(c, `/redirect?path=${encodeURIComponent(decodeURIComponent(path))}`);

@@ -41,11 +41,11 @@ export function SettingsPage() {
           <Field label="اسم المتجر (إنجليزي)"><input className="input" dir="ltr" value={t.storeName.en} onChange={(e) => setT({ ...t, storeName: { ...t.storeName, en: e.target.value } })} /></Field>
           <Field label="الشعار (رابط صورة)"><input className="input" dir="ltr" value={t.logoUrl} onChange={set("logoUrl")} /></Field>
           <Field label="العبارة التعريفية"><input className="input" value={t.tagline} onChange={set("tagline")} /></Field>
-          <Field label="الخط"><select className="input" value={t.fontFamily} onChange={set("fontFamily")}>{["IBM Plex Sans Arabic", "Tajawal", "Cairo", "Almarai", "Noto Kufi Arabic", "Readex Pro"].map((f) => <option key={f}>{f}</option>)}</select></Field>
+          <Field label="الخط"><select className="input" value={t.fontFamily} onChange={set("fontFamily")}>{["Readex Pro", "IBM Plex Sans Arabic", "Tajawal", "Cairo", "Almarai", "Noto Kufi Arabic"].map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="رقم واتساب" hint="بالصيغة الدولية مثل 9665xxxxxxxx"><input className="input" dir="ltr" value={t.whatsapp} onChange={set("whatsapp")} /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-4">
-          {[["primaryColor", "اللون الأساسي"], ["accentColor", "اللون الثانوي"], ["backgroundColor", "الخلفية"], ["textColor", "النص"]].map(([k, l]) => (
+          {[["primaryColor", "اللون الأساسي (الذهبي)"], ["backgroundColor", "الخلفية"], ["cardColor", "خلفية البطاقات"], ["textColor", "النص"]].map(([k, l]) => (
             <Field key={k} label={l!}>
               <div className="flex gap-2"><input type="color" className="h-10 w-12 rounded border" value={t[k!]} onChange={set(k!)} /><input className="input" dir="ltr" value={t[k!]} onChange={set(k!)} /></div>
             </Field>
@@ -58,7 +58,29 @@ export function SettingsPage() {
             <input className="input" dir="ltr" placeholder="رابط (اختياري)" value={t.announcement.link} onChange={(e) => setT({ ...t, announcement: { ...t.announcement, link: e.target.value } })} />
           </div>
         </div>
-        <Field label="نص التذييل"><textarea className="input" value={t.footerText} onChange={set("footerText")} /></Field>
+        <Field label="نبذة المتجر في التذييل"><textarea className="input" value={t.footerText} onChange={set("footerText")} /></Field>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[["instagram", "إنستغرام"], ["tiktok", "تيك توك"], ["snapchat", "سناب شات"], ["x", "X (تويتر)"], ["youtube", "يوتيوب"]].map(([k, l]) => (
+            <Field key={k} label={`رابط ${l}`}><input className="input" dir="ltr" placeholder="https://…" value={t.social[k!] ?? ""} onChange={(e) => setT({ ...t, social: { ...t.social, [k!]: e.target.value } })} /></Field>
+          ))}
+        </div>
+        <div>
+          <div className="label">شعارات طرق الدفع في التذييل</div>
+          <div className="flex flex-wrap gap-3">
+            {[["mada", "مدى"], ["visa", "Visa"], ["mastercard", "Mastercard"], ["applepay", "Apple Pay"], ["stcpay", "STC Pay"], ["tabby", "تابي"], ["tamara", "تمارا"]].map(([k, l]) => (
+              <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={t.paymentBadges.includes(k)} onChange={(e) => setT({ ...t, paymentBadges: e.target.checked ? [...t.paymentBadges, k] : t.paymentBadges.filter((x: string) => x !== k) })} />{l}</label>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-lg border p-4">
+          <div className="label">تخطيط الصفحة الرئيسية</div>
+          <div className="flex flex-wrap gap-5 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={t.home.showCategoryCircles} onChange={(e) => setT({ ...t, home: { ...t.home, showCategoryCircles: e.target.checked } })} /> دوائر الأقسام أعلى الصفحة</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={t.home.categorySections} onChange={(e) => setT({ ...t, home: { ...t.home, categorySections: e.target.checked } })} /> قسم منتجات لكل تصنيف</label>
+            <label className="flex items-center gap-2">عدد المنتجات في كل قسم <input type="number" min={2} max={24} className="input w-20" value={t.home.productsPerSection} onChange={(e) => setT({ ...t, home: { ...t.home, productsPerSection: Number(e.target.value) } })} /></label>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">ترتيب الأقسام في الرئيسية يتبع «الترتيب» في صفحة الأقسام، وصورة القسم تظهر في الدائرة.</p>
+        </div>
         <div className="flex justify-end"><button className="btn-primary" onClick={() => save("/settings/theme", t)}>حفظ الهوية</button></div>
       </div>
 

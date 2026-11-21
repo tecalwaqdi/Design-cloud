@@ -208,3 +208,22 @@ export const redirects = sqliteTable("redirects", {
   code: integer("code").notNull().default(301),
   hits: integer("hits").notNull().default(0),
 });
+
+// ─── Content pages (policies, about, landing) ────────────────────────────────
+export const pages = sqliteTable(
+  "pages",
+  {
+    id: id(),
+    slug: text("slug").notNull(),
+    title: text("title").notNull(),
+    content: text("content").notNull().default(""),
+    status: text("status", { enum: ["draft", "published"] }).notNull().default("draft"),
+    showInFooter: integer("show_in_footer", { mode: "boolean" }).notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    seoTitle: text("seo_title").notNull().default(""),
+    seoDescription: text("seo_description").notNull().default(""),
+    updatedAt: integer("updated_at").notNull().default(now),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("pages_slug_uq").on(t.slug)],
+);
