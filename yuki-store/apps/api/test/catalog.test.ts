@@ -23,6 +23,8 @@ describe("catalog", () => {
     // Arabic-insensitive search: "اشتراك اكس" matches "اشتراك أكس"
     expect((await s.get(`/v1/store/products?q=${encodeURIComponent("اكس 12")}`)).json.items).toHaveLength(1);
     expect((await s.get(`/v1/store/products?q=${encodeURIComponent("مسودة")}`)).json.items).toHaveLength(0);
+    // words in any order
+    expect((await s.get(`/v1/store/products?q=${encodeURIComponent("12 اشتراك")}`)).json.items).toHaveLength(1);
 
     const page = await s.get("/v1/store/products/x-12-months");
     expect(page.status).toBe(200);

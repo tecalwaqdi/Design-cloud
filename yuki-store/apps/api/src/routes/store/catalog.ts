@@ -54,8 +54,12 @@ export const storeCatalog = new Hono<AppEnv>()
     const db = getDb(c.env.DB);
     const where: SQL[] = [visible()!];
     if (q.q) {
-      const term = `%${normalizeAr(q.q)}%`;
-      where.push(or(like(sqlNorm(schema.products.nameAr), term), like(sql`lower(${schema.products.nameEn})`, term), like(sqlNorm(sql`${schema.products.tags}`), term))!);
+      // every word must match somewhere (name ar/en, tags, sku) — order-independent
+      const words = normalizeAr(q.q).split(/\s+/).filter(Boolean).slice(0, 8);
+      for (const w of words) {
+        const term = `%${w}%`;
+        where.push(or(like(sqlNorm(schema.products.nameAr), term), like(sql`lower(${schema.products.nameEn})`, term), like(sqlNorm(sql`${schema.products.tags}`), term), like(sql`lower(${schema.products.sku})`, term))!);
+      }
     }
     if (q.category) {
       const cat = await db.select().from(schema.categories).where(eq(schema.categories.slug, q.category)).get();

@@ -11,3 +11,4 @@ lufy-store-ad/remotion/out/
 yuki-store/**/.wrangler/
 yuki-store/**/dist/
 yuki-store/**/.dev.vars
+yuki-store/apps/admin/worker/files.gen.ts
