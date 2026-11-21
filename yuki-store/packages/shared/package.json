@@ -1,0 +1,9 @@
+{
+  "name": "@yuki/shared",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "zod": "^3.25.0" }
+}

@@ -1,0 +1,56 @@
+import { Hono } from "hono";
+import { secureHeaders } from "hono/secure-headers";
+import type { AppEnv, Env } from "./env";
+import { ApiError } from "./lib/http";
+import { adminAuth } from "./routes/admin/auth";
+import { adminCatalog } from "./routes/admin/catalog";
+import { adminMisc } from "./routes/admin/misc";
+import { adminStaff } from "./routes/admin/staff";
+import { storeAuth } from "./routes/store/auth";
+import { storeCatalog } from "./routes/store/catalog";
+
+const app = new Hono<AppEnv>();
+
+app.use("*", secureHeaders());
+
+// CSRF defence: POSTs must be JSON. Cross-site HTML forms cannot send JSON, and PUT/PATCH/DELETE always need a
+// CORS preflight, which this API never grants.
+app.use("/v1/*", async (c, next) => {
+  if (c.req.method === "POST") {
+    const ct = c.req.header("content-type") ?? "";
+    if (!ct.startsWith("application/json")) throw new ApiError(415 as 400, "unsupported_media_type", "يجب إرسال JSON");
+  }
+  await next();
+});
+
+app.get("/health", (c) => c.json({ ok: true, env: c.env.ENVIRONMENT }));
+
+app.route("/v1/admin/auth", adminAuth);
+app.route("/v1/admin", adminStaff);
+app.route("/v1/admin", adminCatalog);
+app.route("/v1/admin", adminMisc);
+app.route("/v1/store/auth", storeAuth);
+app.route("/v1/store", storeCatalog);
+
+app.notFound((c) => c.json({ error: { code: "not_found", message: "غير موجود" } }, 404));
+app.onError((err, c) => {
+  if (err instanceof ApiError) return c.json({ error: { code: err.code, message: err.message } }, err.status);
+  console.error(err);
+  return c.json({ error: { code: "internal", message: "حدث خطأ غير متوقع" } }, 500);
+});
+
+export default {
+  fetch: app.fetch,
+  /** Hourly housekeeping: purge expired sessions, OTP challenges and rate-limit rows. */
+  async scheduled(_e: ScheduledController, env: Env) {
+    const now = Date.now();
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM staff_sessions WHERE expires_at < ?").bind(now),
+      env.DB.prepare("DELETE FROM customer_sessions WHERE expires_at < ?").bind(now),
+      env.DB.prepare("DELETE FROM otp_challenges WHERE expires_at < ?").bind(now - 86400_000),
+      env.DB.prepare("DELETE FROM rate_limits WHERE reset_at < ?").bind(now),
+    ]);
+  },
+} satisfies ExportedHandler<Env>;
+
+export { app };

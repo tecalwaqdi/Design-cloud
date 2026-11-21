@@ -1,0 +1,101 @@
+import { and, eq, gt } from "drizzle-orm";
+import type { Context, MiddlewareHandler } from "hono";
+import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import { ALL_PERMISSIONS, type Permission } from "@yuki/shared";
+import type { AppEnv } from "../env";
+import { randomToken, sha256Hex } from "./crypto";
+import { getDb, schema } from "./db";
+import { ApiError } from "./http";
+
+export const STAFF_COOKIE = "yk_admin";
+export const CUSTOMER_COOKIE = "yk_sess";
+const STAFF_TTL = 12 * 3600_000;
+const STAFF_PENDING_TTL = 10 * 60_000;
+const CUSTOMER_TTL = 60 * 24 * 3600_000;
+
+const secure = (c: Context<AppEnv>) => c.env.ENVIRONMENT !== "development";
+
+export async function createStaffSession(c: Context<AppEnv>, staffId: string, stage: "2fa_pending" | "2fa_setup" | "active") {
+  const token = randomToken();
+  const ttl = stage === "active" ? STAFF_TTL : STAFF_PENDING_TTL;
+  await getDb(c.env.DB).insert(schema.staffSessions).values({
+    id: await sha256Hex(token),
+    staffId,
+    stage,
+    ip: c.req.header("cf-connecting-ip") ?? null,
+    userAgent: c.req.header("user-agent")?.slice(0, 300) ?? null,
+    expiresAt: Date.now() + ttl,
+  });
+  setCookie(c, STAFF_COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Strict", path: "/", maxAge: ttl / 1000 });
+}
+
+export async function loadStaffSession(c: Context<AppEnv>) {
+  const token = getCookie(c, STAFF_COOKIE);
+  if (!token) return null;
+  const db = getDb(c.env.DB);
+  const sid = await sha256Hex(token);
+  const row = await db
+    .select({ session: schema.staffSessions, staff: schema.staff, role: schema.roles })
+    .from(schema.staffSessions)
+    .innerJoin(schema.staff, eq(schema.staff.id, schema.staffSessions.staffId))
+    .innerJoin(schema.roles, eq(schema.roles.id, schema.staff.roleId))
+    .where(and(eq(schema.staffSessions.id, sid), gt(schema.staffSessions.expiresAt, Date.now())))
+    .get();
+  if (!row || !row.staff.isActive) return null;
+  return row;
+}
+
+export async function endStaffSession(c: Context<AppEnv>) {
+  const token = getCookie(c, STAFF_COOKIE);
+  if (token) await getDb(c.env.DB).delete(schema.staffSessions).where(eq(schema.staffSessions.id, await sha256Hex(token)));
+  deleteCookie(c, STAFF_COOKIE, { path: "/" });
+}
+
+/** Requires a fully authenticated (2FA-passed) staff session and, optionally, a permission. */
+export function requireStaff(permission?: Permission): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const row = await loadStaffSession(c);
+    if (!row || row.session.stage !== "active") throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
+    const perms = new Set<Permission>(row.role.isOwner ? ALL_PERMISSIONS : (row.role.permissions as Permission[]));
+    if (permission && !perms.has(permission)) throw new ApiError(403, "forbidden", "ليست لديك صلاحية لهذا الإجراء");
+    c.set("staff", {
+      id: row.staff.id,
+      name: row.staff.name,
+      email: row.staff.email,
+      roleId: row.role.id,
+      isOwner: row.role.isOwner,
+      permissions: perms,
+      sessionId: row.session.id,
+    });
+    await next();
+  };
+}
+
+export async function createCustomerSession(c: Context<AppEnv>, customerId: string) {
+  const token = randomToken();
+  await getDb(c.env.DB).insert(schema.customerSessions).values({ id: await sha256Hex(token), customerId, expiresAt: Date.now() + CUSTOMER_TTL });
+  setCookie(c, CUSTOMER_COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: CUSTOMER_TTL / 1000 });
+}
+
+export async function endCustomerSession(c: Context<AppEnv>) {
+  const token = getCookie(c, CUSTOMER_COOKIE);
+  if (token) await getDb(c.env.DB).delete(schema.customerSessions).where(eq(schema.customerSessions.id, await sha256Hex(token)));
+  deleteCookie(c, CUSTOMER_COOKIE, { path: "/" });
+}
+
+export function requireCustomer(): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const token = getCookie(c, CUSTOMER_COOKIE);
+    if (!token) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
+    const sid = await sha256Hex(token);
+    const row = await getDb(c.env.DB)
+      .select({ s: schema.customerSessions, cu: schema.customers })
+      .from(schema.customerSessions)
+      .innerJoin(schema.customers, eq(schema.customers.id, schema.customerSessions.customerId))
+      .where(and(eq(schema.customerSessions.id, sid), gt(schema.customerSessions.expiresAt, Date.now())))
+      .get();
+    if (!row || row.cu.isBlocked) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
+    c.set("customer", { id: row.cu.id, phone: row.cu.phone, sessionId: sid });
+    await next();
+  };
+}

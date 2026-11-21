@@ -1,0 +1,92 @@
+import { z } from "zod";
+
+/** Every permission the admin understands. Roles store a subset of these keys. */
+export const PERMISSIONS = {
+  "dashboard.view": "عرض لوحة المعلومات",
+  "products.view": "عرض المنتجات",
+  "products.edit": "إضافة وتعديل المنتجات",
+  "products.delete": "حذف المنتجات",
+  "categories.edit": "إدارة الأقسام",
+  "codes.view": "عرض مخزون الأكواد",
+  "codes.reveal": "كشف الأكواد كاملة",
+  "orders.view": "عرض الطلبات",
+  "orders.edit": "تعديل الطلبات والتسليم",
+  "orders.refund": "الاسترداد",
+  "customers.view": "عرض العملاء",
+  "customers.pii": "عرض بيانات العملاء الحساسة (الجوال كاملًا)",
+  "customers.edit": "تعديل العملاء والأرصدة",
+  "marketing.edit": "الكوبونات والعروض والتسويق",
+  "reviews.edit": "إدارة التقييمات",
+  "design.edit": "تصميم المتجر والصفحات",
+  "reports.view": "التقارير",
+  "finance.view": "المالية",
+  "support.edit": "الدعم الفني",
+  "settings.edit": "الإعدادات",
+  "staff.manage": "الموظفون والصلاحيات",
+  "audit.view": "سجل الأنشطة",
+} as const;
+
+export type Permission = keyof typeof PERMISSIONS;
+export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as Permission[];
+
+/** Normalise a Saudi (or international) phone number to E.164. Returns null when invalid. */
+export function normalizePhone(input: string, defaultCountry = "966"): string | null {
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+  let s = input.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d))).replace(/[\s\-()]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  if (s.startsWith("+")) {
+    s = s.slice(1);
+  } else if (s.startsWith("05") && s.length === 10) {
+    s = defaultCountry + s.slice(1);
+  } else if (s.startsWith("5") && s.length === 9) {
+    s = defaultCountry + s;
+  }
+  if (!/^\d{8,15}$/.test(s)) return null;
+  if (s.startsWith("966") && !/^9665\d{8}$/.test(s)) return null;
+  return "+" + s;
+}
+
+/** Mask a phone for staff without customers.pii: +9665•••••123 */
+export function maskPhone(phone: string): string {
+  if (phone.length < 7) return "•••";
+  return phone.slice(0, 5) + "•".repeat(phone.length - 8) + phone.slice(-3);
+}
+
+export const localized = z.object({ ar: z.string().min(1), en: z.string().optional().default("") });
+export type Localized = z.infer<typeof localized>;
+
+export const slugSchema = z
+  .string()
+  .min(1)
+  .max(120)
+  .regex(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u, "الرابط يقبل الحروف والأرقام والشرطة فقط");
+
+export function slugify(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 120);
+}
+
+export const themeSettingsSchema = z.object({
+  storeName: localized,
+  tagline: z.string().default(""),
+  logoUrl: z.string().default(""),
+  faviconUrl: z.string().default(""),
+  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#7C3AED"),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F59E0B"),
+  backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0B0B12"),
+  textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F5F5F7"),
+  fontFamily: z.string().default("IBM Plex Sans Arabic"),
+  announcement: z.object({ enabled: z.boolean(), text: z.string(), link: z.string() }).default({ enabled: false, text: "", link: "" }),
+  whatsapp: z.string().default(""),
+  social: z.record(z.string()).default({}),
+  footerText: z.string().default(""),
+});
+export type ThemeSettings = z.infer<typeof themeSettingsSchema>;
+
+export const DEFAULT_THEME: ThemeSettings = themeSettingsSchema.parse({
+  storeName: { ar: "يوكي ستور", en: "YUKI STORE" },
+});

@@ -1,0 +1,115 @@
+import { and, asc, desc, eq, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import { Hono } from "hono";
+import { DEFAULT_THEME, themeSettingsSchema } from "@yuki/shared";
+import type { AppEnv } from "../../env";
+import { getDb, schema } from "../../lib/db";
+import { ApiError } from "../../lib/http";
+import { getSetting } from "../../lib/settings";
+
+type P = typeof schema.products.$inferSelect;
+const card = (p: P) => ({
+  id: p.id,
+  slug: p.slug,
+  type: p.type,
+  name: p.nameAr,
+  nameEn: p.nameEn,
+  shortDescription: p.shortDescription,
+  price: p.priceHalalas / 100,
+  compareAtPrice: p.compareAtHalalas == null ? null : p.compareAtHalalas / 100,
+  image: p.images[0]?.url ?? null,
+  rating: p.ratingAvg / 100,
+  ratingCount: p.ratingCount,
+  durationDays: p.durationDays,
+});
+
+const visible = () => and(eq(schema.products.status, "active"), isNull(schema.products.deletedAt));
+
+/** Arabic-insensitive search normalisation (أ/إ/آ→ا, ة→ه, ى→ي, strip tashkeel). */
+export const normalizeAr = (s: string) =>
+  s.replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim().toLowerCase();
+
+const sqlNorm = (col: SQL | typeof schema.products.nameAr) =>
+  sql`lower(replace(replace(replace(replace(replace(replace(${col},'أ','ا'),'إ','ا'),'آ','ا'),'ة','ه'),'ى','ي'),'ـ',''))`;
+
+export const storeCatalog = new Hono<AppEnv>()
+  .get("/bootstrap", async (c) => {
+    const db = getDb(c.env.DB);
+    const [theme, cats] = await Promise.all([
+      getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME),
+      db.select().from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(asc(schema.categories.sortOrder)),
+    ]);
+    c.header("cache-control", "public, max-age=30");
+    return c.json({ theme, categories: cats.map((x) => ({ id: x.id, slug: x.slug, name: x.nameAr, imageUrl: x.imageUrl, parentId: x.parentId })) });
+  })
+  .get("/home", async (c) => {
+    const db = getDb(c.env.DB);
+    const [latest, best] = await Promise.all([
+      db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(12),
+      db.select().from(schema.products).where(visible()).orderBy(desc(schema.products.salesCount)).limit(8),
+    ]);
+    return c.json({ latest: latest.map(card), bestSellers: best.map(card) });
+  })
+  .get("/products", async (c) => {
+    const q = c.req.query();
+    const db = getDb(c.env.DB);
+    const where: SQL[] = [visible()!];
+    if (q.q) {
+      const term = `%${normalizeAr(q.q)}%`;
+      where.push(or(like(sqlNorm(schema.products.nameAr), term), like(sql`lower(${schema.products.nameEn})`, term), like(sqlNorm(sql`${schema.products.tags}`), term))!);
+    }
+    if (q.category) {
+      const cat = await db.select().from(schema.categories).where(eq(schema.categories.slug, q.category)).get();
+      if (!cat) throw new ApiError(404, "not_found", "القسم غير موجود");
+      const ids = (await db.select({ id: schema.productCategories.productId }).from(schema.productCategories).where(eq(schema.productCategories.categoryId, cat.id))).map((r) => r.id);
+      where.push(inArray(schema.products.id, ids.length ? ids : ["-"]));
+    }
+    if (q.min) where.push(sql`${schema.products.priceHalalas} >= ${Math.round(Number(q.min) * 100)}`);
+    if (q.max) where.push(sql`${schema.products.priceHalalas} <= ${Math.round(Number(q.max) * 100)}`);
+    const order =
+      q.sort === "price_asc" ? asc(schema.products.priceHalalas)
+      : q.sort === "price_desc" ? desc(schema.products.priceHalalas)
+      : q.sort === "best" ? desc(schema.products.salesCount)
+      : q.sort === "rating" ? desc(schema.products.ratingAvg)
+      : q.sort === "new" ? desc(schema.products.createdAt)
+      : asc(schema.products.sortOrder);
+    const perPage = Math.min(Number(q.perPage) || 24, 60);
+    const page = Math.max(1, Number(q.page) || 1);
+    const rows = await db.select().from(schema.products).where(and(...where)).orderBy(order, desc(schema.products.createdAt)).limit(perPage + 1).offset((page - 1) * perPage);
+    return c.json({ items: rows.slice(0, perPage).map(card), page, hasMore: rows.length > perPage });
+  })
+  .get("/categories/:slug", async (c) => {
+    const cat = await getDb(c.env.DB).select().from(schema.categories).where(and(eq(schema.categories.slug, c.req.param("slug")), eq(schema.categories.isActive, true))).get();
+    if (!cat) throw new ApiError(404, "not_found", "القسم غير موجود");
+    return c.json(cat);
+  })
+  .get("/products/:slug", async (c) => {
+    const db = getDb(c.env.DB);
+    const p = await db.select().from(schema.products).where(and(eq(schema.products.slug, c.req.param("slug")), visible())).get();
+    if (!p) throw new ApiError(404, "not_found", "المنتج غير موجود");
+    const links = await db.select().from(schema.productCategories).where(eq(schema.productCategories.productId, p.id));
+    const catIds = links.map((l) => l.categoryId);
+    const cats = catIds.length ? await db.select().from(schema.categories).where(inArray(schema.categories.id, catIds)) : [];
+    let similar: P[] = [];
+    if (catIds.length) {
+      const sibIds = (await db.select({ id: schema.productCategories.productId }).from(schema.productCategories).where(inArray(schema.productCategories.categoryId, catIds))).map((r) => r.id).filter((id) => id !== p.id);
+      if (sibIds.length) similar = await db.select().from(schema.products).where(and(visible(), inArray(schema.products.id, sibIds))).orderBy(desc(schema.products.salesCount)).limit(8);
+    }
+    return c.json({
+      ...card(p),
+      description: p.description,
+      images: p.images,
+      deliveryMode: p.deliveryMode,
+      maxPerCustomer: p.maxPerCustomer,
+      seoTitle: p.seoTitle,
+      seoDescription: p.seoDescription,
+      categories: cats.map((x) => ({ slug: x.slug, name: x.nameAr })),
+      similar: similar.map(card),
+    });
+  })
+  .get("/redirect", async (c) => {
+    const path = c.req.query("path") ?? "";
+    const r = await getDb(c.env.DB).select().from(schema.redirects).where(eq(schema.redirects.fromPath, path)).get();
+    if (!r) return c.json({ to: null });
+    c.executionCtx.waitUntil(c.env.DB.prepare("UPDATE redirects SET hits = hits + 1 WHERE from_path = ?").bind(path).run());
+    return c.json({ to: r.toPath, code: r.code });
+  });
