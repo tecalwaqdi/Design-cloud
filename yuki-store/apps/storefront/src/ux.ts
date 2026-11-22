@@ -121,6 +121,14 @@ a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .circle .ring>*{border:3px solid var(--bg)}
 .circle:active .ring{transform:scale(.95)}
 
+.circles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);justify-content:space-between;gap:10px}
+.circle{width:auto}
+.circle .ring{width:min(86px,100%);height:auto;aspect-ratio:1/1;padding:2px;background:var(--primary)}
+.circle .ring>*{border:2px solid var(--bg)}
+.circle{font-size:11.5px;line-height:1.45;font-weight:700}
+.card .img img{color:transparent;font-size:0}
+@media(max-width:767px){.sec-head .all{display:none}}
+
 /* Reveal on scroll */
 .rv{opacity:0;transform:translateY(12px);transition:opacity .45s var(--ease),transform .45s var(--ease);transition-delay:calc(var(--i,0) * 40ms)}
 .rv.in{opacity:1;transform:none}

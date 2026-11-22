@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 import { ErrorBox, Field, Notice, PageHeader, useLoad } from "../components/ui";
 import { PaymentSettings } from "../components/PaymentSettings";
 import { ImageUpload } from "../components/ImageUpload";
+import { HomeLayoutEditor } from "../components/HomeLayoutEditor";
 import { WhatsappSettings } from "../components/WhatsappSettings";
 
 export function SettingsPage() {
@@ -85,7 +86,7 @@ export function SettingsPage() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={!!t.home.mobileBottomNav} onChange={(e) => setT({ ...t, home: { ...t.home, mobileBottomNav: e.target.checked } })} /> شريط سفلي للجوال (بدل أيقونات السلة والحساب في الأعلى)</label>
             <label className="flex items-center gap-2">عدد المنتجات في كل قسم <input type="number" min={2} max={24} className="input w-20" value={t.home.productsPerSection} onChange={(e) => setT({ ...t, home: { ...t.home, productsPerSection: Number(e.target.value) } })} /></label>
           </div>
-          <p className="mt-2 text-xs text-slate-500">ترتيب الأقسام في الرئيسية يتبع «الترتيب» في صفحة الأقسام، وصورة القسم تظهر في الدائرة.</p>
+          <div className="mt-4"><HomeLayoutEditor t={t} setT={setT} /></div>
         </div>
         <div className="flex justify-end"><button className="btn-primary" onClick={() => save("/settings/theme", t)}>حفظ الهوية</button></div>
       </div>

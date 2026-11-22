@@ -14,7 +14,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "15";
+const ASSET_VER = "17";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -37,15 +37,21 @@ const memoSet = (k: string, v: unknown) => {
 };
 const PUBLIC_DATA = /^\/(bootstrap|home|products|categories|reviews|pages|redirect)/;
 
+let cardOpts = { showDiscountBadge: true, showCompareAt: true };
+
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
   const cacheable = PUBLIC_DATA.test(path);
   if (cacheable) {
     const hit = memoGet<{ status: number; data: T }>(path);
-    if (hit) return hit;
+    if (hit) {
+      if (path === "/bootstrap") cardOpts = (hit.data as Boot).theme?.cards ?? cardOpts;
+      return hit;
+    }
   }
   const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store${path}`, { headers: { "cf-connecting-ip": c.req.header("cf-connecting-ip") ?? "" } }));
   const out = { status: res.status, data: (await res.json()) as T };
+  if (path === "/bootstrap") cardOpts = (out.data as Boot).theme?.cards ?? cardOpts;
   if (cacheable && res.status < 500) memoSet(path, out);
   return out;
 }
@@ -196,7 +202,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
 };
 
 const ProductCard: FC<{ p: Card }> = ({ p }) => {
-  const off = p.compareAtPrice && p.compareAtPrice > p.price ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
+  const off = cardOpts.showDiscountBadge && p.compareAtPrice && p.compareAtPrice > p.price ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
   const href = `/p/${encodeURIComponent(p.slug)}`;
   return (
     <div class="card">
@@ -211,7 +217,7 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => {
         <div class="price">
           {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
           <b><Sar v={p.price} /></b>
-          {p.compareAtPrice && p.compareAtPrice > p.price && <s><Sar v={p.compareAtPrice} /></s>}
+          {cardOpts.showCompareAt && p.compareAtPrice && p.compareAtPrice > p.price && <s><Sar v={p.compareAtPrice} /></s>}
         </div>
         {p.needsChoice ? (
           <a class="addbtn" href={href}>{raw(ICONS.bag)} {p.hasOptions ? "اختر الباقة" : "أضف للسلة"}</a>
@@ -354,7 +360,9 @@ app.get("/", async (c) => {
   ]);
   const t = b.theme;
   const o = origin(c);
-  const topCats = b.categories.filter((x) => !x.parentId);
+  const topCats = t.home.circles.length
+    ? t.home.circles.map((ci) => { const cat = b.categories.find((x) => x.id === ci.categoryId); return cat ? { ...cat, name: ci.label || cat.name } : null; }).filter((x): x is Boot["categories"][number] => !!x)
+    : b.categories.filter((x) => !x.parentId);
   const sections = t.home.categorySections && home.sections.length ? home.sections : [{ slug: "", name: "أحدث المنتجات", items: home.latest }];
   return c.html(
     <Layout boot={b} title={t.storeName.ar + (t.tagline ? ` | ${t.tagline}` : "")} description={t.tagline || t.footerText.slice(0, 160) || undefined} canonical={`${o}/`} image={t.logoUrl || null}

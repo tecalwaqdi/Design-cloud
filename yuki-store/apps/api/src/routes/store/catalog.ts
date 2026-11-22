@@ -51,14 +51,20 @@ export const storeCatalog = new Hono<AppEnv>()
     const db = getDb(c.env.DB);
     const theme = await getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME);
     const per = theme.home.productsPerSection;
-    const cats = await db.select().from(schema.categories).where(and(eq(schema.categories.isActive, true), isNull(schema.categories.parentId))).orderBy(asc(schema.categories.sortOrder), asc(schema.categories.nameAr));
+    // Configured sections (any category, custom titles, custom order) or one per main category.
+    const configured = theme.home.sections;
+    const all = await db.select().from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(asc(schema.categories.sortOrder), asc(schema.categories.nameAr));
+    const cats = configured.length
+      ? configured.map((s) => all.find((c) => c.id === s.categoryId)).filter((c): c is (typeof all)[number] => !!c)
+      : all.filter((c) => !c.parentId);
+    const titleFor = (id: string, fallback: string) => configured.find((s) => s.categoryId === id)?.title || fallback;
     const links = cats.length ? await db.select().from(schema.productCategories).where(inArray(schema.productCategories.categoryId, cats.map((x) => x.id))) : [];
     const productIds = [...new Set(links.map((l) => l.productId))];
     const products = productIds.length ? await db.select().from(schema.products).where(and(visible(), inArray(schema.products.id, productIds))).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)) : [];
     const sections = cats
       .map((cat) => {
         const ids = new Set(links.filter((l) => l.categoryId === cat.id).map((l) => l.productId));
-        return { slug: cat.slug, name: cat.nameAr, items: products.filter((p) => ids.has(p.id)).slice(0, per).map(card) };
+        return { slug: cat.slug, name: titleFor(cat.id, cat.nameAr), items: products.filter((p) => ids.has(p.id)).slice(0, per).map(card) };
       })
       .filter((s) => s.items.length > 0);
     const latest = await db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(per);

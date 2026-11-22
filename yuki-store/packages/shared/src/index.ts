@@ -90,6 +90,8 @@ export const themeSettingsSchema = z.object({
     .object({ instagram: z.string().default(""), tiktok: z.string().default(""), snapchat: z.string().default(""), x: z.string().default(""), youtube: z.string().default("") })
     .default({}),
   footerText: z.string().default(""),
+  /** Product card details */
+  cards: z.object({ showDiscountBadge: z.boolean().default(true), showCompareAt: z.boolean().default(true) }).default({}),
   paymentBadges: z.array(z.enum(PAYMENT_BADGES)).default(["stcpay", "applepay", "mastercard", "visa", "mada"]),
   /** Home layout: category circles + one product carousel per category. */
   home: z
@@ -100,6 +102,10 @@ export const themeSettingsSchema = z.object({
       showHero: z.boolean().default(false),
       /** App-style bottom navigation on phones (off = full top bar like the RMZ theme). */
       mobileBottomNav: z.boolean().default(false),
+      /** Category circles in this order (empty = all main categories). Label overrides the category name. */
+      circles: z.array(z.object({ categoryId: z.string(), label: z.string().max(60).default("") })).max(12).default([]),
+      /** Product sections in this order (empty = one per main category). Title overrides the category name. */
+      sections: z.array(z.object({ categoryId: z.string(), title: z.string().max(80).default("") })).max(12).default([]),
     })
     .default({}),
 });
