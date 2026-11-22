@@ -213,27 +213,173 @@ export const adminCatalog = new Hono<AppEnv>()
     await audit(c, "product.update", "product", before.id, before, row);
     return c.json({ ok: true });
   })
-  /** Bulk status / price change. */
+  /**
+   * Bulk actions on selected products: status, prices (base + every package option), compare-at handling,
+   * add/remove a category, move to trash. With `dryRun` it only returns the price preview.
+   */
   .post("/products/bulk", requireStaff("products.edit"), async (c) => {
     const b = await parseJson(
       c,
-      z.object({ ids: z.array(z.string()).min(1).max(500), status: z.enum(["draft", "active", "hidden", "archived"]).optional(), pricePercent: z.number().min(-90).max(500).optional() }),
+      z.object({
+        ids: z.array(z.string()).min(1).max(500),
+        status: z.enum(["draft", "active", "hidden", "archived"]).optional(),
+        pricePercent: z.number().min(-90).max(500).optional(), // legacy shortcut
+        price: z.object({ mode: z.enum(["percent", "amount", "set"]), value: z.number().min(-100_000).max(1_000_000), round: z.enum(["none", "whole", "99"]).default("none"), compareAt: z.enum(["keep", "old", "clear"]).default("keep") }).optional(),
+        addCategoryId: z.string().optional(),
+        removeCategoryId: z.string().optional(),
+        trash: z.boolean().optional(),
+        dryRun: z.boolean().default(false),
+      }),
     );
+    const price = b.price ?? (b.pricePercent != null ? { mode: "percent" as const, value: b.pricePercent, round: "none" as const, compareAt: "keep" as const } : null);
+    if (price?.mode === "percent" && (price.value < -90 || price.value > 500)) throw new ApiError(422, "invalid", "النسبة بين ‎-90% و 500%");
+    if (price?.mode === "set" && price.value <= 0) throw new ApiError(422, "invalid", "أدخل سعرًا أكبر من صفر");
     const db = getDb(c.env.DB);
     const rows = await db.select().from(schema.products).where(inArray(schema.products.id, b.ids));
-    const stmts = rows.map((p) =>
+    const reprice = (h: number) => {
+      if (!price) return h;
+      let v = price.mode === "percent" ? h * (1 + price.value / 100) : price.mode === "amount" ? h + price.value * 100 : price.value * 100;
+      v = Math.max(100, v); // never below 1 SAR
+      if (price.round === "whole") v = Math.round(v / 100) * 100;
+      else if (price.round === "99") v = Math.max(99, Math.ceil(v / 100) * 100 - 1);
+      return Math.round(v);
+    };
+    const cmp = (oldH: number, newH: number, cur: number | null | undefined) => (!price || price.compareAt === "keep" ? cur ?? null : price.compareAt === "clear" ? null : newH < oldH ? oldH : null);
+    const changes = rows.map((p) => {
+      const np = reprice(p.priceHalalas);
+      const options = p.options.map((o) => { const n = reprice(o.priceHalalas); return { ...o, priceHalalas: n, compareAtHalalas: cmp(o.priceHalalas, n, o.compareAtHalalas) }; });
+      return { p, priceHalalas: np, compareAtHalalas: cmp(p.priceHalalas, np, p.compareAtHalalas), options };
+    });
+    if (b.dryRun) {
+      return c.json({
+        preview: changes.map((x) => ({ id: x.p.id, name: x.p.nameAr, from: x.p.priceHalalas / 100, to: x.priceHalalas / 100, compareAt: x.compareAtHalalas == null ? null : x.compareAtHalalas / 100, options: x.options.map((o, i) => ({ label: o.label, from: x.p.options[i]!.priceHalalas / 100, to: o.priceHalalas / 100 })) })),
+      });
+    }
+    const now = Date.now();
+    const stmts = changes.map((x) =>
       db
         .update(schema.products)
         .set({
           ...(b.status ? { status: b.status } : {}),
-          ...(b.pricePercent != null ? { priceHalalas: Math.round(p.priceHalalas * (1 + b.pricePercent / 100)) } : {}),
-          updatedAt: Date.now(),
+          ...(price ? { priceHalalas: x.priceHalalas, compareAtHalalas: x.compareAtHalalas, options: x.options } : {}),
+          ...(b.trash ? { deletedAt: now } : {}),
+          updatedAt: now,
         })
-        .where(eq(schema.products.id, p.id)),
+        .where(eq(schema.products.id, x.p.id)),
     );
     if (stmts.length) await db.batch(stmts as [(typeof stmts)[number], ...typeof stmts]);
-    await audit(c, "product.bulk_update", "product", null, null, { ids: b.ids, status: b.status, pricePercent: b.pricePercent });
+    if (b.addCategoryId) await db.insert(schema.productCategories).values(rows.map((p) => ({ productId: p.id, categoryId: b.addCategoryId! }))).onConflictDoNothing();
+    if (b.removeCategoryId) await db.delete(schema.productCategories).where(and(inArray(schema.productCategories.productId, rows.map((p) => p.id)), eq(schema.productCategories.categoryId, b.removeCategoryId)));
+    await audit(c, "product.bulk_update", "product", null, null, { ids: b.ids, status: b.status, price, addCategoryId: b.addCategoryId, removeCategoryId: b.removeCategoryId, trash: b.trash });
     return c.json({ updated: rows.length });
+  })
+  /** Quick inline price edit from the products table. */
+  .patch("/products/:id/price", requireStaff("products.edit"), async (c) => {
+    const b = await parseJson(c, z.object({ price: sar.refine((v) => v > 0, "السعر يجب أن يكون أكبر من صفر"), compareAtPrice: sar.nullable().optional() }));
+    const db = getDb(c.env.DB);
+    const before = await db.select().from(schema.products).where(eq(schema.products.id, c.req.param("id"))).get();
+    if (!before) throw new ApiError(404, "not_found", "المنتج غير موجود");
+    const set = { priceHalalas: toHalalas(b.price), ...(b.compareAtPrice !== undefined ? { compareAtHalalas: b.compareAtPrice == null ? null : toHalalas(b.compareAtPrice) } : {}), updatedAt: Date.now() };
+    await db.update(schema.products).set(set).where(eq(schema.products.id, before.id));
+    await audit(c, "product.price", "product", before.id, { price: before.priceHalalas, compareAt: before.compareAtHalalas }, set);
+    return c.json({ ok: true });
+  })
+  /** Spreadsheet export (opens in Excel; UTF-8 with BOM). */
+  .get("/products-export.csv", requireStaff("products.view"), async (c) => {
+    const db = getDb(c.env.DB);
+    const [rows, links, cats] = await Promise.all([
+      db.select().from(schema.products).where(isNull(schema.products.deletedAt)).orderBy(asc(schema.products.nameAr)),
+      db.select().from(schema.productCategories),
+      db.select({ id: schema.categories.id, name: schema.categories.nameAr }).from(schema.categories),
+    ]);
+    const ST: Record<string, string> = { active: "منشور", draft: "مسودة", hidden: "مخفي", archived: "مؤرشف" };
+    const DL: Record<string, string> = { automatic: "آلي", manual: "يدوي", none: "بدون" };
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const head = ["المعرّف (لا تعدّله)", "SKU", "اسم المنتج", "الحالة", "السعر", "السعر قبل الخصم", "التكلفة", "التسليم", "الأقسام", "الباقات (للعرض فقط)", "الرابط"];
+    const lines = rows.map((p) =>
+      [
+        p.id,
+        p.sku ?? "",
+        p.nameAr,
+        ST[p.status] ?? p.status,
+        p.priceHalalas / 100,
+        p.compareAtHalalas == null ? "" : p.compareAtHalalas / 100,
+        p.costHalalas == null ? "" : p.costHalalas / 100,
+        DL[p.deliveryMode] ?? p.deliveryMode,
+        links.filter((l) => l.productId === p.id).map((l) => cats.find((x) => x.id === l.categoryId)?.name).filter(Boolean).join(" | "),
+        p.options.map((o) => `${o.label}=${o.priceHalalas / 100}`).join(" | "),
+        `/p/${p.slug}`,
+      ].map(esc).join(","),
+    );
+    return c.body("﻿" + [head.map(esc).join(","), ...lines].join("\r\n"), 200, { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="products-${new Date().toISOString().slice(0, 10)}.csv"` });
+  })
+  /**
+   * Spreadsheet import (rows already parsed by the admin). Matches by id, then SKU; rows with no match and a
+   * name + price create a draft product. `dryRun` returns the exact changes without saving.
+   */
+  .post("/products/import", requireStaff("products.edit"), async (c) => {
+    const num = z.number().nonnegative().max(10_000_000);
+    const b = await parseJson(
+      c,
+      z.object({
+        dryRun: z.boolean().default(true),
+        rows: z
+          .array(
+            z.object({
+              id: z.string().max(60).optional(),
+              sku: z.string().max(80).optional(),
+              nameAr: z.string().max(200).optional(),
+              status: z.enum(["draft", "active", "hidden", "archived"]).optional(),
+              price: num.optional(),
+              compareAtPrice: num.nullable().optional(),
+              cost: num.nullable().optional(),
+            }),
+          )
+          .min(1)
+          .max(2000),
+      }),
+    );
+    const db = getDb(c.env.DB);
+    const all = await db.select().from(schema.products).where(isNull(schema.products.deletedAt));
+    const byId = new Map(all.map((p) => [p.id, p]));
+    const bySku = new Map(all.filter((p) => p.sku).map((p) => [p.sku!.toLowerCase(), p]));
+    type Change = { row: number; name: string; action: "update" | "create" | "skip" | "error"; changes: { field: string; from: string; to: string }[]; message?: string };
+    const out: Change[] = [];
+    const ops: (() => Promise<unknown>)[] = [];
+    const L: Record<string, string> = { nameAr: "الاسم", status: "الحالة", priceHalalas: "السعر", compareAtHalalas: "السعر قبل الخصم", costHalalas: "التكلفة" };
+    const show = (k: string, v: unknown) => (v == null ? "—" : k.endsWith("Halalas") ? String(Number(v) / 100) : String(v));
+    b.rows.forEach((r, i) => {
+      const row = i + 2; // spreadsheet row (after header)
+      const p = (r.id && byId.get(r.id)) || (r.sku && bySku.get(r.sku.toLowerCase())) || null;
+      if (r.price != null && r.price <= 0) return out.push({ row, name: r.nameAr ?? p?.nameAr ?? "", action: "error", changes: [], message: "السعر يجب أن يكون أكبر من صفر" });
+      if (!p) {
+        if (r.id) return out.push({ row, name: r.nameAr ?? "", action: "error", changes: [], message: "المعرّف غير موجود (ربما حُذف المنتج)" });
+        if (!r.nameAr || r.price == null) return out.push({ row, name: r.nameAr ?? "", action: "skip", changes: [], message: "منتج جديد يحتاج اسمًا وسعرًا" });
+        const id = newId();
+        const slug = `${slugify(r.nameAr) || "product"}-${id.slice(0, 6)}`;
+        out.push({ row, name: r.nameAr, action: "create", changes: [{ field: "السعر", from: "—", to: String(r.price) }] });
+        ops.push(() =>
+          db.insert(schema.products).values({ id, type: "service", status: r.status ?? "draft", slug, nameAr: r.nameAr!, sku: r.sku || null, priceHalalas: toHalalas(r.price!), compareAtHalalas: r.compareAtPrice == null ? null : toHalalas(r.compareAtPrice), costHalalas: r.cost == null ? null : toHalalas(r.cost), deliveryMode: "manual" }),
+        );
+        return;
+      }
+      const next: Record<string, unknown> = {};
+      if (r.nameAr && r.nameAr.trim() !== p.nameAr) next.nameAr = r.nameAr.trim();
+      if (r.status && r.status !== p.status) next.status = r.status;
+      if (r.price != null && toHalalas(r.price) !== p.priceHalalas) next.priceHalalas = toHalalas(r.price);
+      if (r.compareAtPrice !== undefined && (r.compareAtPrice == null ? null : toHalalas(r.compareAtPrice)) !== p.compareAtHalalas) next.compareAtHalalas = r.compareAtPrice == null ? null : toHalalas(r.compareAtPrice);
+      if (r.cost !== undefined && (r.cost == null ? null : toHalalas(r.cost)) !== p.costHalalas) next.costHalalas = r.cost == null ? null : toHalalas(r.cost);
+      const keys = Object.keys(next);
+      if (!keys.length) return out.push({ row, name: p.nameAr, action: "skip", changes: [], message: "بدون تغيير" });
+      out.push({ row, name: p.nameAr, action: "update", changes: keys.map((k) => ({ field: L[k] ?? k, from: show(k, (p as Record<string, unknown>)[k]), to: show(k, next[k]) })) });
+      ops.push(() => db.update(schema.products).set({ ...next, updatedAt: Date.now() }).where(eq(schema.products.id, p.id)));
+    });
+    const summary = { update: out.filter((x) => x.action === "update").length, create: out.filter((x) => x.action === "create").length, skip: out.filter((x) => x.action === "skip").length, error: out.filter((x) => x.action === "error").length };
+    if (!b.dryRun) {
+      for (const op of ops) await op();
+      await audit(c, "product.import", "product", null, null, summary);
+    }
+    return c.json({ summary, rows: out.filter((x) => x.action !== "skip" || x.message !== "بدون تغيير"), applied: !b.dryRun });
   })
   .post("/products/:id/duplicate", requireStaff("products.edit"), async (c) => {
     const db = getDb(c.env.DB);

@@ -19,7 +19,7 @@ export function client() {
     const text = await res.text();
     let json: any = null;
     try { json = JSON.parse(text); } catch { /* not json */ }
-    return { status: res.status, json };
+    return { status: res.status, json, text };
   }
   return {
     get: (p: string) => call("GET", p),
