@@ -152,10 +152,12 @@ a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .skel{border-radius:12px;background:linear-gradient(110deg,var(--card) 30%,color-mix(in srgb,var(--fg) 8%,var(--card)) 50%,var(--card) 70%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
 
 /* Product page */
-.gallery{position:relative}
+.gallery{position:relative;min-width:0}
+.product>*{min-width:0}
+@media(min-width:821px){.gallery{position:sticky;top:80px;align-self:start}}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none;border:1px solid var(--line);background:#000}
 .slides::-webkit-scrollbar{display:none}
-.slides img{flex:0 0 100%;width:100%;aspect-ratio:1/1;object-fit:cover;scroll-snap-align:center;cursor:zoom-in}
+.slides img{flex:0 0 100%;width:100%;min-width:0;height:auto;aspect-ratio:1/1;object-fit:contain;background:#000;scroll-snap-align:center;cursor:zoom-in}
 .slides .ph{flex:0 0 100%;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:80px;color:var(--primary)}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
 .dots i{width:7px;height:7px;border-radius:7px;background:var(--line);transition:width .3s var(--ease),background .3s}
@@ -166,7 +168,7 @@ a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .lightbox{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.94);display:flex;align-items:center;opacity:0;visibility:hidden;transition:opacity .3s}
 .lightbox.open{opacity:1;visibility:visible}
 .lightbox .slides{border:0;border-radius:0;width:100%;background:none}
-.lightbox .slides img{object-fit:contain;max-height:90vh;cursor:default}
+.lightbox .slides img{object-fit:contain;height:auto;max-height:90vh;aspect-ratio:auto;background:none;cursor:default}
 .lightbox .x{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;z-index:2}
 .info h1{line-height:1.4}
 .rate-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;opacity:.85}
