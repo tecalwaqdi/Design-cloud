@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; pixels?: Partial<Record<"meta" | "tiktok" | 
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "24";
+const ASSET_VER = "25";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -200,6 +200,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
           <div class="dr-links">
             <a href="/account"><Ic n="user" />حسابي</a>
             <a href="/account#orders"><Ic n="box" />طلباتي</a>
+            <a href="/account/support"><Ic n="headset" />الدعم الفني</a>
             <a href="/cart"><Ic n="cart" />السلة</a>
           </div>
           {p.boot.footerPages.length > 0 && <h3>معلومات</h3>}
@@ -884,6 +885,7 @@ app.get("/account", async (c) => {
   const me = (await meRes.json()) as Me;
   const orders = (await (await c.env.API.fetch(new Request("https://api.internal/v1/store/orders", { headers: { cookie: c.req.header("cookie") ?? "" } }))).json()) as { number: number; status: string; statusLabel: string; total: number; createdAt?: number; items: { name: string }[] }[];
   const delivered = orders.filter((o) => o.status === "delivered").length;
+  const supportUnread = ((await (await c.env.API.fetch(new Request("https://api.internal/v1/store/support/unread", { headers: { cookie: c.req.header("cookie") ?? "" } }))).json().catch(() => ({}))) as { unread?: number }).unread ?? 0;
   const STEP_ICON: Record<string, keyof typeof ICONS> = { delivered: "check", pending_payment: "card", processing: "clock", paid: "clock" };
   return c.html(
     <Layout boot={b} title={`حسابي | ${b.theme.storeName.ar}`} noindex>
@@ -901,6 +903,12 @@ app.get("/account", async (c) => {
           <div><Ic n="check" /><b>{delivered}</b><span>مكتملة</span></div>
           <div><Ic n="wallet" /><b><Sar v={me.wallet} /></b><span>الرصيد</span></div>
         </div>
+        <a class="acct-link" href="/account/support">
+          <Ic n="headset" />
+          <span><b>الدعم الفني</b><small>تذاكرك ومتابعة مشاكل الطلبات</small></span>
+          {supportUnread > 0 && <em class="dot-badge">{supportUnread}</em>}
+          <Ic n="chevron" cls="go" />
+        </a>
         <section id="orders" class="acct-sec">
           <h2>طلباتي</h2>
           {orders.length === 0 ? (
@@ -1011,7 +1019,10 @@ app.get("/account/orders/:number", async (c) => {
           {o.vat > 0 && <div class="row hint"><span>منها ضريبة القيمة المضافة</span><span><Sar v={o.vat} /></span></div>}
           <div class="row total"><span>الإجمالي</span><span style="color:var(--primary)"><Sar v={o.total} /></span></div>
         </div>
-        <p><a class="btn ghost" href="/account">طلباتي</a></p>
+        <div class="help-row">
+          <a class="btn ghost" href="/account">طلباتي</a>
+          <a class="btn ghost" href={`/account/support?order=${o.number}`}><Ic n="headset" /> مشكلة في الطلب؟</a>
+        </div>
       </div>
     </Layout>,
   );
@@ -1029,6 +1040,116 @@ app.get("/reviews", async (c) => {
           <div class="rv-grid">{rv.items.map((r) => <ReviewCard r={r} />)}</div>
         </div>
       ) : <div class="empty-state"><div class="es-ic"><Ic n="star" /></div><h2>لا توجد تقييمات بعد</h2></div>}
+    </Layout>,
+  );
+});
+
+// ─── Support tickets ────────────────────────────────────────────────────────
+
+type TicketRow = { number: number; subject: string; categoryLabel: string; status: string; statusLabel: string; unread: boolean; lastMessageAt: number };
+type TicketView = { number: number; subject: string; categoryLabel: string; status: string; statusLabel: string; orderNumber: number | null; createdAt: number; messages: { id: string; authorType: string; authorName: string | null; body: string; createdAt: number }[] };
+const TICKET_CATS = [["order", "مشكلة في طلب"], ["activation", "التفعيل والاستخدام"], ["payment", "الدفع"], ["refund", "استرجاع أو استبدال"], ["other", "استفسار آخر"]] as const;
+const authed = (c: C, path: string) => c.env.API.fetch(new Request(`https://api.internal/v1/store${path}`, { headers: { cookie: c.req.header("cookie") ?? "" } }));
+const fmtTime = (ms: number) => new Date(ms).toLocaleString("ar-SA-u-nu-latn-ca-gregory", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+
+app.get("/account/support", async (c) => {
+  const [{ data: b }, res, ordersRes] = await Promise.all([call<Boot>(c, "/bootstrap"), authed(c, "/support/tickets"), authed(c, "/orders")]);
+  if (res.status === 401) return c.redirect("/login?next=/account/support");
+  const tickets = (await res.json()) as TicketRow[];
+  const orders = ordersRes.ok ? ((await ordersRes.json()) as { number: number; items: { name: string }[] }[]) : [];
+  const pre = Number(c.req.query("order")) || null;
+  const open = !tickets.length || !!pre;
+  return c.html(
+    <Layout boot={b} title={`الدعم الفني | ${b.theme.storeName.ar}`} noindex>
+      <div class="acct">
+        <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <span>الدعم الفني</span></div>
+        <div class="sup-hero">
+          <Ic n="headset" />
+          <div><h1>الدعم الفني</h1><p>اكتب مشكلتك وسيرد عليك فريقنا هنا{b.theme.whatsapp ? " وعلى واتساب" : ""}.</p></div>
+        </div>
+        <details class="acct-sec acc-set new-ticket" open={open}>
+          <summary><Ic n="edit" /><span>تذكرة جديدة</span><Ic n="down" cls="chev" /></summary>
+          <form id="ticket-form" class="stack">
+            <label class="fl"><span>نوع المشكلة</span>
+              <select class="field" name="category">{TICKET_CATS.map(([v, l]) => <option value={v} selected={pre ? v === "order" : v === "activation"}>{l}</option>)}</select>
+            </label>
+            {orders.length > 0 && (
+              <label class="fl"><span>الطلب المرتبط (اختياري)</span>
+                <select class="field" name="orderNumber">
+                  <option value="">بدون</option>
+                  {orders.map((o) => <option value={String(o.number)} selected={pre === o.number}>#{o.number} · {o.items.map((i) => i.name).join("، ").slice(0, 50)}</option>)}
+                </select>
+              </label>
+            )}
+            <label class="fl"><span>العنوان</span><input class="field" name="subject" maxlength={120} required placeholder="مثال: الكود لا يعمل" /></label>
+            <label class="fl"><span>اشرح المشكلة</span><textarea class="field" name="body" required maxlength={4000} style="height:120px;padding:10px" placeholder="اكتب التفاصيل، وإن ظهرت رسالة خطأ انسخها هنا" /></label>
+            <div class="err" id="ticket-err" role="alert" />
+            <button class="btn">إرسال التذكرة</button>
+          </form>
+        </details>
+        <section class="acct-sec">
+          <h2>تذاكري</h2>
+          {tickets.length === 0 ? (
+            <div class="empty-state slim"><div class="es-ic"><Ic n="headset" /></div><p>لا توجد تذاكر بعد</p></div>
+          ) : (
+            <div class="olist2">
+              {tickets.map((t) => (
+                <a class="ocard" href={`/account/support/${t.number}`}>
+                  <span class={`oic t-${t.status}`}><Ic n={t.status === "closed" ? "check" : t.status === "answered" ? "headset" : "clock"} /></span>
+                  <span class="ob">
+                    <span class="ot"><b>{t.subject}</b><span class={`status t-${t.status}`}>{t.statusLabel}</span></span>
+                    <span class="oi">#{t.number} · {t.categoryLabel}</span>
+                    <span class="om"><time>{fmtTime(t.lastMessageAt)}</time>{t.unread ? <em class="dot-badge">رد جديد</em> : <span />}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </Layout>,
+  );
+});
+
+app.get("/account/support/:number", async (c) => {
+  const num = c.req.param("number");
+  const [{ data: b }, res] = await Promise.all([call<Boot>(c, "/bootstrap"), authed(c, `/support/tickets/${encodeURIComponent(num)}`)]);
+  if (res.status === 401) return c.redirect(`/login?next=/account/support/${encodeURIComponent(num)}`);
+  if (res.status !== 200) return notFound(c, b);
+  const t = (await res.json()) as TicketView;
+  return c.html(
+    <Layout boot={b} title={`تذكرة #${t.number}`} noindex>
+      <div class="acct">
+        <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <a href="/account/support">الدعم الفني</a> › <span>#{t.number}</span></div>
+        <div class="ticket-head">
+          <div>
+            <h1>{t.subject}</h1>
+            <p>#{t.number} · {t.categoryLabel}{t.orderNumber && <> · <a href={`/account/orders/${t.orderNumber}`}>طلب #{t.orderNumber}</a></>}</p>
+          </div>
+          <span class={`status t-${t.status}`}>{t.statusLabel}</span>
+        </div>
+        <div class="thread">
+          {t.messages.map((m) =>
+            m.authorType === "system" ? (
+              <div class="msg sys">{m.body} · {fmtTime(m.createdAt)}</div>
+            ) : (
+              <div class={`msg ${m.authorType === "customer" ? "me" : "them"}`}>
+                <div class="who">{m.authorType === "customer" ? "أنت" : `${m.authorName ?? "فريق الدعم"} · فريق ${b.theme.storeName.ar}`}</div>
+                <div class="bubble">{m.body}</div>
+                <time>{fmtTime(m.createdAt)}</time>
+              </div>
+            ),
+          )}
+        </div>
+        <form id="reply-form" class="reply" data-ticket={String(t.number)}>
+          <textarea class="field" name="body" required maxlength={4000} placeholder={t.status === "closed" ? "التذكرة مغلقة — اكتب هنا لإعادة فتحها" : "اكتب ردك…"} />
+          <div class="err" id="reply-err" role="alert" />
+          <div class="reply-actions">
+            <button class="btn">إرسال</button>
+            {t.status !== "closed" && <button type="button" class="linkbtn" id="close-ticket">تم حل المشكلة، أغلق التذكرة</button>}
+          </div>
+        </form>
+      </div>
     </Layout>,
   );
 });

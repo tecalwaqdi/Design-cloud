@@ -360,6 +360,47 @@ footer.site{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
 .flag.offer{top:auto;bottom:10px;inset-inline-start:10px;inset-inline-end:auto;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 14px -4px #16a34a;font-size:11px}
 .pchip.offer{color:#4ade80;border-color:color-mix(in srgb,#4ade80 40%,transparent);background:color-mix(in srgb,#4ade80 10%,transparent)}
 
+/* Support */
+.acct-link{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);transition:border-color .2s}
+.acct-link:hover{border-color:color-mix(in srgb,var(--primary) 50%,transparent)}
+.acct-link>.ic:first-child{width:42px;height:42px;border-radius:13px;background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary)}
+.acct-link span{flex:1;display:flex;flex-direction:column;line-height:1.45}
+.acct-link small{opacity:.6;font-size:12px}
+.dot-badge{font-style:normal;background:#ef4444;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;min-width:20px;text-align:center}
+.help-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.help-row .btn{flex:1;min-width:140px}
+.help-row .ic svg{width:18px;height:18px}
+.sup-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--primary) 16%,var(--card)),var(--card) 70%);border:1px solid color-mix(in srgb,var(--primary) 25%,var(--line))}
+.sup-hero>.ic{width:52px;height:52px;border-radius:16px;background:var(--gold);color:#111}
+.sup-hero>.ic svg{width:26px;height:26px}
+.sup-hero h1{margin:0;font-size:20px}
+.sup-hero p{margin:2px 0 0;opacity:.7;font-size:13.5px}
+select.field{width:100%}
+.status.t-open{background:color-mix(in srgb,#f59e0b 18%,transparent);color:#fbbf24}
+.status.t-answered{background:color-mix(in srgb,#22c55e 16%,transparent);color:#4ade80}
+.status.t-closed{background:#3f3f46;color:#e4e4e7}
+.oic.t-answered .ic{background:color-mix(in srgb,#22c55e 14%,transparent);color:#4ade80}
+.oic.t-open .ic{background:color-mix(in srgb,#f59e0b 14%,transparent);color:#fbbf24}
+.oic.t-closed .ic{background:color-mix(in srgb,var(--fg) 8%,transparent);color:color-mix(in srgb,var(--fg) 60%,transparent)}
+.ticket-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ticket-head h1{margin:0;font-size:19px;line-height:1.4}
+.ticket-head p{margin:4px 0 0;font-size:13px;opacity:.65}
+.ticket-head p a{color:var(--primary)}
+.thread{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.msg{display:flex;flex-direction:column;max-width:85%;gap:3px}
+.msg.me{align-self:flex-start}
+.msg.them{align-self:flex-end;align-items:flex-end}
+.msg .who{font-size:11.5px;opacity:.6}
+.bubble{padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:14.5px}
+.msg.me .bubble{background:color-mix(in srgb,var(--fg) 8%,transparent);border-start-start-radius:4px}
+.msg.them .bubble{background:color-mix(in srgb,var(--primary) 18%,transparent);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);border-start-end-radius:4px}
+.msg time{font-size:11px;opacity:.45}
+.msg.sys{align-self:center;max-width:100%;font-size:12px;opacity:.55;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.reply{display:flex;flex-direction:column;gap:8px}
+.reply textarea{height:96px;padding:10px}
+.reply-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.reply-actions .btn{min-width:140px}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
@@ -380,6 +421,13 @@ $$('.faq-list').forEach(l=>l.addEventListener('toggle',e=>{if(e.target.open)$$('
 $$('.chips,.subcats').forEach(s=>{const on=$('.on',s);if(!on||s.scrollWidth<=s.clientWidth)return;const sr=s.getBoundingClientRect(),r=on.getBoundingClientRect();s.scrollLeft+=(r.left+r.width/2)-(sr.left+sr.width/2)});
 // Announcement coupon: copy + pre-fill in the cart
 $$('[data-coupon]').forEach(b=>b.addEventListener('click',async e=>{e.preventDefault();const c=b.dataset.coupon;try{localStorage.setItem('yk_coupon',c)}catch{}try{await navigator.clipboard.writeText(c)}catch{}window.dispatchEvent(new CustomEvent('yk:toast',{detail:'تم نسخ الكود '+c+' وسيُطبَّق في السلة'}))}));
+// Support: new ticket, reply, close
+const tf=$('#ticket-form');if(tf){tf.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(tf),er=$('#ticket-err'),bt=$('button',tf);er.textContent='';bt.classList.add('loading');
+try{const r=await fetch('/api/v1/store/support/tickets',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify({category:f.get('category'),orderNumber:f.get('orderNumber')?Number(f.get('orderNumber')):null,subject:String(f.get('subject')||''),body:String(f.get('body')||'')})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'تعذّر الإرسال');location.href='/account/support/'+j.number}catch(x){er.textContent=x.message;bt.classList.remove('loading')}})}
+const rf2=$('#reply-form');if(rf2){const n=rf2.dataset.ticket,er=$('#reply-err');const post=async(path,body)=>{const r=await fetch('/api/v1/store/support/tickets/'+n+path,{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',body:JSON.stringify(body||{})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'تعذّر الإرسال')};
+rf2.addEventListener('submit',async e=>{e.preventDefault();const bt=$('.btn',rf2);er.textContent='';bt.classList.add('loading');try{await post('/messages',{body:String(new FormData(rf2).get('body')||'')});location.reload()}catch(x){er.textContent=x.message;bt.classList.remove('loading')}});
+const cl=$('#close-ticket');cl&&cl.addEventListener('click',async()=>{try{await post('/close');location.reload()}catch(x){er.textContent=x.message}});
+const th=$('.thread');th&&th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'nearest'})}
 // Phone field: tap anywhere focuses the input
 $$('.phone-field').forEach(f=>f.addEventListener('click',()=>$('input',f).focus()));
 })();

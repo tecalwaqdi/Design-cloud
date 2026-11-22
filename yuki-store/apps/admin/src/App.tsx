@@ -18,6 +18,7 @@ import { CartsPage } from "./pages/Carts";
 import { ReportsPage } from "./pages/Reports";
 import { MarketingPage } from "./pages/Marketing";
 import { OffersPage } from "./pages/Offers";
+import { SupportPage } from "./pages/Support";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
@@ -29,6 +30,7 @@ const NAV = [
   { to: "/coupons", label: "الكوبونات", icon: "%", perm: "marketing.edit" },
   { to: "/offers", label: "العروض التلقائية", icon: "🎁", perm: "marketing.edit" },
   { to: "/marketing", label: "التسويق والإعلانات", icon: "◎", perm: "marketing.edit" },
+  { to: "/support", label: "الدعم الفني", icon: "✉", perm: "support.edit" },
   { to: "/reviews", label: "التقييمات", icon: "★", perm: "reviews.edit" },
   { to: "/reports", label: "التقارير", icon: "▤", perm: "reports.view" },
   { to: "/staff", label: "الموظفون والصلاحيات", icon: "⚿", perm: "staff.manage" },
@@ -37,7 +39,7 @@ const NAV = [
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
-const SOON = ["الدعم الفني"];
+const SOON: string[] = [];
 
 function Shell() {
   const { me, can, logout } = useAuth();
@@ -52,7 +54,7 @@ function Shell() {
               {n.label}
             </NavLink>
           ))}
-          <div className="px-3 pb-1 pt-5 text-xs text-slate-500">قريبًا (المراحل القادمة)</div>
+          {SOON.length > 0 && <div className="px-3 pb-1 pt-5 text-xs text-slate-500">قريبًا (المراحل القادمة)</div>}
           {SOON.map((s) => (
             <div key={s} className="cursor-not-allowed px-3 py-1.5 text-sm text-slate-500">{s}</div>
           ))}
@@ -77,6 +79,8 @@ function Shell() {
             <Route path="/coupons" element={<CouponsPage />} />
             <Route path="/marketing" element={<MarketingPage />} />
             <Route path="/offers" element={<OffersPage />} />
+            <Route path="/support" element={<SupportPage />} />
+            <Route path="/support/:id" element={<SupportPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/carts" element={<CartsPage />} />
             <Route path="/reports" element={<ReportsPage />} />

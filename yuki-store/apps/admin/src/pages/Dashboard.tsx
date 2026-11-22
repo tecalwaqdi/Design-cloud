@@ -14,7 +14,7 @@ type Overview = {
   topProducts: { id: string; name: string; image: string | null; qty: number; revenue: number }[];
   lowStock: { id: string; name: string; threshold: number; available: number }[];
   recentOrders: { id: string; number: number; status: string; total: number; createdAt: number; customer: string | null }[];
-  attention: { awaiting: number; unpaid: number; reviews: number; carts: number };
+  attention: { awaiting: number; unpaid: number; reviews: number; tickets: number; carts: number };
 };
 
 const PERIODS = [
@@ -129,6 +129,7 @@ export function DashboardPage() {
     ? [
         { n: d.attention.awaiting, label: "طلب بانتظار التسليم", to: "/orders?status=processing", tone: "bg-amber-50 text-amber-800 border-amber-200" },
         { n: d.attention.unpaid, label: "طلب بانتظار الدفع", to: "/orders?status=pending_payment", tone: "bg-slate-50 text-slate-700 border-slate-200" },
+        { n: d.attention.tickets, label: "تذكرة دعم بانتظار ردك", to: "/support", tone: "bg-rose-50 text-rose-700 border-rose-200" },
         { n: d.attention.carts, label: "سلة متروكة", to: "/carts", tone: "bg-violet-50 text-violet-800 border-violet-200" },
         { n: d.attention.reviews, label: "تقييم بانتظار المراجعة", to: "/reviews", tone: "bg-sky-50 text-sky-800 border-sky-200" },
         { n: d.lowStock.length, label: "منتج مخزونه منخفض", to: "#stock", tone: "bg-red-50 text-red-700 border-red-200" },
