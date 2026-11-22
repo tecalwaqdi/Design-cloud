@@ -99,3 +99,17 @@ export function requireCustomer(): MiddlewareHandler<AppEnv> {
     await next();
   };
 }
+
+/** Customer session if present (no error when anonymous). */
+export async function optionalCustomer(c: Context<AppEnv>): Promise<{ id: string; phone: string } | null> {
+  const token = getCookie(c, CUSTOMER_COOKIE);
+  if (!token) return null;
+  const sid = await sha256Hex(token);
+  const row = await getDb(c.env.DB)
+    .select({ cu: schema.customers })
+    .from(schema.customerSessions)
+    .innerJoin(schema.customers, eq(schema.customers.id, schema.customerSessions.customerId))
+    .where(and(eq(schema.customerSessions.id, sid), gt(schema.customerSessions.expiresAt, Date.now())))
+    .get();
+  return row && !row.cu.isBlocked ? { id: row.cu.id, phone: row.cu.phone } : null;
+}

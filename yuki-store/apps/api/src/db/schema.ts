@@ -272,6 +272,8 @@ export const orders = sqliteTable(
     status: text("status", { enum: ["pending_payment", "paid", "processing", "delivered", "cancelled", "refunded", "expired"] }).notNull().default("pending_payment"),
     subtotalHalalas: integer("subtotal_halalas").notNull(),
     discountHalalas: integer("discount_halalas").notNull().default(0),
+    couponCode: text("coupon_code"),
+    fromAbandonedCart: integer("from_abandoned_cart", { mode: "boolean" }).notNull().default(false),
     vatHalalas: integer("vat_halalas").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
     customerNote: text("customer_note"),
@@ -380,4 +382,77 @@ export const waInbound = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("wa_inbound_from_idx").on(t.fromPhone, t.createdAt)],
+);
+
+// ─── Reviews ─────────────────────────────────────────────────────────────────
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: id(),
+    productId: text("product_id"), // null = store review (testimonial)
+    orderId: text("order_id"),
+    customerId: text("customer_id"),
+    authorName: text("author_name").notNull(),
+    rating: integer("rating").notNull(),
+    body: text("body").notNull().default(""),
+    isVerified: integer("is_verified", { mode: "boolean" }).notNull().default(false),
+    status: text("status", { enum: ["pending", "published", "hidden"] }).notNull().default("pending"),
+    isFeatured: integer("is_featured", { mode: "boolean" }).notNull().default(false),
+    reply: text("reply"),
+    repliedAt: integer("replied_at"),
+    source: text("source").notNull().default("native"),
+    legacyId: text("legacy_id"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("reviews_product_idx").on(t.productId, t.status), index("reviews_status_idx").on(t.status, t.createdAt), uniqueIndex("reviews_order_product_uq").on(t.orderId, t.productId)],
+);
+
+// ─── Coupons ─────────────────────────────────────────────────────────────────
+export const coupons = sqliteTable("coupons", {
+  id: id(),
+  code: text("code").notNull().unique(), // uppercase
+  kind: text("kind", { enum: ["percent", "fixed"] }).notNull(),
+  value: integer("value").notNull(), // percent (1-100) or halalas
+  maxDiscountHalalas: integer("max_discount_halalas"),
+  minSubtotalHalalas: integer("min_subtotal_halalas"),
+  startsAt: integer("starts_at"),
+  endsAt: integer("ends_at"),
+  usageLimit: integer("usage_limit"),
+  perCustomerLimit: integer("per_customer_limit"),
+  usedCount: integer("used_count").notNull().default(0),
+  productIds: text("product_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  categoryIds: text("category_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  firstOrderOnly: integer("first_order_only", { mode: "boolean" }).notNull().default(false),
+  purpose: text("purpose").notNull().default("general"), // general | cart_recovery | influencer
+  note: text("note").notNull().default(""),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const couponRedemptions = sqliteTable(
+  "coupon_redemptions",
+  {
+    orderId: text("order_id").primaryKey(),
+    couponId: text("coupon_id").notNull(),
+    customerId: text("customer_id").notNull(),
+    discountHalalas: integer("discount_halalas").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("coupon_redemptions_coupon_idx").on(t.couponId, t.customerId)],
+);
+
+// ─── Server-side carts (abandoned cart recovery) ─────────────────────────────
+export const carts = sqliteTable(
+  "carts",
+  {
+    customerId: text("customer_id").primaryKey(),
+    items: text("items", { mode: "json" }).$type<unknown[]>().notNull(),
+    subtotalHalalas: integer("subtotal_halalas").notNull().default(0),
+    updatedAt: integer("updated_at").notNull(),
+    remindedAt: integer("reminded_at"),
+    remindCount: integer("remind_count").notNull().default(0),
+    recoveryCoupon: text("recovery_coupon"),
+    recoveredOrderId: text("recovered_order_id"),
+  },
+  (t) => [index("carts_updated_idx").on(t.updatedAt)],
 );

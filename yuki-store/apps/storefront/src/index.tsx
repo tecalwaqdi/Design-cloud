@@ -13,7 +13,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "8";
+const ASSET_VER = "9";
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
@@ -156,6 +156,27 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => (
   </div>
 );
 
+type Review = { id: string; productId: string | null; author: string; rating: number; body: string; verified: boolean; reply: string | null; createdAt: number };
+type ReviewList = { items: Review[]; count: number; average: number };
+
+const Stars: FC<{ n: number }> = ({ n }) => <span class="stars" aria-label={`${n} من 5`}>{"★".repeat(Math.round(n))}<span style="opacity:.3">{"★".repeat(5 - Math.round(n))}</span></span>;
+
+const ReviewCard: FC<{ r: Review }> = ({ r }) => (
+  <div class="review">
+    <div class="rv-head">
+      <span class="avatar">{r.author.trim().charAt(0)}</span>
+      <div>
+        <b>{r.author}</b>
+        <div><Stars n={r.rating} /></div>
+      </div>
+      <span class="quote">❞</span>
+    </div>
+    {r.body && <p>{r.body}</p>}
+    {r.verified && <span class="hint">✔ مشتري موثّق</span>}
+    {r.reply && <div class="rv-reply"><b>رد المتجر:</b> {r.reply}</div>}
+  </div>
+);
+
 const Rail: FC<{ items: Card[] }> = ({ items }) => <div class="rail">{items.map((p) => <ProductCard p={p} />)}</div>;
 const Grid: FC<{ items: Card[] }> = ({ items }) =>
   items.length ? <div class="grid">{items.map((p) => <ProductCard p={p} />)}</div> : <div class="empty">لا توجد منتجات حاليًا</div>;
@@ -223,7 +244,11 @@ app.get("/sitemap.xml", async (c) => {
 // ─── Pages ───────────────────────────────────────────────────────────────────
 
 app.get("/", async (c) => {
-  const [{ data: b }, { data: home }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ sections: { slug: string; name: string; items: Card[] }[]; latest: Card[] }>(c, "/home")]);
+  const [{ data: b }, { data: home }, { data: reviews }] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    call<{ sections: { slug: string; name: string; items: Card[] }[]; latest: Card[] }>(c, "/home"),
+    call<ReviewList>(c, "/reviews?limit=8"),
+  ]);
   const t = b.theme;
   const o = origin(c);
   const topCats = b.categories.filter((x) => !x.parentId);
@@ -247,6 +272,12 @@ app.get("/", async (c) => {
           {s.items.length ? <Rail items={s.items} /> : <div class="empty">لا توجد منتجات حاليًا</div>}
         </section>
       ))}
+      {reviews.count > 0 && (
+        <section class="testimonials">
+          <div class="t-head"><h2>تقييمات العملاء</h2><a href="/reviews">مشاهدة الكل ›</a></div>
+          <div class="rail rv-rail">{reviews.items.map((r) => <ReviewCard r={r} />)}</div>
+        </section>
+      )}
     </Layout>,
   );
 });
@@ -312,6 +343,7 @@ type ProductPage = Card & { optionName: string; options: { id: string; label: st
 app.get("/p/:slug", async (c) => {
   const slug = c.req.param("slug");
   const [{ data: b }, res] = await Promise.all([call<Boot>(c, "/bootstrap"), call<ProductPage>(c, `/products/${encodeURIComponent(slug)}`)]);
+  const reviews = res.status === 200 ? (await call<ReviewList>(c, `/reviews?productId=${res.data.id}&limit=20`)).data : { items: [], count: 0, average: 0 };
   if (res.status === 404) {
     const r = await call<{ to: string | null; code?: number }>(c, `/redirect?path=${encodeURIComponent(`/p/${slug}`)}`);
     if (r.data.to) return c.redirect(r.data.to, (r.data.code ?? 301) as 301);
@@ -379,6 +411,10 @@ app.get("/p/:slug", async (c) => {
           {p.description && <div class="desc">{p.description}</div>}
         </div>
       </div>
+      <section class="section" id="reviews">
+        <h2>آراء العملاء {reviews.count > 0 && <span class="hint" style="font-weight:400">({reviews.average.toFixed(1)} من 5 · {reviews.count} تقييم)</span>}</h2>
+        {reviews.count > 0 ? <div class="rv-grid">{reviews.items.map((r) => <ReviewCard r={r} />)}</div> : <p class="hint" style="text-align:center">لا توجد تقييمات بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p>}
+      </section>
       {p.similar.length > 0 && (
         <section class="section">
           <h2>منتجات مشابهة</h2>
@@ -516,7 +552,7 @@ app.get("/account", async (c) => {
   );
 });
 
-type OrderView = { number: number; status: string; statusLabel: string; total: number; vat: number; createdAt: number; payUrl: string | null; items: { id: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+type OrderView = { number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
 
 app.get("/account/orders/:number", async (c) => {
   const num = c.req.param("number");
@@ -557,7 +593,17 @@ app.get("/account/orders/:number", async (c) => {
             )}
           </div>
         ))}
+        {o.status === "delivered" && (
+          <form id="review-form" class="summary" data-order={String(o.number)} data-items={JSON.stringify(o.items.map((i) => ({ id: i.productId, name: i.name })))}>
+            <b>⭐ رأيك يهمنا</b>
+            <p class="hint">قيّم طلبك وساعد غيرك يختار بثقة.</p>
+            <div id="rv-fields" />
+            <div class="err" id="rv-msg" />
+            <button class="btn">إرسال التقييم</button>
+          </form>
+        )}
         <div class="summary">
+          {o.discount > 0 && <div class="row"><span>الخصم{o.couponCode ? ` (${o.couponCode})` : ""}</span><span>−<Sar v={o.discount} /></span></div>}
           {o.vat > 0 && <div class="row hint"><span>منها ضريبة القيمة المضافة</span><span><Sar v={o.vat} /></span></div>}
           <div class="row total"><span>الإجمالي</span><span style="color:var(--primary)"><Sar v={o.total} /></span></div>
         </div>
@@ -565,6 +611,25 @@ app.get("/account/orders/:number", async (c) => {
       </div>
     </Layout>,
   );
+});
+
+app.get("/reviews", async (c) => {
+  const [{ data: b }, { data: rv }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<ReviewList>(c, "/reviews?limit=50")]);
+  return c.html(
+    <Layout boot={b} title={`تقييمات العملاء | ${b.theme.storeName.ar}`} canonical={`${origin(c)}/reviews`}>
+      <h1 class="title">تقييمات العملاء</h1>
+      {rv.count > 0 && <p style="text-align:center"><Stars n={rv.average} /> {rv.average.toFixed(1)} من 5 · {rv.count} تقييم</p>}
+      {rv.count > 0 ? <div class="rv-grid">{rv.items.map((r) => <ReviewCard r={r} />)}</div> : <div class="empty">لا توجد تقييمات بعد</div>}
+    </Layout>,
+  );
+});
+
+/** Abandoned-cart recovery link: restores the saved cart (+ coupon) into the browser, then opens the cart. */
+app.get("/r/:token", async (c) => {
+  const r = await call<{ items: unknown[]; coupon: string | null }>(c, `/cart/recover/${encodeURIComponent(c.req.param("token"))}`);
+  if (r.status !== 200 || !r.data.items.length) return c.redirect("/cart");
+  const js = `localStorage.setItem('yk_cart',${JSON.stringify(JSON.stringify(r.data.items))});${r.data.coupon ? `localStorage.setItem('yk_coupon',${JSON.stringify(r.data.coupon)});` : ""}location.replace('/cart');`;
+  return c.html(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"></head><body style="background:#141416;color:#eee;font-family:system-ui;text-align:center;padding:60px">جارٍ استعادة سلتك…<script>${js.replace(/</g, "\\u003c")}</script></body></html>`);
 });
 
 app.get("/offline", (c) => c.html(<html lang="ar" dir="rtl"><body style="font-family:system-ui;text-align:center;padding:60px;background:#141416;color:#eee">لا يوجد اتصال بالإنترنت حاليًا</body></html>));

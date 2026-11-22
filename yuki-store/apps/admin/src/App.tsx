@@ -12,6 +12,10 @@ import { SettingsPage } from "./pages/Settings";
 import { PagesPage } from "./pages/Pages";
 import { OrdersPage } from "./pages/Orders";
 import { OrderDetailPage } from "./pages/OrderDetail";
+import { CouponsPage } from "./pages/Coupons";
+import { ReviewsPage } from "./pages/Reviews";
+import { CartsPage } from "./pages/Carts";
+import { ReportsPage } from "./pages/Reports";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
@@ -19,13 +23,17 @@ const NAV = [
   { to: "/products", label: "المنتجات", icon: "▦", perm: "products.view" },
   { to: "/categories", label: "الأقسام", icon: "☰", perm: "products.view" },
   { to: "/customers", label: "العملاء", icon: "☺", perm: "customers.view" },
+  { to: "/carts", label: "السلات المتروكة", icon: "⛁", perm: "customers.view" },
+  { to: "/coupons", label: "الكوبونات", icon: "%", perm: "marketing.edit" },
+  { to: "/reviews", label: "التقييمات", icon: "★", perm: "reviews.edit" },
+  { to: "/reports", label: "التقارير", icon: "▤", perm: "reports.view" },
   { to: "/staff", label: "الموظفون والصلاحيات", icon: "⚿", perm: "staff.manage" },
   { to: "/audit", label: "سجل الأنشطة", icon: "≡", perm: "audit.view" },
   { to: "/pages", label: "الصفحات والسياسات", icon: "▤", perm: "design.edit" },
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
-const SOON = ["السلات المتروكة", "الكوبونات والعروض", "التقييمات", "التقارير", "المالية", "التسويق", "الدعم"];
+const SOON = ["العروض التلقائية", "التسويق والإعلانات", "الدعم الفني"];
 
 function Shell() {
   const { me, can, logout } = useAuth();
@@ -62,6 +70,10 @@ function Shell() {
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/coupons" element={<CouponsPage />} />
+            <Route path="/reviews" element={<ReviewsPage />} />
+            <Route path="/carts" element={<CartsPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:id" element={<ProductEditPage />} />

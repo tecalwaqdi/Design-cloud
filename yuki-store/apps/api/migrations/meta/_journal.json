@@ -43,6 +43,13 @@
       "when": 1795314053918,
       "tag": "0005_wa_inbound",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1795314428680,
+      "tag": "0006_reviews_coupons_carts",
+      "breakpoints": true
     }
   ]
 }

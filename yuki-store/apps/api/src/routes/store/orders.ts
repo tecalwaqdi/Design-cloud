@@ -7,7 +7,7 @@ import { getDb, schema } from "../../lib/db";
 import { ApiError, clientIp, parseJson } from "../../lib/http";
 import { cartItemsSchema, checkPayment, createOrder, quoteCart } from "../../lib/orders";
 import { rateLimit } from "../../lib/ratelimit";
-import { requireCustomer } from "../../lib/session";
+import { optionalCustomer, requireCustomer } from "../../lib/session";
 
 const STATUS_AR: Record<string, string> = {
   pending_payment: "بانتظار الدفع",
@@ -22,16 +22,17 @@ const STATUS_AR: Record<string, string> = {
 export const storeOrders = new Hono<AppEnv>()
   /** Re-price a client-side cart. */
   .post("/cart/quote", async (c) => {
-    const { items } = await parseJson(c, z.object({ items: cartItemsSchema }));
-    return c.json(await quoteCart(c.env, items));
+    const { items, couponCode } = await parseJson(c, z.object({ items: cartItemsSchema, couponCode: z.string().max(40).nullish() }));
+    const me = await optionalCustomer(c);
+    return c.json(await quoteCart(c.env, items, { couponCode, customerId: me?.id ?? null }));
   })
 
   .post("/checkout", requireCustomer(), async (c) => {
-    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional() }));
+    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional(), couponCode: z.string().max(40).nullish() }));
     await rateLimit(c.env.DB, `checkout:${c.get("customer").id}`, 10, 15 * 60_000);
     const me = await getDb(c.env.DB).select().from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
     if (!me) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
-    const r = await createOrder(c.env, { id: me.id, phone: me.phone, name: me.name, email: me.email }, body.items, body.note ?? null, body.storefrontBase ?? "");
+    const r = await createOrder(c.env, { id: me.id, phone: me.phone, name: me.name, email: me.email }, body.items, body.note ?? null, body.storefrontBase ?? "", body.couponCode);
     return c.json(r, 201);
   })
 
@@ -68,12 +69,16 @@ export const storeOrders = new Hono<AppEnv>()
       status: order.status,
       statusLabel: STATUS_AR[order.status],
       total: order.totalHalalas / 100,
+      subtotal: order.subtotalHalalas / 100,
+      discount: order.discountHalalas / 100,
+      couponCode: order.couponCode,
       vat: order.vatHalalas / 100,
       createdAt: order.createdAt,
       paidAt: order.paidAt,
       payUrl: order.status === "pending_payment" ? (pay?.checkoutUrl ?? null) : null,
       items: items.map((i) => ({
         id: i.id,
+        productId: i.productId,
         name: i.name,
         image: i.image,
         optionLabel: i.optionLabel,
