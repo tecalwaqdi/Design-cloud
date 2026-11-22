@@ -82,6 +82,7 @@ export function SettingsPage() {
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={t.home.showCategoryCircles} onChange={(e) => setT({ ...t, home: { ...t.home, showCategoryCircles: e.target.checked } })} /> دوائر الأقسام أعلى الصفحة</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={t.home.categorySections} onChange={(e) => setT({ ...t, home: { ...t.home, categorySections: e.target.checked } })} /> قسم منتجات لكل تصنيف</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={!!t.home.mobileBottomNav} onChange={(e) => setT({ ...t, home: { ...t.home, mobileBottomNav: e.target.checked } })} /> شريط سفلي للجوال (بدل أيقونات السلة والحساب في الأعلى)</label>
             <label className="flex items-center gap-2">عدد المنتجات في كل قسم <input type="number" min={2} max={24} className="input w-20" value={t.home.productsPerSection} onChange={(e) => setT({ ...t, home: { ...t.home, productsPerSection: Number(e.target.value) } })} /></label>
           </div>
           <p className="mt-2 text-xs text-slate-500">ترتيب الأقسام في الرئيسية يتبع «الترتيب» في صفحة الأقسام، وصورة القسم تظهر في الدائرة.</p>

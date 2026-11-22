@@ -14,7 +14,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "12";
+const ASSET_VER = "13";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -113,8 +113,8 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
               </a>
               <div class="hicons">
                 <button class="hicon" id="search-toggle" aria-label="بحث">{raw(ICONS.search)}</button>
-                <a class="hicon m-hide" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
-                <a class="hicon m-hide" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
+                <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
+                <a class="hicon" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
                 <button class="hicon" id="menu-toggle" aria-label="القائمة">{raw(ICONS.menu)}</button>
               </div>
             </div>
@@ -169,13 +169,13 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
           </div>
         </footer>
         {t.whatsapp && <a class="wa-float" href={waLink(t.whatsapp)} target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{raw(ICONS.whatsapp)}</a>}
-        <nav class="bnav" aria-label="التنقل">
+        {t.home.mobileBottomNav && <nav class="bnav" aria-label="التنقل">
           <a href="/" data-path="/">{raw(ICONS.home)}الرئيسية</a>
           <a href="/search" data-path="/search">{raw(ICONS.grid)}المنتجات</a>
           <button type="button" id="bnav-search">{raw(ICONS.search)}بحث</button>
           <a href="/cart" data-path="/cart">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span>السلة</a>
           <a href="/account" data-path="/account">{raw(ICONS.user)}حسابي</a>
-        </nav>
+        </nav>}
         <div class="sheet-bg" />
         <aside class="sheet" aria-label="سلة التسوق">
           <header>سلة التسوق<button class="x" type="button" aria-label="إغلاق">✕</button></header>

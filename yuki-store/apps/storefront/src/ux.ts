@@ -48,10 +48,17 @@ header.site.hide{transform:translateY(-100%)}
 .suggest img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:#000}
 .suggest .s-name{flex:1}
 
-/* Mobile bottom navigation (app-like) */
+/* Top bar (RMZ-style): logo at the start, menu · account · cart · search at the end */
+header.site .bar{height:60px}
+.hicons{gap:2px}
+.hicon{width:42px;height:42px}
+.hicon .badge{top:3px;inset-inline-end:2px}
+@media(max-width:767px){.logo img{height:40px;width:40px}}
+
+/* Mobile bottom navigation (app-like, optional) */
 .bnav{display:none}
 @media(max-width:767px){
-  .hicons .m-hide{display:none}
+  body:has(.bnav) .hicons a.hicon{display:none}
   .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:45;background:color-mix(in srgb,var(--bg) 97%,transparent);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));transform:translateZ(0)}
   .bnav a,.bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:color-mix(in srgb,var(--fg) 65%,transparent);background:none;border:0;padding:4px 0;position:relative;font-family:inherit}
   .bnav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--ease)}
@@ -59,9 +66,9 @@ header.site.hide{transform:translateY(-100%)}
   .bnav .on svg{transform:translateY(-2px)}
   .bnav .on::before{content:"";position:absolute;top:-7px;width:22px;height:3px;border-radius:3px;background:var(--primary)}
   .bnav .badge{top:-2px;inset-inline-end:calc(50% - 22px)}
-  main.container{padding-bottom:96px}
-  footer.site{padding-bottom:84px}
-  .wa-float{bottom:calc(78px + env(safe-area-inset-bottom))!important}
+  body:has(.bnav) main.container{padding-bottom:96px}
+  body:has(.bnav) footer.site{padding-bottom:84px}
+  body:has(.bnav) .wa-float{bottom:calc(78px + env(safe-area-inset-bottom))!important}
 }
 
 /* Buttons */

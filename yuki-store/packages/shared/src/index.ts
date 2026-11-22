@@ -98,6 +98,8 @@ export const themeSettingsSchema = z.object({
       categorySections: z.boolean().default(true),
       productsPerSection: z.number().int().min(2).max(24).default(10),
       showHero: z.boolean().default(false),
+      /** App-style bottom navigation on phones (off = full top bar like the RMZ theme). */
+      mobileBottomNav: z.boolean().default(false),
     })
     .default({}),
 });
