@@ -20,6 +20,7 @@ import { MarketingPage } from "./pages/Marketing";
 import { OffersPage } from "./pages/Offers";
 import { SupportPage } from "./pages/Support";
 import { LoyaltyPage } from "./pages/Loyalty";
+import { MenusPage } from "./pages/Menus";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
@@ -38,6 +39,7 @@ const NAV = [
   { to: "/staff", label: "الموظفون والصلاحيات", icon: "⚿", perm: "staff.manage" },
   { to: "/audit", label: "سجل الأنشطة", icon: "≡", perm: "audit.view" },
   { to: "/pages", label: "الصفحات والسياسات", icon: "▤", perm: "design.edit" },
+  { to: "/menus", label: "القوائم", icon: "☷", perm: "design.edit" },
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
@@ -83,6 +85,7 @@ function Shell() {
             <Route path="/offers" element={<OffersPage />} />
             <Route path="/support" element={<SupportPage />} />
             <Route path="/loyalty" element={<LoyaltyPage />} />
+            <Route path="/menus" element={<MenusPage />} />
             <Route path="/support/:id" element={<SupportPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/carts" element={<CartsPage />} />

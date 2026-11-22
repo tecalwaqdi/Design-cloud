@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "27";
+const ASSET_VER = "28";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -71,6 +71,17 @@ const waLink = (n: string, text?: string) => `https://wa.me/${n.replace(/\D/g, "
 /** Inline line icon. */
 const Ic: FC<{ n: keyof typeof ICONS; cls?: string }> = ({ n, cls }) => <i class={`ic${cls ? ` ${cls}` : ""}`} aria-hidden="true">{raw(ICONS[n])}</i>;
 const catHref = (slug: string) => `/c/${encodeURIComponent(slug)}`;
+/** External links open in a new tab. */
+const ext = (url: string) => (url.startsWith("https://") ? { target: "_blank", rel: "noopener" } : {});
+const linkIcon = (url: string): keyof typeof ICONS =>
+  url === "/" ? "home" : url.startsWith("/search") ? "grid" : url.startsWith("/reviews") ? "star" : url.startsWith("/account/support") ? "headset" : url.startsWith("/account") ? "user" : url.startsWith("/cart") ? "cart" : url.startsWith("/pages/") ? "check" : url.startsWith("/p/") ? "gift" : "sparkle";
+/** The category a menu URL points to (for its thumbnail). */
+const catFor = (boot: Boot, url: string) => {
+  const m = url.match(/^\/c\/([^?#]+)/);
+  if (!m) return null;
+  const slug = decodeURIComponent(m[1]!);
+  return boot.categories.find((c) => c.slug === slug) ?? null;
+};
 const fmtDate = (ms: number) => new Date(ms).toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", { day: "numeric", month: "long", year: "numeric" });
 
 /** FAQ accordion (content from the theme, editable in the admin). */
@@ -168,6 +179,16 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
                 <button class="hicon" id="menu-toggle" aria-label="القائمة">{raw(ICONS.menu)}</button>
               </div>
             </div>
+            {t.menus.main.length > 0 && (
+              <nav class="topnav" aria-label="القائمة الرئيسية">
+                {t.menus.main.map((m) => (
+                  <div class={`tn-item${m.children.length ? " has-sub" : ""}`}>
+                    <a href={m.url} {...ext(m.url)}>{m.label}{m.children.length > 0 && <Ic n="down" />}</a>
+                    {m.children.length > 0 && <div class="tn-sub">{m.children.map((ch) => <a href={ch.url} {...ext(ch.url)}>{ch.label}</a>)}</div>}
+                  </div>
+                ))}
+              </nav>
+            )}
             <form class="searchbar" action="/search" role="search">
               <input id="q" name="q" type="search" placeholder="ابحث عن منتج…" autocomplete="off" aria-label="بحث" />
               <div id="suggest" class="suggest" />
@@ -181,21 +202,41 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
             <button class="dr-x" type="button" id="drawer-close" aria-label="إغلاق"><Ic n="close" /></button>
           </div>
           <form class="dr-search" action="/search" role="search"><Ic n="search" /><input name="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث" /></form>
-          <div class="dr-links">
-            <a href="/"><Ic n="home" />الرئيسية</a>
-            <a href="/search"><Ic n="grid" />جميع المنتجات</a>
-            <a href="/reviews"><Ic n="star" />تقييمات العملاء</a>
-          </div>
-          {p.boot.categories.length > 0 && <h3>الأقسام</h3>}
-          <div class="dr-cats">
-            {p.boot.categories.filter((x) => !x.parentId).map((x) => (
-              <a href={catHref(x.slug)}>
-                <span class="th">{x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" /> : <Ic n="box" />}</span>
-                <span class="nm">{x.name}</span>
-                <Ic n="chevron" cls="go" />
-              </a>
-            ))}
-          </div>
+          {t.menus.main.length > 0 ? (
+            <div class="dr-cats dr-menu">
+              {t.menus.main.map((m) => {
+                const cat = catFor(p.boot, m.url);
+                return (
+                  <>
+                    <a href={m.url} {...ext(m.url)}>
+                      <span class="th">{cat?.imageUrl ? <img src={cat.imageUrl} alt="" loading="lazy" /> : <Ic n={cat ? "box" : linkIcon(m.url)} />}</span>
+                      <span class="nm">{m.label}</span>
+                      <Ic n="chevron" cls="go" />
+                    </a>
+                    {m.children.map((ch) => <a class="sub" href={ch.url} {...ext(ch.url)}><span class="nm">{ch.label}</span></a>)}
+                  </>
+                );
+              })}
+            </div>
+          ) : (
+            <>
+            <div class="dr-links">
+              <a href="/"><Ic n="home" />الرئيسية</a>
+              <a href="/search"><Ic n="grid" />جميع المنتجات</a>
+              <a href="/reviews"><Ic n="star" />تقييمات العملاء</a>
+            </div>
+            {p.boot.categories.length > 0 && <h3>الأقسام</h3>}
+            <div class="dr-cats">
+              {p.boot.categories.filter((x) => !x.parentId).map((x) => (
+                <a href={catHref(x.slug)}>
+                  <span class="th">{x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" /> : <Ic n="box" />}</span>
+                  <span class="nm">{x.name}</span>
+                  <Ic n="chevron" cls="go" />
+                </a>
+              ))}
+            </div>
+            </>
+          )}
           <h3>حسابي</h3>
           <div class="dr-links">
             <a href="/account"><Ic n="user" />حسابي</a>
@@ -232,19 +273,30 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
                   </div>
                 )}
               </div>
-              <div>
-                <h4>المتجر</h4>
-                <a href="/">الرئيسية</a>
-                <a href="/search">جميع المنتجات</a>
-                <a href="/reviews">تقييمات العملاء</a>
-                {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
-              </div>
-              <div>
-                <h4>حسابي</h4>
-                <a href="/account">حسابي</a>
-                <a href="/account#orders">طلباتي</a>
-                <a href="/cart">السلة</a>
-              </div>
+              {t.menus.footer.length > 0 ? (
+                t.menus.footer.map((col) => (
+                  <div>
+                    <h4>{col.title}</h4>
+                    {col.links.map((l) => <a href={l.url} {...ext(l.url)}>{l.label}</a>)}
+                  </div>
+                ))
+              ) : (
+                <>
+                  <div>
+                    <h4>المتجر</h4>
+                    <a href="/">الرئيسية</a>
+                    <a href="/search">جميع المنتجات</a>
+                    <a href="/reviews">تقييمات العملاء</a>
+                    {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
+                  </div>
+                  <div>
+                    <h4>حسابي</h4>
+                    <a href="/account">حسابي</a>
+                    <a href="/account#orders">طلباتي</a>
+                    <a href="/cart">السلة</a>
+                  </div>
+                </>
+              )}
             </div>
             <div class="f-bottom">
               جميع الحقوق محفوظة © {new Date().getFullYear()} {name}

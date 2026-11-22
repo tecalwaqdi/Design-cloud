@@ -80,6 +80,13 @@ export const DEFAULT_FAQ = [
   { q: "هل أحتاج إلى إنشاء حساب؟", a: "يكفي رقم جوالك؛ نرسل لك رمز تحقق ويُنشأ حسابك تلقائيًا في أول طلب." },
 ];
 
+/** Menu link: site-relative path or an https URL (never javascript: etc.). */
+export const menuItem = z.object({
+  label: z.string().trim().min(1).max(60),
+  url: z.string().trim().max(300).regex(/^(\/[^\s]*|https:\/\/[^\s]+)$/, "الرابط يجب أن يبدأ بـ / أو https://"),
+});
+export type MenuItem = z.infer<typeof menuItem>;
+
 export const themeSettingsSchema = z.object({
   storeName: localized,
   tagline: z.string().default(""),
@@ -131,6 +138,13 @@ export const themeSettingsSchema = z.object({
       showTrustStrip: z.boolean().default(true),
       showHowItWorks: z.boolean().default(true),
       showFaq: z.boolean().default(true),
+    })
+    .default({}),
+  /** Custom navigation. Empty = automatic (categories in the menu, default footer links). */
+  menus: z
+    .object({
+      main: z.array(menuItem.extend({ children: z.array(menuItem).max(20).default([]) })).max(20).default([]),
+      footer: z.array(z.object({ title: z.string().max(40), links: z.array(menuItem).max(15).default([]) })).max(4).default([]),
     })
     .default({}),
   /** Frequently asked questions (home + product pages). */

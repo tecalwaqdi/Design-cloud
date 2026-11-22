@@ -436,6 +436,21 @@ select.field{width:100%}
 
 .grp-chip{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);background:color-mix(in srgb,var(--primary) 10%,transparent)}
 
+/* Custom menus */
+.dr-menu a.sub{padding:7px 10px 7px 10px;padding-inline-start:60px;font-size:14px;font-weight:500;opacity:.8}
+.topnav{display:none}
+@media(min-width:900px){
+  .topnav{display:flex;flex-wrap:wrap;gap:4px;padding:0 0 10px;margin-top:-4px}
+  .tn-item{position:relative}
+  .tn-item>a{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:10px;font-size:14px;font-weight:600;opacity:.85;transition:background .2s,opacity .2s}
+  .tn-item>a:hover,.tn-item:focus-within>a{opacity:1;background:color-mix(in srgb,var(--fg) 6%,transparent);color:var(--primary)}
+  .tn-item>a .ic svg{width:14px;height:14px}
+  .tn-sub{position:absolute;top:100%;inset-inline-start:0;min-width:210px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:none;z-index:45}
+  .tn-item:hover .tn-sub,.tn-item:focus-within .tn-sub{display:block;animation:fadeUp .2s var(--ease)}
+  .tn-sub a{display:block;padding:8px 12px;border-radius:9px;font-size:14px}
+  .tn-sub a:hover{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
+}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
