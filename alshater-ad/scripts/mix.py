@@ -12,12 +12,14 @@ SHIFT = 2.0025  # one music bar of extra room for the re-recorded section (see r
 SH = lambda t: t + SHIFT
 DUR = SH(49.5)
 VO = os.path.join(A, 'vo_a.mp3')
+VO_HOOK = os.path.join(A, 'vo_hook.mp3')  # hook line re-recorded: correct «سِجِلّ تِجَارِيّ»
 VO_FIX = os.path.join(A, 'vo_fix.mp3')  # «مكتب مرخّص … وتصاريح السلامة» re-recorded with corrected pronunciation
 MUSIC = os.path.join(A, 'music_a.mp3')
 
 # (file, vo_in, vo_out, ad_time)
 VO_PARTS = [
-    (VO, 0.0, 6.45, 0.30),
+    (VO_HOOK, 0.0, 4.10, 0.30),        # «سِجِلّ تِجَارِيّ… رخصة بلدية… دفاع مدني… زكاة وضريبة…» (re-recorded, same word timing)
+    (VO, 4.10, 6.45, 4.40),            # «وكل جهة… تبي لها مشوار؟!»
     (VO, 6.45, 10.56, 7.30),           # «لا… خلّها على الشاطر! الشاطر لخدمات الأعمال.»
     (VO_FIX, 0.0, 4.10, 11.29),        # «مكتب مرخّص، بخبرة أكثر من إحدى عشرة سنة.»
     (VO_FIX, 4.16, 8.75, 15.79),       # «نخلّص لك سجلاتك التجارية، ورخص البلدية، وتصاريح السلامة.»
