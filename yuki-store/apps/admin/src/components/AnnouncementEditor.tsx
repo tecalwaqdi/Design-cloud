@@ -1,3 +1,5 @@
+import { api } from "../api";
+import { useLoad } from "./ui";
 type Ann = { enabled: boolean; text: string; link: string; bgColor: string; textColor: string; animate: boolean; speed: "slow" | "normal" | "fast"; coupon: string };
 
 const DEF: Ann = { enabled: false, text: "", link: "", bgColor: "#C9A04A", textColor: "#111111", animate: true, speed: "normal", coupon: "" };
@@ -5,6 +7,7 @@ const DEF: Ann = { enabled: false, text: "", link: "", bgColor: "#C9A04A", textC
 /** Top-bar announcement editor with a live preview. */
 export function AnnouncementEditor({ value, onChange }: { value: Partial<Ann>; onChange: (a: Ann) => void }) {
   const a: Ann = { ...DEF, ...value };
+  const coupons = useLoad<any[]>(() => api("/coupons"));
   const set = <K extends keyof Ann>(k: K, v: Ann[K]) => onChange({ ...a, [k]: v });
   const lines = a.text.split("\n").map((l) => l.trim()).filter(Boolean);
   const dur = { slow: 40, normal: 26, fast: 15 }[a.speed];
@@ -46,8 +49,12 @@ export function AnnouncementEditor({ value, onChange }: { value: Partial<Ann>; o
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1 block text-slate-600">كود خصم يظهر في الشريط (اختياري)</span>
-          <input className="input" dir="ltr" placeholder="YUKI20" value={a.coupon} onChange={(e) => set("coupon", e.target.value.toUpperCase().replace(/\s/g, ""))} />
-          <span className="mt-1 block text-xs text-slate-500">يضغطه العميل فيُنسخ ويُطبَّق تلقائيًا في السلة. أنشئ الكود أولًا من صفحة الكوبونات.</span>
+          <select className="input" dir="ltr" value={a.coupon} onChange={(e) => set("coupon", e.target.value)}>
+            <option value="">بدون كود</option>
+            {a.coupon && !coupons.data?.some((c: any) => c.code === a.coupon) && <option value={a.coupon}>{a.coupon} (غير موجود)</option>}
+            {coupons.data?.filter((c: any) => c.isActive).map((c: any) => <option key={c.id} value={c.code}>{c.code} — {c.kind === "percent" ? `${c.value}%` : `${c.value} ر.س`}</option>)}
+          </select>
+          <span className="mt-1 block text-xs text-slate-500">يضغطه العميل فيُنسخ ويُطبَّق تلقائيًا في السلة. تظهر هنا الكوبونات الفعّالة من صفحة الكوبونات.</span>
         </label>
         <label className="block text-sm">
           <span className="mb-1 block text-slate-600">رابط عند الضغط (اختياري)</span>
