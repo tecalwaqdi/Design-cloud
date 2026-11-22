@@ -14,6 +14,15 @@ export const whatsappSettingsSchema = z.object({
   wabaId: z.string().default(""),
   accessTokenEnc: z.string().nullable().default(null),
   tokenPreview: z.string().default(""),
+  /** Meta App Secret (encrypted): verifies X-Hub-Signature-256 on incoming webhooks. */
+  appSecretEnc: z.string().nullable().default(null),
+  /** Random token Meta echoes back when the webhook URL is registered. */
+  verifyToken: z.string().default(""),
+  webhookVerifiedAt: z.number().nullable().default(null),
+  /** Store's WhatsApp number (E.164) used for wa.me login links. */
+  businessPhone: z.string().default(""),
+  /** Customers log in by sending a code from WhatsApp (free) instead of receiving one (paid). */
+  inboundLogin: z.boolean().default(true),
   /** Base URLs baked into the templates' link buttons (must be the final store/admin domains). */
   storeUrl: z.string().default(""),
   adminUrl: z.string().default(""),
@@ -91,13 +100,38 @@ const urlButton = (suffix: string | number): Component => ({ type: "button", sub
 /** OTP via the authentication template (copy-code button). */
 export const otpComponents = (code: string): Component[] => [body(code), urlButton(code)];
 
-/** Sends once per (purpose, refId): repeated triggers (cron + customer + staff) never spam the customer. */
-async function sendOnce(env: Env, cfg: WaConfig, purpose: string, refId: string, to: string, template: string, components: Component[]) {
+export async function sendText(cfg: WaConfig, to: string, text: string): Promise<SendResult> {
+  try {
+    const res = await fetcher(`${GRAPH}/${cfg.phoneNumberId}/messages`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${cfg.token}`, "content-type": "application/json" },
+      body: JSON.stringify({ messaging_product: "whatsapp", to: to.replace(/^\+/, ""), type: "text", text: { body: text, preview_url: true } }),
+    });
+    const data = (await res.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message?: string } };
+    return res.ok ? { ok: true, providerId: data.messages?.[0]?.id } : { ok: false, error: data.error?.message ?? `HTTP ${res.status}` };
+  } catch (e) {
+    return { ok: false, error: String((e as Error).message ?? e) };
+  }
+}
+
+/** Customer-service window: 24h after the customer's last message, with a 10-minute safety margin. */
+const WINDOW_MS = 24 * 3600_000 - 10 * 60_000;
+export async function windowOpen(env: Env, phone: string): Promise<boolean> {
+  const row = await getDb(env.DB).select().from(schema.waContacts).where(eq(schema.waContacts.phone, phone)).get();
+  return !!row && Date.now() - row.lastInboundAt < WINDOW_MS;
+}
+
+/**
+ * Sends once per (purpose, refId) — repeated triggers never spam the customer.
+ * Inside the 24h window a plain text is sent (free); outside it, the approved template (paid).
+ */
+async function sendOnce(env: Env, cfg: WaConfig, purpose: string, refId: string, to: string, freeText: string, template: string, components: Component[]) {
   const db = getDb(env.DB);
   const prior = await db.select({ id: schema.messageLog.id }).from(schema.messageLog).where(and(eq(schema.messageLog.purpose, purpose), eq(schema.messageLog.refId, refId), eq(schema.messageLog.status, "sent"))).get();
   if (prior) return { ok: true, skipped: true };
-  const r = await sendTemplate(cfg, to, template, components);
-  await db.insert(schema.messageLog).values({ id: newId(), channel: "whatsapp", provider: "whatsapp_cloud", to, purpose, refId, status: r.ok ? "sent" : "failed", providerId: r.providerId ?? null, error: r.error ?? null });
+  const free = await windowOpen(env, to);
+  const r = free ? await sendText(cfg, to, freeText) : await sendTemplate(cfg, to, template, components);
+  await db.insert(schema.messageLog).values({ id: newId(), channel: "whatsapp", provider: free ? "wa_service" : "wa_template", to, purpose, refId, status: r.ok ? "sent" : "failed", providerId: r.providerId ?? null, error: r.error ?? null });
   return r;
 }
 
@@ -114,12 +148,16 @@ export async function notifyOrderPaid(env: Env, orderId: string) {
   const t = cfg.settings.templates;
   if (cu && cfg.settings.events.customerPaid && o.status !== "delivered") {
     const store = await getSetting(env.DB, "theme", z.object({ storeName: z.object({ ar: z.string() }) }).passthrough(), { storeName: { ar: "يوكي ستور" } });
-    await sendOnce(env, cfg, "order_received", o.id, cu.phone, t.orderReceived, [body(store.storeName.ar, o.number, sar(o.totalHalalas)), urlButton(o.number)]);
+    const link = `${cfg.settings.storeUrl.replace(/\/+$/, "")}/account/orders/${o.number}`;
+    await sendOnce(env, cfg, "order_received", o.id, cu.phone,
+      `شكرًا لتسوقك من ${store.storeName.ar} 🌟\nتم استلام الدفع لطلبك رقم #${o.number} بقيمة ${sar(o.totalHalalas)} ريال، وجارٍ تجهيزه.\nتابع طلبك: ${link}`,
+      t.orderReceived, [body(store.storeName.ar, o.number, sar(o.totalHalalas)), urlButton(o.number)]);
   }
   if (cfg.settings.events.adminNewOrder) {
     const state = o.status === "delivered" ? "سُلِّم آليًا" : "بانتظار التسليم";
     for (const phone of cfg.settings.adminPhones) {
-      await sendOnce(env, cfg, "admin_new_order", `${o.id}:${phone}`, phone, t.adminNewOrder, [body(o.number, sar(o.totalHalalas), state), urlButton(o.id)]);
+      const link = `${cfg.settings.adminUrl.replace(/\/+$/, "")}/orders/${o.id}`;
+      await sendOnce(env, cfg, "admin_new_order", `${o.id}:${phone}`, phone, `🛒 طلب جديد رقم #${o.number}\nالمبلغ: ${sar(o.totalHalalas)} ريال\nالحالة: ${state}\n${link}`, t.adminNewOrder, [body(o.number, sar(o.totalHalalas), state), urlButton(o.id)]);
     }
   }
 }
@@ -133,7 +171,8 @@ export async function notifyOrderDelivered(env: Env, orderId: string) {
   if (!o) return;
   const cu = await db.select().from(schema.customers).where(eq(schema.customers.id, o.customerId)).get();
   if (!cu) return;
-  await sendOnce(env, cfg, "order_delivered", o.id, cu.phone, cfg.settings.templates.orderDelivered, [body(o.number), urlButton(o.number)]);
+  const link = `${cfg.settings.storeUrl.replace(/\/+$/, "")}/account/orders/${o.number}`;
+  await sendOnce(env, cfg, "order_delivered", o.id, cu.phone, `✅ تم تسليم طلبك رقم #${o.number}\nبيانات التسليم في صفحة طلبك (لا تشاركها مع أحد):\n${link}`, cfg.settings.templates.orderDelivered, [body(o.number), urlButton(o.number)]);
 }
 
 // ─── Template definitions (submitted to Meta for review from the admin panel) ───
@@ -194,4 +233,23 @@ export async function graphCall(cfg: { token: string }, method: string, path: st
   });
   const data = (await res.json().catch(() => ({}))) as any;
   return { ok: res.ok, status: res.status, data };
+}
+
+// ─── Inbound login (customer sends the code → free, and proves number ownership) ───
+
+export const LOGIN_PREFIX = "رمز الدخول";
+export const loginMessage = (store: string, code: string) => `${LOGIN_PREFIX} إلى ${store}: ${code}`;
+
+export async function verifyWebhookSignature(env: Env, raw: string, header: string | undefined): Promise<boolean> {
+  const s = await getSetting(env.DB, "whatsapp", whatsappSettingsSchema, DEFAULT_WA);
+  if (!s.appSecretEnc || !header?.startsWith("sha256=")) return false;
+  const secret = await decryptField(env.DATA_KEY, s.appSecretEnc);
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  const hex = [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const given = header.slice(7);
+  if (given.length !== hex.length) return false;
+  let r = 0;
+  for (let i = 0; i < hex.length; i++) r |= hex.charCodeAt(i) ^ given.charCodeAt(i);
+  return r === 0;
 }

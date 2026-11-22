@@ -13,7 +13,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "7";
+const ASSET_VER = "8";
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
@@ -176,6 +176,13 @@ app.use("*", async (c, next) => {
 app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/sw.js", (c) => c.body(SW, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" }));
+
+/** Meta WhatsApp webhook → private API (signature is verified there on the raw body). */
+app.on(["GET", "POST"], "/webhooks/whatsapp", async (c) => {
+  const url = new URL(c.req.url);
+  const res = await c.env.API.fetch(new Request(`https://api.internal/v1/webhooks/whatsapp${url.search}`, c.req.raw));
+  return new Response(res.body, res); // mutable copy (security-header middleware runs after)
+});
 
 /** Same-origin proxy for browser API calls: only the public store API is reachable. */
 app.all("/api/*", async (c) => {
@@ -423,25 +430,45 @@ app.get("/checkout/test-pay", async (c) => {
 });
 
 app.get("/login", async (c) => {
-  const { data: b } = await call<Boot>(c, "/bootstrap");
+  const [{ data: b }, { data: methods }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ whatsappInbound: boolean }>(c, "/auth/methods")]);
+  const smsForm = (
+    <form id="login" class="stack">
+      <input class="field" id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" required autocomplete="tel" />
+      <button type="button" class={methods.whatsappInbound ? "btn ghost" : "btn"} id="send">أرسل الرمز</button>
+      <div id="step2" class="stack" hidden>
+        <div class="hint">أُرسل الرمز عبر: <b id="sentvia" /></div>
+        <div id="dev" class="notice" hidden />
+        <input class="field" id="code" inputmode="numeric" maxlength={6} dir="ltr" placeholder="رمز التحقق" autocomplete="one-time-code" style="text-align:center;letter-spacing:.4em;font-size:20px" />
+        <input class="field" id="name" placeholder="الاسم (اختياري للحسابات الجديدة)" />
+        <button class="btn">تأكيد الدخول</button>
+        {!methods.whatsappInbound && <button type="button" class="btn ghost" id="viasms">لم يصلك؟ أرسل برسالة نصية</button>}
+      </div>
+      <div class="err" id="err" />
+    </form>
+  );
   return c.html(
     <Layout boot={b} title={`تسجيل الدخول | ${b.theme.storeName.ar}`} noindex>
       <div class="panel">
         <h1>تسجيل الدخول</h1>
-        <p class="hint">أدخل رقم جوالك وسيصلك رمز تحقق. يُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
-        <form id="login" class="stack">
-          <input class="field" id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" required autocomplete="tel" />
-          <button type="button" class="btn" id="send">أرسل الرمز</button>
-          <div id="step2" class="stack" hidden>
-            <div class="hint">أُرسل الرمز عبر: <b id="sentvia" /></div>
-            <div id="dev" class="notice" hidden />
-            <input class="field" id="code" inputmode="numeric" maxlength={6} dir="ltr" placeholder="رمز التحقق" autocomplete="one-time-code" style="text-align:center;letter-spacing:.4em;font-size:20px" />
-            <input class="field" id="name" placeholder="الاسم (اختياري للحسابات الجديدة)" />
-            <button class="btn">تأكيد الدخول</button>
-            <button type="button" class="btn ghost" id="viasms">لم يصلك؟ أرسل برسالة نصية</button>
-          </div>
-          <div class="err" id="err" />
-        </form>
+        {methods.whatsappInbound ? (
+          <>
+            <p class="hint">أسرع طريقة: أرسل رسالة جاهزة من واتساب برقمك، وسيُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
+            <div id="walogin" class="stack">
+              <a class="btn wa" id="wa-btn" href="#" target="_blank" rel="noopener" aria-disabled="true">{raw(ICONS.whatsapp)} الدخول عبر واتساب</a>
+              <div id="wa-wait" class="notice" hidden>بانتظار رسالتك على واتساب… اضغط «إرسال» في واتساب ثم ارجع لهذه الصفحة.</div>
+              <div class="err" id="wa-err" />
+            </div>
+            <details style="margin-top:14px">
+              <summary class="hint" style="cursor:pointer">أو استلم رمز التحقق برسالة نصية</summary>
+              <div style="margin-top:10px">{smsForm}</div>
+            </details>
+          </>
+        ) : (
+          <>
+            <p class="hint">أدخل رقم جوالك وسيصلك رمز تحقق. يُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
+            {smsForm}
+          </>
+        )}
       </div>
     </Layout>,
   );

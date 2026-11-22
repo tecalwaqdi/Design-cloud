@@ -78,6 +78,8 @@ main.container{padding-bottom:70px}
 .btn.ghost{background:transparent;border:1.5px solid var(--primary);color:var(--fg)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn.wa{background:#25D366;color:#fff}
+.btn.wa svg{fill:#fff;stroke:none;width:22px;height:22px}
+.btn[aria-disabled=true]{opacity:.6;pointer-events:none}
 select,input.field{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:0 12px;font:inherit}
 input.field{width:100%}
 .panel{max-width:440px;margin:32px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
@@ -177,6 +179,15 @@ if(lf){let ch=null;const err=$('#err'),step2=$('#step2'),btn=$('#send');
 const send=async(channel)=>{err.textContent='';btn.disabled=true;try{const r=await api('/auth/otp/request',{phone:$('#phone').value,channel});ch=r.challengeId;step2.hidden=false;$('#sentvia').textContent=r.channel==='whatsapp'?'واتساب':r.channel==='sms'?'رسالة نصية':'وضع التجربة';if(r.devCode){$('#dev').hidden=false;$('#dev').textContent='وضع التجربة — الرمز: '+r.devCode}$('#code').focus()}catch(e){err.textContent=e.message}finally{btn.disabled=false}};
 btn.addEventListener('click',()=>send());$('#viasms')&&$('#viasms').addEventListener('click',()=>send('sms'));
 lf.addEventListener('submit',async e=>{e.preventDefault();if(!ch)return send();err.textContent='';try{await api('/auth/otp/verify',{challengeId:ch,code:$('#code').value,name:$('#name').value||undefined});location.href=new URLSearchParams(location.search).get('next')||'/account'}catch(e){err.textContent=e.message}})}
+// WhatsApp inbound login: customer sends the code from their WhatsApp (free); we poll until it arrives
+const wl=$('#walogin');
+if(wl){const btn=$('#wa-btn'),wait=$('#wa-wait'),err=$('#wa-err');let ch=null,iv=null;
+const next=()=>new URLSearchParams(location.search).get('next')||'/account';
+const start=async()=>{try{const r=await api('/auth/wa/start',{});ch=r.challengeId;btn.href=r.link;btn.removeAttribute('aria-disabled')}catch(e){err.textContent=e.message}};
+const poll=()=>{if(iv)return;iv=setInterval(async()=>{try{const r=await api('/auth/wa/status/'+ch);if(r.status==='ok'){clearInterval(iv);location.href=next()}else if(r.status!=='pending'){clearInterval(iv);iv=null;wait.hidden=true;err.textContent='انتهت صلاحية الرمز، اضغط الزر مرة أخرى';await start()}}catch{}},2000)};
+btn.addEventListener('click',e=>{if(!ch){e.preventDefault();return}wait.hidden=false;poll()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ch&&!wait.hidden)poll()});
+start()}
 // account
 const af=$('#account');
 if(af){af.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(af);try{await api('/auth/me',{name:f.get('name')||undefined,email:f.get('email')||null,marketingWhatsapp:!!f.get('mw'),marketingSms:!!f.get('ms'),marketingEmail:!!f.get('me')},'PATCH');$('#saved').textContent='تم الحفظ'}catch(e){$('#saved').textContent=e.message}})}

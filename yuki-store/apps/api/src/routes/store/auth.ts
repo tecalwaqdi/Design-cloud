@@ -10,10 +10,73 @@ import { resolveOtpProviders } from "../../lib/otp";
 import { rateLimit } from "../../lib/ratelimit";
 import { createCustomerSession, endCustomerSession, requireCustomer } from "../../lib/session";
 import { DEFAULT_OTP_SETTINGS, getSetting, otpSettingsSchema } from "../../lib/settings";
+import { DEFAULT_WA, getWaConfig, loginMessage, whatsappSettingsSchema } from "../../lib/whatsapp";
+import { DEFAULT_THEME, themeSettingsSchema } from "@yuki/shared";
+
+/** WhatsApp inbound login is offered only when the webhook is fully wired. */
+async function waLoginAvailable(env: AppEnv["Bindings"]) {
+  const s = await getSetting(env.DB, "whatsapp", whatsappSettingsSchema, DEFAULT_WA);
+  const cfg = await getWaConfig(env);
+  return cfg && s.inboundLogin && s.businessPhone && s.appSecretEnc && s.webhookVerifiedAt ? s : null;
+}
+
+async function upsertCustomerLogin(c: import("hono").Context<AppEnv>, phone: string, name?: string | null) {
+  const db = getDb(c.env.DB);
+  let customer = await db.select().from(schema.customers).where(eq(schema.customers.phone, phone)).get();
+  let isNew = false;
+  if (!customer) {
+    isNew = true;
+    const row = { id: newId(), phone, name: name ?? null, referralCode: randomToken(4).toUpperCase(), lastLoginAt: Date.now() };
+    await db.insert(schema.customers).values(row);
+    customer = (await db.select().from(schema.customers).where(eq(schema.customers.id, row.id)).get())!;
+  } else {
+    if (customer.isBlocked) throw new ApiError(403, "blocked", "الحساب موقوف، تواصل مع الدعم");
+    await db.update(schema.customers).set({ lastLoginAt: Date.now() }).where(eq(schema.customers.id, customer.id));
+  }
+  await createCustomerSession(c, customer.id);
+  return { isNew, customer: { id: customer.id, name: customer.name, phone: customer.phone } };
+}
 
 const MAX_ATTEMPTS = 5;
 
 export const storeAuth = new Hono<AppEnv>()
+  .get("/methods", async (c) => {
+    const s = await waLoginAvailable(c.env);
+    return c.json({ whatsappInbound: !!s, sms: true });
+  })
+
+  /** Step 1 of WhatsApp login: a fresh code + wa.me link. The customer sends it from their own WhatsApp. */
+  .post("/wa/start", async (c) => {
+    const s = await waLoginAvailable(c.env);
+    if (!s) throw new ApiError(503, "wa_login_unavailable", "الدخول عبر واتساب غير متاح حاليًا");
+    await rateLimit(c.env.DB, `wa-start:${clientIp(c)}`, 20, 3600_000);
+    const db = getDb(c.env.DB);
+    let code = "";
+    let hash = "";
+    for (let i = 0; i < 8; i++) {
+      code = numericCode(6);
+      hash = await hmacHex(c.env.DATA_KEY, `wa:${code}`);
+      const clash = await db.select({ id: schema.otpChallenges.id }).from(schema.otpChallenges).where(and(eq(schema.otpChallenges.codeHash, hash), isNull(schema.otpChallenges.consumedAt), gt(schema.otpChallenges.expiresAt, Date.now()))).get();
+      if (!clash) break;
+    }
+    const id = newId();
+    await db.insert(schema.otpChallenges).values({ id, phone: "", codeHash: hash, channel: "wa_inbound", provider: "whatsapp_inbound", ip: clientIp(c), expiresAt: Date.now() + 10 * 60_000 });
+    const theme = await getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME);
+    const text = loginMessage(theme.storeName.ar, code);
+    return c.json({ challengeId: id, code, text, link: `https://wa.me/${s.businessPhone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`, expiresInSec: 600 });
+  })
+
+  /** Step 2: the browser polls; once the code arrived from WhatsApp, the session is issued (once). */
+  .get("/wa/status/:id", async (c) => {
+    await rateLimit(c.env.DB, `wa-poll:${clientIp(c)}`, 600, 10 * 60_000);
+    const ch = await getDb(c.env.DB).select().from(schema.otpChallenges).where(and(eq(schema.otpChallenges.id, c.req.param("id")), eq(schema.otpChallenges.channel, "wa_inbound"))).get();
+    if (!ch || ch.consumedAt) return c.json({ status: "invalid" });
+    if (!ch.verifiedPhone) return c.json({ status: ch.expiresAt < Date.now() ? "expired" : "pending" });
+    const claimed = await c.env.DB.prepare("UPDATE otp_challenges SET consumed_at=? WHERE id=? AND consumed_at IS NULL RETURNING id").bind(Date.now(), ch.id).first();
+    if (!claimed) return c.json({ status: "invalid" });
+    const r = await upsertCustomerLogin(c, ch.verifiedPhone);
+    return c.json({ status: "ok", ...r });
+  })
   .post("/otp/request", async (c) => {
     const body = await parseJson(c, z.object({ phone: z.string().max(30), channel: z.enum(["whatsapp", "sms"]).optional() }));
     const cfg = await getSetting(c.env.DB, "otp", otpSettingsSchema, DEFAULT_OTP_SETTINGS);

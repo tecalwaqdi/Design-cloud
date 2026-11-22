@@ -101,9 +101,12 @@ export const otpChallenges = sqliteTable(
     id: id(),
     phone: text("phone").notNull(),
     codeHash: text("code_hash").notNull(),
-    channel: text("channel", { enum: ["whatsapp", "sms", "console"] }).notNull(),
+    channel: text("channel", { enum: ["whatsapp", "sms", "console", "wa_inbound"] }).notNull(),
     provider: text("provider").notNull(),
     attempts: integer("attempts").notNull().default(0),
+    /** wa_inbound: number that actually sent the code from WhatsApp (proof of ownership). */
+    verifiedPhone: text("verified_phone"),
+    verifiedAt: integer("verified_at"),
     ip: text("ip"),
     expiresAt: integer("expires_at").notNull(),
     consumedAt: integer("consumed_at"),
@@ -356,4 +359,25 @@ export const orderEvents = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.id)],
+);
+
+// ─── WhatsApp inbound (free login + 24h service window) ──────────────────────
+/** Last time each phone messaged the store: inside 24h, replies are free service messages. */
+export const waContacts = sqliteTable("wa_contacts", {
+  phone: text("phone").primaryKey(), // E.164
+  name: text("name"),
+  lastInboundAt: integer("last_inbound_at").notNull(),
+});
+
+/** Inbound messages (idempotency by Meta message id + support history). */
+export const waInbound = sqliteTable(
+  "wa_inbound",
+  {
+    id: text("id").primaryKey(), // wamid
+    fromPhone: text("from_phone").notNull(),
+    body: text("body"),
+    handled: text("handled"), // login | unknown_code | ignored
+    createdAt: createdAt(),
+  },
+  (t) => [index("wa_inbound_from_idx").on(t.fromPhone, t.createdAt)],
 );

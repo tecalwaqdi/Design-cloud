@@ -18,6 +18,7 @@ export function WhatsappSettings() {
   const log = useLoad(() => api("/whatsapp/log"));
   const [f, setF] = useState<any>(null);
   const [token, setToken] = useState("");
+  const [appSecret, setAppSecret] = useState("");
   const [testPhone, setTestPhone] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -49,11 +50,12 @@ export function WhatsappSettings() {
       await api("/whatsapp", {
         method: "PUT",
         body: {
-          enabled: f.enabled, phoneNumberId: f.phoneNumberId.trim(), wabaId: f.wabaId.trim(), ...(token ? { accessToken: token } : {}),
+          enabled: f.enabled, phoneNumberId: f.phoneNumberId.trim(), wabaId: f.wabaId.trim(), ...(token ? { accessToken: token } : {}), ...(appSecret ? { appSecret: appSecret.trim() } : {}), inboundLogin: f.inboundLogin,
           storeUrl: f.storeUrl.trim(), adminUrl: f.adminUrl.trim(), adminPhones: f.adminPhones.split(/[,\s]+/).filter(Boolean), events: f.events, templates: f.templates,
         },
       });
       setToken("");
+      setAppSecret("");
     }, "تم حفظ إعدادات واتساب");
 
   return (
@@ -65,6 +67,11 @@ export function WhatsappSettings() {
       <ErrorBox error={err} />
       {msg && <div className="rounded bg-green-50 p-2 text-sm text-green-700">{msg}</div>}
       {!owner && <Notice>تعديل إعدادات واتساب للمالك فقط.</Notice>}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-lg bg-green-50 p-3 text-center"><div className="text-2xl font-bold text-green-700">{cfg.data.stats30d.free}</div><div className="text-xs text-green-700">رسائل مجانية (30 يومًا)</div></div>
+        <div className="rounded-lg bg-amber-50 p-3 text-center"><div className="text-2xl font-bold text-amber-700">{cfg.data.stats30d.paid}</div><div className="text-xs text-amber-700">رسائل بقوالب مدفوعة (≈0.04 ريال)</div></div>
+        <div className="rounded-lg bg-slate-50 p-3 text-center"><div className="text-2xl font-bold">{cfg.data.stats30d.inboundLogins}</div><div className="text-xs text-slate-500">دخول مجاني عبر واتساب</div></div>
+      </div>
 
       <details className="rounded-lg border bg-slate-50 p-3 text-sm">
         <summary className="cursor-pointer font-medium">خطوات الربط (مرة واحدة)</summary>
@@ -74,7 +81,9 @@ export function WhatsappSettings() {
           <li>أضف رقم المتجر (رقم غير مستخدم في تطبيق واتساب العادي) وأكّده برسالة.</li>
           <li>انسخ <b>Phone number ID</b> و<b>WhatsApp Business Account ID</b> من صفحة API Setup.</li>
           <li>من Business Settings ← System users أنشئ مستخدم نظام بصلاحية Admin، ثم Generate token بصلاحيتي whatsapp_business_messaging وwhatsapp_business_management، وانسخه هنا.</li>
-          <li>احفظ، ثم اضغط «إرسال القوالب لمراجعة Meta». بعد الاعتماد (عادة دقائق إلى ساعات) تبدأ الرسائل تلقائيًا.</li>
+          <li>من App Settings ← Basic انسخ <b>App Secret</b> والصقه هنا (للتحقق من أن الرسائل الواردة من Meta فعلًا).</li>
+          <li>احفظ. ثم في WhatsApp ← Configuration ← Webhook: الصق «رابط الـ Webhook» و«رمز التحقق» الظاهرين أدناه، واضغط Verify، ثم فعّل الاشتراك في حقل <b>messages</b>.</li>
+          <li>اضغط «إرسال القوالب لمراجعة Meta». القوالب تُستخدم فقط عندما تكون نافذة الـ 24 ساعة مغلقة؛ داخلها تُرسل الرسائل مجانًا.</li>
         </ol>
       </details>
 
@@ -86,6 +95,11 @@ export function WhatsappSettings() {
             <input className="input" dir="ltr" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} placeholder="EAAG…" />
           </Field>
         </div>
+        <div className="sm:col-span-2">
+          <Field label="App Secret" hint={cfg.data.appSecretConfigured ? "محفوظ ومشفّر. اكتب قيمة جديدة لاستبداله" : "مطلوب لاستقبال الرسائل والدخول المجاني"}>
+            <input className="input" dir="ltr" type="password" autoComplete="off" value={appSecret} onChange={(e) => setAppSecret(e.target.value)} placeholder="32 حرفًا" />
+          </Field>
+        </div>
         <Field label="رابط المتجر (يُثبَّت في زر «عرض الطلب»)" hint="استخدم الدومين النهائي؛ تغييره لاحقًا يتطلب إعادة اعتماد القوالب"><input className="input" dir="ltr" value={f.storeUrl} onChange={(e) => setF({ ...f, storeUrl: e.target.value })} /></Field>
         <Field label="رابط لوحة التحكم"><input className="input" dir="ltr" value={f.adminUrl} onChange={(e) => setF({ ...f, adminUrl: e.target.value })} /></Field>
         <div className="sm:col-span-2"><Field label="أرقام الموظفين لتنبيهات الطلبات الجديدة" hint="حتى 5 أرقام، مفصولة بفاصلة"><input className="input" dir="ltr" value={f.adminPhones} onChange={(e) => setF({ ...f, adminPhones: e.target.value })} placeholder="05xxxxxxxx, 05xxxxxxxx" /></Field></div>
@@ -94,8 +108,17 @@ export function WhatsappSettings() {
             <label key={k} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.events[k]} onChange={(e) => setF({ ...f, events: { ...f.events, [k]: e.target.checked } })} /> {l}</label>
           ))}
         </div>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.inboundLogin} onChange={(e) => setF({ ...f, inboundLogin: e.target.checked })} /> الدخول المجاني: العميل يرسل الرمز من واتساب</label>
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={f.enabled} onChange={(e) => setF({ ...f, enabled: e.target.checked })} /> تفعيل واتساب</label>
       </fieldset>
+      {cfg.data.verifyToken && (
+        <div className="space-y-2 rounded-lg border p-3 text-sm">
+          <div className="font-medium">ربط استقبال الرسائل (Webhook) في Meta</div>
+          <div>رابط الـ Webhook: <code className="select-all rounded bg-slate-100 px-2" dir="ltr">{cfg.data.webhookUrl || "احفظ رابط المتجر أولًا"}</code></div>
+          <div>رمز التحقق (Verify token): <code className="select-all rounded bg-slate-100 px-2" dir="ltr">{cfg.data.verifyToken}</code></div>
+          <div>الحالة: {cfg.data.webhookVerifiedAt ? `✅ تم التحقق ${fmtDate(cfg.data.webhookVerifiedAt)}` : "⏳ لم يتحقق Meta بعد"} · الدخول المجاني: {cfg.data.inboundLoginReady ? "✅ يعمل" : "غير جاهز"}</div>
+        </div>
+      )}
       {owner && <div className="flex justify-end"><button className="btn-primary" onClick={save}>حفظ</button></div>}
 
       <div className="border-t pt-4">

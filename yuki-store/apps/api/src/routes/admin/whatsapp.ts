@@ -4,7 +4,7 @@ import { z } from "zod";
 import { normalizePhone } from "@yuki/shared";
 import type { AppEnv } from "../../env";
 import { audit } from "../../lib/audit";
-import { encryptField, newId } from "../../lib/crypto";
+import { encryptField, newId, randomToken } from "../../lib/crypto";
 import { getDb, schema } from "../../lib/db";
 import { ApiError, parseJson } from "../../lib/http";
 import { requireStaff } from "../../lib/session";
@@ -18,9 +18,19 @@ const ownerOnly = (c: { get: (k: "staff") => { isOwner: boolean } }) => {
 export const adminWhatsapp = new Hono<AppEnv>()
   .get("/whatsapp", requireStaff("settings.edit"), async (c) => {
     const s = await getSetting(c.env.DB, "whatsapp", whatsappSettingsSchema, DEFAULT_WA);
-    const { accessTokenEnc, ...pub } = s;
-    const origin = new URL(c.req.url).origin;
-    return c.json({ ...pub, tokenConfigured: !!accessTokenEnc, active: !!(await getWaConfig(c.env)), suggested: { storeUrl: c.req.header("x-store-origin") ?? "", adminUrl: c.req.header("x-admin-origin") ?? origin } });
+    const { accessTokenEnc, appSecretEnc, ...pub } = s;
+    const since = Date.now() - 30 * 86400_000;
+    const stats = await c.env.DB.prepare("SELECT provider, count(*) n FROM message_log WHERE channel='whatsapp' AND status='sent' AND created_at > ? GROUP BY provider").bind(since).all<{ provider: string; n: number }>();
+    const inbound = await c.env.DB.prepare("SELECT handled, count(*) n FROM wa_inbound WHERE created_at > ? GROUP BY handled").bind(since).all<{ handled: string; n: number }>();
+    return c.json({
+      ...pub,
+      tokenConfigured: !!accessTokenEnc,
+      appSecretConfigured: !!appSecretEnc,
+      active: !!(await getWaConfig(c.env)),
+      webhookUrl: s.storeUrl ? `${s.storeUrl.replace(/\/+$/, "")}/webhooks/whatsapp` : "",
+      inboundLoginReady: !!(s.inboundLogin && s.businessPhone && appSecretEnc && s.webhookVerifiedAt),
+      stats30d: { free: stats.results.filter((x) => x.provider !== "wa_template").reduce((a, x) => a + x.n, 0), paid: stats.results.find((x) => x.provider === "wa_template")?.n ?? 0, inboundLogins: inbound.results.find((x) => x.handled === "login")?.n ?? 0 },
+    });
   })
 
   .put("/whatsapp", requireStaff("settings.edit"), async (c) => {
@@ -32,6 +42,8 @@ export const adminWhatsapp = new Hono<AppEnv>()
         phoneNumberId: z.string().regex(/^\d{6,30}$/, "معرّف رقم الهاتف أرقام فقط").or(z.literal("")),
         wabaId: z.string().regex(/^\d{6,30}$/, "معرّف حساب واتساب للأعمال أرقام فقط").or(z.literal("")),
         accessToken: z.string().min(20).max(1000).optional(),
+        appSecret: z.string().regex(/^[a-f0-9]{32}$/i, "App Secret غير صحيح (32 حرفًا)").optional(),
+        inboundLogin: z.boolean().default(true),
         storeUrl: z.string().url().or(z.literal("")),
         adminUrl: z.string().url().or(z.literal("")),
         adminPhones: z.array(z.string()).max(5),
@@ -50,7 +62,12 @@ export const adminWhatsapp = new Hono<AppEnv>()
       if (!r.ok) throw new ApiError(422, "bad_token", `تعذر التحقق من مفتاح واتساب: ${r.data?.error?.message ?? r.status}`);
       next.accessTokenEnc = await encryptField(c.env.DATA_KEY, b.accessToken.trim());
       next.tokenPreview = `${b.accessToken.trim().slice(0, 6)}…${b.accessToken.trim().slice(-4)} (${r.data?.display_phone_number ?? ""})`;
+      const biz = normalizePhone(String(r.data?.display_phone_number ?? ""));
+      if (biz) next.businessPhone = biz;
     }
+    delete (next as Record<string, unknown>).appSecret;
+    if (b.appSecret) next.appSecretEnc = await encryptField(c.env.DATA_KEY, b.appSecret.trim());
+    if (!next.verifyToken) next.verifyToken = randomToken(16);
     if (next.enabled && (!next.phoneNumberId || !next.accessTokenEnc)) throw new ApiError(422, "incomplete", "أدخل معرّف رقم الهاتف ومفتاح الوصول قبل التفعيل");
     await putSetting(c.env.DB, "whatsapp", next);
     await audit(c, "settings.whatsapp", "settings", "whatsapp", { enabled: cur.enabled }, { enabled: next.enabled, tokenChanged: !!b.accessToken, events: next.events });
