@@ -13,7 +13,8 @@ import { adminMarketing } from "./routes/admin/marketing";
 import { adminOffers } from "./routes/admin/offers";
 import { storeOrders } from "./routes/store/orders";
 import { webhooks } from "./routes/webhooks";
-import { adminMedia, storeMedia } from "./routes/media";
+import { adminMedia, adminMediaImport, storeMedia } from "./routes/media";
+import { runMediaImport } from "./lib/media";
 import { storeEngage } from "./routes/store/engage";
 import { storeSupport } from "./routes/store/support";
 import { storeLoyalty } from "./routes/store/loyalty";
@@ -62,6 +63,7 @@ app.route("/v1/store", storeSupport);
 app.route("/v1/store", storeLoyalty);
 app.route("/v1/webhooks", webhooks);
 app.route("/v1/admin", adminMedia);
+app.route("/v1/admin", adminMediaImport);
 app.route("/v1/store", storeMedia);
 
 app.notFound((c) => c.json({ error: { code: "not_found", message: "غير موجود" } }, 404));
@@ -76,6 +78,7 @@ export default {
   /** Every minute: poll pending payments (Zero has no webhook). At minute 17: housekeeping. */
   async scheduled(e: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(sweepPayments(env).then((r) => r.checked + r.expired + r.late > 0 && console.log("payments sweep", r)));
+    ctx.waitUntil(runMediaImport(env).then((j) => j && console.log("media import", j.status, j.moved, j.failed.length)).catch((e) => console.error("media import", e)));
     if (new Date(e.scheduledTime).getUTCMinutes() !== 17) return;
     const now = Date.now();
     await env.DB.batch([

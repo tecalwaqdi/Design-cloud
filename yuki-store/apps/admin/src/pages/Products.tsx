@@ -25,6 +25,8 @@ export function ProductsPage() {
   const [priceOpen, setPriceOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const cats = useLoad<any[]>(() => api("/categories"));
+  const media = useLoad<{ status: string; moved: number; failed: { url: string; error: string }[]; external: number }>(() => api("/media/import"));
+  const startMedia = () => act(async () => { await api("/media/import", { body: {} }); media.reload(); });
   const { data, error, reload } = useLoad(() => api(`/products?${new URLSearchParams({ q, status, page: String(page), ...(trash ? { trash: "1" } : {}) })}`), [q, status, page, trash]);
 
   const act = async (fn: () => Promise<unknown>) => {
@@ -52,6 +54,17 @@ export function ProductsPage() {
         }
       />
       <ErrorBox error={error ?? err} />
+      {media.data && (media.data.external > 0 || media.data.status === "running") && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <span className="text-lg">🖼️</span>
+          <span className="flex-1">
+            {media.data.status === "running"
+              ? <>جارٍ نقل الصور إلى تخزين متجرك… تم نقل <b>{media.data.moved}</b> وبقي <b>{media.data.external}</b> (تكتمل تلقائيًا خلال دقائق).</>
+              : <><b>{media.data.external}</b> صورة ما زالت مستضافة خارج متجرك (مثل سيرفرات سلة القديمة) وقد تختفي إذا أُغلق ذلك الحساب.{media.data.failed.length > 0 && ` (${media.data.failed.length} تعذّر نقلها — ارفعها يدويًا)`}</>}
+          </span>
+          {media.data.status === "running" ? <button className="btn-ghost" onClick={() => media.reload()}>تحديث</button> : can("products.edit") && <button className="btn-primary" onClick={startMedia}>نقل الصور إلى متجري</button>}
+        </div>
+      )}
       <div className="card mb-4 flex flex-wrap gap-3">
         <input className="input max-w-xs" placeholder="بحث بالاسم أو SKU" value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} />
         <select className="input w-auto" value={status} onChange={(e) => (setStatus(e.target.value), setPage(1))}>

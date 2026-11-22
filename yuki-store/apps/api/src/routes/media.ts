@@ -5,6 +5,7 @@ import { audit } from "../lib/audit";
 import { fromB64 } from "../lib/crypto";
 import { ApiError, parseJson } from "../lib/http";
 import { requireStaff } from "../lib/session";
+import { mediaImportStatus, runMediaImport, startMediaImport } from "../lib/media";
 
 /**
  * Small images (logo, favicon, category images) stored in D1 until R2 is enabled.
@@ -28,6 +29,16 @@ export const adminMedia = new Hono<AppEnv>().post("/media", requireStaff("design
   await audit(c, "media.upload", "media", id, null, { name, bytes: bytes.length });
   return c.json({ id, url: `/media/${id}` }, 201);
 });
+
+/** Move product/category images hosted elsewhere (old Salla CDN) into the store's own storage. */
+export const adminMediaImport = new Hono<AppEnv>()
+  .get("/media/import", requireStaff("products.edit"), async (c) => c.json(await mediaImportStatus(c.env)))
+  .post("/media/import", requireStaff("products.edit"), async (c) => {
+    await startMediaImport(c.env);
+    await runMediaImport(c.env, 6); // first batch right away; the cron continues every minute
+    await audit(c, "media.import", "media", null);
+    return c.json(await mediaImportStatus(c.env));
+  });
 
 export const storeMedia = new Hono<AppEnv>().get("/media/:id", async (c) => {
   const id = c.req.param("id");
