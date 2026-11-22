@@ -13,11 +13,11 @@ VO = os.path.join(B, 'vo_a.mp3')
 MUSIC = os.path.join(A, 'music_a.mp3')  # brand track (same as the main ad) — sonic identity
 
 # (file, vo_in, vo_out, ad_time): beat of silence after «…من سجلّك التجاري!»
-VO_FIX = os.path.join(B, 'vo_fix.mp3')  # «عندك ثلاثين يوم بس… تِطَلِّعْ فِيهَا الترخيص البلدي لنشاطك.» re-recorded (correct «تطلّع»)
+VO_FIX = os.path.join(B, 'vo_fix.mp3')  # «عندك ثلاثين يوم بس… تِطِلِع فِيهَا الترخيص البلدي لنشاطك.» re-recorded (client-approved «تِطِلِع»)
 VO_PARTS = [
     (VO, 0.0, 1.55, 0.25),              # «وصلتك هالرسالة؟!»
     (VO_FIX, 0.0, 1.95, 1.77),          # «عندك ثلاثين يوم بس…»
-    (VO_FIX, 2.12, 4.40, 3.69),         # «تطلّع فيها الترخيص البلدي لنشاطك.» («الترخيص» stays at 4.33)
+    (VO_FIX, 2.10, 4.40, 3.67),         # «تِطِلِع فيها الترخيص البلدي لنشاطك.» («الترخيص» stays at 4.33)
     (VO, 5.90, 9.80, 6.15),             # «وإذا ما التزمت؟ …»
     (VO, 9.85, 22.62, 10.65),
 ]
