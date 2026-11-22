@@ -23,6 +23,7 @@ const card = (p: P) => ({
   /** Card "add to cart" must open the product page when a choice or input is needed. */
   needsChoice: p.options.length > 0 || p.inputFields.length > 0,
   hasOptions: p.options.length > 0,
+  deliveryMode: p.deliveryMode,
 });
 
 const visible = () => and(eq(schema.products.status, "active"), isNull(schema.products.deletedAt));

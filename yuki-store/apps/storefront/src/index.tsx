@@ -3,17 +3,18 @@ import { raw } from "hono/html";
 import type { Child, FC } from "hono/jsx";
 import type { ThemeSettings } from "@yuki/shared";
 import { CSS, ICONS, JS, PAY_BADGES, SW } from "./assets";
+import { UX_CSS, UX_JS } from "./ux";
 
 interface Env {
   API: Fetcher;
 }
 
-type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean };
+type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean; deliveryMode?: string };
 type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "9";
+const ASSET_VER = "11";
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
@@ -59,10 +60,18 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
+        <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
         <style>{raw(`:root{--primary:${t.primaryColor};--accent:${t.accentColor};--bg:${t.backgroundColor};--fg:${t.textColor};--card:${t.cardColor};--line:color-mix(in srgb,${t.textColor} 11%,transparent);--font:'${t.fontFamily.replace(/'/g, "")}'}`)}</style>
         {p.jsonLd && <script type="application/ld+json">{raw(JSON.stringify(p.jsonLd).replace(/</g, "\\u003c"))}</script>}
       </head>
       <body>
+        <div id="splash" aria-hidden="true">
+          <div class="mark">{t.logoUrl ? <img src={t.logoUrl} alt="" /> : <b>{name.charAt(0)}</b>}</div>
+          <div class="nm">{name}</div>
+          <div class="bar"><i /></div>
+        </div>
+        <script>{raw("try{if(sessionStorage.getItem('yk_splash'))document.getElementById('splash').remove()}catch(e){}")}</script>
+        <div id="nprog"><i /></div>
         {t.announcement.enabled && t.announcement.text && (
           <div class="announce">{t.announcement.link ? <a href={t.announcement.link}>{t.announcement.text}</a> : t.announcement.text}</div>
         )}
@@ -74,8 +83,8 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
               </a>
               <div class="hicons">
                 <button class="hicon" id="search-toggle" aria-label="بحث">{raw(ICONS.search)}</button>
-                <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
-                <a class="hicon" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
+                <a class="hicon m-hide" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
+                <a class="hicon m-hide" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
                 <button class="hicon" id="menu-toggle" aria-label="القائمة">{raw(ICONS.menu)}</button>
               </div>
             </div>
@@ -130,29 +139,70 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
           </div>
         </footer>
         {t.whatsapp && <a class="wa-float" href={waLink(t.whatsapp)} target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{raw(ICONS.whatsapp)}</a>}
+        <nav class="bnav" aria-label="التنقل">
+          <a href="/" data-path="/">{raw(ICONS.home)}الرئيسية</a>
+          <a href="/search" data-path="/search">{raw(ICONS.grid)}المنتجات</a>
+          <button type="button" id="bnav-search">{raw(ICONS.search)}بحث</button>
+          <a href="/cart" data-path="/cart">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span>السلة</a>
+          <a href="/account" data-path="/account">{raw(ICONS.user)}حسابي</a>
+        </nav>
+        <div class="sheet-bg" />
+        <aside class="sheet" aria-label="سلة التسوق">
+          <header>سلة التسوق<button class="x" type="button" aria-label="إغلاق">✕</button></header>
+          <div class="body" />
+          <footer>
+            <div class="tot"><span>الإجمالي</span><span /></div>
+            <a class="btn" href="/cart">إتمام الطلب</a>
+            <button class="btn ghost" type="button" data-close-sheet>متابعة التسوق</button>
+          </footer>
+        </aside>
+        <button class="totop" type="button" aria-label="أعلى الصفحة">↑</button>
+        <template id="ic-bag">{raw(ICONS.bagEmpty)}</template>
         <script src={`/assets/app.js?v=${ASSET_VER}`} defer />
+        <script src={`/assets/ux.js?v=${ASSET_VER}`} defer />
       </body>
     </html>
   );
 };
 
-const ProductCard: FC<{ p: Card }> = ({ p }) => (
-  <div class="card">
-    <a class="img" href={`/p/${encodeURIComponent(p.slug)}`}>{p.image ? <img src={p.image} alt={p.name} loading="lazy" width={400} height={400} /> : "✦"}</a>
-    <div class="body">
-      <a class="name" href={`/p/${encodeURIComponent(p.slug)}`}>{p.name}</a>
-      {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))}</div>}
-      <div class="price">
-        {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
-        <b><Sar v={p.price} /></b>
-        {p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}
+const ProductCard: FC<{ p: Card }> = ({ p }) => {
+  const off = p.compareAtPrice && p.compareAtPrice > p.price ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
+  const href = `/p/${encodeURIComponent(p.slug)}`;
+  return (
+    <div class="card">
+      <a class="img" href={href} aria-label={p.name}>
+        {off > 0 && <span class="flag">-{off}%</span>}
+        {p.deliveryMode === "automatic" && <span class="flag fast">⚡ فوري</span>}
+        {p.image ? <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={400} height={400} /> : <span>✦</span>}
+      </a>
+      <div class="body">
+        <a class="name" href={href}>{p.name}</a>
+        {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span class="hint" style="color:var(--fg)">({p.ratingCount})</span></div>}
+        <div class="price">
+          {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
+          <b><Sar v={p.price} /></b>
+          {p.compareAtPrice && p.compareAtPrice > p.price && <s><Sar v={p.compareAtPrice} /></s>}
+        </div>
+        {p.needsChoice ? (
+          <a class="addbtn" href={href}>{raw(ICONS.bag)} {p.hasOptions ? "اختر الباقة" : "أضف للسلة"}</a>
+        ) : (
+          <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
+        )}
       </div>
-      {p.needsChoice ? (
-        <a class="addbtn" href={`/p/${encodeURIComponent(p.slug)}`}>{raw(ICONS.bag)} {p.hasOptions ? "اختر الباقة" : "أضف للسلة"}</a>
-      ) : (
-        <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
-      )}
     </div>
+  );
+};
+
+const SecHead: FC<{ title: string; href?: string; arrows?: boolean }> = ({ title, href, arrows }) => (
+  <div class="sec-head">
+    <h2>{href ? <a href={href}>{title}</a> : title}</h2>
+    {href && <a class="all" href={href}>عرض الكل ›</a>}
+    {arrows && (
+      <div class="arrows">
+        <button class="arrow" type="button" data-dir="prev" aria-label="السابق">›</button>
+        <button class="arrow" type="button" data-dir="next" aria-label="التالي">‹</button>
+      </div>
+    )}
   </div>
 );
 
@@ -196,6 +246,8 @@ app.use("*", async (c, next) => {
 
 app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/assets/ux.css", (c) => c.body(UX_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/assets/ux.js", (c) => c.body(UX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/sw.js", (c) => c.body(SW, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" }));
 
 /** Meta WhatsApp webhook → private API (signature is verified there on the raw body). */
@@ -268,7 +320,7 @@ app.get("/", async (c) => {
       )}
       {sections.map((s) => (
         <section class="section">
-          <h2>{s.slug ? <a href={`/c/${encodeURIComponent(s.slug)}`}>{s.name}</a> : s.name}</h2>
+          <SecHead title={s.name} href={s.slug ? `/c/${encodeURIComponent(s.slug)}` : "/search"} arrows={s.items.length > 4} />
           {s.items.length ? <Rail items={s.items} /> : <div class="empty">لا توجد منتجات حاليًا</div>}
         </section>
       ))}
@@ -351,7 +403,9 @@ app.get("/p/:slug", async (c) => {
   }
   const p = res.data;
   const url = `${origin(c)}/p/${encodeURIComponent(p.slug)}`;
-  const off = p.compareAtPrice ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
+  const off = p.compareAtPrice && p.compareAtPrice > p.price && !p.options.length ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
+  const firstPrice = p.options[0]?.price ?? p.price;
+  const saved = off > 0 && p.compareAtPrice ? Math.round((p.compareAtPrice - p.price) * 100) / 100 : 0;
   return c.html(
     <Layout boot={b} title={`${p.seoTitle || p.name} | ${b.theme.storeName.ar}`} description={p.seoDescription || p.shortDescription || p.description.slice(0, 160)} canonical={url} image={p.images[0]?.url}
       jsonLd={{
@@ -364,34 +418,46 @@ app.get("/p/:slug", async (c) => {
         offers: { "@type": "Offer", price: p.price, priceCurrency: "SAR", availability: "https://schema.org/InStock", url },
         ...(p.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating, reviewCount: p.ratingCount } } : {}),
       }}>
-      <div class="crumbs"><a href="/">الرئيسية</a>{p.categories[0] && <> / <a href={`/c/${encodeURIComponent(p.categories[0].slug)}`}>{p.categories[0].name}</a></>} / {p.name}</div>
+      <div class="crumbs"><a href="/">الرئيسية</a>{p.categories[0] && <> › <a href={`/c/${encodeURIComponent(p.categories[0].slug)}`}>{p.categories[0].name}</a></>}</div>
       <div class="product">
         <div class="gallery">
-          <div class="main">{p.images[0] ? <img src={p.images[0].url} alt={p.images[0].alt || p.name} width={800} height={800} /> : "✦"}</div>
-          {p.images.length > 1 && <div class="thumbs">{p.images.map((im, i) => <img src={im.url} alt={im.alt || p.name} class={i === 0 ? "on" : ""} loading="lazy" />)}</div>}
+          {off > 0 && <span class="flag g-off">-{off}%</span>}
+          <button class="g-share" type="button" aria-label="مشاركة">{raw(ICONS.share)}</button>
+          <div class="slides">
+            {p.images.length ? p.images.map((im, i) => <img src={im.url} alt={im.alt || p.name} width={800} height={800} loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} />) : <div class="ph">✦</div>}
+          </div>
+          {p.images.length > 1 && <div class="dots">{p.images.map((_, i) => <i class={i === 0 ? "on" : ""} />)}</div>}
+          {p.images.length > 1 && <div class="thumbs">{p.images.map((im, i) => <img src={im.url} alt="" class={i === 0 ? "on" : ""} loading="lazy" />)}</div>}
         </div>
         <div class="info">
           <h1>{p.name}</h1>
-          {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span style="opacity:.7;color:var(--fg)">{p.rating.toFixed(1)} ({p.ratingCount} تقييم)</span></div>}
-          <div class="price"><b><Sar v={p.price} /></b>{p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}{off > 0 && <span class="tag off">وفّر {off}%</span>}</div>
-          <div class="hint">السعر شامل الضريبة</div>
-          <div class="meta">
-            {p.deliveryMode === "automatic" && <span class="tag">⚡ تسليم فوري بعد الدفع</span>}
-            {p.deliveryMode === "manual" && <span class="tag">🕐 يُسلَّم بعد مراجعة الطلب</span>}
-            {p.durationDays && <span class="tag">المدة: {p.durationDays} يوم</span>}
+          {p.ratingCount > 0 && <a class="rate-link" href="#reviews"><Stars n={p.rating} /> {p.rating.toFixed(1)} · {p.ratingCount} تقييم</a>}
+          <div class="price-box">
+            <span class="now"><Sar v={firstPrice} /></span>
+            {p.compareAtPrice && p.compareAtPrice > p.price && !p.options.length && <s><Sar v={p.compareAtPrice} /></s>}
+            {saved > 0 && <span class="save">وفّرت <Sar v={saved} /></span>}
           </div>
-          {p.shortDescription && <p>{p.shortDescription}</p>}
+          <div class="hint">السعر شامل الضريبة</div>
+          {p.shortDescription && <p style="margin:12px 0 0">{p.shortDescription}</p>}
+          <div class="trust">
+            <div><b>{p.deliveryMode === "automatic" ? "⚡" : "🕐"}</b>{p.deliveryMode === "automatic" ? "تسليم فوري بعد الدفع" : "يُسلَّم بعد مراجعة الطلب"}</div>
+            <div><b>🔒</b>دفع آمن ومشفّر</div>
+            {b.theme.whatsapp && <div><b>💬</b>دعم مباشر عبر واتساب</div>}
+            {p.durationDays ? <div><b>📅</b>المدة: {p.durationDays} يوم</div> : <div><b>✔</b>بيانات التسليم في حسابك</div>}
+          </div>
           <div class="stack" id="buybox">
             {p.options.length > 0 && (
               <fieldset class="opts">
-                <legend>{p.optionName || "اختر"}</legend>
-                {p.options.map((o, i) => (
-                  <label class="opt">
-                    <input type="radio" name="opt" value={o.id} data-price={String(o.price)} checked={i === 0} />
-                    <span>{o.label}</span>
-                    <b><Sar v={o.price} /></b>
-                  </label>
-                ))}
+                <legend>{p.optionName || "اختر الباقة"}</legend>
+                <div class="opt-grid">
+                  {p.options.map((o, i) => (
+                    <label class="opt">
+                      <input type="radio" name="opt" value={o.id} data-price={String(o.price)} checked={i === 0} />
+                      <span>{o.label}</span>
+                      <b><Sar v={o.price} /></b>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
             )}
             {p.inputFields.map((f) => (
@@ -400,24 +466,40 @@ app.get("/p/:slug", async (c) => {
                 <input class="field" data-field={f.id} data-label={f.label} required={f.required} placeholder={f.placeholder ?? ""} dir="auto" />
               </label>
             ))}
-            <div style="display:flex;gap:10px;align-items:center">
-              <span class="hint">الكمية</span>
-              <div class="qty"><button type="button" id="qty-plus">+</button><span id="qty">1</span><button type="button" id="qty-minus">−</button></div>
+            <div class="buy-row">
+              <div class="qty" aria-label="الكمية"><button type="button" id="qty-plus" aria-label="زيادة">+</button><span id="qty">1</span><button type="button" id="qty-minus" aria-label="نقص">−</button></div>
+              <button class="btn" type="button" data-add={p.id} data-main="1">{raw(ICONS.bag)} أضف للسلة</button>
             </div>
-            <button class="btn" type="button" data-add={p.id} data-main="1">{raw(ICONS.bag)} أضف للسلة</button>
             <button class="btn ghost" type="button" data-add={p.id} data-main="1" data-buy="1">اشترِ الآن</button>
-            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أستفسر عن: ${p.name}\n${url}`)} target="_blank" rel="noopener">استفسار عبر واتساب</a>}
+            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أستفسر عن: ${p.name}\n${url}`)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} استفسار عبر واتساب</a>}
           </div>
-          {p.description && <div class="desc">{p.description}</div>}
+          {p.description && (
+            <div class="desc-wrap">
+              <h3>تفاصيل المنتج</h3>
+              <div class="desc">{p.description}</div>
+              <div class="fade" />
+              <button class="more" type="button">اقرأ المزيد</button>
+            </div>
+          )}
         </div>
       </div>
+      <div class="buybar" aria-hidden="true">
+        <div class="p"><span class="hint">{p.options.length ? "الباقة المختارة" : "السعر"}</span><b><Sar v={firstPrice} /></b></div>
+        <button class="btn" type="button">{raw(ICONS.bag)} أضف للسلة</button>
+      </div>
+      {p.images.length > 0 && (
+        <div class="lightbox" role="dialog" aria-label="عرض الصور">
+          <button class="x" type="button" aria-label="إغلاق">✕</button>
+          <div class="slides">{p.images.map((im) => <img src={im.url} alt={im.alt || p.name} loading="lazy" />)}</div>
+        </div>
+      )}
       <section class="section" id="reviews">
-        <h2>آراء العملاء {reviews.count > 0 && <span class="hint" style="font-weight:400">({reviews.average.toFixed(1)} من 5 · {reviews.count} تقييم)</span>}</h2>
+        <h2 style="text-align:center">آراء العملاء {reviews.count > 0 && <span class="hint" style="font-weight:400">({reviews.average.toFixed(1)} من 5 · {reviews.count} تقييم)</span>}</h2>
         {reviews.count > 0 ? <div class="rv-grid">{reviews.items.map((r) => <ReviewCard r={r} />)}</div> : <p class="hint" style="text-align:center">لا توجد تقييمات بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p>}
       </section>
       {p.similar.length > 0 && (
         <section class="section">
-          <h2>منتجات مشابهة</h2>
+          <SecHead title="منتجات مشابهة" arrows={p.similar.length > 4} />
           <Rail items={p.similar} />
         </section>
       )}
@@ -442,8 +524,9 @@ app.get("/cart", async (c) => {
   const { data: b } = await call<Boot>(c, "/bootstrap");
   return c.html(
     <Layout boot={b} title={`السلة | ${b.theme.storeName.ar}`} noindex>
-      <h1 class="title">السلة</h1>
-      <div id="cart" style="max-width:720px;margin:0 auto"><div class="empty">جارٍ التحميل…</div></div>
+      <h1 class="title">سلة التسوق</h1>
+      <div class="steps"><span class="on"><i>1</i>السلة</span><span>›</span><span><i>2</i>تسجيل الدخول</span><span>›</span><span><i>3</i>الدفع</span></div>
+      <div id="cart"><div class="cart-wrap"><div>{[1, 2].map(() => <div class="skel" style="height:86px;margin-bottom:10px" />)}</div><div class="skel" style="height:240px" /></div></div>
     </Layout>,
   );
 });
