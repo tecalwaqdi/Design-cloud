@@ -25,7 +25,7 @@ export const storeAuth = new Hono<AppEnv>()
     await rateLimit(c.env.DB, `otp-ip:${ip}`, cfg.maxSendsPerIpPerHour, 3600_000);
     await rateLimit(c.env.DB, `otp-phone:${phone}`, cfg.maxSendsPerPhonePer15m, 15 * 60_000);
 
-    const providers = resolveOtpProviders(c.env, body.channel ?? cfg.preferredChannel);
+    const providers = await resolveOtpProviders(c.env, body.channel ?? cfg.preferredChannel);
     if (!providers.length) throw new ApiError(503, "otp_unavailable", "خدمة التحقق غير مهيأة حاليًا");
 
     const code = numericCode(6);

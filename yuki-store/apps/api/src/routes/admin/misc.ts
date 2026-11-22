@@ -85,7 +85,7 @@ export const adminMisc = new Hono<AppEnv>()
   })
   .get("/settings/otp", requireStaff("settings.edit"), async (c) => {
     const s = await getSetting(c.env.DB, "otp", otpSettingsSchema, DEFAULT_OTP_SETTINGS);
-    const providers = resolveOtpProviders(c.env, s.preferredChannel).map((p) => ({ name: p.name, channel: p.channel }));
+    const providers = (await resolveOtpProviders(c.env, s.preferredChannel)).map((p) => ({ name: p.name, channel: p.channel }));
     return c.json({ settings: s, configuredProviders: providers, environment: c.env.ENVIRONMENT });
   })
   .put("/settings/otp", requireStaff("settings.edit"), async (c) => {

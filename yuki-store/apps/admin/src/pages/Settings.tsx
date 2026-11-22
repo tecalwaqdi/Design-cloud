@@ -3,6 +3,7 @@ import { api, fmtDate } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, Notice, PageHeader, useLoad } from "../components/ui";
 import { PaymentSettings } from "../components/PaymentSettings";
+import { WhatsappSettings } from "../components/WhatsappSettings";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -85,13 +86,14 @@ export function SettingsPage() {
         <div className="flex justify-end"><button className="btn-primary" onClick={() => save("/settings/theme", t)}>حفظ الهوية</button></div>
       </div>
 
+      {can("settings.edit") && <WhatsappSettings />}
       {can("settings.edit") && <PaymentSettings />}
 
       {o && (
         <div className="card mb-6 space-y-4">
           <h2 className="font-semibold">التحقق برقم الجوال (OTP)</h2>
           {otp.data.configuredProviders.every((p: any) => p.channel === "console") && (
-            <Notice>لم يُربط بعد مزود واتساب أو SMS. البيئة الحالية ({otp.data.environment}) تعرض الرمز على الشاشة للتجربة فقط. لربط واتساب أضف أسرار WHATSAPP_TOKEN وWHATSAPP_PHONE_NUMBER_ID وWHATSAPP_OTP_TEMPLATE، أو TAQNYAT_TOKEN وTAQNYAT_SENDER للرسائل النصية.</Notice>
+            <Notice>لم يُفعَّل واتساب بعد (القسم أعلاه). البيئة الحالية ({otp.data.environment}) تعرض الرمز على الشاشة للتجربة فقط.</Notice>
           )}
           <div className="text-sm">المزودون المفعّلون بالترتيب: {otp.data.configuredProviders.map((p: any) => p.name).join(" ← ") || "لا يوجد"}</div>
           <div className="grid gap-4 sm:grid-cols-2">

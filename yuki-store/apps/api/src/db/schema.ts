@@ -131,9 +131,10 @@ export const messageLog = sqliteTable(
     status: text("status").notNull(),
     providerId: text("provider_id"),
     error: text("error"),
+    refId: text("ref_id"),
     createdAt: createdAt(),
   },
-  (t) => [index("message_purpose_idx").on(t.purpose, t.createdAt)],
+  (t) => [index("message_purpose_idx").on(t.purpose, t.createdAt), index("message_ref_idx").on(t.purpose, t.refId)],
 );
 
 // ─── Catalog ─────────────────────────────────────────────────────────────────

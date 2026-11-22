@@ -5,6 +5,7 @@ import { newId } from "./crypto";
 import { getDb, schema } from "./db";
 import { ApiError } from "./http";
 import { getSetting } from "./settings";
+import { notifyOrderDelivered, notifyOrderPaid } from "./whatsapp";
 import { DEFAULT_PAYMENT_SETTINGS, paymentSettingsSchema, PaymentProviderError, providerFor, resolvePaymentProvider, type ProviderStatus } from "./payments";
 
 export const taxSettingsSchema = z.object({
@@ -226,6 +227,8 @@ export async function settlePaid(env: Env, paymentId: string, st: ProviderStatus
     return "paid";
   }
   await fulfil(env, pay.orderId);
+  // Notifications must never break settlement.
+  await notifyOrderPaid(env, pay.orderId).catch((e) => console.error("notify paid", e));
   return "paid";
 }
 
@@ -273,7 +276,10 @@ export async function refreshOrderStatus(env: Env, orderId: string) {
   const now = Date.now();
   if (allDone) {
     const r = await env.DB.prepare("UPDATE orders SET status='delivered', delivered_at=?, updated_at=? WHERE id=? AND status IN ('paid','processing') RETURNING id").bind(now, now, orderId).first();
-    if (r) await orderEvent(db, orderId, "delivered", "تم تسليم الطلب بالكامل", { type: "system" });
+    if (r) {
+      await orderEvent(db, orderId, "delivered", "تم تسليم الطلب بالكامل", { type: "system" });
+      await notifyOrderDelivered(env, orderId).catch((e) => console.error("notify delivered", e));
+    }
   } else {
     const r = await env.DB.prepare("UPDATE orders SET status='processing', updated_at=? WHERE id=? AND status='paid' RETURNING id").bind(now, orderId).first();
     if (r) await orderEvent(db, orderId, "processing", "الطلب بانتظار التسليم", { type: "system" });

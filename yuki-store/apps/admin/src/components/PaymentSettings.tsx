@@ -12,7 +12,9 @@ export function PaymentSettings() {
   const [t, setT] = useState<any>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => pay.data && setProvider(pay.data.provider), [pay.data]);
+  useEffect(() => {
+    if (pay.data) setProvider(pay.data.provider);
+  }, [pay.data]);
   useEffect(() => setT(tax.data), [tax.data]);
 
   const savePay = async () => {

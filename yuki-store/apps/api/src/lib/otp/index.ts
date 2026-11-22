@@ -1,4 +1,5 @@
 import type { Env } from "../../env";
+import { getWaConfig, otpComponents, sendTemplate, type WaConfig } from "../whatsapp";
 
 export interface OtpSendResult {
   ok: boolean;
@@ -13,32 +14,12 @@ export interface OtpProvider {
 }
 
 /** WhatsApp Cloud API (Meta) — authentication template with a copy-code button. */
-export function whatsappProvider(env: Env): OtpProvider | null {
-  if (!env.WHATSAPP_TOKEN || !env.WHATSAPP_PHONE_NUMBER_ID || !env.WHATSAPP_OTP_TEMPLATE) return null;
+export function whatsappProvider(cfg: WaConfig | null): OtpProvider | null {
+  if (!cfg || !cfg.settings.events.otp) return null;
   return {
     name: "whatsapp_cloud",
     channel: "whatsapp",
-    async send(to, code) {
-      const res = await fetch(`https://graph.facebook.com/v21.0/${env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
-        method: "POST",
-        headers: { authorization: `Bearer ${env.WHATSAPP_TOKEN}`, "content-type": "application/json" },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: to.replace("+", ""),
-          type: "template",
-          template: {
-            name: env.WHATSAPP_OTP_TEMPLATE,
-            language: { code: "ar" },
-            components: [
-              { type: "body", parameters: [{ type: "text", text: code }] },
-              { type: "button", sub_type: "url", index: "0", parameters: [{ type: "text", text: code }] },
-            ],
-          },
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message: string } };
-      return res.ok ? { ok: true, providerId: data.messages?.[0]?.id } : { ok: false, error: data.error?.message ?? `HTTP ${res.status}` };
-    },
+    send: (to, code) => sendTemplate(cfg, to, cfg.settings.templates.otp, otpComponents(code)),
   };
 }
 
@@ -76,8 +57,8 @@ export function consoleProvider(env: Env): OtpProvider | null {
 export type OtpChannelPref = "whatsapp" | "sms";
 
 /** Picks providers in preference order; falls back to the other channel, then console (non-prod). */
-export function resolveOtpProviders(env: Env, prefer: OtpChannelPref): OtpProvider[] {
-  const wa = whatsappProvider(env);
+export async function resolveOtpProviders(env: Env, prefer: OtpChannelPref): Promise<OtpProvider[]> {
+  const wa = whatsappProvider(await getWaConfig(env));
   const sms = taqnyatProvider(env);
   const list = prefer === "sms" ? [sms, wa] : [wa, sms];
   return [...list, consoleProvider(env)].filter((p): p is OtpProvider => p !== null);
