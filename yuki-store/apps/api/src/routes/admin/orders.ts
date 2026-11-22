@@ -11,6 +11,7 @@ import { checkPayment, DEFAULT_TAX, fulfil, orderEvent, refreshOrderStatus, taxS
 import { DEFAULT_PAYMENT_SETTINGS, paymentSettingsSchema, PaymentProviderError, zeroProvider } from "../../lib/payments";
 import { requireStaff } from "../../lib/session";
 import { getSetting, putSetting } from "../../lib/settings";
+import { loyaltyOnRefund } from "../../lib/loyalty";
 
 const preview = (code: string) => (code.length <= 6 ? "•".repeat(code.length) : `${code.slice(0, 3)}••••${code.slice(-2)}`);
 
@@ -113,6 +114,7 @@ export const adminOrders = new Hono<AppEnv>()
     if (!r) throw new ApiError(409, "bad_state", "الطلب غير مدفوع");
     await c.env.DB.prepare("UPDATE payments SET status='refunded' WHERE order_id=? AND status='paid'").bind(id).run();
     await orderEvent(getDb(c.env.DB), id, "refunded", `تم تسجيل الاسترداد: ${reason}`, { type: "staff", name: c.get("staff").name });
+    await loyaltyOnRefund(c.env, id).catch((e) => console.error("loyalty refund", e));
     await audit(c, "order.refund", "order", id, null, { reason });
     return c.json({ ok: true });
   })

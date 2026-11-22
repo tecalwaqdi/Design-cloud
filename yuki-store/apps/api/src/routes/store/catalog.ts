@@ -7,6 +7,7 @@ import { ApiError } from "../../lib/http";
 import { getSetting } from "../../lib/settings";
 import { getMarketing, publicPixels } from "../../lib/pixels";
 import { withOfferBadges } from "../../lib/offers";
+import { getLoyalty } from "../../lib/loyalty";
 
 type P = typeof schema.products.$inferSelect;
 const card = (p: P) => ({
@@ -40,14 +41,15 @@ const sqlNorm = (col: SQL | typeof schema.products.nameAr) =>
 export const storeCatalog = new Hono<AppEnv>()
   .get("/bootstrap", async (c) => {
     const db = getDb(c.env.DB);
-    const [theme, cats, footerPages, marketing] = await Promise.all([
+    const [theme, cats, footerPages, marketing, loyalty] = await Promise.all([
       getSetting(c.env.DB, "theme", themeSettingsSchema, DEFAULT_THEME),
       db.select().from(schema.categories).where(eq(schema.categories.isActive, true)).orderBy(asc(schema.categories.sortOrder)),
       db.select({ slug: schema.pages.slug, title: schema.pages.title }).from(schema.pages).where(and(eq(schema.pages.status, "published"), eq(schema.pages.showInFooter, true))).orderBy(asc(schema.pages.sortOrder)),
       getMarketing(c.env),
+      getLoyalty(c.env),
     ]);
     c.header("cache-control", "public, max-age=30");
-    return c.json({ theme, footerPages, pixels: publicPixels(marketing), categories: cats.map((x) => ({ id: x.id, slug: x.slug, name: x.nameAr, imageUrl: x.imageUrl, parentId: x.parentId })) });
+    return c.json({ theme, footerPages, pixels: publicPixels(marketing), loyalty: { enabled: loyalty.enabled, earnPerSar: loyalty.earnPerSar, referral: loyalty.enabled && loyalty.referral.enabled },  categories: cats.map((x) => ({ id: x.id, slug: x.slug, name: x.nameAr, imageUrl: x.imageUrl, parentId: x.parentId })) });
   })
   /** Home: one product carousel per active top-level category (YUKI layout) + latest products. */
   .get("/home", async (c) => {

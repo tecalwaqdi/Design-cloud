@@ -23,17 +23,17 @@ const STATUS_AR: Record<string, string> = {
 export const storeOrders = new Hono<AppEnv>()
   /** Re-price a client-side cart. */
   .post("/cart/quote", async (c) => {
-    const { items, couponCode } = await parseJson(c, z.object({ items: cartItemsSchema, couponCode: z.string().max(40).nullish() }));
+    const { items, couponCode, usePoints } = await parseJson(c, z.object({ items: cartItemsSchema, couponCode: z.string().max(40).nullish(), usePoints: z.boolean().default(false) }));
     const me = await optionalCustomer(c);
-    return c.json(await quoteCart(c.env, items, { couponCode, customerId: me?.id ?? null }));
+    return c.json(await quoteCart(c.env, items, { couponCode, customerId: me?.id ?? null, usePoints }));
   })
 
   .post("/checkout", requireCustomer(), async (c) => {
-    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional(), couponCode: z.string().max(40).nullish(), attribution: attributionSchema.optional() }));
+    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional(), couponCode: z.string().max(40).nullish(), attribution: attributionSchema.optional(), usePoints: z.boolean().default(false) }));
     await rateLimit(c.env.DB, `checkout:${c.get("customer").id}`, 10, 15 * 60_000);
     const me = await getDb(c.env.DB).select().from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
     if (!me) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
-    const r = await createOrder(c.env, { id: me.id, phone: me.phone, name: me.name, email: me.email }, body.items, body.note ?? null, body.storefrontBase ?? "", body.couponCode);
+    const r = await createOrder(c.env, { id: me.id, phone: me.phone, name: me.name, email: me.email }, body.items, body.note ?? null, body.storefrontBase ?? "", body.couponCode, body.usePoints);
     // Ad-platform identifiers for server-side conversion events (cookies set by the pixels + click ids).
     const ck = c.req.header("cookie");
     const a = body.attribution ?? {};

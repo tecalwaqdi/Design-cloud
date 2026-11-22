@@ -12,6 +12,7 @@ import { createCustomerSession, endCustomerSession, requireCustomer } from "../.
 import { DEFAULT_OTP_SETTINGS, getSetting, otpSettingsSchema } from "../../lib/settings";
 import { DEFAULT_WA, getWaConfig, loginMessage, whatsappSettingsSchema } from "../../lib/whatsapp";
 import { DEFAULT_THEME, themeSettingsSchema } from "@yuki/shared";
+import { referrerFromCookie } from "../../lib/loyalty";
 
 /** WhatsApp inbound login is offered only when the webhook is fully wired. */
 async function waLoginAvailable(env: AppEnv["Bindings"]) {
@@ -26,7 +27,7 @@ async function upsertCustomerLogin(c: import("hono").Context<AppEnv>, phone: str
   let isNew = false;
   if (!customer) {
     isNew = true;
-    const row = { id: newId(), phone, name: name ?? null, referralCode: randomToken(4).toUpperCase(), lastLoginAt: Date.now() };
+    const row = { id: newId(), phone, name: name ?? null, referralCode: randomToken(4).toUpperCase(), referredBy: await referrerFromCookie(c.env, c.req.header("cookie")), lastLoginAt: Date.now() };
     await db.insert(schema.customers).values(row);
     customer = (await db.select().from(schema.customers).where(eq(schema.customers.id, row.id)).get())!;
   } else {
@@ -147,7 +148,7 @@ export const storeAuth = new Hono<AppEnv>()
     let isNew = false;
     if (!customer) {
       isNew = true;
-      const row = { id: newId(), phone: ch.phone, name: body.name ?? null, referralCode: randomToken(4).toUpperCase(), lastLoginAt: Date.now() };
+      const row = { id: newId(), phone: ch.phone, name: body.name ?? null, referralCode: randomToken(4).toUpperCase(), referredBy: await referrerFromCookie(c.env, c.req.header("cookie")), lastLoginAt: Date.now() };
       await db.insert(schema.customers).values(row);
       customer = (await db.select().from(schema.customers).where(eq(schema.customers.id, row.id)).get())!;
     } else {

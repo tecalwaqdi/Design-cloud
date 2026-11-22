@@ -9,6 +9,7 @@ import { notifyOrderDelivered, notifyOrderPaid } from "./whatsapp";
 import { evaluateCoupon, redeemCoupon } from "./coupons";
 import { sendPurchaseEvents } from "./pixels";
 import { offersForCart } from "./offers";
+import { earnFor, getLoyalty, loyaltyOnPaid, pointsToApply, spendablePoints } from "./loyalty";
 
 /** A purchase clears the customer's saved cart; if we had reminded them, the order counts as recovered. */
 async function closeCartAfterPurchase(env: Env, orderId: string) {
@@ -71,7 +72,7 @@ export interface QuotedLine {
 }
 
 /** Re-prices a cart from the database (never trusts client prices) and flags unavailable lines. */
-export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>, opts: { couponCode?: string | null; customerId?: string | null } = {}) {
+export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>, opts: { couponCode?: string | null; customerId?: string | null; usePoints?: boolean } = {}) {
   const db = getDb(env.DB);
   // Lines are distinct per product + option + typed fields.
   const merged = new Map<string, z.infer<typeof cartItemsSchema>[number]>();
@@ -140,7 +141,12 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
   const offerHalalas = offer?.discountHalalas ?? 0;
   const couponHalalas = coupon?.ok ? coupon.discountHalalas : 0;
   // Always leave at least 1 SAR to pay.
-  const discountHalalas = Math.max(0, Math.min(offerHalalas + couponHalalas, subtotalHalalas - 100));
+  const baseDiscount = Math.max(0, Math.min(offerHalalas + couponHalalas, subtotalHalalas - 100));
+  // Loyalty points (after offer + coupon)
+  const loyalty = await getLoyalty(env);
+  const spendable = loyalty.enabled && opts.customerId ? await spendablePoints(env, opts.customerId) : 0;
+  const pts = opts.usePoints && opts.customerId ? pointsToApply(loyalty, spendable, subtotalHalalas - baseDiscount) : { points: 0, discountHalalas: 0, reason: null };
+  const discountHalalas = baseDiscount + pts.discountHalalas;
   const totalHalalas = subtotalHalalas - discountHalalas;
   // Prices are VAT-inclusive; VAT is extracted only when the store is VAT-registered.
   const vatHalalas = tax.vatRegistered ? totalHalalas - Math.round((totalHalalas * 10000) / (10000 + tax.rateBp)) : 0;
@@ -158,13 +164,26 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
     coupon: coupon ? { code: coupon.code, ok: coupon.ok, discount: coupon.discountHalalas / 100, error: coupon.error ?? null } : null,
     offer: offer ? { id: offer.offer.id, name: offer.offer.name, discount: Math.min(offerHalalas, discountHalalas) / 100 } : null,
     offerHalalas: offer ? Math.min(offerHalalas, discountHalalas) : 0,
+    points: loyalty.enabled
+      ? {
+          available: spendable,
+          used: pts.points,
+          discount: pts.discountHalalas / 100,
+          min: loyalty.minRedeem,
+          value: loyalty.pointValueHalalas / 100,
+          canUse: !!opts.customerId && pointsToApply(loyalty, spendable, subtotalHalalas - baseDiscount).points > 0,
+          earn: earnFor(loyalty, totalHalalas),
+        }
+      : null,
+    pointsUsed: pts.points,
+    pointsHalalas: pts.discountHalalas,
     ok: lines.length > 0 && lines.every((l) => l.available),
   };
 }
 
 /** Creates a pending order + payment link. The order total is computed server-side only. */
-export async function createOrder(env: Env, customer: { id: string; phone: string; name: string | null; email: string | null }, items: z.infer<typeof cartItemsSchema>, note: string | null, storefrontBase: string, couponCode?: string | null) {
-  const quote = await quoteCart(env, items, { couponCode, customerId: customer.id });
+export async function createOrder(env: Env, customer: { id: string; phone: string; name: string | null; email: string | null }, items: z.infer<typeof cartItemsSchema>, note: string | null, storefrontBase: string, couponCode?: string | null, usePoints = false) {
+  const quote = await quoteCart(env, items, { couponCode, customerId: customer.id, usePoints });
   if (quote.coupon && !quote.coupon.ok) throw new ApiError(422, "coupon_invalid", quote.coupon.error ?? "الكوبون غير صالح");
   if (!quote.ok) throw new ApiError(409, "cart_invalid", quote.lines.find((l) => l.problem)?.problem ?? "السلة غير صالحة");
   if (quote.totalHalalas < 100) throw new ApiError(422, "amount_too_small", "الحد الأدنى للطلب 1 ريال");
@@ -178,7 +197,7 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
   const orderId = newId();
   const number = await nextOrderNumber(env.DB);
   await db.batch([
-    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, offerId: quote.offer?.id ?? null, offerName: quote.offer?.name ?? null, offerDiscountHalalas: quote.offerHalalas, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
+    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, offerId: quote.offer?.id ?? null, offerName: quote.offer?.name ?? null, offerDiscountHalalas: quote.offerHalalas, pointsRedeemed: quote.pointsUsed, pointsDiscountHalalas: quote.pointsHalalas, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
     ...quote.lines.map((l) =>
       db.insert(schema.orderItems).values({
         id: newId(),
@@ -273,6 +292,7 @@ export async function settlePaid(env: Env, paymentId: string, st: ProviderStatus
   await fulfil(env, pay.orderId);
   // Notifications must never break settlement.
   await notifyOrderPaid(env, pay.orderId).catch((e) => console.error("notify paid", e));
+  await loyaltyOnPaid(env, pay.orderId).catch((e) => console.error("loyalty", e));
   await sendPurchaseEvents(env, pay.orderId).catch((e) => console.error("capi", e));
   return "paid";
 }

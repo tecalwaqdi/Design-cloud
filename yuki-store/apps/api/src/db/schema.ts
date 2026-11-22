@@ -80,6 +80,7 @@ export const customers = sqliteTable("customers", {
   walletHalalas: integer("wallet_halalas").notNull().default(0),
   points: integer("points").notNull().default(0),
   referralCode: text("referral_code").notNull().unique(),
+  referredBy: text("referred_by"),
   marketingWhatsapp: integer("marketing_whatsapp", { mode: "boolean" }).notNull().default(false),
   marketingSms: integer("marketing_sms", { mode: "boolean" }).notNull().default(false),
   marketingEmail: integer("marketing_email", { mode: "boolean" }).notNull().default(false),
@@ -278,6 +279,8 @@ export const orders = sqliteTable(
     offerId: text("offer_id"),
     offerName: text("offer_name"),
     offerDiscountHalalas: integer("offer_discount_halalas").notNull().default(0),
+    pointsRedeemed: integer("points_redeemed").notNull().default(0),
+    pointsDiscountHalalas: integer("points_discount_halalas").notNull().default(0),
     vatHalalas: integer("vat_halalas").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
     customerNote: text("customer_note"),
@@ -476,6 +479,16 @@ export const ticketMessages = sqliteTable("ticket_messages", {
   authorName: text("author_name"),
   body: text("body").notNull(),
   internal: integer("internal", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});
+
+export const pointsLedger = sqliteTable("points_ledger", {
+  id: id(),
+  customerId: text("customer_id").notNull(),
+  delta: integer("delta").notNull(),
+  reason: text("reason").notNull(), // earn | redeem | referral_referrer | referral_welcome | refund_earn | refund_redeem | adjust
+  orderId: text("order_id"),
+  note: text("note"),
   createdAt: createdAt(),
 });
 
