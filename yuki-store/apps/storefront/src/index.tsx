@@ -15,7 +15,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "19";
+const ASSET_VER = "20";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
