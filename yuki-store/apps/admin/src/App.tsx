@@ -17,6 +17,7 @@ import { ReviewsPage } from "./pages/Reviews";
 import { CartsPage } from "./pages/Carts";
 import { ReportsPage } from "./pages/Reports";
 import { MarketingPage } from "./pages/Marketing";
+import { OffersPage } from "./pages/Offers";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
@@ -26,6 +27,7 @@ const NAV = [
   { to: "/customers", label: "العملاء", icon: "☺", perm: "customers.view" },
   { to: "/carts", label: "السلات المتروكة", icon: "⛁", perm: "customers.view" },
   { to: "/coupons", label: "الكوبونات", icon: "%", perm: "marketing.edit" },
+  { to: "/offers", label: "العروض التلقائية", icon: "🎁", perm: "marketing.edit" },
   { to: "/marketing", label: "التسويق والإعلانات", icon: "◎", perm: "marketing.edit" },
   { to: "/reviews", label: "التقييمات", icon: "★", perm: "reviews.edit" },
   { to: "/reports", label: "التقارير", icon: "▤", perm: "reports.view" },
@@ -35,7 +37,7 @@ const NAV = [
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
-const SOON = ["العروض التلقائية", "الدعم الفني"];
+const SOON = ["الدعم الفني"];
 
 function Shell() {
   const { me, can, logout } = useAuth();
@@ -74,6 +76,7 @@ function Shell() {
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/coupons" element={<CouponsPage />} />
             <Route path="/marketing" element={<MarketingPage />} />
+            <Route path="/offers" element={<OffersPage />} />
             <Route path="/reviews" element={<ReviewsPage />} />
             <Route path="/carts" element={<CartsPage />} />
             <Route path="/reports" element={<ReportsPage />} />

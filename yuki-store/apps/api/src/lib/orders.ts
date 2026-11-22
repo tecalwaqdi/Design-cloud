@@ -8,6 +8,7 @@ import { getSetting } from "./settings";
 import { notifyOrderDelivered, notifyOrderPaid } from "./whatsapp";
 import { evaluateCoupon, redeemCoupon } from "./coupons";
 import { sendPurchaseEvents } from "./pixels";
+import { offersForCart } from "./offers";
 
 /** A purchase clears the customer's saved cart; if we had reminded them, the order counts as recovered. */
 async function closeCartAfterPurchase(env: Env, orderId: string) {
@@ -129,7 +130,17 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
   const coupon = opts.couponCode
     ? await evaluateCoupon(env, opts.couponCode, opts.customerId ?? null, lines.filter((l) => l.available).map((l) => ({ productId: l.productId, totalHalalas: Math.round(l.total * 100) })))
     : null;
-  const discountHalalas = coupon?.ok ? coupon.discountHalalas : 0;
+  // Automatic offer (best single one), combined with the coupon unless the offer forbids stacking.
+  const avail = lines.filter((l) => l.available).map((l) => ({ productId: l.productId, qty: l.qty, totalHalalas: Math.round(l.total * 100) }));
+  let offer = await offersForCart(env, avail);
+  if (offer && coupon?.ok && !offer.offer.stackWithCoupon) {
+    if (coupon.discountHalalas > offer.discountHalalas) offer = null;
+    else Object.assign(coupon, { ok: false, discountHalalas: 0, error: `لا يمكن استخدام الكوبون مع عرض «${offer.offer.name}» وهو الأوفر لك` });
+  }
+  const offerHalalas = offer?.discountHalalas ?? 0;
+  const couponHalalas = coupon?.ok ? coupon.discountHalalas : 0;
+  // Always leave at least 1 SAR to pay.
+  const discountHalalas = Math.max(0, Math.min(offerHalalas + couponHalalas, subtotalHalalas - 100));
   const totalHalalas = subtotalHalalas - discountHalalas;
   // Prices are VAT-inclusive; VAT is extracted only when the store is VAT-registered.
   const vatHalalas = tax.vatRegistered ? totalHalalas - Math.round((totalHalalas * 10000) / (10000 + tax.rateBp)) : 0;
@@ -145,6 +156,8 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
     vat: vatHalalas / 100,
     vatRegistered: tax.vatRegistered,
     coupon: coupon ? { code: coupon.code, ok: coupon.ok, discount: coupon.discountHalalas / 100, error: coupon.error ?? null } : null,
+    offer: offer ? { id: offer.offer.id, name: offer.offer.name, discount: Math.min(offerHalalas, discountHalalas) / 100 } : null,
+    offerHalalas: offer ? Math.min(offerHalalas, discountHalalas) : 0,
     ok: lines.length > 0 && lines.every((l) => l.available),
   };
 }
@@ -165,7 +178,7 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
   const orderId = newId();
   const number = await nextOrderNumber(env.DB);
   await db.batch([
-    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
+    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, offerId: quote.offer?.id ?? null, offerName: quote.offer?.name ?? null, offerDiscountHalalas: quote.offerHalalas, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
     ...quote.lines.map((l) =>
       db.insert(schema.orderItems).values({
         id: newId(),

@@ -275,6 +275,9 @@ export const orders = sqliteTable(
     couponCode: text("coupon_code"),
     fromAbandonedCart: integer("from_abandoned_cart", { mode: "boolean" }).notNull().default(false),
     attribution: text("attribution", { mode: "json" }).$type<Record<string, string>>(),
+    offerId: text("offer_id"),
+    offerName: text("offer_name"),
+    offerDiscountHalalas: integer("offer_discount_halalas").notNull().default(0),
     vatHalalas: integer("vat_halalas").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
     customerNote: text("customer_note"),
@@ -426,6 +429,25 @@ export const coupons = sqliteTable("coupons", {
   firstOrderOnly: integer("first_order_only", { mode: "boolean" }).notNull().default(false),
   purpose: text("purpose").notNull().default("general"), // general | cart_recovery | influencer
   note: text("note").notNull().default(""),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const offers = sqliteTable("offers", {
+  id: id(),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: ["sale", "qty", "cart"] }).notNull(),
+  discountType: text("discount_type", { enum: ["percent", "fixed"] }).notNull(),
+  value: integer("value").notNull(), // percent (1-100) or halalas
+  minQty: integer("min_qty"),
+  minSubtotalHalalas: integer("min_subtotal_halalas"),
+  maxDiscountHalalas: integer("max_discount_halalas"),
+  productIds: text("product_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  categoryIds: text("category_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+  startsAt: integer("starts_at"),
+  endsAt: integer("ends_at"),
+  stackWithCoupon: integer("stack_with_coupon", { mode: "boolean" }).notNull().default(true),
+  badge: text("badge").notNull().default(""),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: createdAt(),
 });

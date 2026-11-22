@@ -6,6 +6,7 @@ import { getDb, schema } from "../../lib/db";
 import { ApiError } from "../../lib/http";
 import { getSetting } from "../../lib/settings";
 import { getMarketing, publicPixels } from "../../lib/pixels";
+import { withOfferBadges } from "../../lib/offers";
 
 type P = typeof schema.products.$inferSelect;
 const card = (p: P) => ({
@@ -70,7 +71,9 @@ export const storeCatalog = new Hono<AppEnv>()
       })
       .filter((s) => s.items.length > 0);
     const latest = await db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(per);
-    return c.json({ sections, latest: latest.map(card) });
+    const badged = await withOfferBadges(c.env, [...sections.flatMap((x) => x.items), ...latest.map(card)]);
+    const pick = (id: string) => badged.find((b) => b.id === id)!;
+    return c.json({ sections: sections.map((x) => ({ ...x, items: x.items.map((i) => pick(i.id)) })), latest: latest.map((p) => pick(p.id)) });
   })
   .get("/pages/:slug", async (c) => {
     const p = await getDb(c.env.DB).select().from(schema.pages).where(and(eq(schema.pages.slug, c.req.param("slug")), eq(schema.pages.status, "published"))).get();
@@ -107,7 +110,7 @@ export const storeCatalog = new Hono<AppEnv>()
     const perPage = Math.min(Number(q.perPage) || 24, 60);
     const page = Math.max(1, Number(q.page) || 1);
     const rows = await db.select().from(schema.products).where(and(...where)).orderBy(order, desc(schema.products.createdAt)).limit(perPage + 1).offset((page - 1) * perPage);
-    return c.json({ items: rows.slice(0, perPage).map(card), page, hasMore: rows.length > perPage });
+    return c.json({ items: await withOfferBadges(c.env, rows.slice(0, perPage).map(card)), page, hasMore: rows.length > perPage });
   })
   .get("/categories/:slug", async (c) => {
     const cat = await getDb(c.env.DB).select().from(schema.categories).where(and(eq(schema.categories.slug, c.req.param("slug")), eq(schema.categories.isActive, true))).get();
@@ -138,7 +141,8 @@ export const storeCatalog = new Hono<AppEnv>()
       seoTitle: p.seoTitle,
       seoDescription: p.seoDescription,
       categories: cats.map((x) => ({ slug: x.slug, name: x.nameAr })),
-      similar: similar.map(card),
+      similar: await withOfferBadges(c.env, similar.map(card)),
+      offer: (await withOfferBadges(c.env, [{ id: p.id }]))[0]!.offer ?? null,
     });
   })
   .get("/redirect", async (c) => {

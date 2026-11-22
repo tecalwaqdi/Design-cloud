@@ -356,6 +356,10 @@ footer.site{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
 .announce.marquee .an-cpn{margin:0}
 @media (prefers-reduced-motion:reduce){.an-track{animation:none}.an-group[aria-hidden]{display:none}.announce.marquee{overflow-x:auto}}
 
+/* Offer badges */
+.flag.offer{top:auto;bottom:10px;inset-inline-start:10px;inset-inline-end:auto;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 4px 14px -4px #16a34a;font-size:11px}
+.pchip.offer{color:#4ade80;border-color:color-mix(in srgb,#4ade80 40%,transparent);background:color-mix(in srgb,#4ade80 10%,transparent)}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;

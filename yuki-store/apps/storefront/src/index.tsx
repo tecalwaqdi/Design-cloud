@@ -11,12 +11,12 @@ interface Env {
   API: Fetcher;
 }
 
-type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean; deliveryMode?: string };
+type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean; deliveryMode?: string; offer?: string };
 type Boot = { theme: ThemeSettings; pixels?: Partial<Record<"meta" | "tiktok" | "snap", string>>; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "23";
+const ASSET_VER = "24";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -316,6 +316,7 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => {
       <a class="img" href={href} aria-label={p.name}>
         {off > 0 && <span class="flag">-{off}%</span>}
         {p.deliveryMode === "automatic" && <span class="flag fast">⚡ فوري</span>}
+        {p.offer && <span class="flag offer">{p.offer}</span>}
         {p.image ? <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={400} height={400} /> : <span>✦</span>}
       </a>
       <div class="body">
@@ -611,7 +612,7 @@ app.get("/search", async (c) => {
   );
 });
 
-type ProductPage = Card & { optionName: string; options: { id: string; label: string; price: number; compareAtPrice: number | null }[]; inputFields: { id: string; label: string; required: boolean; placeholder?: string }[]; description: string; images: { url: string; alt?: string }[]; deliveryMode: string; seoTitle: string; seoDescription: string; categories: { slug: string; name: string }[]; similar: Card[] };
+type ProductPage = Card & { optionName: string; options: { id: string; label: string; price: number; compareAtPrice: number | null }[]; inputFields: { id: string; label: string; required: boolean; placeholder?: string }[]; description: string; images: { url: string; alt?: string }[]; deliveryMode: string; seoTitle: string; seoDescription: string; categories: { slug: string; name: string }[]; similar: Card[]; offer: string | null };
 
 app.get("/p/:slug", async (c) => {
   const slug = c.req.param("slug");
@@ -655,6 +656,7 @@ app.get("/p/:slug", async (c) => {
           <div class="p-chips">
             {p.categories[0] && <a class="pchip" href={catHref(p.categories[0].slug)}>{p.categories[0].name}</a>}
             {p.deliveryMode === "automatic" ? <span class="pchip gold"><Ic n="bolt" />تسليم فوري</span> : <span class="pchip"><Ic n="clock" />تسليم يدوي</span>}
+            {p.offer && <span class="pchip offer"><Ic n="gift" />{p.offer}</span>}
           </div>
           <h1>{p.name}</h1>
           {p.ratingCount > 0 && <a class="rate-link" href="#reviews"><Stars n={p.rating} /> <b>{p.rating.toFixed(1)}</b> <span>({p.ratingCount} تقييم)</span></a>}
