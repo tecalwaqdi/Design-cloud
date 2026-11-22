@@ -3,5 +3,9 @@ remotion/public/
 remotion/out/
 output/*.wav
 output/alshater_video_only.mp4
+output/balady_video_only.mp4
 output/frames/
 assets/pdf/img/
+
+# Balady video intermediates
+balady_video_only.mp4
