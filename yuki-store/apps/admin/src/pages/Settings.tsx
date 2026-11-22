@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, fmtDate } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, Notice, PageHeader, useLoad } from "../components/ui";
+import { PaymentSettings } from "../components/PaymentSettings";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -83,6 +84,8 @@ export function SettingsPage() {
         </div>
         <div className="flex justify-end"><button className="btn-primary" onClick={() => save("/settings/theme", t)}>حفظ الهوية</button></div>
       </div>
+
+      {can("settings.edit") && <PaymentSettings />}
 
       {o && (
         <div className="card mb-6 space-y-4">

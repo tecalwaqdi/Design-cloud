@@ -1,15 +1,19 @@
-import { api } from "../api";
+import { api, fmtSar } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, PageHeader, useLoad } from "../components/ui";
 
 export function DashboardPage() {
   const { me } = useAuth();
   const { data, error } = useLoad(() => api("/dashboard"));
+  const sales = useLoad(() => api("/sales-summary"));
+  const s = sales.data;
   const cards = [
     { label: "المنتجات", value: data?.products, sub: `${data?.activeProducts ?? 0} منشور` },
     { label: "العملاء", value: data?.customers, sub: `${data?.newCustomers30d ?? 0} جديد خلال 30 يومًا` },
     { label: "رسائل التحقق المرسلة (30 يومًا)", value: data?.messages30d },
-    { label: "المبيعات والطلبات", value: "—", sub: "تُفعَّل مع وحدة الطلبات والدفع (المرحلة 3)" },
+    { label: "المبيعات (30 يومًا)", value: s ? fmtSar(s.revenue30d) : null, sub: s ? `${s.orders30d} طلب · متوسط ${fmtSar(s.avgOrder30d)}` : "" },
+    { label: "صافي الربح التقديري (30 يومًا)", value: s ? fmtSar(s.netProfit30d) : null, sub: s ? `بعد رسوم الدفع ${fmtSar(s.fees30d)} والتكلفة ${fmtSar(s.cost30d)}` : "" },
+    { label: "بانتظار التسليم", value: s?.awaitingDelivery, sub: s ? `${s.pendingPayment} طلب بانتظار الدفع` : "" },
   ];
   return (
     <>

@@ -6,6 +6,9 @@ import { adminAuth } from "./routes/admin/auth";
 import { adminCatalog } from "./routes/admin/catalog";
 import { adminMisc } from "./routes/admin/misc";
 import { adminPages } from "./routes/admin/pages";
+import { adminOrders } from "./routes/admin/orders";
+import { storeOrders } from "./routes/store/orders";
+import { sweepPayments } from "./lib/orders";
 import { adminStaff } from "./routes/admin/staff";
 import { storeAuth } from "./routes/store/auth";
 import { storeCatalog } from "./routes/store/catalog";
@@ -31,8 +34,10 @@ app.route("/v1/admin", adminStaff);
 app.route("/v1/admin", adminCatalog);
 app.route("/v1/admin", adminMisc);
 app.route("/v1/admin", adminPages);
+app.route("/v1/admin", adminOrders);
 app.route("/v1/store/auth", storeAuth);
 app.route("/v1/store", storeCatalog);
+app.route("/v1/store", storeOrders);
 
 app.notFound((c) => c.json({ error: { code: "not_found", message: "غير موجود" } }, 404));
 app.onError((err, c) => {
@@ -43,8 +48,10 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  /** Hourly housekeeping: purge expired sessions, OTP challenges and rate-limit rows. */
-  async scheduled(_e: ScheduledController, env: Env) {
+  /** Every minute: poll pending payments (Zero has no webhook). At minute 17: housekeeping. */
+  async scheduled(e: ScheduledController, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(sweepPayments(env).then((r) => r.checked + r.expired + r.late > 0 && console.log("payments sweep", r)));
+    if (new Date(e.scheduledTime).getUTCMinutes() !== 17) return;
     const now = Date.now();
     await env.DB.batch([
       env.DB.prepare("DELETE FROM staff_sessions WHERE expires_at < ?").bind(now),

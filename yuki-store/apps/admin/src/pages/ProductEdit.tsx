@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, PageHeader, useLoad } from "../components/ui";
 import { STATUS, TYPE_LABEL } from "./Products";
+import { CodesCard } from "../components/CodesCard";
 
 const EMPTY = {
   type: "digital_code", status: "draft", nameAr: "", nameEn: "", slug: "", shortDescription: "", description: "", sku: "",
@@ -100,6 +101,7 @@ export function ProductEditPage() {
             </div>
             <p className="text-xs text-slate-500">رفع الصور مباشرة يُفعَّل بعد تشغيل تخزين R2 في حساب Cloudflare. الصورة الأولى هي الرئيسية.</p>
           </div>
+          {!isNew && f.deliveryMode === "automatic" && <CodesCard productId={id!} />}
           <div className="card space-y-4">
             <div className="font-semibold">تحسين محركات البحث (SEO)</div>
             <Field label="رابط المنتج" hint="يتغيّر تلقائيًا من الاسم إن تُرك فارغًا. تغييره لاحقًا يُنشئ تحويل 301 من الرابط القديم"><input className="input" dir="ltr" value={f.slug} onChange={set("slug")} /></Field>

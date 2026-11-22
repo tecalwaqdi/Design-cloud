@@ -14,6 +14,8 @@ export interface Env {
   WHATSAPP_OTP_TEMPLATE?: string;
   TAQNYAT_TOKEN?: string;
   TAQNYAT_SENDER?: string;
+  /** Optional fallback; normally the Zero key is entered (encrypted) from the admin panel. */
+  ZERO_API_KEY?: string;
 }
 
 export interface StaffCtx {

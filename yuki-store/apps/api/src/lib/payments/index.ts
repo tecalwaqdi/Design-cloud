@@ -1,0 +1,129 @@
+import { z } from "zod";
+import type { Env } from "../../env";
+import { decryptField } from "../crypto";
+import { getSetting } from "../settings";
+
+export interface CheckoutInput {
+  orderId: string;
+  orderNumber: number;
+  amountHalalas: number;
+  title: string;
+  customer: { name?: string | null; phone: string; email?: string | null };
+}
+
+export interface ProviderStatus {
+  paid: boolean;
+  amountHalalas?: number;
+  currency?: string;
+  method?: string | null;
+  feeHalalas?: number | null;
+  providerOrderId?: string | null;
+  raw: unknown;
+}
+
+export interface PaymentProvider {
+  name: "zero" | "test";
+  createCheckout(input: CheckoutInput): Promise<{ ref: string; url: string }>;
+  getStatus(ref: string): Promise<ProviderStatus>;
+}
+
+export const paymentSettingsSchema = z.object({
+  provider: z.enum(["none", "zero", "test"]).default("none"),
+  /** Zero (00pays) API key, AES-GCM encrypted with DATA_KEY. Never returned to the browser. */
+  zeroApiKeyEnc: z.string().nullable().default(null),
+  zeroKeyPreview: z.string().default(""),
+  /** Minutes before an unpaid order expires. */
+  expireMinutes: z.number().int().min(15).max(7 * 24 * 60).default(24 * 60),
+});
+export type PaymentSettings = z.infer<typeof paymentSettingsSchema>;
+export const DEFAULT_PAYMENT_SETTINGS: PaymentSettings = paymentSettingsSchema.parse({});
+
+export class PaymentProviderError extends Error {
+  constructor(public httpStatus: number, message: string) {
+    super(message);
+  }
+}
+
+const ZERO_BASE = "https://zero.com.sa/api/v1";
+
+/** Zero / 00pays quick paylinks: https://zero.com.sa/api/docs */
+export function zeroProvider(apiKey: string, fetcher: typeof fetch = fetch): PaymentProvider {
+  const call = async (method: string, path: string, body?: unknown) => {
+    const res = await fetcher(`${ZERO_BASE}${path}`, {
+      method,
+      headers: { "x-api-key": apiKey, accept: "application/json", ...(body ? { "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = (await res.json().catch(() => null)) as any;
+    if (!res.ok) throw new PaymentProviderError(res.status, data?.message ?? `Zero HTTP ${res.status}`);
+    return data;
+  };
+  return {
+    name: "zero",
+    async createCheckout(i) {
+      const r = await call("POST", "/paylinks/quick", {
+        title: i.title,
+        amount: i.amountHalalas / 100,
+        currency: "SAR",
+        customer: { name: i.customer.name ?? undefined, phone: i.customer.phone, email: i.customer.email ?? undefined },
+        metadata: { yukiOrderId: i.orderId, yukiOrderNumber: i.orderNumber },
+      });
+      const d = r?.data;
+      if (!d?.paylinkId || !d?.url) throw new PaymentProviderError(502, "Zero returned no paylink");
+      return { ref: String(d.paylinkId), url: String(d.url) };
+    },
+    async getStatus(ref) {
+      const r = await call("GET", `/paylinks/${encodeURIComponent(ref)}/status`);
+      const d = r?.data ?? {};
+      const p = d.payment ?? null;
+      return {
+        paid: d.paymentStatus === "paid",
+        amountHalalas: typeof d.amount === "number" ? Math.round(d.amount * 100) : undefined,
+        currency: d.currency,
+        method: p ? [p.method, p.cardType].filter(Boolean).join(":") || null : null,
+        feeHalalas: p && typeof p.fee === "number" ? Math.round(p.fee * 100) : null,
+        providerOrderId: d.orderId != null ? String(d.orderId) : null,
+        raw: d,
+      };
+    },
+  };
+}
+
+/** Simulated gateway for staging/tests. Payment state lives in the settings table. Never available in production. */
+export function testProvider(d1: D1Database, storefrontBase: string): PaymentProvider {
+  return {
+    name: "test",
+    async createCheckout(i) {
+      const ref = `test_${crypto.randomUUID()}`;
+      await d1.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)").bind(`testpay:${ref}`, JSON.stringify({ paid: false, amount: i.amountHalalas }), Date.now()).run();
+      return { ref, url: `${storefrontBase}/checkout/test-pay?ref=${encodeURIComponent(ref)}` };
+    },
+    async getStatus(ref) {
+      const row = await d1.prepare("SELECT value FROM settings WHERE key = ?").bind(`testpay:${ref}`).first<{ value: string }>();
+      if (!row) throw new PaymentProviderError(404, "unknown test payment");
+      const v = JSON.parse(row.value) as { paid: boolean; amount: number };
+      return { paid: v.paid, amountHalalas: v.amount, currency: "SAR", method: v.paid ? "test:mada" : null, feeHalalas: v.paid ? Math.round(v.amount * 0.04) + 100 : null, providerOrderId: v.paid ? "T-1" : null, raw: v };
+    },
+  };
+}
+
+export async function resolvePaymentProvider(env: Env, storefrontBase = ""): Promise<PaymentProvider | null> {
+  const s = await getSetting(env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
+  if (s.provider === "zero") {
+    const key = s.zeroApiKeyEnc ? await decryptField(env.DATA_KEY, s.zeroApiKeyEnc) : env.ZERO_API_KEY;
+    return key ? zeroProvider(key) : null;
+  }
+  if (s.provider === "test" && env.ENVIRONMENT !== "production") return testProvider(env.DB, storefrontBase);
+  return null;
+}
+
+/** Look up the provider that created a given payment (the active provider may have changed since). */
+export async function providerFor(env: Env, name: string): Promise<PaymentProvider | null> {
+  const s = await getSetting(env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
+  if (name === "zero") {
+    const key = s.zeroApiKeyEnc ? await decryptField(env.DATA_KEY, s.zeroApiKeyEnc) : env.ZERO_API_KEY;
+    return key ? zeroProvider(key) : null;
+  }
+  if (name === "test" && env.ENVIRONMENT !== "production") return testProvider(env.DB, "");
+  return null;
+}

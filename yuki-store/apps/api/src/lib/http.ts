@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { ZodType, ZodTypeDef } from "zod";
 
 export class ApiError extends HTTPException {
-  constructor(status: 400 | 401 | 403 | 404 | 409 | 422 | 423 | 429 | 500 | 503, public code: string, message: string) {
+  constructor(status: 400 | 401 | 403 | 404 | 409 | 410 | 415 | 422 | 423 | 429 | 500 | 502 | 503, public code: string, message: string) {
     super(status, { message });
   }
 }

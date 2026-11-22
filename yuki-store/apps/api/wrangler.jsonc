@@ -7,7 +7,7 @@
   "workers_dev": false,
   "preview_urls": false,
   "observability": { "enabled": true },
-  "triggers": { "crons": ["17 * * * *"] },
+  "triggers": { "crons": ["* * * * *"] },
   "vars": { "ENVIRONMENT": "staging", "DEV_OTP_ECHO": "true" },
   "d1_databases": [
     { "binding": "DB", "database_name": "yuki-store-db", "database_id": "18c6ddc4-9e44-4b45-9293-8bc136b6df6d", "migrations_dir": "migrations" }

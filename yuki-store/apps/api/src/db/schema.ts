@@ -227,3 +227,124 @@ export const pages = sqliteTable(
   },
   (t) => [uniqueIndex("pages_slug_uq").on(t.slug)],
 );
+
+// ─── Sequences (human order numbers) ─────────────────────────────────────────
+export const counters = sqliteTable("counters", {
+  name: text("name").primaryKey(),
+  value: integer("value").notNull(),
+});
+
+// ─── Digital code stock (encrypted; hash prevents duplicates) ────────────────
+export const codeStock = sqliteTable(
+  "code_stock",
+  {
+    id: id(),
+    productId: text("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
+    payloadEnc: text("payload_enc").notNull(),
+    codeHash: text("code_hash").notNull(),
+    preview: text("preview").notNull(), // e.g. "AB12••••9F" for staff lists
+    status: text("status", { enum: ["available", "delivered", "void"] }).notNull().default("available"),
+    batch: text("batch"),
+    unitId: text("unit_id"),
+    deliveredAt: integer("delivered_at"),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("code_stock_hash_uq").on(t.productId, t.codeHash), index("code_stock_status_idx").on(t.productId, t.status), uniqueIndex("code_stock_unit_uq").on(t.unitId)],
+);
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+export const orders = sqliteTable(
+  "orders",
+  {
+    id: id(),
+    number: integer("number").notNull(),
+    customerId: text("customer_id").notNull().references(() => customers.id),
+    status: text("status", { enum: ["pending_payment", "paid", "processing", "delivered", "cancelled", "refunded", "expired"] }).notNull().default("pending_payment"),
+    subtotalHalalas: integer("subtotal_halalas").notNull(),
+    discountHalalas: integer("discount_halalas").notNull().default(0),
+    vatHalalas: integer("vat_halalas").notNull(),
+    totalHalalas: integer("total_halalas").notNull(),
+    customerNote: text("customer_note"),
+    internalNote: text("internal_note"),
+    paidAt: integer("paid_at"),
+    deliveredAt: integer("delivered_at"),
+    cancelledAt: integer("cancelled_at"),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at").notNull().default(now),
+  },
+  (t) => [uniqueIndex("orders_number_uq").on(t.number), index("orders_customer_idx").on(t.customerId, t.createdAt), index("orders_status_idx").on(t.status, t.createdAt)],
+);
+
+export const orderItems = sqliteTable(
+  "order_items",
+  {
+    id: id(),
+    orderId: text("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    productId: text("product_id").notNull(),
+    name: text("name").notNull(),
+    image: text("image"),
+    unitPriceHalalas: integer("unit_price_halalas").notNull(),
+    costHalalas: integer("cost_halalas"),
+    qty: integer("qty").notNull(),
+    totalHalalas: integer("total_halalas").notNull(),
+    deliveryMode: text("delivery_mode", { enum: ["automatic", "manual", "none"] }).notNull(),
+    productType: text("product_type").notNull(),
+  },
+  (t) => [index("order_items_order_idx").on(t.orderId)],
+);
+
+/** One row per delivered unit: qty 3 ⇒ 3 units. Unique (item, index) makes delivery idempotent. */
+export const orderUnits = sqliteTable(
+  "order_units",
+  {
+    id: id(),
+    orderItemId: text("order_item_id").notNull().references(() => orderItems.id, { onDelete: "cascade" }),
+    orderId: text("order_id").notNull(),
+    idx: integer("idx").notNull(),
+    status: text("status", { enum: ["pending", "delivered", "failed"] }).notNull().default("pending"),
+    payloadEnc: text("payload_enc"), // delivered data (code or manual credentials), encrypted
+    source: text("source", { enum: ["stock", "manual"] }),
+    deliveredBy: text("delivered_by"),
+    deliveredAt: integer("delivered_at"),
+    sendCount: integer("send_count").notNull().default(0),
+  },
+  (t) => [uniqueIndex("order_units_uq").on(t.orderItemId, t.idx), index("order_units_order_idx").on(t.orderId)],
+);
+
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: id(),
+    orderId: text("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(), // zero | test
+    providerRef: text("provider_ref"), // paylinkId
+    checkoutUrl: text("checkout_url"),
+    amountHalalas: integer("amount_halalas").notNull(),
+    status: text("status", { enum: ["pending", "paid", "failed", "expired", "mismatch", "refunded"] }).notNull().default("pending"),
+    method: text("method"),
+    feeHalalas: integer("fee_halalas"),
+    providerOrderId: text("provider_order_id"),
+    raw: text("raw", { mode: "json" }),
+    checks: integer("checks").notNull().default(0),
+    lastCheckedAt: integer("last_checked_at"),
+    paidAt: integer("paid_at"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("payments_ref_uq").on(t.provider, t.providerRef), index("payments_status_idx").on(t.status, t.createdAt), index("payments_order_idx").on(t.orderId)],
+);
+
+export const orderEvents = sqliteTable(
+  "order_events",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    orderId: text("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    message: text("message").notNull(),
+    data: text("data", { mode: "json" }),
+    actorType: text("actor_type").notNull(),
+    actorName: text("actor_name"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId, t.id)],
+);

@@ -13,7 +13,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "4";
+const ASSET_VER = "6";
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
@@ -74,7 +74,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
               </a>
               <div class="hicons">
                 <button class="hicon" id="search-toggle" aria-label="بحث">{raw(ICONS.search)}</button>
-                <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}</a>
+                <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
                 <a class="hicon" href="/account" aria-label="حسابي">{raw(ICONS.user)}</a>
                 <button class="hicon" id="menu-toggle" aria-label="القائمة">{raw(ICONS.menu)}</button>
               </div>
@@ -146,8 +146,7 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => (
         <b><Sar v={p.price} /></b>
         {p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}
       </div>
-      {/* Until the cart ships (phase 3) this opens the product page. */}
-      <a class="addbtn" href={`/p/${encodeURIComponent(p.slug)}`}>{raw(ICONS.bag)} أضف للسلة</a>
+      <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
     </div>
   </div>
 );
@@ -339,8 +338,13 @@ app.get("/p/:slug", async (c) => {
           </div>
           {p.shortDescription && <p>{p.shortDescription}</p>}
           <div class="stack">
-            <button class="btn" disabled>أضف للسلة (قريبًا)</button>
-            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أرغب بطلب: ${p.name}\n${url}`)} target="_blank" rel="noopener">اطلب عبر واتساب</a>}
+            <div style="display:flex;gap:10px;align-items:center">
+              <span class="hint">الكمية</span>
+              <div class="qty"><button type="button" id="qty-plus">+</button><span id="qty">1</span><button type="button" id="qty-minus">−</button></div>
+            </div>
+            <button class="btn" type="button" data-add={p.id} data-main="1">{raw(ICONS.bag)} أضف للسلة</button>
+            <button class="btn ghost" type="button" data-add={p.id} data-main="1" data-buy="1">اشترِ الآن</button>
+            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أستفسر عن: ${p.name}\n${url}`)} target="_blank" rel="noopener">استفسار عبر واتساب</a>}
           </div>
           {p.description && <div class="desc">{p.description}</div>}
         </div>
@@ -372,11 +376,24 @@ app.get("/cart", async (c) => {
   const { data: b } = await call<Boot>(c, "/bootstrap");
   return c.html(
     <Layout boot={b} title={`السلة | ${b.theme.storeName.ar}`} noindex>
+      <h1 class="title">السلة</h1>
+      <div id="cart" style="max-width:720px;margin:0 auto"><div class="empty">جارٍ التحميل…</div></div>
+    </Layout>,
+  );
+});
+
+/** Simulated gateway page (staging only; the API refuses it in production). */
+app.get("/checkout/test-pay", async (c) => {
+  const ref = c.req.query("ref") ?? "";
+  const [{ data: b }, r] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ amount: number; paid: boolean }>(c, `/test-pay/${encodeURIComponent(ref)}`)]);
+  if (r.status !== 200) return notFound(c, b);
+  return c.html(
+    <Layout boot={b} title="بوابة دفع تجريبية" noindex>
       <div class="panel" style="text-align:center">
-        <h1>السلة</h1>
-        <p class="hint">السلة والدفع الإلكتروني قيد التفعيل. للطلب الآن تواصل معنا عبر واتساب.</p>
-        {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, "مرحبًا، أرغب بالطلب")} target="_blank" rel="noopener">اطلب عبر واتساب</a>}
-        <p><a class="btn ghost" href="/">تصفّح المنتجات</a></p>
+        <h1>بوابة دفع تجريبية</h1>
+        <p class="notice">هذه صفحة محاكاة لبيئة التجربة فقط، ولا تُخصم أي مبالغ. في الإنتاج يُحوَّل العميل لصفحة دفع Zero (00pays).</p>
+        <p style="font-size:26px;font-weight:800;color:var(--primary)"><Sar v={r.data.amount} /></p>
+        {r.data.paid ? <p>تم الدفع مسبقًا</p> : <button class="btn" id="testpay" data-ref={ref} style="width:100%">ادفع (تجربة)</button>}
       </div>
     </Layout>,
   );
@@ -416,13 +433,23 @@ app.get("/account", async (c) => {
   ]);
   if (meRes.status === 401) return c.redirect("/login?next=/account");
   const me = (await meRes.json()) as Me;
+  const orders = (await (await c.env.API.fetch(new Request("https://api.internal/v1/store/orders", { headers: { cookie: c.req.header("cookie") ?? "" } }))).json()) as { number: number; status: string; statusLabel: string; total: number; items: { name: string }[] }[];
   return c.html(
     <Layout boot={b} title={`حسابي | ${b.theme.storeName.ar}`} noindex>
       <div class="panel" style="max-width:640px">
         <h1>أهلًا {me.name ?? ""}</h1>
         <p class="hint" dir="ltr" style="text-align:right">{me.phone}</p>
         <div class="meta"><span class="tag">الرصيد: <Sar v={me.wallet} /></span><span class="tag">النقاط: {me.points}</span><span class="tag">رمز الإحالة: {me.referralCode}</span></div>
-        <div class="notice" id="orders">طلباتك وفواتيرك واشتراكاتك تظهر هنا بعد تفعيل الشراء.</div>
+        <h2 id="orders" style="font-size:18px">طلباتي</h2>
+        <div class="olist">
+          {orders.length === 0 && <p class="hint">لا توجد طلبات بعد</p>}
+          {orders.map((o) => (
+            <a href={`/account/orders/${o.number}`}>
+              <span>#{o.number} · {o.items.map((i) => i.name).join("، ").slice(0, 60)}</span>
+              <span><span class={`status ${o.status}`}>{o.statusLabel}</span></span>
+            </a>
+          ))}
+        </div>
         <form id="account" class="stack">
           <input class="field" name="name" value={me.name ?? ""} placeholder="الاسم" />
           <input class="field" name="email" type="email" dir="ltr" value={me.email ?? ""} placeholder="البريد الإلكتروني (اختياري)" />
@@ -434,6 +461,55 @@ app.get("/account", async (c) => {
           <div class="hint" id="saved" />
         </form>
         <p><button class="btn ghost" data-logout>تسجيل الخروج</button></p>
+      </div>
+    </Layout>,
+  );
+});
+
+type OrderView = { number: number; status: string; statusLabel: string; total: number; vat: number; createdAt: number; payUrl: string | null; items: { id: string; name: string; image: string | null; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+
+app.get("/account/orders/:number", async (c) => {
+  const num = c.req.param("number");
+  const [{ data: b }, res] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    c.env.API.fetch(new Request(`https://api.internal/v1/store/orders/${encodeURIComponent(num)}`, { headers: { cookie: c.req.header("cookie") ?? "", "cf-connecting-ip": c.req.header("cf-connecting-ip") ?? "" } })),
+  ]);
+  if (res.status === 401) return c.redirect(`/login?next=/account/orders/${encodeURIComponent(num)}`);
+  if (res.status !== 200) return notFound(c, b);
+  const o = (await res.json()) as OrderView;
+  const waiting = o.status === "pending_payment" || o.status === "paid" || o.status === "processing";
+  return c.html(
+    <Layout boot={b} title={`طلب #${o.number}`} noindex>
+      <div class="panel" style="max-width:720px" {...(waiting ? { "data-order-poll": String(o.number), "data-status": o.status } : {})}>
+        <h1>طلب #{o.number} <span class={`status ${o.status}`}>{o.statusLabel}</span></h1>
+        {o.status === "pending_payment" && (
+          <div class="notice">
+            بانتظار إتمام الدفع. إن لم تُفتح صفحة الدفع، اضغط الزر أدناه. تتحدث هذه الصفحة تلقائيًا بعد الدفع.
+            {o.payUrl && <p><a class="btn" href={o.payUrl} target="_blank" rel="noopener">ادفع الآن</a></p>}
+          </div>
+        )}
+        {o.status === "processing" && <div class="notice">تم استلام الدفع ✓ وطلبك قيد التجهيز، ستظهر بيانات التسليم هنا فور جاهزيتها.</div>}
+        {o.items.map((i) => (
+          <div class="cart-line" style="flex-wrap:wrap">
+            {i.image ? <img src={i.image} alt="" /> : <div class="ph" />}
+            <div class="grow">
+              <div class="nm">{i.name}</div>
+              <div class="hint">{i.qty} × <Sar v={i.unitPrice} /></div>
+            </div>
+            {i.delivered.length > 0 && (
+              <div style="flex-basis:100%">
+                {i.delivered.map((d) => (
+                  <div class="code-box"><pre>{d}</pre><button class="copy" type="button" data-copy>نسخ</button></div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        <div class="summary">
+          {o.vat > 0 && <div class="row hint"><span>منها ضريبة القيمة المضافة</span><span><Sar v={o.vat} /></span></div>}
+          <div class="row total"><span>الإجمالي</span><span style="color:var(--primary)"><Sar v={o.total} /></span></div>
+        </div>
+        <p><a class="btn ghost" href="/account">طلباتي</a></p>
       </div>
     </Layout>,
   );

@@ -10,9 +10,12 @@ import { StaffPage } from "./pages/Staff";
 import { AuditPage } from "./pages/Audit";
 import { SettingsPage } from "./pages/Settings";
 import { PagesPage } from "./pages/Pages";
+import { OrdersPage } from "./pages/Orders";
+import { OrderDetailPage } from "./pages/OrderDetail";
 
 const NAV = [
   { to: "/", label: "الرئيسية", icon: "◧", perm: "dashboard.view" },
+  { to: "/orders", label: "الطلبات", icon: "▣", perm: "orders.view" },
   { to: "/products", label: "المنتجات", icon: "▦", perm: "products.view" },
   { to: "/categories", label: "الأقسام", icon: "☰", perm: "products.view" },
   { to: "/customers", label: "العملاء", icon: "☺", perm: "customers.view" },
@@ -22,7 +25,7 @@ const NAV = [
   { to: "/settings", label: "الإعدادات والهوية", icon: "⚙", perm: "design.edit" },
 ];
 
-const SOON = ["الطلبات", "السلات المتروكة", "الكوبونات والعروض", "التقييمات", "التقارير", "المالية", "التسويق", "الدعم"];
+const SOON = ["السلات المتروكة", "الكوبونات والعروض", "التقييمات", "التقارير", "المالية", "التسويق", "الدعم"];
 
 function Shell() {
   const { me, can, logout } = useAuth();
@@ -58,6 +61,8 @@ function Shell() {
         <main className="mx-auto max-w-6xl p-4 md:p-8">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/products/:id" element={<ProductEditPage />} />
             <Route path="/categories" element={<CategoriesPage />} />

@@ -21,6 +21,8 @@ header.site .bar{display:flex;align-items:center;gap:12px;height:64px}
 .hicons{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 .hicon{position:relative;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer;color:var(--fg)}
 .hicon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge[hidden]{display:none}
+main.container{padding-bottom:70px}
 .badge{position:absolute;top:2px;inset-inline-end:0;min-width:18px;height:18px;border-radius:9px;background:var(--primary);color:#111;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
 .searchbar{display:none;padding:0 0 12px;position:relative}
 .searchbar.open{display:block}
@@ -65,12 +67,13 @@ header.site .bar{display:flex;align-items:center;gap:12px;height:64px}
 .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-weight:700}
 .price b{color:var(--primary);font-size:15px;white-space:nowrap}
 .price s{opacity:.5;font-size:12px;white-space:nowrap;font-weight:400}
-.addbtn{margin-top:8px;height:42px;border-radius:12px;border:1.5px solid var(--primary);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:background .15s}
+.addbtn{background:transparent;cursor:pointer;font-family:inherit;width:100%;margin-top:8px;height:42px;border-radius:12px;border:1.5px solid var(--primary);color:var(--fg);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;transition:background .15s}
 .addbtn:hover{background:color-mix(in srgb,var(--primary) 18%,transparent)}
 .addbtn svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:1.8}
 .stars{color:var(--primary);font-size:13px;letter-spacing:1px}
 
 /* Buttons & forms */
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
 .btn{height:48px;padding:0 24px;border-radius:12px;border:0;background:var(--primary);color:#111;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost{background:transparent;border:1.5px solid var(--primary);color:var(--fg)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -103,6 +106,27 @@ h1.title{font-size:22px;text-align:center;margin:20px 0 4px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .desc{white-space:pre-line;opacity:.9;border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
 .page-content{white-space:pre-line;max-width:820px;margin:0 auto 40px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+
+/* Cart & orders */
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--primary);color:#111;font-weight:700;padding:10px 18px;border-radius:12px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.cart-line{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.cart-line img,.cart-line .ph{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#000;flex:0 0 auto}
+.cart-line .grow{flex:1;min-width:0}
+.cart-line .nm{font-weight:700;font-size:14px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:34px;height:34px;border:0;background:transparent;cursor:pointer;font-size:18px}
+.qty span{min-width:28px;text-align:center}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.summary .row{display:flex;justify-content:space-between;padding:4px 0}
+.summary .row.total{font-weight:800;font-size:18px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
+.problem{color:#f87171;font-size:13px}
+.status{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--primary) 20%,transparent)}
+.status.delivered{background:#14532d;color:#bbf7d0}.status.pending_payment{background:#713f12;color:#fde68a}.status.cancelled,.status.expired{background:#3f3f46;color:#e4e4e7}
+.code-box{display:flex;gap:8px;align-items:flex-start;background:#000;border:1px dashed var(--primary);border-radius:12px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,monospace;white-space:pre-wrap;word-break:break-all;direction:ltr}
+.code-box pre{margin:0;flex:1;white-space:pre-wrap}
+.copy{border:1px solid var(--primary);background:transparent;border-radius:8px;padding:2px 10px;cursor:pointer;color:var(--primary);font-family:var(--font)}
+.olist a{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 
 /* Footer */
 footer.site{margin-top:48px;border-top:1px solid var(--line);padding:32px 0 24px;font-size:14px}
@@ -149,6 +173,27 @@ lf.addEventListener('submit',async e=>{e.preventDefault();if(!ch)return send();e
 const af=$('#account');
 if(af){af.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(af);try{await api('/auth/me',{name:f.get('name')||undefined,email:f.get('email')||null,marketingWhatsapp:!!f.get('mw'),marketingSms:!!f.get('ms'),marketingEmail:!!f.get('me')},'PATCH');$('#saved').textContent='تم الحفظ'}catch(e){$('#saved').textContent=e.message}})}
 document.querySelectorAll('[data-logout]').forEach(b=>b.addEventListener('click',async e=>{e.preventDefault();await api('/auth/logout',{});location.href='/'}));
+// cart (localStorage) — prices are always re-quoted by the server
+const CK='yk_cart';const getCart=()=>{try{return JSON.parse(localStorage.getItem(CK))||[]}catch{return[]}};const setCart=c=>{localStorage.setItem(CK,JSON.stringify(c));badge()};
+const badge=()=>{const n=getCart().reduce((s,i)=>s+i.qty,0);document.querySelectorAll('.cart-count').forEach(b=>{b.textContent=n;b.hidden=!n})};badge();
+const toast=m=>{let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1600)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;e.preventDefault();const id=b.dataset.add;const q=Number(($('#qty')&&b.dataset.main?$('#qty').textContent:1))||1;const c=getCart();const f=c.find(i=>i.productId===id);if(f)f.qty=Math.min(20,f.qty+q);else c.push({productId:id,qty:q});setCart(c);toast('تمت الإضافة للسلة ✓');if(b.dataset.buy)location.href='/cart'});
+const qm=$('#qty-minus'),qp=$('#qty-plus'),qv=$('#qty');if(qv){qm.onclick=()=>qv.textContent=Math.max(1,+qv.textContent-1);qp.onclick=()=>qv.textContent=Math.min(20,+qv.textContent+1)}
+const cartEl=$('#cart');
+if(cartEl){const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const render=async()=>{const items=getCart();if(!items.length){cartEl.innerHTML='<div class="empty">السلة فارغة<p><a class="btn" href="/">تصفّح المنتجات</a></p></div>';return}
+let q;try{q=await api('/cart/quote',{items})}catch(e){cartEl.innerHTML='<div class="err">'+esc(e.message)+'</div>';return}
+setCart(q.lines.map(l=>({productId:l.productId,qty:l.qty})));
+cartEl.innerHTML=q.lines.map(l=>'<div class="cart-line">'+(l.image?'<img src="'+esc(l.image)+'" alt="">':'<div class="ph"></div>')+'<div class="grow"><a class="nm" href="/p/'+encodeURIComponent(l.slug)+'">'+esc(l.name)+'</a><div class="price"><b>'+fmt(l.unitPrice)+'</b></div>'+(l.problem?'<div class="problem">'+esc(l.problem)+'</div>':'')+'</div><div><div class="qty"><button data-q="'+l.productId+'" data-d="1">+</button><span>'+l.qty+'</span><button data-q="'+l.productId+'" data-d="-1">−</button></div></div></div>').join('')+
+'<div class="summary"><div class="row"><span>المجموع</span><b>'+fmt(q.total)+'</b></div>'+(q.vatRegistered?'<div class="row hint"><span>يشمل ضريبة القيمة المضافة</span><span>'+fmt(q.vat)+'</span></div>':'')+'<div class="row total"><span>الإجمالي</span><span style="color:var(--primary)">'+fmt(q.total)+'</span></div>'+
+'<textarea class="field" id="note" placeholder="ملاحظة على الطلب (اختياري)" style="height:70px;padding:10px;margin-top:10px"></textarea><div class="err" id="cerr"></div><button class="btn" id="checkout" style="width:100%" '+(q.ok?'':'disabled')+'>إتمام الطلب والدفع</button><p class="hint" style="text-align:center">الدفع آمن عبر مدى، Apple Pay، البطاقات</p></div>';
+cartEl.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const c=getCart();const f=c.find(i=>i.productId===b.dataset.q);f.qty+=+b.dataset.d;setCart(c.filter(i=>i.qty>0));render()});
+$('#checkout').onclick=async()=>{const err=$('#cerr');err.textContent='';const w=window.open('','_blank');try{const r=await api('/checkout',{items:getCart(),note:$('#note').value||undefined,storefrontBase:location.origin});setCart([]);if(w){w.location=r.payUrl;location.href='/account/orders/'+r.number+'?new=1'}else location.href=r.payUrl}catch(e){if(w)w.close();if(/تسجيل الدخول/.test(e.message)){location.href='/login?next=/cart';return}err.textContent=e.message}}};
+render()}
+// order page polling while waiting for payment / delivery
+const op=$('[data-order-poll]');if(op){let n=0;const iv=setInterval(async()=>{n++;try{const o=await api('/orders/'+op.dataset.orderPoll);if(o.status!==op.dataset.status){clearInterval(iv);location.reload()}}catch{}if(n>120)clearInterval(iv)},5000)}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.closest('.code-box').querySelector('pre').textContent).then(()=>toast('تم النسخ'))}));
+const tp=$('#testpay');if(tp)tp.onclick=async()=>{tp.disabled=true;const r=await api('/test-pay/'+encodeURIComponent(tp.dataset.ref)+'/complete',{});location.href=r.orderNumber?'/account/orders/'+r.orderNumber:'/account'};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
 `;
