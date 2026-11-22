@@ -15,7 +15,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "21";
+const ASSET_VER = "22";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -153,9 +153,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         </div>
         <script>{raw("try{if(sessionStorage.getItem('yk_splash'))document.getElementById('splash').remove()}catch(e){}")}</script>
         <div id="nprog"><i /></div>
-        {t.announcement.enabled && t.announcement.text && (
-          <div class="announce">{t.announcement.link ? <a href={t.announcement.link}>{t.announcement.text}</a> : t.announcement.text}</div>
-        )}
+        <Announce a={t.announcement} />
         <header class="site">
           <div class="container">
             <div class="bar">
@@ -276,6 +274,30 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <script src={`/assets/pro.js?v=${ASSET_VER}`} defer />
       </body>
     </html>
+  );
+};
+
+/** Top announcement bar: static or marquee, custom colours, optional tap-to-copy coupon. */
+const Announce: FC<{ a: ThemeSettings["announcement"] }> = ({ a }) => {
+  const lines = a.text.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (!a.enabled || (!lines.length && !a.coupon)) return null;
+  const msg = (x: string) => (a.link ? <a href={a.link}>{x}</a> : <span>{x}</span>);
+  const chip = a.coupon ? <button type="button" class="an-cpn" data-coupon={a.coupon}>استخدم الكود <b dir="ltr">{a.coupon}</b><Ic n="ticket" /></button> : null;
+  const style = `--an-bg:${a.bgColor};--an-fg:${a.textColor};--an-dur:${{ slow: 40, normal: 26, fast: 15 }[a.speed]}s`;
+  if (!a.animate) {
+    return <div class="announce static" style={style}>{lines.map((x, i) => <>{i > 0 && <i class="sep">✦</i>}{msg(x)}</>)}{chip}</div>;
+  }
+  const items = [...lines.map((x) => msg(x)), ...(chip ? [chip] : [])];
+  const reps = Math.max(1, Math.ceil(4 / items.length));
+  const group = (hidden: boolean) => (
+    <div class="an-group" aria-hidden={hidden ? "true" : undefined}>
+      {Array.from({ length: reps }).flatMap(() => items.map((x) => <span class="an-item"><i class="sep">✦</i>{x}</span>))}
+    </div>
+  );
+  return (
+    <div class="announce marquee" style={style} role="region" aria-label="إعلان">
+      <div class="an-track">{group(false)}{group(true)}</div>
+    </div>
   );
 };
 

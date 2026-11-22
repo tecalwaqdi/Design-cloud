@@ -92,7 +92,20 @@ export const themeSettingsSchema = z.object({
   cardColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#1D1D21"),
   textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F4F4F5"),
   fontFamily: z.string().default("Readex Pro"),
-  announcement: z.object({ enabled: z.boolean(), text: z.string(), link: z.string() }).default({ enabled: false, text: "", link: "" }),
+  /** Top announcement bar. Each line of `text` is one message; with `animate` they scroll as a marquee. */
+  announcement: z
+    .object({
+      enabled: z.boolean().default(false),
+      text: z.string().max(1000).default(""),
+      link: z.string().default(""),
+      bgColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#C9A04A"),
+      textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#111111"),
+      animate: z.boolean().default(true),
+      speed: z.enum(["slow", "normal", "fast"]).default("normal"),
+      /** Optional coupon shown as a tap-to-copy chip (also pre-fills it in the cart). */
+      coupon: z.string().max(40).default(""),
+    })
+    .default({}),
   whatsapp: z.string().default(""),
   social: z
     .object({ instagram: z.string().default(""), tiktok: z.string().default(""), snapchat: z.string().default(""), x: z.string().default(""), youtube: z.string().default("") })

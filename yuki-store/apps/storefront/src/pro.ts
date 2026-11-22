@@ -341,6 +341,21 @@ footer.site{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
 .cart-bar .btn{flex:1;height:48px}
 @media(min-width:900px){.cart-bar{display:none}}
 
+/* Announcement bar */
+.announce{background:var(--an-bg,var(--primary));color:var(--an-fg,#111);font-size:13.5px;font-weight:700;padding:0;overflow:hidden;position:relative;z-index:41}
+.announce a{color:inherit}
+.announce .sep{font-style:normal;opacity:.55;margin:0 14px;font-size:11px}
+.announce.static{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px 12px;gap:4px 0;text-align:center}
+.an-track{display:flex;width:max-content;animation:anMarq var(--an-dur,26s) linear infinite}
+.announce.marquee:hover .an-track,.announce.marquee:focus-within .an-track{animation-play-state:paused}
+.an-group{display:flex;flex-shrink:0;align-items:center;padding:8px 0}
+.an-item{display:inline-flex;align-items:center;white-space:nowrap}
+@keyframes anMarq{to{transform:translateX(50%)}}
+.an-cpn{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;background:color-mix(in srgb,var(--an-fg,#111) 12%,transparent);border:1.5px dashed color-mix(in srgb,var(--an-fg,#111) 55%,transparent);border-radius:8px;padding:2px 10px;cursor:pointer;margin-inline-start:12px}
+.an-cpn .ic svg{width:15px;height:15px}
+.announce.marquee .an-cpn{margin:0}
+@media (prefers-reduced-motion:reduce){.an-track{animation:none}.an-group[aria-hidden]{display:none}.announce.marquee{overflow-x:auto}}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
@@ -359,6 +374,8 @@ $$('a',dr).forEach(a=>a.addEventListener('click',()=>{if(dr.classList.contains('
 $$('.faq-list').forEach(l=>l.addEventListener('toggle',e=>{if(e.target.open)$$('details[open]',l).forEach(d=>{if(d!==e.target)d.open=false})},true));
 // Keep the active chip visible inside its scroller (horizontal only)
 $$('.chips,.subcats').forEach(s=>{const on=$('.on',s);if(!on||s.scrollWidth<=s.clientWidth)return;const sr=s.getBoundingClientRect(),r=on.getBoundingClientRect();s.scrollLeft+=(r.left+r.width/2)-(sr.left+sr.width/2)});
+// Announcement coupon: copy + pre-fill in the cart
+$$('[data-coupon]').forEach(b=>b.addEventListener('click',async e=>{e.preventDefault();const c=b.dataset.coupon;try{localStorage.setItem('yk_coupon',c)}catch{}try{await navigator.clipboard.writeText(c)}catch{}window.dispatchEvent(new CustomEvent('yk:toast',{detail:'تم نسخ الكود '+c+' وسيُطبَّق في السلة'}))}));
 // Phone field: tap anywhere focuses the input
 $$('.phone-field').forEach(f=>f.addEventListener('click',()=>$('input',f).focus()));
 })();

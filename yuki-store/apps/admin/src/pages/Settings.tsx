@@ -6,6 +6,7 @@ import { PaymentSettings } from "../components/PaymentSettings";
 import { ImageUpload } from "../components/ImageUpload";
 import { HomeLayoutEditor } from "../components/HomeLayoutEditor";
 import { WhatsappSettings } from "../components/WhatsappSettings";
+import { AnnouncementEditor } from "../components/AnnouncementEditor";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -57,13 +58,7 @@ export function SettingsPage() {
             </Field>
           ))}
         </div>
-        <div className="rounded-lg border p-4">
-          <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={t.announcement.enabled} onChange={(e) => setT({ ...t, announcement: { ...t.announcement, enabled: e.target.checked } })} /> الشريط الإعلاني أعلى المتجر</label>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <input className="input" placeholder="نص الإعلان" value={t.announcement.text} onChange={(e) => setT({ ...t, announcement: { ...t.announcement, text: e.target.value } })} />
-            <input className="input" dir="ltr" placeholder="رابط (اختياري)" value={t.announcement.link} onChange={(e) => setT({ ...t, announcement: { ...t.announcement, link: e.target.value } })} />
-          </div>
-        </div>
+        <AnnouncementEditor value={t.announcement} onChange={(announcement) => setT({ ...t, announcement })} />
         <Field label="نبذة المتجر في التذييل"><textarea className="input" value={t.footerText} onChange={set("footerText")} /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
           {[["instagram", "إنستغرام"], ["tiktok", "تيك توك"], ["snapchat", "سناب شات"], ["x", "X (تويتر)"], ["youtube", "يوتيوب"]].map(([k, l]) => (
