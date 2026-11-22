@@ -1,4 +1,4 @@
-"""Audio mix for the EL-SHATER ad (49.5 s). Writes output/mix_full.wav and output/mix_no_vo.wav.
+"""Audio mix for the EL-SHATER ad (51.5 s). Writes output/mix_full.wav and output/mix_no_vo.wav.
 VO: take A (ElevenLabs, RAED ALOTAIBI, eleven_v4), split in two so a beat of silence lands before «لا…».
 Music: music_a, re-edited on its 2-bar grid (120 BPM, downbeats at 16.31 + 2.0025k s) so the drop hits on «الشاطر!».
 """
@@ -8,22 +8,32 @@ import subprocess
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 A = os.path.join(ROOT, 'assets', 'audio')
 OUT = os.path.join(ROOT, 'output')
-DUR = 49.5
+SHIFT = 2.0025  # one music bar of extra room for the re-recorded section (see remotion/src/data.ts)
+SH = lambda t: t + SHIFT
+DUR = SH(49.5)
 VO = os.path.join(A, 'vo_a.mp3')
+VO_FIX = os.path.join(A, 'vo_fix.mp3')  # «مكتب مرخّص … وتصاريح السلامة» re-recorded with corrected pronunciation
 MUSIC = os.path.join(A, 'music_a.mp3')
 
-# (vo_in, vo_out, ad_time)
-VO_PARTS = [(0.0, 6.45, 0.30), (6.45, 42.40, 7.30)]
+# (file, vo_in, vo_out, ad_time)
+VO_PARTS = [
+    (VO, 0.0, 6.45, 0.30),
+    (VO, 6.45, 10.56, 7.30),           # «لا… خلّها على الشاطر! الشاطر لخدمات الأعمال.»
+    (VO_FIX, 0.0, 4.10, 11.29),        # «مكتب مرخّص، بخبرة أكثر من إحدى عشرة سنة.»
+    (VO_FIX, 4.16, 8.75, 15.79),       # «نخلّص لك سجلاتك التجارية، ورخص البلدية، وتصاريح السلامة.»
+    (VO, 17.90, 42.40, 17.90 + 0.85 + SHIFT),
+]
 # (music_in, music_out, ad_time): drop 16.31 → ad 8.69; jump back 4 bars at a downbeat (32.33 → 24.32)
-MUSIC_PARTS = [(7.62, 32.33, 0.0), (24.32, 50.0, 24.71)]
+# v2: jump of 5 bars (34.33 → 24.32) instead of 4, which adds the extra bar
+MUSIC_PARTS = [(7.62, 34.33, 0.0), (24.32, 50.0, 26.71)]
 
 S = lambda n: os.path.join(A, 'sfx', n)
 L = lambda n: os.path.join(A, n)
 
 # card / service cue times (ad seconds) — mirror remotion/src/data.ts
 cards = [0.38, 1.42, 2.38, 3.26]
-svcs = [15.33, 16.45, 17.49, 18.77, 20.85, 22.61, 24.53, 26.77, 27.89, 29.25]
-cuts = [9.5, 14.65, 30.5, 36.1, 39.4]
+svcs = [16.43, 17.95, 19.15] + [SH(t) for t in (18.77, 20.85, 22.61, 24.53, 26.77, 27.89, 29.25)]
+cuts = [9.5, 15.75, SH(30.5), SH(36.1), SH(39.4)]
 
 # (file, ad_time, gain_db, trim_len or None, trim_start)
 CUES = [
@@ -46,15 +56,15 @@ CUES += [
     (S('logo_reveal.wav'), 8.69 - 0.37, -6, None, 0),
     # brand
     (S('ui_click.wav'), 9.62, -10, None, 0),
-    (S('whoosh_2.wav'), 11.35, -9, None, 0), (S('gold_pop.wav'), 11.75, -6, None, 0),
-    (S('whoosh_3.wav'), 12.40, -9, None, 0), (S('gold_pop.wav'), 13.62, -4, None, 0),
+    (S('whoosh_2.wav'), 11.31, -9, None, 0), (S('gold_pop.wav'), 11.71, -6, None, 0),
+    (S('whoosh_3.wav'), 12.52, -9, None, 0), (S('gold_pop.wav'), 14.93, -4, None, 0),
     # services: header + each card + its check stamp
-    (S('soft_pop.wav'), 14.76, -6, None, 0),
+    (S('soft_pop.wav'), 15.86, -6, None, 0),
 ]
 for t in svcs:
     CUES += [(S('whoosh_4.wav'), t - 0.2, -13, None, 0), (L('sfx_stamp.mp3'), t + 0.38 - 0.196, -5, 0.6, 0), (S('soft_pop.wav'), t + 0.40, -10, None, 0)]
-CUES += [(S('whoosh_5.wav'), t, -11, None, 0) for t in (18.65, 22.50, 26.65)]
-CUES += [
+CUES += [(S('whoosh_5.wav'), SH(t), -11, None, 0) for t in (18.65, 22.50, 26.65)]
+LATE = [
     # 40+ government bodies
     (S('bass_impact.wav'), 30.53, -6, 1.6, 0),
     *[(S('ui_click.wav'), 32.61 + k * 0.17, -14, None, 0) for k in range(6)],
@@ -72,6 +82,7 @@ CUES += [
     *[(S('ui_click.wav'), 43.5 + k * 0.17, -12, None, 0) for k in range(5)],
     (S('bass_impact_final.wav'), 48.72, -9, None, 0),
 ]
+CUES += [(fp, SH(t), g, tl, ts) for fp, t, g, tl, ts in LATE]  # everything after the fixed window
 for c in cuts:
     CUES.append((S('whoosh_big.wav'), c - 0.45, -8, None, 0))
 
@@ -105,8 +116,8 @@ def build(with_vo, out_wav):
     chains.append(f'{"".join(fx)}amix=inputs={len(fx)}:normalize=0[sfx]')
     if with_vo:
         vo = []
-        for k, (a, b, at) in enumerate(VO_PARTS):
-            i = add(VO)
+        for k, (src, a, b, at) in enumerate(VO_PARTS):
+            i = add(src)
             ms = int(round(at * 1000))
             chains.append(f'[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim={a}:{b},asetpts=PTS-STARTPTS,'
                           f'afade=t=in:d=0.01,afade=t=out:st={b - a - 0.04}:d=0.04,adelay={ms}|{ms}[v{k}]')

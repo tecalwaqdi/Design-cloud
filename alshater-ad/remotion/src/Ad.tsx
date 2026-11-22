@@ -10,9 +10,9 @@ import '@fontsource/noto-sans/700.css';
 import { AR, Bokeh, BrandBg, C, EN, Flash, Grain, H, KUFI, Particles, Photo, Range, Shockwave, Vignette, Words, back, clamp, ease, easeIn, easeInOut, lerp, s2f, shake } from './fx';
 import { Bug, Lockup, Mark } from './logo';
 import { IcAt, IcBolt, IcBug, IcCheck, IcClock, IcCrane, IcDoc, IcEye, IcGlobe, IcGov, IcKey, IcPhone, IcPin, IcPlan, IcShield, IcShop, IcSpark, IcTarget, IcTax } from './icons';
-import { CONTACT, T } from './data';
+import { CONTACT, L, T } from './data';
 
-export const DURATION = s2f(49.5);
+export const DURATION = s2f(L(49.5));
 
 /* ======================= transitions ======================= */
 /** Brand chevron wipe: an upward chevron band (the logo's arrow) sweeps bottom→top, fully covering the cut at `at`. */
@@ -218,7 +218,7 @@ const Brand: React.FC = () => {
   const lic = s2f(T.licensed);
   const exp = s2f(T.experience);
   const rise = lerp(f, a, a + 40, 1, 0);
-  const years = Math.round(interpolate(f, [exp + 4, s2f(13.6)], [0, 11], { ...clamp, easing: ease }));
+  const years = Math.round(interpolate(f, [exp + 4, s2f(T.elevenEnd)], [0, 11], { ...clamp, easing: ease }));
   return (
     <AbsoluteFill>
       <BrandBg />
@@ -228,7 +228,7 @@ const Brand: React.FC = () => {
         <polygon points={`1120,1920 1120,${1180 + rise * 500} 740,1920`} fill={C.green} />
       </svg>
       {/* HQ building rising */}
-      <div style={{ position: 'absolute', left: -110, width: 1300, top: 1060 + rise * 700, transform: `scale(${interpolate(f, [a, s2f(14.65)], [1.0, 1.06])})`, transformOrigin: '50% 100%' }}>
+      <div style={{ position: 'absolute', left: -110, width: 1300, top: 1060 + rise * 700, transform: `scale(${interpolate(f, [a, s2f(T.nukhallis - 0.11)], [1.0, 1.06])})`, transformOrigin: '50% 100%' }}>
         <Img src={staticFile('img/hq_building.png')} style={{ width: 1300 }} />
       </div>
       <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(4,11,46,0.0) 70%, rgba(4,11,46,0.55) 100%)' }} />
@@ -264,7 +264,7 @@ const Brand: React.FC = () => {
 type Svc = { t: number; title: string; sub: string; Icon: React.FC<{ size?: number; color?: string; p?: number; sw?: number }> };
 const GROUPS: { from: number; to: number; bg: string; pos?: string; svcs: Svc[]; top: number; gap: number; blueprint?: boolean }[] = [
   {
-    from: 14.65, to: T.zatca - 0.05, bg: 'img/tower.jpg', pos: '30% 50%', top: 560, gap: 290,
+    from: T.nukhallis - 0.11, to: T.zatca - 0.05, bg: 'img/tower.jpg', pos: '30% 50%', top: 560, gap: 290,
     svcs: [
       { t: T.svcSijil, title: 'السجلات التجارية', sub: 'إصدار وتجديد وحجز الأسماء التجارية', Icon: IcDoc },
       { t: T.svcBaladiya, title: 'رخص البلدية', sub: 'بكافة الأنشطة وكامل إجراءاتها', Icon: IcShop },
@@ -286,7 +286,7 @@ const GROUPS: { from: number; to: number; bg: string; pos?: string; svcs: Svc[];
     ],
   },
   {
-    from: T.nadhafa - 0.05, to: 30.5, bg: 'img/screens.jpg', top: 560, gap: 290,
+    from: T.nadhafa - 0.05, to: L(30.5), bg: 'img/screens.jpg', top: 560, gap: 290,
     svcs: [
       { t: T.nadhafa, title: 'عقود النظافة', sub: 'المعتمدة للمنشآت التجارية', Icon: IcSpark },
       { t: T.hasharat, title: 'مكافحة الحشرات', sub: 'عقود معتمدة صديقة للبيئة', Icon: IcBug },
@@ -445,7 +445,7 @@ const Gov: React.FC = () => {
 /* ======================= 6. SLOGAN (36.1 – 39.4 s) ======================= */
 const Slogan: React.FC = () => {
   const f = useCurrentFrame();
-  const a = s2f(36.1);
+  const a = s2f(L(36.1));
   const shiar = s2f(T.shiarna);
   const n1 = s2f(T.najahkum);
   const n2 = s2f(T.najahLana);
@@ -484,7 +484,7 @@ const Cta: React.FC = () => {
   const call = s2f(T.tawasal);
   const name = s2f(T.name2);
   const jed = s2f(T.jeddah);
-  const card = s2f(43.3);
+  const card = s2f(L(43.3));
   const fin = s2f(T.finalHit);
   const markP = interpolate(f, [name - 14, name + 8], [0, 1], clamp);
   const callP = lerp(f, call - 2, call + 8, 0, 1, back);
@@ -495,7 +495,7 @@ const Cta: React.FC = () => {
       <BrandBg />
       {/* big brand chevrons at the bottom (profile page 13) */}
       <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, opacity: 1 - up * 0.7 }}>
-        <polygon points={`200,1920 540,${1580 + (1 - lerp(f, s2f(39.4), s2f(40.2), 0, 1)) * 400} 880,1920`} fill={C.green} />
+        <polygon points={`200,1920 540,${1580 + (1 - lerp(f, s2f(L(39.4)), s2f(L(40.2)), 0, 1)) * 400} 880,1920`} fill={C.green} />
         <polygon points={`-60,1920 -60,1700 120,1920`} fill={C.green} opacity={0.8} />
         <polygon points={`1140,1920 1140,1700 960,1920`} fill={C.green} opacity={0.8} />
       </svg>
@@ -573,7 +573,7 @@ const Disclosure: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const CUTS = { punch: s2f(7.3), brand: s2f(9.5), services: s2f(14.65), gov: s2f(30.5), slogan: s2f(36.1), cta: s2f(39.4) };
+export const CUTS = { punch: s2f(7.3), brand: s2f(9.5), services: s2f(T.nukhallis - 0.11), gov: s2f(L(30.5)), slogan: s2f(L(36.1)), cta: s2f(L(39.4)) };
 
 export const AlshaterAd: React.FC = () => (
   <AbsoluteFill style={{ background: C.navyDeep }}>
