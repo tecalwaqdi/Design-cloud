@@ -5,17 +5,18 @@ import type { ThemeSettings } from "@yuki/shared";
 import { CSS, ICONS, JS, PAY_BADGES, SW } from "./assets";
 import { UX_CSS, UX_JS } from "./ux";
 import { PRO_CSS, PRO_JS } from "./pro";
+import { PX_JS } from "./px";
 
 interface Env {
   API: Fetcher;
 }
 
 type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean; deliveryMode?: string };
-type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
+type Boot = { theme: ThemeSettings; pixels?: Partial<Record<"meta" | "tiktok" | "snap", string>>; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "22";
+const ASSET_VER = "23";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -113,7 +114,7 @@ const TrustStrip: FC<{ whatsapp: boolean; rating?: { average: number; count: num
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
-const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: string; image?: string | null; jsonLd?: object; children?: Child; noindex?: boolean }> = (p) => {
+const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: string; image?: string | null; jsonLd?: object; children?: Child; noindex?: boolean; page?: Record<string, unknown> }> = (p) => {
   const t = p.boot.theme;
   const name = t.storeName.ar;
   const fontParam = encodeURIComponent(t.fontFamily).replace(/%20/g, "+");
@@ -272,6 +273,12 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <script src={`/assets/app.js?v=${ASSET_VER}`} defer />
         <script src={`/assets/ux.js?v=${ASSET_VER}`} defer />
         <script src={`/assets/pro.js?v=${ASSET_VER}`} defer />
+        {p.boot.pixels && Object.keys(p.boot.pixels).length > 0 && (
+          <>
+            <script>{raw(`window.YK_PX=${JSON.stringify(p.boot.pixels)};window.YK_PAGE=${JSON.stringify(p.page ?? {})};`.replace(/</g, "\\u003c"))}</script>
+            <script src={`/assets/px.js?v=${ASSET_VER}`} defer />
+          </>
+        )}
       </body>
     </html>
   );
@@ -422,6 +429,7 @@ app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascr
 app.get("/assets/ux.css", (c) => c.body(UX_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/ux.js", (c) => c.body(UX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/pro.css", (c) => c.body(PRO_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/assets/px.js", (c) => c.body(PX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/pro.js", (c) => c.body(PRO_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/sw.js",(c) => c.body(SW, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" }));
 
@@ -621,6 +629,7 @@ app.get("/p/:slug", async (c) => {
   const saved = off > 0 && p.compareAtPrice ? Math.round((p.compareAtPrice - p.price) * 100) / 100 : 0;
   return c.html(
     <Layout boot={b} title={`${p.seoTitle || p.name} | ${b.theme.storeName.ar}`} description={p.seoDescription || p.shortDescription || p.description.slice(0, 160)} canonical={url} image={p.images[0]?.url}
+      page={{ type: "product", id: p.id, value: firstPrice }}
       jsonLd={{
         "@context": "https://schema.org",
         "@type": "Product",
@@ -942,7 +951,7 @@ const Timeline: FC<{ status: string }> = ({ status }) => {
   );
 };
 
-type OrderView = { number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+type OrderView = { id: string; number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
 
 app.get("/account/orders/:number", async (c) => {
   const num = c.req.param("number");
@@ -955,7 +964,7 @@ app.get("/account/orders/:number", async (c) => {
   const o = (await res.json()) as OrderView;
   const waiting = o.status === "pending_payment" || o.status === "paid" || o.status === "processing";
   return c.html(
-    <Layout boot={b} title={`طلب #${o.number}`} noindex>
+    <Layout boot={b} title={`طلب #${o.number}`} noindex page={["paid", "processing", "delivered"].includes(o.status) ? { type: "purchase", id: o.id, number: o.number, value: o.total, items: o.items.map((i) => ({ id: i.productId, qty: i.qty, price: i.unitPrice })) } : undefined}>
       <div class="panel order-panel" style="max-width:720px" {...(waiting ? { "data-order-poll": String(o.number), "data-status": o.status } : {})}>
         <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <span>طلب #{o.number}</span></div>
         <h1 class="o-title">طلب #{o.number} <span class={`status ${o.status}`}>{o.statusLabel}</span></h1>

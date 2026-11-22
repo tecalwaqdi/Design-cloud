@@ -7,6 +7,7 @@ import { ApiError } from "./http";
 import { getSetting } from "./settings";
 import { notifyOrderDelivered, notifyOrderPaid } from "./whatsapp";
 import { evaluateCoupon, redeemCoupon } from "./coupons";
+import { sendPurchaseEvents } from "./pixels";
 
 /** A purchase clears the customer's saved cart; if we had reminded them, the order counts as recovered. */
 async function closeCartAfterPurchase(env: Env, orderId: string) {
@@ -259,6 +260,7 @@ export async function settlePaid(env: Env, paymentId: string, st: ProviderStatus
   await fulfil(env, pay.orderId);
   // Notifications must never break settlement.
   await notifyOrderPaid(env, pay.orderId).catch((e) => console.error("notify paid", e));
+  await sendPurchaseEvents(env, pay.orderId).catch((e) => console.error("capi", e));
   return "paid";
 }
 

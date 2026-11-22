@@ -8,6 +8,7 @@ import { ApiError, clientIp, parseJson } from "../../lib/http";
 import { cartItemsSchema, checkPayment, createOrder, quoteCart } from "../../lib/orders";
 import { rateLimit } from "../../lib/ratelimit";
 import { optionalCustomer, requireCustomer } from "../../lib/session";
+import { attributionSchema, cookieValue } from "../../lib/pixels";
 
 const STATUS_AR: Record<string, string> = {
   pending_payment: "بانتظار الدفع",
@@ -28,11 +29,28 @@ export const storeOrders = new Hono<AppEnv>()
   })
 
   .post("/checkout", requireCustomer(), async (c) => {
-    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional(), couponCode: z.string().max(40).nullish() }));
+    const body = await parseJson(c, z.object({ items: cartItemsSchema, note: z.string().max(500).optional(), storefrontBase: z.string().url().optional(), couponCode: z.string().max(40).nullish(), attribution: attributionSchema.optional() }));
     await rateLimit(c.env.DB, `checkout:${c.get("customer").id}`, 10, 15 * 60_000);
     const me = await getDb(c.env.DB).select().from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
     if (!me) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
     const r = await createOrder(c.env, { id: me.id, phone: me.phone, name: me.name, email: me.email }, body.items, body.note ?? null, body.storefrontBase ?? "", body.couponCode);
+    // Ad-platform identifiers for server-side conversion events (cookies set by the pixels + click ids).
+    const ck = c.req.header("cookie");
+    const a = body.attribution ?? {};
+    const attribution = Object.fromEntries(
+      Object.entries({
+        ip: c.req.header("cf-connecting-ip"),
+        ua: c.req.header("user-agent")?.slice(0, 512),
+        url: a.url,
+        fbp: cookieValue(ck, "_fbp") ?? a.fbp,
+        fbc: cookieValue(ck, "_fbc") ?? a.fbc,
+        ttp: cookieValue(ck, "_ttp") ?? a.ttp,
+        ttclid: a.ttclid,
+        scid: cookieValue(ck, "_scid") ?? a.scid,
+        sccid: a.sccid,
+      }).filter(([, v]) => v),
+    );
+    await c.env.DB.prepare("UPDATE orders SET attribution=? WHERE number=? AND customer_id=?").bind(JSON.stringify(attribution), r.number, me.id).run();
     return c.json(r, 201);
   })
 
@@ -65,6 +83,7 @@ export const storeOrders = new Hono<AppEnv>()
       units.filter((u) => u.status === "delivered" && u.payloadEnc).map(async (u) => ({ itemId: u.orderItemId, idx: u.idx, data: await decryptField(c.env.DATA_KEY, u.payloadEnc!) })),
     );
     return c.json({
+      id: order.id,
       number: order.number,
       status: order.status,
       statusLabel: STATUS_AR[order.status],

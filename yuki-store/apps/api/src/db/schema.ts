@@ -274,6 +274,7 @@ export const orders = sqliteTable(
     discountHalalas: integer("discount_halalas").notNull().default(0),
     couponCode: text("coupon_code"),
     fromAbandonedCart: integer("from_abandoned_cart", { mode: "boolean" }).notNull().default(false),
+    attribution: text("attribution", { mode: "json" }).$type<Record<string, string>>(),
     vatHalalas: integer("vat_halalas").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
     customerNote: text("customer_note"),
