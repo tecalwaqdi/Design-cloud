@@ -239,11 +239,9 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
           )}
           <h3>حسابي</h3>
           <div class="dr-links">
-            <a href="/account"><Ic n="user" />حسابي</a>
             <a href="/account#orders"><Ic n="box" />طلباتي</a>
             <a href="/account/support"><Ic n="headset" />الدعم الفني</a>
             {p.boot.loyalty?.enabled && <a href="/account/points"><Ic n="star" />نقاطي{p.boot.loyalty.referral ? " ودعوة الأصدقاء" : ""}</a>}
-            <a href="/cart"><Ic n="cart" />السلة</a>
           </div>
           {t.whatsapp && (
             <a class="dr-help" href={waLink(t.whatsapp)} target="_blank" rel="noopener">
