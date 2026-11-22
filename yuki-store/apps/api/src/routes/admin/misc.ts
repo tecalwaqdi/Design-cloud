@@ -34,6 +34,68 @@ export const adminMisc = new Hono<AppEnv>()
     });
   })
 
+  /**
+   * Dashboard overview: KPIs for the period vs the previous one, a daily series, today's numbers,
+   * top products, low code stock, recent orders and things that need attention.
+   */
+  .get("/dashboard/overview", requireStaff("dashboard.view"), async (c) => {
+    const days = [7, 30, 90].includes(Number(c.req.query("days"))) ? Number(c.req.query("days")) : 30;
+    const DB = c.env.DB;
+    const now = Date.now();
+    const since = now - days * 86400_000;
+    const prevSince = since - days * 86400_000;
+    // Day boundaries in Riyadh time (UTC+3)
+    const todayStart = Math.floor((now + 3 * 3600_000) / 86400_000) * 86400_000 - 3 * 3600_000;
+    const PAID = "status IN ('paid','processing','delivered')";
+    const period = (from: number, to: number) =>
+      DB.prepare(`SELECT count(*) n, coalesce(sum(total_halalas),0) rev, count(DISTINCT customer_id) buyers FROM orders WHERE ${PAID} AND paid_at >= ? AND paid_at < ?`).bind(from, to).first<{ n: number; rev: number; buyers: number }>();
+    const newCust = (from: number, to: number) => DB.prepare("SELECT count(*) n FROM customers WHERE created_at >= ? AND created_at < ?").bind(from, to).first<{ n: number }>();
+    const [cur, prev, today, nc, ncPrev, daily, top, lowStock, recent, attention] = await Promise.all([
+      period(since, now),
+      period(prevSince, since),
+      period(todayStart, now + 1),
+      newCust(since, now),
+      newCust(prevSince, since),
+      DB.prepare(`SELECT strftime('%Y-%m-%d', paid_at/1000, 'unixepoch', '+3 hours') day, count(*) orders, sum(total_halalas) revenue FROM orders WHERE ${PAID} AND paid_at >= ? GROUP BY day`).bind(since).all<{ day: string; orders: number; revenue: number }>(),
+      DB.prepare(`SELECT i.product_id id, max(i.name) name, max(i.image) image, sum(i.qty) qty, sum(i.total_halalas) revenue FROM order_items i JOIN orders o ON o.id=i.order_id WHERE o.${PAID} AND o.paid_at >= ? GROUP BY i.product_id ORDER BY revenue DESC LIMIT 5`).bind(since).all<{ id: string; name: string; image: string | null; qty: number; revenue: number }>(),
+      DB.prepare(
+        `SELECT p.id, p.name_ar name, coalesce(p.low_stock_at, 5) threshold, (SELECT count(*) FROM code_stock s WHERE s.product_id=p.id AND s.status='available') available
+         FROM products p WHERE p.deleted_at IS NULL AND p.status='active' AND p.delivery_mode='automatic' ORDER BY available ASC LIMIT 20`,
+      ).all<{ id: string; name: string; threshold: number; available: number }>(),
+      DB.prepare("SELECT o.id, o.number, o.status, o.total_halalas total, o.created_at createdAt, c.name customer FROM orders o JOIN customers c ON c.id=o.customer_id ORDER BY o.created_at DESC LIMIT 6").all<{ id: string; number: number; status: string; total: number; createdAt: number; customer: string | null }>(),
+      DB.prepare(
+        `SELECT (SELECT count(*) FROM orders WHERE status='processing') awaiting,
+                (SELECT count(*) FROM orders WHERE status='pending_payment') unpaid,
+                (SELECT count(*) FROM reviews WHERE status='pending') reviews,
+                (SELECT count(*) FROM carts WHERE recovered_order_id IS NULL AND json_array_length(items) > 0 AND updated_at < ?) carts`,
+      ).bind(now - 60 * 60_000).first<{ awaiting: number; unpaid: number; reviews: number; carts: number }>(),
+    ]);
+    const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 1000) / 10 : a ? 100 : 0);
+    const byDay = new Map(daily.results.map((d) => [d.day, d]));
+    const series = Array.from({ length: days }, (_, i) => {
+      const d = new Date(now + 3 * 3600_000 - (days - 1 - i) * 86400_000).toISOString().slice(0, 10);
+      const r = byDay.get(d);
+      return { day: d, orders: r?.orders ?? 0, revenue: (r?.revenue ?? 0) / 100 };
+    });
+    const rev = (cur?.rev ?? 0) / 100, prevRev = (prev?.rev ?? 0) / 100;
+    const avg = cur?.n ? rev / cur.n : 0, prevAvg = prev?.n ? prevRev / prev.n : 0;
+    return c.json({
+      days,
+      kpis: {
+        revenue: { value: rev, change: pct(rev, prevRev) },
+        orders: { value: cur?.n ?? 0, change: pct(cur?.n ?? 0, prev?.n ?? 0) },
+        avgOrder: { value: Math.round(avg * 100) / 100, change: pct(avg, prevAvg) },
+        newCustomers: { value: nc?.n ?? 0, change: pct(nc?.n ?? 0, ncPrev?.n ?? 0) },
+      },
+      today: { revenue: (today?.rev ?? 0) / 100, orders: today?.n ?? 0 },
+      series,
+      topProducts: top.results.map((t) => ({ ...t, revenue: t.revenue / 100 })),
+      lowStock: lowStock.results.filter((p) => p.available <= p.threshold),
+      recentOrders: recent.results.map((o) => ({ ...o, total: o.total / 100 })),
+      attention: attention ?? { awaiting: 0, unpaid: 0, reviews: 0, carts: 0 },
+    });
+  })
+
   // ─── Customers ───
   .get("/customers", requireStaff("customers.view"), async (c) => {
     const q = c.req.query();

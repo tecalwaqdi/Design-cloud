@@ -127,6 +127,15 @@ describe("abandoned carts & reports", () => {
     const rep = (await a.get("/v1/admin/reports/sales?days=30")).json;
     expect(rep.totals).toMatchObject({ orders: 1, revenue: 360, discounts: 40, customers: 1, avgOrder: 360, fees: 15.4, netProfit: 144.6 }); // 360 − cost 200 − gateway fee (4% + 1)
     expect(rep.topProducts[0]).toMatchObject({ name: "هولك سنة", qty: 2, revenue: 400 });
+    const ov = (await a.get("/v1/admin/dashboard/overview?days=7")).json;
+    expect(ov.kpis.revenue).toMatchObject({ value: 360, change: 100 });
+    expect(ov.kpis.orders.value).toBe(1);
+    expect(ov.today).toMatchObject({ orders: 1, revenue: 360 });
+    expect(ov.series).toHaveLength(7);
+    expect(ov.series.reduce((s: number, d: { revenue: number }) => s + d.revenue, 0)).toBe(360);
+    expect(ov.topProducts[0]).toMatchObject({ name: "هولك سنة", qty: 2 });
+    expect(ov.recentOrders[0]).toMatchObject({ customer: "ريم", total: 360 });
+    expect(ov.attention).toMatchObject({ unpaid: 0, carts: 0 });
     const { SELF } = await import("cloudflare:test");
     const csv = await a.get("/v1/admin/orders-export.csv");
     expect(csv.status).toBe(200);

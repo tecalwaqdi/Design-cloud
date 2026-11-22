@@ -14,7 +14,7 @@ export const ORDER_STATUS: Record<string, [string, string]> = {
 };
 
 export function OrdersPage() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() => new URLSearchParams(location.search).get("status") ?? "");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const { data, error } = useLoad(() => api(`/orders?${new URLSearchParams({ status, q, page: String(page) })}`), [status, q, page]);
