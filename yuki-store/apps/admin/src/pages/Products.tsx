@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, fmtSar } from "../api";
 import { useAuth } from "../auth";
 import { Empty, ErrorBox, PageHeader, useLoad } from "../components/ui";
+import { BulkPriceModal, downloadProductsCsv, ImportModal, InlinePrice } from "../components/ProductTools";
 
 export const TYPE_LABEL: Record<string, string> = { digital_code: "رقمي (أكواد/حسابات)", service: "خدمة", physical: "مادي", bundle: "باقة", subscription: "اشتراك متكرر", gift_card: "بطاقة هدية" };
 export const STATUS: Record<string, [string, string]> = {
@@ -21,6 +22,9 @@ export function ProductsPage() {
   const [page, setPage] = useState(1);
   const [sel, setSel] = useState<string[]>([]);
   const [err, setErr] = useState<string | null>(null);
+  const [priceOpen, setPriceOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const cats = useLoad<any[]>(() => api("/categories"));
   const { data, error, reload } = useLoad(() => api(`/products?${new URLSearchParams({ q, status, page: String(page), ...(trash ? { trash: "1" } : {}) })}`), [q, status, page, trash]);
 
   const act = async (fn: () => Promise<unknown>) => {
@@ -36,7 +40,17 @@ export function ProductsPage() {
 
   return (
     <>
-      <PageHeader title="المنتجات" subtitle={data ? `${data.total} منتج` : ""} actions={can("products.edit") && <Link className="btn-primary" to="/products/new">+ منتج جديد</Link>} />
+      <PageHeader
+        title="المنتجات"
+        subtitle={data ? `${data.total} منتج` : ""}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button className="btn-ghost" onClick={() => downloadProductsCsv().catch((e) => setErr(e.message))}>⤓ تصدير Excel</button>
+            {can("products.edit") && <button className="btn-ghost" onClick={() => setImportOpen(true)}>⤒ استيراد</button>}
+            {can("products.edit") && <Link className="btn-primary" to="/products/new">+ منتج جديد</Link>}
+          </div>
+        }
+      />
       <ErrorBox error={error ?? err} />
       <div className="card mb-4 flex flex-wrap gap-3">
         <input className="input max-w-xs" placeholder="بحث بالاسم أو SKU" value={q} onChange={(e) => (setQ(e.target.value), setPage(1))} />
@@ -47,13 +61,17 @@ export function ProductsPage() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={trash} onChange={(e) => setTrash(e.target.checked)} /> المحذوفات</label>
         {sel.length > 0 && can("products.edit") && !trash && (
           <div className="flex flex-wrap items-center gap-2 border-s ps-3">
-            <span className="text-sm text-slate-500">{sel.length} محدد:</span>
+            <span className="text-sm font-medium text-slate-600">{sel.length} محدد:</span>
+            <button className="btn-ghost" onClick={() => setPriceOpen(true)}>💲 تعديل الأسعار</button>
             <button className="btn-ghost" onClick={() => act(() => api("/products/bulk", { body: { ids: sel, status: "active" } }))}>نشر</button>
             <button className="btn-ghost" onClick={() => act(() => api("/products/bulk", { body: { ids: sel, status: "hidden" } }))}>إخفاء</button>
-            <button className="btn-ghost" onClick={() => {
-              const v = prompt("نسبة تعديل السعر (مثال: 10 للزيادة، ‎-15 للتخفيض)");
-              if (v && !isNaN(Number(v))) act(() => api("/products/bulk", { body: { ids: sel, pricePercent: Number(v) } }));
-            }}>تعديل السعر %</button>
+            <select className="input w-auto" value="" onChange={(e) => { const [op, id] = e.target.value.split(":"); if (id) act(() => api("/products/bulk", { body: { ids: sel, [op === "add" ? "addCategoryId" : "removeCategoryId"]: id } })); }}>
+              <option value="">الأقسام…</option>
+              <optgroup label="إضافة إلى قسم">{cats.data?.map((c) => <option key={c.id} value={`add:${c.id}`}>+ {c.nameAr}</option>)}</optgroup>
+              <optgroup label="إزالة من قسم">{cats.data?.map((c) => <option key={c.id} value={`rm:${c.id}`}>− {c.nameAr}</option>)}</optgroup>
+            </select>
+            {can("products.delete") && <button className="btn-ghost text-red-600" onClick={() => confirm(`نقل ${sel.length} منتج إلى المحذوفات؟`) && act(() => api("/products/bulk", { body: { ids: sel, trash: true } }))}>حذف</button>}
+            <button className="text-xs text-slate-400 underline" onClick={() => setSel([])}>إلغاء التحديد</button>
           </div>
         )}
       </div>
@@ -78,7 +96,13 @@ export function ProductsPage() {
                     </div>
                   </td>
                   <td className="td text-slate-600">{TYPE_LABEL[p.type]}</td>
-                  <td className="td">{fmtSar(p.price)}{p.compareAtPrice && <div className="text-xs text-slate-400 line-through">{fmtSar(p.compareAtPrice)}</div>}</td>
+                  <td className="td">
+                    {p.options?.length ? (
+                      <Link to={`/products/${p.id}`} className="text-slate-700" title="أسعار الباقات تُعدّل من صفحة المنتج أو التعديل الجماعي">يبدأ {fmtSar(p.price)}<div className="text-xs text-slate-400">{p.options.length} باقات</div></Link>
+                    ) : (
+                      <InlinePrice id={p.id} price={p.price} compareAt={p.compareAtPrice} disabled={!can("products.edit") || trash} onSaved={reload} />
+                    )}
+                  </td>
                   <td className="td"><span className={`badge ${STATUS[p.status]?.[1]}`}>{STATUS[p.status]?.[0]}</span></td>
                   <td className="td text-slate-600">{p.deliveryMode === "automatic" ? "آلي" : p.deliveryMode === "manual" ? "يدوي" : "—"}</td>
                   <td className="td whitespace-nowrap text-xs">
@@ -108,6 +132,8 @@ export function ProductsPage() {
           <button className="btn-ghost" disabled={page * data.perPage >= data.total} onClick={() => setPage(page + 1)}>التالي</button>
         </div>
       )}
+      <BulkPriceModal ids={sel} open={priceOpen} onClose={() => setPriceOpen(false)} onDone={() => { setSel([]); reload(); }} />
+      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} onDone={reload} />
     </>
   );
 }

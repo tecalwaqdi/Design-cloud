@@ -366,7 +366,9 @@ export const adminCatalog = new Hono<AppEnv>()
       const next: Record<string, unknown> = {};
       if (r.nameAr && r.nameAr.trim() !== p.nameAr) next.nameAr = r.nameAr.trim();
       if (r.status && r.status !== p.status) next.status = r.status;
-      if (r.price != null && toHalalas(r.price) !== p.priceHalalas) next.priceHalalas = toHalalas(r.price);
+      const priceChange = r.price != null && toHalalas(r.price) !== p.priceHalalas;
+      if (priceChange && p.options.length) return out.push({ row, name: p.nameAr, action: "error", changes: [], message: "سعر هذا المنتج يأتي من باقاته؛ عدّلها من صفحة المنتج أو من «تعديل الأسعار» الجماعي" });
+      if (priceChange) next.priceHalalas = toHalalas(r.price!);
       if (r.compareAtPrice !== undefined && (r.compareAtPrice == null ? null : toHalalas(r.compareAtPrice)) !== p.compareAtHalalas) next.compareAtHalalas = r.compareAtPrice == null ? null : toHalalas(r.compareAtPrice);
       if (r.cost !== undefined && (r.cost == null ? null : toHalalas(r.cost)) !== p.costHalalas) next.costHalalas = r.cost == null ? null : toHalalas(r.cost);
       const keys = Object.keys(next);

@@ -32,6 +32,7 @@ describe("product tools", () => {
   it("exports to CSV and imports updates/new products with a dry-run preview", async () => {
     const { c: a } = await setupOwner();
     const p1 = (await a.post("/v1/admin/products", { type: "service", status: "active", nameAr: "هولك", sku: "HULK-1", price: 100, deliveryMode: "none" })).json.id;
+    const pk = (await a.post("/v1/admin/products", { type: "service", status: "active", nameAr: "باقات", price: 10, deliveryMode: "none", options: [{ label: "شهر", price: 10 }] })).json.id;
     const csv = await a.get("/v1/admin/products-export.csv");
     expect(csv.status).toBe(200);
     expect(csv.text.startsWith('"المعرّف')).toBe(true); // (the BOM is stripped by the decoder)
@@ -40,12 +41,13 @@ describe("product tools", () => {
     const rows = [
       { id: p1, price: 120, compareAtPrice: 150, status: "hidden" as const },
       { sku: "hulk-1", cost: 60 }, // matched by SKU (case-insensitive)
+      { id: pk, price: 5 }, // package-priced product: refused
       { nameAr: "منتج جديد", price: 25 },
       { nameAr: "ناقص السعر" },
       { id: "missing-id", price: 10 },
     ];
     const dry = (await a.post("/v1/admin/products/import", { rows, dryRun: true })).json;
-    expect(dry.summary).toEqual({ update: 2, create: 1, skip: 1, error: 1 });
+    expect(dry.summary).toEqual({ update: 2, create: 1, skip: 1, error: 2 });
     expect(dry.rows[0]).toMatchObject({ row: 2, action: "update", changes: [{ field: "الحالة", from: "active", to: "hidden" }, { field: "السعر", from: "100", to: "120" }, { field: "السعر قبل الخصم", from: "—", to: "150" }] });
     expect((await a.get(`/v1/admin/products/${p1}`)).json.price).toBe(100);
 
