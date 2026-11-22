@@ -12,11 +12,11 @@ interface Env {
 }
 
 type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean; deliveryMode?: string; offer?: string };
-type Boot = { theme: ThemeSettings; pixels?: Partial<Record<"meta" | "tiktok" | "snap", string>>; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
+type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: number; referral: boolean }; pixels?: Partial<Record<"meta" | "tiktok" | "snap", string>>; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "25";
+const ASSET_VER = "26";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -201,6 +201,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
             <a href="/account"><Ic n="user" />حسابي</a>
             <a href="/account#orders"><Ic n="box" />طلباتي</a>
             <a href="/account/support"><Ic n="headset" />الدعم الفني</a>
+            {p.boot.loyalty?.enabled && <a href="/account/points"><Ic n="star" />نقاطي{p.boot.loyalty.referral ? " ودعوة الأصدقاء" : ""}</a>}
             <a href="/cart"><Ic n="cart" />السلة</a>
           </div>
           {p.boot.footerPages.length > 0 && <h3>معلومات</h3>}
@@ -658,6 +659,7 @@ app.get("/p/:slug", async (c) => {
             {p.categories[0] && <a class="pchip" href={catHref(p.categories[0].slug)}>{p.categories[0].name}</a>}
             {p.deliveryMode === "automatic" ? <span class="pchip gold"><Ic n="bolt" />تسليم فوري</span> : <span class="pchip"><Ic n="clock" />تسليم يدوي</span>}
             {p.offer && <span class="pchip offer"><Ic n="gift" />{p.offer}</span>}
+            {b.loyalty?.enabled && Math.floor(firstPrice * b.loyalty.earnPerSar) > 0 && <span class="pchip pts"><Ic n="star" />اكسب {Math.floor(firstPrice * b.loyalty.earnPerSar)} نقطة</span>}
           </div>
           <h1>{p.name}</h1>
           {p.ratingCount > 0 && <a class="rate-link" href="#reviews"><Stars n={p.rating} /> <b>{p.rating.toFixed(1)}</b> <span>({p.ratingCount} تقييم)</span></a>}
@@ -903,6 +905,13 @@ app.get("/account", async (c) => {
           <div><Ic n="check" /><b>{delivered}</b><span>مكتملة</span></div>
           <div><Ic n="wallet" /><b><Sar v={me.wallet} /></b><span>الرصيد</span></div>
         </div>
+        {b.loyalty?.enabled && (
+          <a class="acct-link pts-card" href="/account/points">
+            <Ic n="star" />
+            <span><b>نقاطي: {me.points.toLocaleString("en-US")} نقطة</b><small>{b.loyalty.referral ? "اكسب نقاطًا مع كل طلب وعند دعوة أصدقائك" : "اكسب نقاطًا مع كل طلب واستخدمها كخصم"}</small></span>
+            <Ic n="chevron" cls="go" />
+          </a>
+        )}
         <a class="acct-link" href="/account/support">
           <Ic n="headset" />
           <span><b>الدعم الفني</b><small>تذاكرك ومتابعة مشاكل الطلبات</small></span>
@@ -1149,6 +1158,65 @@ app.get("/account/support/:number", async (c) => {
             {t.status !== "closed" && <button type="button" class="linkbtn" id="close-ticket">تم حل المشكلة، أغلق التذكرة</button>}
           </div>
         </form>
+      </div>
+    </Layout>,
+  );
+});
+
+type LoyaltyView = { enabled: boolean; points: number; spendable: number; value: number; rules: { earnPerSar: number; pointValue: number; minRedeem: number; maxRedeemPercent: number }; referral: { code: string; referrerPoints: number; refereePoints: number; invited: number; converted: number } | null; ledger: { delta: number; label: string; note: string | null; createdAt: number }[] };
+
+app.get("/account/points", async (c) => {
+  const [{ data: b }, res] = await Promise.all([call<Boot>(c, "/bootstrap"), authed(c, "/loyalty")]);
+  if (res.status === 401) return c.redirect("/login?next=/account/points");
+  const l = (await res.json()) as LoyaltyView;
+  if (!l.enabled) return c.redirect("/account");
+  const link = l.referral ? `${origin(c)}/?ref=${l.referral.code}` : "";
+  const shareText = l.referral ? `جرّب ${b.theme.storeName.ar} 🎁 سجّل من رابطي واحصل على ${l.referral.refereePoints} نقطة مع أول طلب:\n${link}` : "";
+  return c.html(
+    <Layout boot={b} title={`نقاطي | ${b.theme.storeName.ar}`} noindex>
+      <div class="acct">
+        <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <span>نقاطي</span></div>
+        <div class="pts-hero">
+          <small>رصيد نقاطك</small>
+          <b>{l.points.toLocaleString("en-US")}</b>
+          <span>تساوي <Sar v={l.value} /></span>
+        </div>
+        <section class="acct-sec">
+          <h2>كيف تعمل النقاط؟</h2>
+          <ol class="how-steps pts-how">
+            <li><Ic n="bolt" /><b>اكسب</b><small>{l.rules.earnPerSar} نقطة لكل 1 ريال تدفعه</small></li>
+            <li><Ic n="gift" /><b>اجمع</b><small>كل {l.rules.minRedeem} نقطة = <Sar v={l.rules.minRedeem * l.rules.pointValue} /></small></li>
+            <li><Ic n="card" /><b>استخدم</b><small>فعّل «استخدم نقاطي» في السلة (حتى {l.rules.maxRedeemPercent}% من الطلب)</small></li>
+          </ol>
+        </section>
+        {l.referral && (
+          <section class="acct-sec ref-card">
+            <h2>ادعُ أصدقاءك 🎁</h2>
+            <p>شارك رابطك: صديقك يحصل على <b>{l.referral.refereePoints} نقطة</b> وأنت تحصل على <b>{l.referral.referrerPoints} نقطة</b> عندما يكمل أول طلب.</p>
+            <div class="ref-link"><input class="field" readonly value={link} dir="ltr" id="ref-url" /><button type="button" class="btn" data-copy-text={link}>نسخ</button></div>
+            <div class="help-row">
+              <a class="btn wa" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} مشاركة عبر واتساب</a>
+              <button type="button" class="btn ghost" data-share-text={shareText} data-share-url={link}>مشاركة…</button>
+            </div>
+            <div class="ref-stats"><span>دعوت <b>{l.referral.invited}</b></span><span>اشترى منهم <b>{l.referral.converted}</b></span></div>
+          </section>
+        )}
+        <section class="acct-sec">
+          <h2>سجل النقاط</h2>
+          {l.ledger.length === 0 ? (
+            <div class="empty-state slim"><div class="es-ic"><Ic n="star" /></div><p>لا توجد حركات بعد. أول طلب يبدأ رصيدك!</p></div>
+          ) : (
+            <div class="ledger">
+              {l.ledger.map((x) => (
+                <div class="lrow">
+                  <span class={`ld ${x.delta > 0 ? "plus" : "minus"}`}>{x.delta > 0 ? "+" : "−"}{Math.abs(x.delta).toLocaleString("en-US")}</span>
+                  <span class="lt">{x.label}{x.note && <small>{x.note}</small>}</span>
+                  <time>{fmtDate(x.createdAt)}</time>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
     </Layout>,
   );

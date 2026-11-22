@@ -401,6 +401,39 @@ select.field{width:100%}
 .reply-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .reply-actions .btn{min-width:140px}
 
+/* Loyalty */
+.pchip.pts{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 35%,transparent)}
+.pts-card>.ic:first-child{background:var(--gold)!important;color:#111!important}
+.pts-hero{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 18px;border-radius:24px;text-align:center;background:radial-gradient(400px 160px at 50% 0,color-mix(in srgb,var(--primary) 30%,transparent),transparent),var(--card);border:1px solid color-mix(in srgb,var(--primary) 30%,var(--line))}
+.pts-hero small{opacity:.65}
+.pts-hero b{font-size:46px;line-height:1.1;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pts-hero span{opacity:.8;font-size:14px}
+.pts-how li{padding-top:16px}
+.ref-card{padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.ref-card h2{margin-top:0}
+.ref-card p{margin:0 0 12px;opacity:.85;line-height:1.9}
+.ref-link{display:flex;gap:8px}
+.ref-link .field{flex:1;min-width:0;font-size:13px}
+.ref-link .btn{height:46px;padding:0 18px;box-shadow:none}
+.ref-stats{display:flex;gap:16px;margin-top:12px;font-size:13px;opacity:.75}
+.ledger{display:flex;flex-direction:column;border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}
+.ld{min-width:64px;font-weight:800;direction:ltr;text-align:right}
+.ld.plus{color:#4ade80}.ld.minus{color:#f87171}
+.lt{flex:1;display:flex;flex-direction:column;font-size:14px}
+.lt small{opacity:.55;font-size:12px}
+.lrow time{font-size:12px;opacity:.5}
+.pts-toggle{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:11px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--line));background:color-mix(in srgb,var(--primary) 7%,transparent);cursor:pointer;font-size:14px;font-weight:600;position:relative}
+.pts-toggle input{position:absolute;opacity:0;pointer-events:none}
+.pts-toggle i{width:40px;height:24px;border-radius:24px;background:color-mix(in srgb,var(--fg) 15%,transparent);position:relative;flex:0 0 auto;transition:background .25s}
+.pts-toggle i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
+.pts-toggle input:checked+i{background:var(--primary)}
+.pts-toggle input:checked+i::after{transform:translateX(-16px)}
+.pts-toggle small{opacity:.6;font-weight:400}
+.pts-earn{font-size:12.5px;text-align:center;margin:-4px 0 12px;opacity:.8}
+.pts-earn b{color:var(--primary)}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
@@ -428,6 +461,10 @@ const rf2=$('#reply-form');if(rf2){const n=rf2.dataset.ticket,er=$('#reply-err')
 rf2.addEventListener('submit',async e=>{e.preventDefault();const bt=$('.btn',rf2);er.textContent='';bt.classList.add('loading');try{await post('/messages',{body:String(new FormData(rf2).get('body')||'')});location.reload()}catch(x){er.textContent=x.message;bt.classList.remove('loading')}});
 const cl=$('#close-ticket');cl&&cl.addEventListener('click',async()=>{try{await post('/close');location.reload()}catch(x){er.textContent=x.message}});
 const th=$('.thread');th&&th.lastElementChild&&th.lastElementChild.scrollIntoView({block:'nearest'})}
+// Referral link: remember ?ref= for sign-up; copy/share buttons
+const rq=new URLSearchParams(location.search).get('ref');if(rq&&/^[A-Za-z0-9]{4,16}$/.test(rq))document.cookie='yk_ref='+rq.toUpperCase()+';path=/;max-age=2592000;samesite=lax';
+$$('[data-copy-text]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.copyText)}catch(e){const i=$('#ref-url');i&&i.select()}window.dispatchEvent(new CustomEvent('yk:toast',{detail:'تم نسخ الرابط'}))}));
+$$('[data-share-text]').forEach(b=>b.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({text:b.dataset.shareText});else{await navigator.clipboard.writeText(b.dataset.shareText);window.dispatchEvent(new CustomEvent('yk:toast',{detail:'تم نسخ رسالة الدعوة'}))}}catch(e){}}));
 // Phone field: tap anywhere focuses the input
 $$('.phone-field').forEach(f=>f.addEventListener('click',()=>$('input',f).focus()));
 })();
