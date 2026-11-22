@@ -89,3 +89,19 @@ describe("home sections & pages", () => {
     expect((await s.get("/v1/store/bootstrap")).json.footerPages).toEqual([{ slug: "privacy", title: "سياسة الخصوصية والاستخدام" }]);
   });
 });
+
+describe("media uploads (logo/category images without R2)", () => {
+  it("accepts real raster images only and serves them immutably", async () => {
+    const { c: a } = await setupOwner();
+    const png1x1 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+    const up = await a.post("/v1/admin/media", { dataUrl: `data:image/png;base64,${png1x1}`, name: "logo" });
+    expect(up.status).toBe(201);
+    const { SELF } = await import("cloudflare:test");
+    const r = await SELF.fetch(`https://api.test/v1/store/media/${up.json.id}`);
+    expect(r.headers.get("content-type")).toBe("image/png");
+    expect(r.headers.get("cache-control")).toContain("immutable");
+    expect((await a.post("/v1/admin/media", { dataUrl: "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" })).status).toBe(422);
+    expect((await a.post("/v1/admin/media", { dataUrl: "data:image/png;base64,SGVsbG8gd29ybGQ=" })).status).toBe(422); // not really a PNG
+    expect((await client().post("/v1/admin/media", { dataUrl: `data:image/png;base64,${png1x1}` })).status).toBe(401);
+  });
+});

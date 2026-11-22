@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { Empty, ErrorBox, Field, Modal, PageHeader, useLoad } from "../components/ui";
+import { ImageUpload } from "../components/ImageUpload";
 
 const EMPTY = { id: "", nameAr: "", nameEn: "", slug: "", parentId: "", description: "", imageUrl: "", sortOrder: 0, isActive: true, seoTitle: "", seoDescription: "" };
 
@@ -78,7 +79,7 @@ export function CategoriesPage() {
                 {data?.filter((c: any) => c.id !== edit.id).map((c: any) => <option key={c.id} value={c.id}>{c.nameAr}</option>)}
               </select>
             </Field>
-            <Field label="رابط الصورة"><input className="input" dir="ltr" value={edit.imageUrl} onChange={set("imageUrl")} /></Field>
+            <Field label="صورة القسم (تظهر في الدائرة)"><ImageUpload value={edit.imageUrl} maxSide={400} onChange={(url) => setEdit({ ...edit, imageUrl: url })} /></Field>
             <Field label="الترتيب"><input className="input" type="number" value={edit.sortOrder} onChange={set("sortOrder")} /></Field>
             <div className="sm:col-span-2"><Field label="الوصف"><textarea className="input" value={edit.description} onChange={set("description")} /></Field></div>
             <Field label="عنوان SEO"><input className="input" value={edit.seoTitle} onChange={set("seoTitle")} /></Field>

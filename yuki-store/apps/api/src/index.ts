@@ -11,6 +11,7 @@ import { adminWhatsapp } from "./routes/admin/whatsapp";
 import { adminGrowth } from "./routes/admin/growth";
 import { storeOrders } from "./routes/store/orders";
 import { webhooks } from "./routes/webhooks";
+import { adminMedia, storeMedia } from "./routes/media";
 import { storeEngage } from "./routes/store/engage";
 import { sweepPayments } from "./lib/orders";
 import { adminStaff } from "./routes/admin/staff";
@@ -46,6 +47,8 @@ app.route("/v1/store", storeCatalog);
 app.route("/v1/store", storeOrders);
 app.route("/v1/store", storeEngage);
 app.route("/v1/webhooks", webhooks);
+app.route("/v1/admin", adminMedia);
+app.route("/v1/store", storeMedia);
 
 app.notFound((c) => c.json({ error: { code: "not_found", message: "غير موجود" } }, 404));
 app.onError((err, c) => {

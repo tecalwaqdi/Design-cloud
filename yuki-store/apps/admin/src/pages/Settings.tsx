@@ -3,6 +3,7 @@ import { api, fmtDate } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, Notice, PageHeader, useLoad } from "../components/ui";
 import { PaymentSettings } from "../components/PaymentSettings";
+import { ImageUpload } from "../components/ImageUpload";
 import { WhatsappSettings } from "../components/WhatsappSettings";
 
 export function SettingsPage() {
@@ -41,7 +42,9 @@ export function SettingsPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="اسم المتجر (عربي)"><input className="input" value={t.storeName.ar} onChange={(e) => setT({ ...t, storeName: { ...t.storeName, ar: e.target.value } })} /></Field>
           <Field label="اسم المتجر (إنجليزي)"><input className="input" dir="ltr" value={t.storeName.en} onChange={(e) => setT({ ...t, storeName: { ...t.storeName, en: e.target.value } })} /></Field>
-          <Field label="الشعار (رابط صورة)"><input className="input" dir="ltr" value={t.logoUrl} onChange={set("logoUrl")} /></Field>
+          <Field label="شعار المتجر" hint="يظهر في الشاشة الافتتاحية والهيدر والتذييل وأيقونة التطبيق. يُفضّل PNG مربع بخلفية شفافة">
+            <ImageUpload value={t.logoUrl} maxSide={512} label="رفع الشعار" onChange={(url) => setT({ ...t, logoUrl: url, faviconUrl: url })} />
+          </Field>
           <Field label="العبارة التعريفية"><input className="input" value={t.tagline} onChange={set("tagline")} /></Field>
           <Field label="الخط"><select className="input" value={t.fontFamily} onChange={set("fontFamily")}>{["Readex Pro", "IBM Plex Sans Arabic", "Tajawal", "Cairo", "Almarai", "Noto Kufi Arabic"].map((f) => <option key={f}>{f}</option>)}</select></Field>
           <Field label="رقم واتساب" hint="بالصيغة الدولية مثل 9665xxxxxxxx"><input className="input" dir="ltr" value={t.whatsapp} onChange={set("whatsapp")} /></Field>

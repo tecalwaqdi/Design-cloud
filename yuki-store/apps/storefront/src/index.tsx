@@ -14,12 +14,40 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "11";
+const ASSET_VER = "12";
+
+/**
+ * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
+ * (The Cache API is a no-op on *.workers.dev; this keeps hot pages instant either way.) Admin edits show within ~30s.
+ */
+const TTL = 30_000;
+const memo = new Map<string, { at: number; v: unknown }>();
+const memoGet = <T,>(k: string): T | undefined => {
+  const e = memo.get(k);
+  if (!e) return undefined;
+  if (Date.now() - e.at > TTL) {
+    memo.delete(k);
+    return undefined;
+  }
+  return e.v as T;
+};
+const memoSet = (k: string, v: unknown) => {
+  if (memo.size > 400) memo.delete(memo.keys().next().value!);
+  memo.set(k, { at: Date.now(), v });
+};
+const PUBLIC_DATA = /^\/(bootstrap|home|products|categories|reviews|pages|redirect)/;
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
+  const cacheable = PUBLIC_DATA.test(path);
+  if (cacheable) {
+    const hit = memoGet<{ status: number; data: T }>(path);
+    if (hit) return hit;
+  }
   const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store${path}`, { headers: { "cf-connecting-ip": c.req.header("cf-connecting-ip") ?? "" } }));
-  return { status: res.status, data: (await res.json()) as T };
+  const out = { status: res.status, data: (await res.json()) as T };
+  if (cacheable && res.status < 500) memoSet(path, out);
+  return out;
 }
 
 const origin = (c: Context) => new URL(c.req.url).origin;
@@ -58,6 +86,8 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <link rel="manifest" href="/manifest.webmanifest" />
         {t.faviconUrl || t.logoUrl ? <link rel="icon" href={t.faviconUrl || t.logoUrl} /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+        <script type="speculationrules">{raw(JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/api/*", "/account*", "/cart", "/login*", "/r/*", "/checkout/*", "/webhooks/*"] } }] }, eagerness: "moderate" }] }))}</script>
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
@@ -66,7 +96,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
       </head>
       <body>
         <div id="splash" aria-hidden="true">
-          <div class="mark">{t.logoUrl ? <img src={t.logoUrl} alt="" /> : <b>{name.charAt(0)}</b>}</div>
+          <div class="mark">{t.logoUrl ? <img src={t.logoUrl} alt="" fetchpriority="high" /> : <b>{name.charAt(0)}</b>}</div>
           <div class="nm">{name}</div>
           <div class="bar"><i /></div>
         </div>
@@ -242,7 +272,28 @@ app.use("*", async (c, next) => {
   if (c.res.headers.get("content-type")?.includes("text/html") && !c.res.headers.has("cache-control")) c.res.headers.set("cache-control", "no-cache");
 });
 
+// ─── Anonymous HTML page cache (catalogue pages only; never account/cart/login) ───
+const CACHEABLE_PAGE = /^\/($|c\/|p\/|search$|reviews$|pages\/)/;
+app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  if (c.req.method !== "GET" || !CACHEABLE_PAGE.test(url.pathname)) return next();
+  const key = `html:${url.pathname}${url.search}`;
+  const hit = memoGet<{ body: string; status: number }>(key);
+  if (hit) return c.html(hit.body, hit.status as 200, { "x-cache": "HIT" });
+  await next();
+  if (c.res.status === 200 && c.res.headers.get("content-type")?.includes("text/html")) {
+    const body = await c.res.clone().text();
+    memoSet(key, { body, status: 200 });
+  }
+});
+
 // ─── Static & proxy routes ───────────────────────────────────────────────────
+
+/** Uploaded images (logo, category images) — immutable, versioned ids. */
+app.get("/media/:id", async (c) => {
+  const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store/media/${encodeURIComponent(c.req.param("id"))}`));
+  return new Response(res.body, res);
+});
 
 app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
