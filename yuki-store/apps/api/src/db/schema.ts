@@ -452,6 +452,33 @@ export const offers = sqliteTable("offers", {
   createdAt: createdAt(),
 });
 
+export const tickets = sqliteTable("tickets", {
+  id: id(),
+  number: integer("number").notNull().unique(),
+  customerId: text("customer_id").notNull().references(() => customers.id),
+  orderId: text("order_id"),
+  subject: text("subject").notNull(),
+  category: text("category", { enum: ["order", "activation", "payment", "refund", "other"] }).notNull().default("other"),
+  status: text("status", { enum: ["open", "answered", "closed"] }).notNull().default("open"),
+  priority: text("priority", { enum: ["normal", "high"] }).notNull().default("normal"),
+  assignedStaffId: text("assigned_staff_id"),
+  customerUnread: integer("customer_unread", { mode: "boolean" }).notNull().default(false),
+  staffUnread: integer("staff_unread", { mode: "boolean" }).notNull().default(true),
+  lastMessageAt: integer("last_message_at").notNull(),
+  closedAt: integer("closed_at"),
+  createdAt: createdAt(),
+});
+
+export const ticketMessages = sqliteTable("ticket_messages", {
+  id: id(),
+  ticketId: text("ticket_id").notNull().references(() => tickets.id, { onDelete: "cascade" }),
+  authorType: text("author_type", { enum: ["customer", "staff", "system"] }).notNull(),
+  authorName: text("author_name"),
+  body: text("body").notNull(),
+  internal: integer("internal", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});
+
 export const couponRedemptions = sqliteTable(
   "coupon_redemptions",
   {

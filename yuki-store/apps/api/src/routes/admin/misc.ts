@@ -67,8 +67,9 @@ export const adminMisc = new Hono<AppEnv>()
         `SELECT (SELECT count(*) FROM orders WHERE status='processing') awaiting,
                 (SELECT count(*) FROM orders WHERE status='pending_payment') unpaid,
                 (SELECT count(*) FROM reviews WHERE status='pending') reviews,
+                (SELECT count(*) FROM tickets WHERE status='open') tickets,
                 (SELECT count(*) FROM carts WHERE recovered_order_id IS NULL AND json_array_length(items) > 0 AND updated_at < ?) carts`,
-      ).bind(now - 60 * 60_000).first<{ awaiting: number; unpaid: number; reviews: number; carts: number }>(),
+      ).bind(now - 60 * 60_000).first<{ awaiting: number; unpaid: number; reviews: number; tickets: number; carts: number }>(),
     ]);
     const pct = (a: number, b: number) => (b ? Math.round(((a - b) / b) * 1000) / 10 : a ? 100 : 0);
     const byDay = new Map(daily.results.map((d) => [d.day, d]));
@@ -92,7 +93,7 @@ export const adminMisc = new Hono<AppEnv>()
       topProducts: top.results.map((t) => ({ ...t, revenue: t.revenue / 100 })),
       lowStock: lowStock.results.filter((p) => p.available <= p.threshold),
       recentOrders: recent.results.map((o) => ({ ...o, total: o.total / 100 })),
-      attention: attention ?? { awaiting: 0, unpaid: 0, reviews: 0, carts: 0 },
+      attention: attention ?? { awaiting: 0, unpaid: 0, reviews: 0, tickets: 0, carts: 0 },
     });
   })
 
