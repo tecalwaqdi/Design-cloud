@@ -49,6 +49,35 @@ export function HomeLayoutEditor({ t, setT }: { t: any; setT: (t: any) => void }
         <label className="flex items-center gap-2"><input type="checkbox" checked={t.cards?.showDiscountBadge ?? true} onChange={(e) => setT({ ...t, cards: { ...(t.cards ?? {}), showDiscountBadge: e.target.checked } })} /> شارة نسبة الخصم على الصورة</label>
         <label className="flex items-center gap-2"><input type="checkbox" checked={t.cards?.showCompareAt ?? true} onChange={(e) => setT({ ...t, cards: { ...(t.cards ?? {}), showCompareAt: e.target.checked } })} /> السعر قبل الخصم (مشطوب)</label>
       </div>
+      <div className="flex flex-wrap gap-5 rounded-lg border p-4 text-sm">
+        <span className="font-medium">أقسام إضافية:</span>
+        {([["showTrustStrip", "شريط المزايا (تسليم فوري، دفع آمن…)"], ["showHowItWorks", "خطوات «كيف تشتري»"], ["showFaq", "الأسئلة الشائعة"]] as const).map(([k, l]) => (
+          <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={home[k] ?? true} onChange={(e) => setT({ ...t, home: { ...home, [k]: e.target.checked } })} /> {l}</label>
+        ))}
+      </div>
+      <FaqEditor rows={t.faq ?? []} onChange={(faq) => setT({ ...t, faq })} />
+    </div>
+  );
+}
+
+function FaqEditor({ rows, onChange }: { rows: { q: string; a: string }[]; onChange: (r: { q: string; a: string }[]) => void }) {
+  const set = (i: number, k: "q" | "a", v: string) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  return (
+    <div className="rounded-lg border p-4">
+      <div className="font-medium">الأسئلة الشائعة</div>
+      <p className="mb-3 text-xs text-slate-500">تظهر في الصفحة الرئيسية وصفحات المنتجات.</p>
+      <div className="space-y-2">
+        {rows.map((r, i) => (
+          <div key={i} className="space-y-1 rounded-lg bg-slate-50 p-2">
+            <div className="flex gap-2">
+              <input className="input flex-1 py-1 text-sm font-medium" placeholder="السؤال" value={r.q} onChange={(e) => set(i, "q", e.target.value)} />
+              <button type="button" className="px-2 text-red-600" onClick={() => onChange(rows.filter((_, k) => k !== i))} aria-label="حذف">✕</button>
+            </div>
+            <textarea className="input w-full py-1 text-sm" rows={2} placeholder="الإجابة" value={r.a} onChange={(e) => set(i, "a", e.target.value)} />
+          </div>
+        ))}
+      </div>
+      <button type="button" className="btn-ghost mt-3" onClick={() => onChange([...rows, { q: "", a: "" }])}>+ إضافة سؤال</button>
     </div>
   );
 }

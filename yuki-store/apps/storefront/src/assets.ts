@@ -196,10 +196,17 @@ const mt=$('#menu-toggle');if(mt&&dr){mt.addEventListener('click',tog);db.addEve
 // gallery
 // OTP login
 const lf=$('#login');
-if(lf){let ch=null;const err=$('#err'),step2=$('#step2'),btn=$('#send');
-const send=async(channel)=>{err.textContent='';btn.disabled=true;try{const r=await api('/auth/otp/request',{phone:$('#phone').value,channel});ch=r.challengeId;step2.hidden=false;$('#sentvia').textContent=r.channel==='whatsapp'?'واتساب':r.channel==='sms'?'رسالة نصية':'وضع التجربة';if(r.devCode){$('#dev').hidden=false;$('#dev').textContent='وضع التجربة — الرمز: '+r.devCode}$('#code').focus()}catch(e){err.textContent=e.message}finally{btn.disabled=false}};
-btn.addEventListener('click',()=>send());$('#viasms')&&$('#viasms').addEventListener('click',()=>send('sms'));
-lf.addEventListener('submit',async e=>{e.preventDefault();if(!ch)return send();err.textContent='';try{await api('/auth/otp/verify',{challengeId:ch,code:$('#code').value,name:$('#name').value||undefined});location.href=new URLSearchParams(location.search).get('next')||'/account'}catch(e){err.textContent=e.message}})}
+if(lf){let ch=null,cd=null;const err=$('#err'),s1=$('#step1'),s2=$('#step2'),btn=$('#send'),boxes=[...lf.querySelectorAll('.otp input')],code=$('#code');
+const next=()=>new URLSearchParams(location.search).get('next')||'/account';
+const timer=()=>{const rt=$('#resend-t'),rb=$('#resend'),vs=$('#viasms');let n=60;rb.hidden=true;if(vs)vs.hidden=true;clearInterval(cd);rt.textContent='يمكنك إعادة الإرسال بعد '+n+' ث';cd=setInterval(()=>{n--;if(n<=0){clearInterval(cd);rt.textContent='لم يصلك الرمز؟';rb.hidden=false;if(vs)vs.hidden=false}else rt.textContent='يمكنك إعادة الإرسال بعد '+n+' ث'},1000)};
+const send=async(channel)=>{err.textContent='';const ph=$('#phone').value.trim();if(!ph){err.textContent='أدخل رقم جوالك';$('#phone').focus();return}btn.classList.add('loading');btn.disabled=true;try{const r=await api('/auth/otp/request',{phone:ph,channel});ch=r.challengeId;s1.hidden=true;s2.hidden=false;$('#sent-phone').textContent=ph;$('#sentvia').textContent=r.channel==='whatsapp'?'واتساب':r.channel==='sms'?'رسالة نصية':'وضع التجربة';if(r.devCode){$('#dev').hidden=false;$('#dev').textContent='وضع التجربة — الرمز: '+r.devCode}boxes.forEach(b=>b.value='');code.value='';boxes[0]&&boxes[0].focus();timer()}catch(e){err.textContent=e.message}finally{btn.classList.remove('loading');btn.disabled=false}};
+btn.addEventListener('click',()=>send());$('#phone').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();send()}});
+$('#resend')&&$('#resend').addEventListener('click',()=>send());$('#viasms')&&$('#viasms').addEventListener('click',()=>send('sms'));
+$('#change-phone')&&$('#change-phone').addEventListener('click',()=>{clearInterval(cd);ch=null;s2.hidden=true;s1.hidden=false;err.textContent='';$('#phone').focus()});
+const sync=()=>{code.value=boxes.map(b=>b.value).join('');boxes.forEach(b=>b.classList.toggle('on',!!b.value));if(code.value.length===6)lf.requestSubmit()};
+const fill=(from,txt)=>{const d=(txt||'').replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\\D/g,'').split('');let i=from;for(const x of d){if(i>5)break;boxes[i++].value=x}(boxes[Math.min(i,5)]).focus();sync()};
+boxes.forEach((b,i)=>{b.addEventListener('input',()=>{const v=b.value;b.value='';fill(i,v)});b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0){boxes[i-1].value='';boxes[i-1].focus();sync();e.preventDefault()}else if(e.key==='ArrowLeft'&&i<5)boxes[i+1].focus();else if(e.key==='ArrowRight'&&i>0)boxes[i-1].focus()});b.addEventListener('paste',e=>{e.preventDefault();fill(0,(e.clipboardData||window.clipboardData).getData('text'))});b.addEventListener('focus',()=>b.select())});
+let busy=false;lf.addEventListener('submit',async e=>{e.preventDefault();if(!ch)return send();if(busy)return;if(code.value.length<4){err.textContent='أدخل رمز التحقق';boxes[0].focus();return}err.textContent='';busy=true;const vb=$('#verify');vb.classList.add('loading');try{await api('/auth/otp/verify',{challengeId:ch,code:code.value,name:$('#name').value||undefined});vb.classList.remove('loading');vb.textContent='✓ تم';location.href=next()}catch(e){err.textContent=e.message;lf.querySelector('.otp').classList.remove('shake');void lf.offsetWidth;lf.querySelector('.otp').classList.add('shake');boxes.forEach(b=>b.value='');code.value='';boxes[0].focus();vb.classList.remove('loading')}finally{busy=false}})}
 // WhatsApp inbound login: customer sends the code from their WhatsApp (free); we poll until it arrives
 const wl=$('#walogin');
 if(wl){const btn=$('#wa-btn'),wait=$('#wa-wait'),err=$('#wa-err');let ch=null,iv=null;
@@ -269,6 +276,24 @@ export const ICONS = {
   grid: `<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>`,
   share: `<svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`,
   bagEmpty: `<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M9.5 14.5c1.5-1 3.5-1 5 0"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>`,
+  headset: `<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="1.5"/><rect x="17" y="13" width="4" height="7" rx="1.5"/><path d="M19 20a3 3 0 0 1-3 2h-2"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+  calendar: `<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+  check: `<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+  star: `<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>`,
+  down: `<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`,
+  close: `<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>`,
+  box: `<svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24"><path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6"/><circle cx="16" cy="14" r="1.2"/></svg>`,
+  gift: `<svg viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 3.5 8 4.2C6 4.8 7 8 12 8zm0 0s1.5-4.5 4-3.8C18 4.8 17 8 12 8z"/></svg>`,
+  logout: `<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17 5 12l5-5M5 12h11"/></svg>`,
+  card: `<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`,
+  sparkle: `<svg viewBox="0 0 24 24"><path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15.5c.2 1.3.9 2 2 2.2-1.1.2-1.8.9-2 2.2-.2-1.3-.9-2-2-2.2 1.1-.2 1.8-.9 2-2.2z"/></svg>`,
+  sliders: `<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>`,
   search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
   cart: `<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
   user: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>`,

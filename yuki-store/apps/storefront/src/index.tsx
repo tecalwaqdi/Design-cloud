@@ -4,6 +4,7 @@ import type { Child, FC } from "hono/jsx";
 import type { ThemeSettings } from "@yuki/shared";
 import { CSS, ICONS, JS, PAY_BADGES, SW } from "./assets";
 import { UX_CSS, UX_JS } from "./ux";
+import { PRO_CSS, PRO_JS } from "./pro";
 
 interface Env {
   API: Fetcher;
@@ -14,7 +15,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "17";
+const ASSET_VER = "19";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -66,6 +67,49 @@ const Sar: FC<{ v: number }> = ({ v }) => (
   </>
 );
 const waLink = (n: string, text?: string) => `https://wa.me/${n.replace(/\D/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+/** Inline line icon. */
+const Ic: FC<{ n: keyof typeof ICONS; cls?: string }> = ({ n, cls }) => <i class={`ic${cls ? ` ${cls}` : ""}`} aria-hidden="true">{raw(ICONS[n])}</i>;
+const catHref = (slug: string) => `/c/${encodeURIComponent(slug)}`;
+const fmtDate = (ms: number) => new Date(ms).toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", { day: "numeric", month: "long", year: "numeric" });
+
+/** FAQ accordion (content from the theme, editable in the admin). */
+const Faq: FC<{ items: { q: string; a: string }[]; title?: string }> = ({ items, title }) => {
+  const list = items.filter((x) => x.q.trim() && x.a.trim());
+  if (!list.length) return null;
+  return (
+    <section class="block faq">
+      <div class="sec-head"><h2>{title ?? "الأسئلة الشائعة"}</h2></div>
+      <div class="faq-list">
+        {list.map((x, i) => (
+          <details open={i === 0}>
+            <summary><span>{x.q}</span><Ic n="down" /></summary>
+            <p>{x.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+const HowItWorks: FC = () => (
+  <section class="block how">
+    <div class="sec-head"><h2>كيف تشتري؟</h2></div>
+    <ol class="how-steps">
+      <li><span class="n">1</span><Ic n="sparkle" /><b>اختر باقتك</b><small>تصفّح الأقسام واختر ما يناسبك</small></li>
+      <li><span class="n">2</span><Ic n="card" /><b>ادفع بأمان</b><small>مدى، Apple Pay والبطاقات</small></li>
+      <li><span class="n">3</span><Ic n="bolt" /><b>استلم فورًا</b><small>في حسابك وعلى واتساب</small></li>
+    </ol>
+  </section>
+);
+
+const TrustStrip: FC<{ whatsapp: boolean; rating?: { average: number; count: number } }> = ({ whatsapp, rating }) => (
+  <div class="trust-strip" role="list">
+    {rating && rating.count > 0 && <div role="listitem"><Ic n="star" /><span><b>{rating.average.toFixed(1)} من 5</b><small>{rating.count} تقييم موثّق</small></span></div>}
+    <div role="listitem"><Ic n="bolt" /><span><b>تسليم فوري</b><small>بعد الدفع مباشرة</small></span></div>
+    <div role="listitem"><Ic n="shield" /><span><b>دفع آمن</b><small>مدفوعات مشفّرة</small></span></div>
+    {whatsapp && <div role="listitem"><Ic n="headset" /><span><b>دعم مباشر</b><small>عبر واتساب</small></span></div>}
+  </div>
+);
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
@@ -97,6 +141,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
+        <link rel="stylesheet" href={`/assets/pro.css?v=${ASSET_VER}`} />
         <style>{raw(`:root{--primary:${t.primaryColor};--accent:${t.accentColor};--bg:${t.backgroundColor};--fg:${t.textColor};--card:${t.cardColor};--line:color-mix(in srgb,${t.textColor} 11%,transparent);--font:'${t.fontFamily.replace(/'/g, "")}'}`)}</style>
         {p.jsonLd && <script type="application/ld+json">{raw(JSON.stringify(p.jsonLd).replace(/</g, "\\u003c"))}</script>}
       </head>
@@ -132,21 +177,52 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         </header>
         <div class="drawer-bg" />
         <nav class="drawer" aria-label="القائمة">
-          <a href="/">الرئيسية</a>
-          <a href="/search">جميع المنتجات</a>
+          <div class="dr-head">
+            <a class="dr-brand" href="/">{t.logoUrl && <img src={t.logoUrl} alt="" width={40} height={40} />}<span>{name}</span></a>
+            <button class="dr-x" type="button" id="drawer-close" aria-label="إغلاق"><Ic n="close" /></button>
+          </div>
+          <form class="dr-search" action="/search" role="search"><Ic n="search" /><input name="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث" /></form>
+          <div class="dr-links">
+            <a href="/"><Ic n="home" />الرئيسية</a>
+            <a href="/search"><Ic n="grid" />جميع المنتجات</a>
+            <a href="/reviews"><Ic n="star" />تقييمات العملاء</a>
+          </div>
           {p.boot.categories.length > 0 && <h3>الأقسام</h3>}
-          {p.boot.categories.filter((x) => !x.parentId).map((x) => <a href={`/c/${encodeURIComponent(x.slug)}`}>{x.name}</a>)}
+          <div class="dr-cats">
+            {p.boot.categories.filter((x) => !x.parentId).map((x) => (
+              <a href={catHref(x.slug)}>
+                <span class="th">{x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" /> : <Ic n="box" />}</span>
+                <span class="nm">{x.name}</span>
+                <Ic n="chevron" cls="go" />
+              </a>
+            ))}
+          </div>
           <h3>حسابي</h3>
-          <a href="/account">حسابي</a>
-          <a href="/cart">السلة</a>
+          <div class="dr-links">
+            <a href="/account"><Ic n="user" />حسابي</a>
+            <a href="/account#orders"><Ic n="box" />طلباتي</a>
+            <a href="/cart"><Ic n="cart" />السلة</a>
+          </div>
           {p.boot.footerPages.length > 0 && <h3>معلومات</h3>}
-          {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
+          <div class="dr-links">{p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}><Ic n="chevron" />{pg.title}</a>)}</div>
+          {t.whatsapp && (
+            <a class="dr-help" href={waLink(t.whatsapp)} target="_blank" rel="noopener">
+              <Ic n="headset" /><span><b>تحتاج مساعدة؟</b><small>فريق الدعم متواجد على واتساب</small></span>
+            </a>
+          )}
         </nav>
         <main class="container">{p.children}</main>
         <footer class="site">
           <div class="container">
+            {t.whatsapp && (
+              <div class="f-cta">
+                <div class="f-cta-ic"><Ic n="headset" /></div>
+                <div class="f-cta-tx"><b>هل لديك سؤال قبل الشراء؟</b><span>فريقنا يرد عليك مباشرة عبر واتساب</span></div>
+                <a class="btn wa" href={waLink(t.whatsapp)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} تواصل معنا</a>
+              </div>
+            )}
             <div class="fcols">
-              <div>
+              <div class="f-about">
                 <div class="f-brand">{t.logoUrl && <img src={t.logoUrl} alt="" width={44} height={44} />}<span>{name}</span></div>
                 {t.footerText && <p class="f-desc">{t.footerText}</p>}
                 {socials.length > 0 && (
@@ -159,6 +235,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
                 <h4>المتجر</h4>
                 <a href="/">الرئيسية</a>
                 <a href="/search">جميع المنتجات</a>
+                <a href="/reviews">تقييمات العملاء</a>
                 {p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}>{pg.title}</a>)}
               </div>
               <div>
@@ -196,6 +273,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <template id="ic-bag">{raw(ICONS.bagEmpty)}</template>
         <script src={`/assets/app.js?v=${ASSET_VER}`} defer />
         <script src={`/assets/ux.js?v=${ASSET_VER}`} defer />
+        <script src={`/assets/pro.js?v=${ASSET_VER}`} defer />
       </body>
     </html>
   );
@@ -251,17 +329,33 @@ const ReviewCard: FC<{ r: Review }> = ({ r }) => (
   <div class="review">
     <div class="rv-head">
       <span class="avatar">{r.author.trim().charAt(0)}</span>
-      <div>
+      <div class="who">
         <b>{r.author}</b>
-        <div><Stars n={r.rating} /></div>
+        {r.verified && <span class="ver"><Ic n="check" />مشتري موثّق</span>}
       </div>
-      <span class="quote">❞</span>
+      <Stars n={r.rating} />
     </div>
     {r.body && <p>{r.body}</p>}
-    {r.verified && <span class="hint">✔ مشتري موثّق</span>}
+    {r.createdAt > 0 && <time class="rv-date">{fmtDate(r.createdAt)}</time>}
     {r.reply && <div class="rv-reply"><b>رد المتجر:</b> {r.reply}</div>}
   </div>
 );
+
+/** Rating summary with a 5→1 distribution (computed from the reviews shown). */
+const RatingSummary: FC<{ list: ReviewList }> = ({ list }) => {
+  const dist = [5, 4, 3, 2, 1].map((n) => list.items.filter((r) => Math.round(r.rating) === n).length);
+  const total = list.items.length || 1;
+  return (
+    <div class="rsum">
+      <div class="rsum-avg"><b>{list.average.toFixed(1)}</b><Stars n={list.average} /><span>{list.count} تقييم</span></div>
+      <div class="rsum-bars">
+        {dist.map((c, i) => (
+          <div class="bar-row"><span>{5 - i}</span><Ic n="star" /><i><em style={`width:${Math.round((c / total) * 100)}%`} /></i><small>{c}</small></div>
+        ))}
+      </div>
+    </div>
+  );
+};
 
 const Rail: FC<{ items: Card[] }> = ({ items }) => <div class="rail">{items.map((p) => <ProductCard p={p} />)}</div>;
 const Grid: FC<{ items: Card[] }> = ({ items }) =>
@@ -305,7 +399,9 @@ app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; 
 app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/ux.css", (c) => c.body(UX_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/ux.js", (c) => c.body(UX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
-app.get("/sw.js", (c) => c.body(SW, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" }));
+app.get("/assets/pro.css", (c) => c.body(PRO_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/assets/pro.js", (c) => c.body(PRO_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/sw.js",(c) => c.body(SW, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache" }));
 
 /** Meta WhatsApp webhook → private API (signature is verified there on the raw body). */
 app.on(["GET", "POST"], "/webhooks/whatsapp", async (c) => {
@@ -377,32 +473,40 @@ app.get("/", async (c) => {
           ))}
         </nav>
       )}
+      {t.home.showTrustStrip && <TrustStrip whatsapp={!!t.whatsapp} rating={reviews.count > 0 ? reviews : undefined} />}
       {sections.map((s) => (
         <section class="section">
           <SecHead title={s.name} href={s.slug ? `/c/${encodeURIComponent(s.slug)}` : "/search"} arrows={s.items.length > 4} />
           {s.items.length ? <Rail items={s.items} /> : <div class="empty">لا توجد منتجات حاليًا</div>}
         </section>
       ))}
+      {t.home.showHowItWorks && <HowItWorks />}
       {reviews.count > 0 && (
         <section class="testimonials">
-          <div class="t-head"><h2>تقييمات العملاء</h2><a href="/reviews">مشاهدة الكل ›</a></div>
+          <div class="t-head">
+            <div>
+              <h2>تقييمات العملاء</h2>
+              <div class="t-score"><Stars n={reviews.average} /><b>{reviews.average.toFixed(1)}</b><span>· {reviews.count} تقييم</span></div>
+            </div>
+            <a href="/reviews">مشاهدة الكل</a>
+          </div>
           <div class="rail rv-rail">{reviews.items.map((r) => <ReviewCard r={r} />)}</div>
         </section>
       )}
+      {t.home.showFaq && <Faq items={t.faq} />}
     </Layout>,
   );
 });
 
-const SortBar: FC<{ action: string; q?: string; sort?: string }> = ({ action, q, sort }) => (
-  <form class="toolbar" action={action}>
-    {q !== undefined && <input class="field" style="max-width:360px" name="q" value={q} placeholder="ابحث…" />}
-    <select name="sort" aria-label="الترتيب" onchange="this.form.submit()">
-      {[["", "الترتيب الافتراضي"], ["best", "الأكثر مبيعًا"], ["new", "الأحدث"], ["price_asc", "السعر: من الأقل"], ["price_desc", "السعر: من الأعلى"], ["rating", "الأعلى تقييمًا"]].map(([v, l]) => (
-        <option value={v} selected={sort === v}>{l}</option>
-      ))}
-    </select>
-    <noscript><button class="btn ghost">تطبيق</button></noscript>
-  </form>
+const SORTS = [["", "المميزة"], ["best", "الأكثر مبيعًا"], ["new", "الأحدث"], ["price_asc", "الأقل سعرًا"], ["price_desc", "الأعلى سعرًا"], ["rating", "الأعلى تقييمًا"]] as const;
+/** Sort as horizontally scrollable chips (links: works without JS, prerenders instantly). */
+const SortBar: FC<{ base: string; sort?: string }> = ({ base, sort }) => (
+  <nav class="chips" aria-label="الترتيب">
+    <span class="chips-l"><Ic n="sliders" /></span>
+    {SORTS.map(([v, l]) => (
+      <a class={`chip${(sort ?? "") === v ? " on" : ""}`} href={`${base}${v ? `${base.includes("?") ? "&" : "?"}sort=${v}` : ""}`}>{l}</a>
+    ))}
+  </nav>
 );
 
 const Pager: FC<{ base: string; page: number; hasMore: boolean }> = ({ base, page, hasMore }) =>
@@ -423,11 +527,26 @@ app.get("/c/:slug", async (c) => {
     call<{ items: Card[]; hasMore: boolean }>(c, `/products?category=${encodeURIComponent(slug)}&sort=${sort}&page=${page}`),
   ]);
   if (cat.status === 404) return notFound(c, b);
+  const me = b.categories.find((x) => x.slug === slug);
+  const parent = me?.parentId ? b.categories.find((x) => x.id === me.parentId) : undefined;
+  const kids = b.categories.filter((x) => x.parentId && x.parentId === (me?.parentId ?? me?.id));
   return c.html(
     <Layout boot={b} title={`${cat.data.seoTitle || cat.data.nameAr} | ${b.theme.storeName.ar}`} description={cat.data.seoDescription || cat.data.description || undefined} canonical={`${origin(c)}/c/${encodeURIComponent(slug)}${page > 1 ? `?page=${page}` : ""}`}>
-      <h1 class="title">{cat.data.nameAr}</h1>
-      {cat.data.description && <p style="opacity:.8;text-align:center">{cat.data.description}</p>}
-      <SortBar action={`/c/${encodeURIComponent(slug)}`} sort={sort} />
+      <div class="crumbs"><a href="/">الرئيسية</a>{parent && <> › <a href={catHref(parent.slug)}>{parent.name}</a></>} › <span>{cat.data.nameAr}</span></div>
+      <header class="cat-hero">
+        {me?.imageUrl && <img src={me.imageUrl} alt="" width={84} height={84} />}
+        <div>
+          <h1>{cat.data.nameAr}</h1>
+          {cat.data.description ? <p>{cat.data.description}</p> : <p>{list.data.items.length}{list.data.hasMore ? "+" : ""} منتج</p>}
+        </div>
+      </header>
+      {kids.length > 0 && (
+        <nav class="subcats" aria-label="الأقسام الفرعية">
+          {parent && <a href={catHref(parent.slug)}>الكل</a>}
+          {kids.map((k) => <a class={k.slug === slug ? "on" : ""} href={catHref(k.slug)}>{k.imageUrl && <img src={k.imageUrl} alt="" loading="lazy" />}{k.name}</a>)}
+        </nav>
+      )}
+      <SortBar base={`/c/${encodeURIComponent(slug)}`} sort={sort} />
       <Grid items={list.data.items} />
       <Pager base={`/c/${encodeURIComponent(slug)}?sort=${sort}`} page={page} hasMore={list.data.hasMore} />
     </Layout>,
@@ -441,9 +560,22 @@ app.get("/search", async (c) => {
   const [{ data: b }, { data: list }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ items: Card[]; hasMore: boolean }>(c, `/products?q=${encodeURIComponent(q)}&sort=${sort}&page=${page}`)]);
   return c.html(
     <Layout boot={b} title={q ? `نتائج البحث: ${q}` : `جميع المنتجات | ${b.theme.storeName.ar}`} noindex={!!q} canonical={q ? undefined : `${origin(c)}/search`}>
-      <h1 class="title">{q ? `نتائج البحث عن «${q}»` : "جميع المنتجات"}</h1>
-      <SortBar action="/search" q={q} sort={sort} />
-      <Grid items={list.items} />
+      <form class="search-hero" action="/search" role="search">
+        <Ic n="search" />
+        <input name="q" type="search" value={q} placeholder="ابحث عن منتج، اشتراك، باقة…" aria-label="بحث" />
+        {sort && <input type="hidden" name="sort" value={sort} />}
+        <button class="btn" type="submit">بحث</button>
+      </form>
+      <h1 class="title">{q ? <>نتائج «{q}»</> : "جميع المنتجات"}</h1>
+      <SortBar base={`/search${q ? `?q=${encodeURIComponent(q)}` : ""}`} sort={sort} />
+      {list.items.length ? <Grid items={list.items} /> : (
+        <div class="empty-state">
+          <div class="es-ic"><Ic n="search" /></div>
+          <h2>لم نجد نتائج{q ? <> لـ «{q}»</> : ""}</h2>
+          <p>جرّب كلمة أخرى أو تصفّح الأقسام</p>
+          <div class="subcats center">{b.categories.filter((x) => !x.parentId).map((k) => <a href={catHref(k.slug)}>{k.imageUrl && <img src={k.imageUrl} alt="" loading="lazy" />}{k.name}</a>)}</div>
+        </div>
+      )}
       <Pager base={`/search?q=${encodeURIComponent(q)}&sort=${sort}`} page={page} hasMore={list.hasMore} />
     </Layout>,
   );
@@ -489,21 +621,21 @@ app.get("/p/:slug", async (c) => {
           {p.images.length > 1 && <div class="thumbs">{p.images.map((im, i) => <img src={im.url} alt="" class={i === 0 ? "on" : ""} loading="lazy" />)}</div>}
         </div>
         <div class="info">
+          <div class="p-chips">
+            {p.categories[0] && <a class="pchip" href={catHref(p.categories[0].slug)}>{p.categories[0].name}</a>}
+            {p.deliveryMode === "automatic" ? <span class="pchip gold"><Ic n="bolt" />تسليم فوري</span> : <span class="pchip"><Ic n="clock" />تسليم يدوي</span>}
+          </div>
           <h1>{p.name}</h1>
-          {p.ratingCount > 0 && <a class="rate-link" href="#reviews"><Stars n={p.rating} /> {p.rating.toFixed(1)} · {p.ratingCount} تقييم</a>}
-          <div class="price-box">
-            <span class="now"><Sar v={firstPrice} /></span>
-            {p.compareAtPrice && p.compareAtPrice > p.price && !p.options.length && <s><Sar v={p.compareAtPrice} /></s>}
-            {saved > 0 && <span class="save">وفّرت <Sar v={saved} /></span>}
+          {p.ratingCount > 0 && <a class="rate-link" href="#reviews"><Stars n={p.rating} /> <b>{p.rating.toFixed(1)}</b> <span>({p.ratingCount} تقييم)</span></a>}
+          <div class="price-card">
+            <div class="price-box">
+              <span class="now"><Sar v={firstPrice} /></span>
+              {p.compareAtPrice && p.compareAtPrice > p.price && !p.options.length && <s><Sar v={p.compareAtPrice} /></s>}
+              {saved > 0 && <span class="save">وفّرت <Sar v={saved} /></span>}
+            </div>
+            <div class="hint">السعر شامل الضريبة</div>
           </div>
-          <div class="hint">السعر شامل الضريبة</div>
-          {p.shortDescription && <p style="margin:12px 0 0">{p.shortDescription}</p>}
-          <div class="trust">
-            <div><b>{p.deliveryMode === "automatic" ? "⚡" : "🕐"}</b>{p.deliveryMode === "automatic" ? "تسليم فوري بعد الدفع" : "يُسلَّم بعد مراجعة الطلب"}</div>
-            <div><b>🔒</b>دفع آمن ومشفّر</div>
-            {b.theme.whatsapp && <div><b>💬</b>دعم مباشر عبر واتساب</div>}
-            {p.durationDays ? <div><b>📅</b>المدة: {p.durationDays} يوم</div> : <div><b>✔</b>بيانات التسليم في حسابك</div>}
-          </div>
+          {p.shortDescription && <p class="lead">{p.shortDescription}</p>}
           <div class="stack" id="buybox">
             {p.options.length > 0 && (
               <fieldset class="opts">
@@ -530,8 +662,19 @@ app.get("/p/:slug", async (c) => {
               <button class="btn" type="button" data-add={p.id} data-main="1">{raw(ICONS.bag)} أضف للسلة</button>
             </div>
             <button class="btn ghost" type="button" data-add={p.id} data-main="1" data-buy="1">اشترِ الآن</button>
-            {b.theme.whatsapp && <a class="btn wa" href={waLink(b.theme.whatsapp, `مرحبًا، أستفسر عن: ${p.name}\n${url}`)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} استفسار عبر واتساب</a>}
+            {b.theme.whatsapp && <a class="wa-link" href={waLink(b.theme.whatsapp, `مرحبًا، أستفسر عن: ${p.name}\n${url}`)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} لديك سؤال؟ استفسر عبر واتساب</a>}
           </div>
+          <div class="trust">
+            <div><Ic n={p.deliveryMode === "automatic" ? "bolt" : "clock"} /><span><b>{p.deliveryMode === "automatic" ? "تسليم فوري" : "تسليم سريع"}</b><small>{p.deliveryMode === "automatic" ? "يصلك بعد الدفع مباشرة" : "بعد مراجعة الطلب"}</small></span></div>
+            <div><Ic n="shield" /><span><b>دفع آمن</b><small>مدفوعات مشفّرة</small></span></div>
+            {p.durationDays ? <div><Ic n="calendar" /><span><b>{p.durationDays} يوم</b><small>مدة الاشتراك</small></span></div> : <div><Ic n="box" /><span><b>في حسابك</b><small>بيانات التسليم محفوظة</small></span></div>}
+            {b.theme.whatsapp ? <div><Ic n="headset" /><span><b>دعم مباشر</b><small>عبر واتساب</small></span></div> : <div><Ic n="check" /><span><b>خطوات بسيطة</b><small>شراء خلال دقيقة</small></span></div>}
+          </div>
+          <ol class="recv">
+            <li><Ic n="card" /><span>أكمل الدفع</span></li>
+            <li><Ic n="whatsapp" /><span>يصلك إشعار واتساب</span></li>
+            <li><Ic n="box" /><span>بياناتك في «طلباتي»</span></li>
+          </ol>
           {p.description && (
             <div class="desc-wrap">
               <h3>تفاصيل المنتج</h3>
@@ -552,16 +695,24 @@ app.get("/p/:slug", async (c) => {
           <div class="slides">{p.images.map((im) => <img src={im.url} alt={im.alt || p.name} loading="lazy" />)}</div>
         </div>
       )}
-      <section class="section" id="reviews">
-        <h2 style="text-align:center">آراء العملاء {reviews.count > 0 && <span class="hint" style="font-weight:400">({reviews.average.toFixed(1)} من 5 · {reviews.count} تقييم)</span>}</h2>
-        {reviews.count > 0 ? <div class="rv-grid">{reviews.items.map((r) => <ReviewCard r={r} />)}</div> : <p class="hint" style="text-align:center">لا توجد تقييمات بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p>}
+      <section class="block" id="reviews">
+        <div class="sec-head"><h2>آراء العملاء</h2></div>
+        {reviews.count > 0 ? (
+          <div class="rv-layout">
+            <RatingSummary list={reviews} />
+            <div class="rv-grid">{reviews.items.map((r) => <ReviewCard r={r} />)}</div>
+          </div>
+        ) : (
+          <div class="empty-state slim"><div class="es-ic"><Ic n="star" /></div><p>لا توجد تقييمات بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p></div>
+        )}
       </section>
       {p.similar.length > 0 && (
         <section class="section">
-          <SecHead title="منتجات مشابهة" arrows={p.similar.length > 4} />
+          <SecHead title="قد يعجبك أيضًا" arrows={p.similar.length > 4} />
           <Rail items={p.similar} />
         </section>
       )}
+      {b.theme.home.showFaq && <Faq items={b.theme.faq.slice(0, 4)} />}
     </Layout>,
   );
 });
@@ -573,11 +724,35 @@ app.get("/pages/:slug", async (c) => {
   const pg = res.data;
   return c.html(
     <Layout boot={b} title={`${pg.seoTitle || pg.title} | ${b.theme.storeName.ar}`} description={pg.seoDescription || undefined} canonical={`${origin(c)}/pages/${encodeURIComponent(slug)}`}>
-      <h1 class="title">{pg.title}</h1>
-      <div class="page-content">{pg.content.replace(/^#+\s*/gm, "")}</div>
+      <div class="crumbs"><a href="/">الرئيسية</a> › <span>{pg.title}</span></div>
+      <article class="doc">
+        <h1>{pg.title}</h1>
+        <Md src={pg.content} />
+      </article>
     </Layout>,
   );
 });
+
+/** Minimal, safe Markdown-ish rendering for admin pages: headings, bullet/numbered lists, paragraphs (text only, no HTML). */
+const Md: FC<{ src: string }> = ({ src }) => {
+  const clean = (s: string) => s.replace(/\*\*(.+?)\*\*/g, "$1").replace(/__(.+?)__/g, "$1");
+  const blocks = src.replace(/\r/g, "").split(/\n{2,}/).map((b) => b.split("\n").filter((l) => l.trim()));
+  const out: Child[] = [];
+  for (const lines of blocks) {
+    if (!lines.length) continue;
+    let rest = lines;
+    if (/^#{1,6}\s/.test(rest[0]!)) {
+      const lvl = rest[0]!.match(/^#+/)![0].length;
+      out.push(lvl <= 2 ? <h2>{clean(rest[0]!.replace(/^#+\s*/, ""))}</h2> : <h3>{clean(rest[0]!.replace(/^#+\s*/, ""))}</h3>);
+      rest = rest.slice(1);
+      if (!rest.length) continue;
+    }
+    if (rest.every((l) => /^\s*[-*•]\s+/.test(l))) out.push(<ul>{rest.map((l) => <li>{clean(l.replace(/^\s*[-*•]\s+/, ""))}</li>)}</ul>);
+    else if (rest.every((l) => /^\s*\d+[.)-]\s*/.test(l))) out.push(<ol>{rest.map((l) => <li>{clean(l.replace(/^\s*\d+[.)-]\s*/, ""))}</li>)}</ol>);
+    else out.push(<p>{rest.map((l, i) => <>{i > 0 && <br />}{clean(l.replace(/^#+\s*/, ""))}</>)}</p>);
+  }
+  return <div class="prose">{out}</div>;
+};
 
 app.get("/cart", async (c) => {
   const { data: b } = await call<Boot>(c, "/bootstrap");
@@ -609,44 +784,56 @@ app.get("/checkout/test-pay", async (c) => {
 
 app.get("/login", async (c) => {
   const [{ data: b }, { data: methods }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<{ whatsappInbound: boolean }>(c, "/auth/methods")]);
+  const t = b.theme;
   const smsForm = (
-    <form id="login" class="stack">
-      <input class="field" id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" required autocomplete="tel" />
-      <button type="button" class={methods.whatsappInbound ? "btn ghost" : "btn"} id="send">أرسل الرمز</button>
-      <div id="step2" class="stack" hidden>
-        <div class="hint">أُرسل الرمز عبر: <b id="sentvia" /></div>
-        <div id="dev" class="notice" hidden />
-        <input class="field" id="code" inputmode="numeric" maxlength={6} dir="ltr" placeholder="رمز التحقق" autocomplete="one-time-code" style="text-align:center;letter-spacing:.4em;font-size:20px" />
-        <input class="field" id="name" placeholder="الاسم (اختياري للحسابات الجديدة)" />
-        <button class="btn">تأكيد الدخول</button>
-        {!methods.whatsappInbound && <button type="button" class="btn ghost" id="viasms">لم يصلك؟ أرسل برسالة نصية</button>}
+    <form id="login" class="stack" novalidate>
+      <div id="step1" class="stack">
+        <label class="phone-field">
+          <Ic n="phone" />
+          <input id="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" required autocomplete="tel" aria-label="رقم الجوال" />
+        </label>
+        <button type="button" class={methods.whatsappInbound ? "btn ghost" : "btn"} id="send">إرسال رمز التحقق</button>
       </div>
-      <div class="err" id="err" />
+      <div id="step2" class="stack" hidden>
+        <div class="sent-to">أرسلنا رمز التحقق عبر <b id="sentvia" /> إلى <b id="sent-phone" dir="ltr" /> <button type="button" class="linkbtn" id="change-phone">تغيير الرقم</button></div>
+        <div id="dev" class="notice" hidden />
+        <div class="otp" dir="ltr" role="group" aria-label="رمز التحقق">
+          {[0, 1, 2, 3, 4, 5].map((i) => <input inputmode="numeric" maxlength={1} autocomplete={i === 0 ? "one-time-code" : "off"} aria-label={`الرقم ${i + 1}`} />)}
+        </div>
+        <input id="code" class="sr" tabindex={-1} aria-hidden="true" />
+        <input class="field" id="name" placeholder="اسمك (اختياري)" autocomplete="name" />
+        <button class="btn" id="verify">تأكيد الدخول</button>
+        <div class="resend">
+          <span id="resend-t" />
+          <button type="button" class="linkbtn" id="resend" hidden>إعادة إرسال الرمز</button>
+          {!methods.whatsappInbound && <button type="button" class="linkbtn" id="viasms" hidden>أرسل برسالة نصية</button>}
+        </div>
+      </div>
+      <div class="err" id="err" role="alert" />
     </form>
   );
   return c.html(
-    <Layout boot={b} title={`تسجيل الدخول | ${b.theme.storeName.ar}`} noindex>
-      <div class="panel">
-        <h1>تسجيل الدخول</h1>
-        {methods.whatsappInbound ? (
-          <>
-            <p class="hint">أسرع طريقة: أرسل رسالة جاهزة من واتساب برقمك، وسيُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
-            <div id="walogin" class="stack">
-              <a class="btn wa" id="wa-btn" href="#" target="_blank" rel="noopener" aria-disabled="true">{raw(ICONS.whatsapp)} الدخول عبر واتساب</a>
-              <div id="wa-wait" class="notice" hidden>بانتظار رسالتك على واتساب… اضغط «إرسال» في واتساب ثم ارجع لهذه الصفحة.</div>
-              <div class="err" id="wa-err" />
-            </div>
-            <details style="margin-top:14px">
-              <summary class="hint" style="cursor:pointer">أو استلم رمز التحقق برسالة نصية</summary>
-              <div style="margin-top:10px">{smsForm}</div>
-            </details>
-          </>
-        ) : (
-          <>
-            <p class="hint">أدخل رقم جوالك وسيصلك رمز تحقق. يُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
-            {smsForm}
-          </>
-        )}
+    <Layout boot={b} title={`تسجيل الدخول | ${t.storeName.ar}`} noindex>
+      <div class="auth">
+        <div class="auth-card">
+          <div class="auth-logo">{t.logoUrl ? <img src={t.logoUrl} alt="" width={64} height={64} /> : <Ic n="user" />}</div>
+          <h1>مرحبًا بك في {t.storeName.ar}</h1>
+          <p class="sub">سجّل دخولك برقم جوالك، ويُنشأ حسابك تلقائيًا إن كنت جديدًا.</p>
+          {methods.whatsappInbound ? (
+            <>
+              <div id="walogin" class="stack">
+                <a class="btn wa" id="wa-btn" href="#" target="_blank" rel="noopener" aria-disabled="true">{raw(ICONS.whatsapp)} الدخول عبر واتساب</a>
+                <div id="wa-wait" class="notice" hidden>بانتظار رسالتك على واتساب… اضغط «إرسال» في واتساب ثم ارجع لهذه الصفحة.</div>
+                <div class="err" id="wa-err" />
+              </div>
+              <div class="or"><span>أو برمز تحقق</span></div>
+              {smsForm}
+            </>
+          ) : (
+            smsForm
+          )}
+          <p class="auth-foot"><Ic n="shield" /> بياناتك محمية ولا نشاركها مع أي جهة</p>
+        </div>
       </div>
     </Layout>,
   );
@@ -661,38 +848,76 @@ app.get("/account", async (c) => {
   ]);
   if (meRes.status === 401) return c.redirect("/login?next=/account");
   const me = (await meRes.json()) as Me;
-  const orders = (await (await c.env.API.fetch(new Request("https://api.internal/v1/store/orders", { headers: { cookie: c.req.header("cookie") ?? "" } }))).json()) as { number: number; status: string; statusLabel: string; total: number; items: { name: string }[] }[];
+  const orders = (await (await c.env.API.fetch(new Request("https://api.internal/v1/store/orders", { headers: { cookie: c.req.header("cookie") ?? "" } }))).json()) as { number: number; status: string; statusLabel: string; total: number; createdAt?: number; items: { name: string }[] }[];
+  const delivered = orders.filter((o) => o.status === "delivered").length;
+  const STEP_ICON: Record<string, keyof typeof ICONS> = { delivered: "check", pending_payment: "card", processing: "clock", paid: "clock" };
   return c.html(
     <Layout boot={b} title={`حسابي | ${b.theme.storeName.ar}`} noindex>
-      <div class="panel" style="max-width:640px">
-        <h1>أهلًا {me.name ?? ""}</h1>
-        <p class="hint" dir="ltr" style="text-align:right">{me.phone}</p>
-        <div class="meta"><span class="tag">الرصيد: <Sar v={me.wallet} /></span><span class="tag">النقاط: {me.points}</span><span class="tag">رمز الإحالة: {me.referralCode}</span></div>
-        <h2 id="orders" style="font-size:18px">طلباتي</h2>
-        <div class="olist">
-          {orders.length === 0 && <p class="hint">لا توجد طلبات بعد</p>}
-          {orders.map((o) => (
-            <a href={`/account/orders/${o.number}`}>
-              <span>#{o.number} · {o.items.map((i) => i.name).join("، ").slice(0, 60)}</span>
-              <span><span class={`status ${o.status}`}>{o.statusLabel}</span></span>
-            </a>
-          ))}
+      <div class="acct">
+        <div class="acct-hero">
+          <span class="avatar xl">{(me.name ?? "").trim().charAt(0) || <Ic n="user" />}</span>
+          <div class="who">
+            <h1>أهلًا{me.name ? `، ${me.name}` : " بك"}</h1>
+            <span dir="ltr">{me.phone}</span>
+          </div>
+          <button class="icon-btn" type="button" data-logout aria-label="تسجيل الخروج" title="تسجيل الخروج"><Ic n="logout" /></button>
         </div>
-        <form id="account" class="stack">
-          <input class="field" name="name" value={me.name ?? ""} placeholder="الاسم" />
-          <input class="field" name="email" type="email" dir="ltr" value={me.email ?? ""} placeholder="البريد الإلكتروني (اختياري)" />
-          <b>استقبال العروض والتخفيضات</b>
-          <label><input type="checkbox" name="mw" checked={me.marketingWhatsapp} /> عبر واتساب</label>
-          <label><input type="checkbox" name="ms" checked={me.marketingSms} /> عبر رسائل SMS</label>
-          <label><input type="checkbox" name="me" checked={me.marketingEmail} /> عبر البريد</label>
-          <button class="btn">حفظ</button>
-          <div class="hint" id="saved" />
-        </form>
-        <p><button class="btn ghost" data-logout>تسجيل الخروج</button></p>
+        <div class="stats">
+          <div><Ic n="box" /><b>{orders.length}</b><span>الطلبات</span></div>
+          <div><Ic n="check" /><b>{delivered}</b><span>مكتملة</span></div>
+          <div><Ic n="wallet" /><b><Sar v={me.wallet} /></b><span>الرصيد</span></div>
+        </div>
+        <section id="orders" class="acct-sec">
+          <h2>طلباتي</h2>
+          {orders.length === 0 ? (
+            <div class="empty-state slim">
+              <div class="es-ic"><Ic n="box" /></div>
+              <p>لا توجد طلبات بعد، ابدأ بأول طلب الآن</p>
+              <a class="btn" href="/">تصفّح المنتجات</a>
+            </div>
+          ) : (
+            <div class="olist2">
+              {orders.map((o) => (
+                <a class="ocard" href={`/account/orders/${o.number}`}>
+                  <span class={`oic ${o.status}`}><Ic n={STEP_ICON[o.status] ?? "box"} /></span>
+                  <span class="ob">
+                    <span class="ot"><b>طلب #{o.number}</b><span class={`status ${o.status}`}>{o.statusLabel}</span></span>
+                    <span class="oi">{o.items.map((i) => i.name).join("، ")}</span>
+                    <span class="om">{o.createdAt ? <time>{fmtDate(o.createdAt)}</time> : <span />}<b><Sar v={o.total} /></b></span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+        <details class="acct-sec acc-set">
+          <summary><Ic n="user" /><span>بياناتي وتفضيلات التواصل</span><Ic n="down" cls="chev" /></summary>
+          <form id="account" class="stack">
+            <label class="fl"><span>الاسم</span><input class="field" name="name" value={me.name ?? ""} autocomplete="name" /></label>
+            <label class="fl"><span>البريد الإلكتروني (اختياري)</span><input class="field" name="email" type="email" dir="ltr" value={me.email ?? ""} autocomplete="email" /></label>
+            <b>استقبال العروض والتخفيضات</b>
+            <label class="switch"><input type="checkbox" name="mw" checked={me.marketingWhatsapp} /><i />عبر واتساب</label>
+            <label class="switch"><input type="checkbox" name="ms" checked={me.marketingSms} /><i />عبر الرسائل النصية</label>
+            <label class="switch"><input type="checkbox" name="me" checked={me.marketingEmail} /><i />عبر البريد الإلكتروني</label>
+            <button class="btn">حفظ التغييرات</button>
+            <div class="hint" id="saved" role="status" />
+          </form>
+        </details>
       </div>
     </Layout>,
   );
 });
+
+const Timeline: FC<{ status: string }> = ({ status }) => {
+  if (status === "cancelled" || status === "expired" || status === "refunded") return null;
+  const steps = ["تم الطلب", "تم الدفع", "قيد التجهيز", "تم التسليم"];
+  const at = { pending_payment: 0, paid: 1, processing: 2, delivered: 3 }[status] ?? 0;
+  return (
+    <ol class="timeline" aria-label="حالة الطلب">
+      {steps.map((x, i) => <li class={i < at ? "done" : i === at ? (i === 3 ? "done" : "now") : ""}><i>{i < at || (i === 3 && at === 3) ? raw(ICONS.check) : i + 1}</i><span>{x}</span></li>)}
+    </ol>
+  );
+};
 
 type OrderView = { number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
 
@@ -708,8 +933,11 @@ app.get("/account/orders/:number", async (c) => {
   const waiting = o.status === "pending_payment" || o.status === "paid" || o.status === "processing";
   return c.html(
     <Layout boot={b} title={`طلب #${o.number}`} noindex>
-      <div class="panel" style="max-width:720px" {...(waiting ? { "data-order-poll": String(o.number), "data-status": o.status } : {})}>
-        <h1>طلب #{o.number} <span class={`status ${o.status}`}>{o.statusLabel}</span></h1>
+      <div class="panel order-panel" style="max-width:720px" {...(waiting ? { "data-order-poll": String(o.number), "data-status": o.status } : {})}>
+        <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <span>طلب #{o.number}</span></div>
+        <h1 class="o-title">طلب #{o.number} <span class={`status ${o.status}`}>{o.statusLabel}</span></h1>
+        {o.createdAt > 0 && <p class="hint" style="margin:-6px 0 12px">{fmtDate(o.createdAt)}</p>}
+        <Timeline status={o.status} />
         {o.status === "pending_payment" && (
           <div class="notice">
             بانتظار إتمام الدفع. إن لم تُفتح صفحة الدفع، اضغط الزر أدناه. تتحدث هذه الصفحة تلقائيًا بعد الدفع.
@@ -760,8 +988,13 @@ app.get("/reviews", async (c) => {
   return c.html(
     <Layout boot={b} title={`تقييمات العملاء | ${b.theme.storeName.ar}`} canonical={`${origin(c)}/reviews`}>
       <h1 class="title">تقييمات العملاء</h1>
-      {rv.count > 0 && <p style="text-align:center"><Stars n={rv.average} /> {rv.average.toFixed(1)} من 5 · {rv.count} تقييم</p>}
-      {rv.count > 0 ? <div class="rv-grid">{rv.items.map((r) => <ReviewCard r={r} />)}</div> : <div class="empty">لا توجد تقييمات بعد</div>}
+      <p class="subtitle">آراء حقيقية من عملاء اشتروا من المتجر</p>
+      {rv.count > 0 ? (
+        <div class="rv-layout">
+          <RatingSummary list={rv} />
+          <div class="rv-grid">{rv.items.map((r) => <ReviewCard r={r} />)}</div>
+        </div>
+      ) : <div class="empty-state"><div class="es-ic"><Ic n="star" /></div><h2>لا توجد تقييمات بعد</h2></div>}
     </Layout>,
   );
 });
@@ -780,7 +1013,14 @@ async function notFound(c: C, b?: Boot) {
   const boot = b ?? (await call<Boot>(c, "/bootstrap")).data;
   return c.html(
     <Layout boot={boot} title="الصفحة غير موجودة" noindex>
-      <div class="empty"><h1>الصفحة غير موجودة</h1><p><a class="btn" href="/">العودة للرئيسية</a></p></div>
+      <div class="empty-state nf">
+        <div class="nf-code">404</div>
+        <h1>الصفحة غير موجودة</h1>
+        <p>ربما تغيّر الرابط أو حُذف المنتج. جرّب البحث أو تصفّح الأقسام.</p>
+        <form class="search-hero" action="/search" role="search"><Ic n="search" /><input name="q" type="search" placeholder="ابحث عن منتج…" aria-label="بحث" /><button class="btn" type="submit">بحث</button></form>
+        <div class="subcats center">{boot.categories.filter((x) => !x.parentId).map((k) => <a href={catHref(k.slug)}>{k.imageUrl && <img src={k.imageUrl} alt="" loading="lazy" />}{k.name}</a>)}</div>
+        <p><a class="btn ghost" href="/">العودة للرئيسية</a></p>
+      </div>
     </Layout>,
     404,
   );

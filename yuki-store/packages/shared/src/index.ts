@@ -72,6 +72,14 @@ export function slugify(text: string): string {
 
 export const PAYMENT_BADGES = ["mada", "visa", "mastercard", "applepay", "stcpay", "tabby", "tamara"] as const;
 
+export const DEFAULT_FAQ = [
+  { q: "كيف أستلم طلبي؟", a: "بعد إتمام الدفع تظهر بيانات طلبك في صفحة «طلباتي» داخل حسابك، ويصلك إشعار على واتساب." },
+  { q: "متى يصلني الطلب؟", a: "المنتجات المعلَّمة بـ«فوري» تصلك تلقائيًا بعد الدفع مباشرة، وباقي الطلبات يجهزها فريقنا بعد مراجعتها." },
+  { q: "ما طرق الدفع المتاحة؟", a: "مدى وApple Pay والبطاقات الائتمانية وغيرها حسب ما يظهر في صفحة الدفع، وجميع المدفوعات مشفّرة." },
+  { q: "واجهت مشكلة في التفعيل، ماذا أفعل؟", a: "تواصل معنا عبر واتساب مع رقم طلبك، وسيساعدك فريق الدعم مباشرة." },
+  { q: "هل أحتاج إلى إنشاء حساب؟", a: "يكفي رقم جوالك؛ نرسل لك رمز تحقق ويُنشأ حسابك تلقائيًا في أول طلب." },
+];
+
 export const themeSettingsSchema = z.object({
   storeName: localized,
   tagline: z.string().default(""),
@@ -106,8 +114,14 @@ export const themeSettingsSchema = z.object({
       circles: z.array(z.object({ categoryId: z.string(), label: z.string().max(60).default("") })).max(12).default([]),
       /** Product sections in this order (empty = one per main category). Title overrides the category name. */
       sections: z.array(z.object({ categoryId: z.string(), title: z.string().max(80).default("") })).max(12).default([]),
+      /** Trust strip under the circles, "how it works" steps and the FAQ block. */
+      showTrustStrip: z.boolean().default(true),
+      showHowItWorks: z.boolean().default(true),
+      showFaq: z.boolean().default(true),
     })
     .default({}),
+  /** Frequently asked questions (home + product pages). */
+  faq: z.array(z.object({ q: z.string().max(160), a: z.string().max(1000) })).max(20).default(DEFAULT_FAQ),
 });
 export type ThemeSettings = z.infer<typeof themeSettingsSchema>;
 
