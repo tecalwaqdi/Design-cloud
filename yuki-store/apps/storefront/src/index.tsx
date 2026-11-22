@@ -350,7 +350,7 @@ app.get("/", async (c) => {
   const [{ data: b }, { data: home }, { data: reviews }] = await Promise.all([
     call<Boot>(c, "/bootstrap"),
     call<{ sections: { slug: string; name: string; items: Card[] }[]; latest: Card[] }>(c, "/home"),
-    call<ReviewList>(c, "/reviews?limit=8"),
+    call<ReviewList>(c, "/reviews?limit=10&scope=store"),
   ]);
   const t = b.theme;
   const o = origin(c);
@@ -748,7 +748,7 @@ app.get("/account/orders/:number", async (c) => {
 });
 
 app.get("/reviews", async (c) => {
-  const [{ data: b }, { data: rv }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<ReviewList>(c, "/reviews?limit=50")]);
+  const [{ data: b }, { data: rv }] = await Promise.all([call<Boot>(c, "/bootstrap"), call<ReviewList>(c, "/reviews?limit=50&scope=store")]);
   return c.html(
     <Layout boot={b} title={`تقييمات العملاء | ${b.theme.storeName.ar}`} canonical={`${origin(c)}/reviews`}>
       <h1 class="title">تقييمات العملاء</h1>

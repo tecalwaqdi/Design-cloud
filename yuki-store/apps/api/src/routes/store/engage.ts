@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../../env";
@@ -54,13 +54,17 @@ export const storeEngage = new Hono<AppEnv>()
   // ─── Reviews ───
   .get("/reviews", async (c) => {
     const productId = c.req.query("productId");
+    const storeOnly = c.req.query("scope") === "store";
     const limit = Math.min(Number(c.req.query("limit")) || 10, 50);
     const db = getDb(c.env.DB);
     const where = productId
       ? and(eq(schema.reviews.status, "published"), eq(schema.reviews.productId, productId))
-      : eq(schema.reviews.status, "published");
-    const rows = await db.select().from(schema.reviews).where(where).orderBy(desc(schema.reviews.isFeatured), desc(schema.reviews.createdAt)).limit(limit);
-    const agg = await c.env.DB.prepare(`SELECT count(*) n, coalesce(avg(rating),0) a FROM reviews WHERE status='published'${productId ? " AND product_id=?" : ""}`)
+      : storeOnly
+        ? and(eq(schema.reviews.status, "published"), isNull(schema.reviews.productId))
+        : eq(schema.reviews.status, "published");
+    // featured first, then reviews with a written comment, newest first
+    const rows = await db.select().from(schema.reviews).where(where).orderBy(desc(schema.reviews.isFeatured), desc(sql`length(${schema.reviews.body}) > 0`), desc(schema.reviews.createdAt)).limit(limit);
+    const agg = await c.env.DB.prepare(`SELECT count(*) n, coalesce(avg(rating),0) a FROM reviews WHERE status='published'${productId ? " AND product_id=?" : storeOnly ? " AND product_id IS NULL" : ""}`)
       .bind(...(productId ? [productId] : []))
       .first<{ n: number; a: number }>();
     c.header("cache-control", "public, max-age=60");
