@@ -15,7 +15,7 @@ type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "20";
+const ASSET_VER = "21";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -758,8 +758,9 @@ app.get("/cart", async (c) => {
   const { data: b } = await call<Boot>(c, "/bootstrap");
   return c.html(
     <Layout boot={b} title={`السلة | ${b.theme.storeName.ar}`} noindex>
+      <script>{raw(`window.YK_IC=${JSON.stringify(Object.fromEntries((["trash", "ticket", "edit", "lock", "shield", "chevron"] as const).map((k) => [k, `<i class="ic">${ICONS[k]}</i>`])))}`.replace(/</g, "\\u003c"))}</script>
       <h1 class="title">سلة التسوق</h1>
-      <div class="steps"><span class="on"><i>1</i>السلة</span><span>›</span><span><i>2</i>تسجيل الدخول</span><span>›</span><span><i>3</i>الدفع</span></div>
+      <ol class="steps2"><li class="on"><i>1</i>السلة</li><li><i>2</i>تسجيل الدخول</li><li><i>3</i>الدفع</li><li><i>4</i>الاستلام</li></ol>
       <div id="cart"><div class="cart-wrap"><div>{[1, 2].map(() => <div class="skel" style="height:86px;margin-bottom:10px" />)}</div><div class="skel" style="height:240px" /></div></div>
     </Layout>,
   );

@@ -290,6 +290,57 @@ footer.site{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28))}
 .prose li{margin:2px 0;opacity:.88}
 .prose li::marker{color:var(--primary)}
 
+/* Cart */
+.steps2{list-style:none;display:flex;justify-content:center;gap:0;margin:8px auto 20px;padding:0;max-width:460px}
+.steps2 li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;opacity:.5;position:relative}
+.steps2 li::before{content:"";position:absolute;top:13px;inset-inline-start:50%;width:100%;height:2px;background:var(--line)}
+.steps2 li:last-child::before{display:none}
+.steps2 i{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:12px;background:var(--bg);border:2px solid var(--line);position:relative;z-index:1}
+.steps2 li.on{opacity:1;color:var(--primary);font-weight:700}
+.steps2 li.on i{background:var(--primary);border-color:var(--primary);color:#111;box-shadow:var(--glow)}
+.cart-items{display:flex;flex-direction:column;gap:10px}
+.ci-head{display:flex;justify-content:space-between;align-items:center;padding:0 4px;font-size:14px}
+.ci-head span{opacity:.6;font-size:13px}
+.cart-line{position:relative;align-items:flex-start;margin:0;padding:12px;border-radius:18px;gap:12px}
+.cart-line img,.cart-line .ph{width:76px;height:76px;border-radius:14px}
+.cart-line .nm{display:block;padding-inline-end:30px;line-height:1.5}
+.opt-pill{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent)}
+.cl-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.cl-bot .qty{background:var(--bg)}
+.cl-bot .qty button{width:32px;height:32px}
+.lt{color:var(--primary);font-size:16px;white-space:nowrap}
+.cart-line .rm{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:color-mix(in srgb,var(--fg) 55%,transparent);padding:0;transition:color .2s,background .2s}
+.cart-line .rm:hover{color:#f87171;background:color-mix(in srgb,#f87171 12%,transparent)}
+.cart-line .rm .ic svg{width:18px;height:18px}
+.keep{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:600;color:var(--primary);padding:4px}
+.keep .ic svg{width:16px;height:16px;transform:scaleX(-1)}
+.cart-wrap .summary{border-radius:20px;padding:18px}
+.summary h2{font-size:16px;margin:0 0 12px}
+.summary details{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;background:var(--bg)}
+.summary details summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;font-size:13.5px;font-weight:600}
+.summary details summary::-webkit-details-marker{display:none}
+.summary details summary .ic{color:var(--primary)}
+.summary details summary .ic svg{width:18px;height:18px}
+.summary details .coupon-row,.summary details textarea,.summary details .problem{margin:0 12px 12px;width:calc(100% - 24px)}
+.summary details .coupon-row .btn{height:46px;padding:0 16px}
+.summary .row{font-size:14px;padding:5px 0}
+.summary .row.disc{color:#4ade80}
+.summary .row.total{font-size:19px;margin:8px 0 14px}
+.summary .row.total span:last-child{color:var(--primary)}
+#checkout{width:100%;height:54px;font-size:16px}
+#checkout .ic svg{width:18px;height:18px}
+.safe{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;opacity:.65;margin-top:10px}
+.safe .ic svg{width:15px;height:15px}
+.pays.mini{margin-top:12px;gap:6px}
+.pays.mini .pay{height:24px;min-width:42px;font-size:10px}
+.cart-bar{position:fixed;inset-inline:0;bottom:0;z-index:46;display:flex;align-items:center;gap:12px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s var(--ease)}
+.cart-bar.show{transform:none}
+.cart-bar div{display:flex;flex-direction:column;line-height:1.2}
+.cart-bar span{font-size:12px;opacity:.6}
+.cart-bar b{color:var(--primary);font-size:18px}
+.cart-bar .btn{flex:1;height:48px}
+@media(min-width:900px){.cart-bar{display:none}}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
