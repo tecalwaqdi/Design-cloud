@@ -81,6 +81,7 @@ export const customers = sqliteTable("customers", {
   points: integer("points").notNull().default(0),
   referralCode: text("referral_code").notNull().unique(),
   referredBy: text("referred_by"),
+  groupId: text("group_id"),
   marketingWhatsapp: integer("marketing_whatsapp", { mode: "boolean" }).notNull().default(false),
   marketingSms: integer("marketing_sms", { mode: "boolean" }).notNull().default(false),
   marketingEmail: integer("marketing_email", { mode: "boolean" }).notNull().default(false),
@@ -281,6 +282,7 @@ export const orders = sqliteTable(
     offerDiscountHalalas: integer("offer_discount_halalas").notNull().default(0),
     pointsRedeemed: integer("points_redeemed").notNull().default(0),
     pointsDiscountHalalas: integer("points_discount_halalas").notNull().default(0),
+    groupDiscountHalalas: integer("group_discount_halalas").notNull().default(0),
     vatHalalas: integer("vat_halalas").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
     customerNote: text("customer_note"),
@@ -451,6 +453,8 @@ export const offers = sqliteTable("offers", {
   endsAt: integer("ends_at"),
   stackWithCoupon: integer("stack_with_coupon", { mode: "boolean" }).notNull().default(true),
   badge: text("badge").notNull().default(""),
+  /** Only customers in these groups get the offer (empty = everyone). */
+  groupIds: text("group_ids", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
   createdAt: createdAt(),
 });
@@ -489,6 +493,15 @@ export const pointsLedger = sqliteTable("points_ledger", {
   reason: text("reason").notNull(), // earn | redeem | referral_referrer | referral_welcome | refund_earn | refund_redeem | adjust
   orderId: text("order_id"),
   note: text("note"),
+  createdAt: createdAt(),
+});
+
+export const customerGroups = sqliteTable("customer_groups", {
+  id: id(),
+  name: text("name").notNull(),
+  color: text("color").notNull().default("#C9A04A"),
+  discountPercent: integer("discount_percent").notNull().default(0),
+  note: text("note").notNull().default(""),
   createdAt: createdAt(),
 });
 

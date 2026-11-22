@@ -133,7 +133,10 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
     : null;
   // Automatic offer (best single one), combined with the coupon unless the offer forbids stacking.
   const avail = lines.filter((l) => l.available).map((l) => ({ productId: l.productId, qty: l.qty, totalHalalas: Math.round(l.total * 100) }));
-  let offer = await offersForCart(env, avail);
+  const group = opts.customerId
+    ? await env.DB.prepare("SELECT g.id, g.name, g.discount_percent pct FROM customers c JOIN customer_groups g ON g.id=c.group_id WHERE c.id=?").bind(opts.customerId).first<{ id: string; name: string; pct: number }>()
+    : null;
+  let offer = await offersForCart(env, avail, group?.id ?? null);
   if (offer && coupon?.ok && !offer.offer.stackWithCoupon) {
     if (coupon.discountHalalas > offer.discountHalalas) offer = null;
     else Object.assign(coupon, { ok: false, discountHalalas: 0, error: `لا يمكن استخدام الكوبون مع عرض «${offer.offer.name}» وهو الأوفر لك` });
@@ -141,7 +144,9 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
   const offerHalalas = offer?.discountHalalas ?? 0;
   const couponHalalas = coupon?.ok ? coupon.discountHalalas : 0;
   // Always leave at least 1 SAR to pay.
-  const baseDiscount = Math.max(0, Math.min(offerHalalas + couponHalalas, subtotalHalalas - 100));
+  // Group (VIP/wholesale) discount on the subtotal, stacked with the offer and coupon.
+  const groupHalalas = group?.pct ? Math.round((subtotalHalalas * group.pct) / 100) : 0;
+  const baseDiscount = Math.max(0, Math.min(offerHalalas + couponHalalas + groupHalalas, subtotalHalalas - 100));
   // Loyalty points (after offer + coupon)
   const loyalty = await getLoyalty(env);
   const spendable = loyalty.enabled && opts.customerId ? await spendablePoints(env, opts.customerId) : 0;
@@ -175,6 +180,8 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
           earn: earnFor(loyalty, totalHalalas),
         }
       : null,
+    group: group ? { name: group.name, percent: group.pct, discount: Math.min(groupHalalas, baseDiscount) / 100 } : null,
+    groupHalalas: Math.min(groupHalalas, baseDiscount),
     pointsUsed: pts.points,
     pointsHalalas: pts.discountHalalas,
     ok: lines.length > 0 && lines.every((l) => l.available),
@@ -197,7 +204,7 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
   const orderId = newId();
   const number = await nextOrderNumber(env.DB);
   await db.batch([
-    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, offerId: quote.offer?.id ?? null, offerName: quote.offer?.name ?? null, offerDiscountHalalas: quote.offerHalalas, pointsRedeemed: quote.pointsUsed, pointsDiscountHalalas: quote.pointsHalalas, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
+    db.insert(schema.orders).values({ id: orderId, number, customerId: customer.id, subtotalHalalas: quote.subtotalHalalas, discountHalalas: quote.discountHalalas, couponCode: quote.coupon?.ok ? quote.coupon.code : null, offerId: quote.offer?.id ?? null, offerName: quote.offer?.name ?? null, offerDiscountHalalas: quote.offerHalalas, pointsRedeemed: quote.pointsUsed, pointsDiscountHalalas: quote.pointsHalalas, groupDiscountHalalas: quote.groupHalalas, vatHalalas: quote.vatHalalas, totalHalalas: quote.totalHalalas, customerNote: note }),
     ...quote.lines.map((l) =>
       db.insert(schema.orderItems).values({
         id: newId(),

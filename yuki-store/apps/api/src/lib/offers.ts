@@ -83,7 +83,8 @@ export function offerLabel(o: Offer): string {
 /** Adds `offer` (label) to product cards covered by a live offer. */
 export async function withOfferBadges<T extends { id: string }>(env: Env, items: T[]): Promise<(T & { offer?: string })[]> {
   if (!items.length) return items;
-  const offers = (await liveOffers(env)).filter((o) => o.kind !== "cart" || o.productIds.length || o.categoryIds.length);
+  // Public badges only: group-only offers stay private to their members.
+  const offers = (await liveOffers(env)).filter((o) => !o.groupIds.length && (o.kind !== "cart" || o.productIds.length || o.categoryIds.length));
   if (!offers.length) return items;
   const cats = await categoryMap(env, items.map((i) => i.id));
   return items.map((i) => {
@@ -92,8 +93,8 @@ export async function withOfferBadges<T extends { id: string }>(env: Env, items:
   });
 }
 
-export async function offersForCart(env: Env, lines: OfferLine[]) {
-  const offers = await liveOffers(env);
+export async function offersForCart(env: Env, lines: OfferLine[], groupId: string | null = null) {
+  const offers = (await liveOffers(env)).filter((o) => !o.groupIds.length || (groupId != null && o.groupIds.includes(groupId)));
   if (!offers.length || !lines.length) return null;
   return bestOffer(offers, lines, await categoryMap(env, lines.map((l) => l.productId)));
 }

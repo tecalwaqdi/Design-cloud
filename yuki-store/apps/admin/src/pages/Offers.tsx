@@ -5,7 +5,7 @@ import { ErrorBox, Field, Modal, PageHeader, useLoad } from "../components/ui";
 type Kind = "sale" | "qty" | "cart";
 type Offer = {
   id: string; name: string; kind: Kind; discountType: "percent" | "fixed"; value: number; minQty: number | null; minSubtotal: number | null; maxDiscount: number | null;
-  productIds: string[]; categoryIds: string[]; startsAt: number | null; endsAt: number | null; stackWithCoupon: boolean; badge: string; label: string; isActive: boolean;
+  productIds: string[]; categoryIds: string[]; groupIds: string[]; startsAt: number | null; endsAt: number | null; stackWithCoupon: boolean; badge: string; label: string; isActive: boolean;
   state: "live" | "scheduled" | "ended" | "paused"; orders: number; discountGiven: number; revenue: number;
 };
 
@@ -21,7 +21,7 @@ const STATE: Record<Offer["state"], [string, string]> = {
   paused: ["موقوف", "bg-amber-50 text-amber-700"],
 };
 
-const EMPTY = { id: "", name: "", kind: "sale" as Kind, discountType: "percent" as "percent" | "fixed", value: 10 as number | "", minQty: 2 as number | "", minSubtotal: "" as number | "", maxDiscount: "" as number | "", productIds: [] as string[], categoryIds: [] as string[], startsAt: "", endsAt: "", stackWithCoupon: true, badge: "", isActive: true };
+const EMPTY = { id: "", name: "", kind: "sale" as Kind, discountType: "percent" as "percent" | "fixed", value: 10 as number | "", minQty: 2 as number | "", minSubtotal: "" as number | "", maxDiscount: "" as number | "", productIds: [] as string[], categoryIds: [] as string[], groupIds: [] as string[], startsAt: "", endsAt: "", stackWithCoupon: true, badge: "", isActive: true };
 const num = (v: number | "") => (v === "" ? null : Number(v));
 const toLocal = (ms: number | null) => (ms ? new Date(ms - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 16) : "");
 
@@ -37,6 +37,7 @@ export function OffersPage() {
   const { data, error, reload } = useLoad<Offer[]>(() => api("/offers"));
   const cats = useLoad<any[]>(() => api("/categories"));
   const prods = useLoad<{ items: any[] }>(() => api("/products?perPage=100&status=active"));
+  const groups = useLoad<any[]>(() => api("/customer-groups"));
   const [edit, setEdit] = useState<typeof EMPTY | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [pq, setPq] = useState("");
@@ -55,7 +56,7 @@ export function OffersPage() {
     const body = {
       name: edit.name, kind: edit.kind, discountType: edit.discountType, value: Number(edit.value),
       minQty: edit.kind === "qty" ? num(edit.minQty) : null, minSubtotal: edit.kind === "cart" ? num(edit.minSubtotal) : null, maxDiscount: num(edit.maxDiscount),
-      productIds: edit.productIds, categoryIds: edit.categoryIds,
+      productIds: edit.productIds, categoryIds: edit.categoryIds, groupIds: edit.groupIds,
       startsAt: edit.startsAt ? new Date(edit.startsAt).getTime() : null, endsAt: edit.endsAt ? new Date(edit.endsAt).getTime() : null,
       stackWithCoupon: edit.stackWithCoupon, badge: edit.badge, isActive: edit.isActive,
     };
@@ -122,7 +123,7 @@ export function OffersPage() {
                   <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs text-white">{o.label}</span>
                 </div>
                 <div className="mt-1 text-xs text-slate-500">
-                  {KINDS[o.kind].title} · {scopeText(o)}{!o.stackWithCoupon && " · لا يُجمع مع الكوبونات"}
+                  {KINDS[o.kind].title} · {scopeText(o)}{o.groupIds?.length > 0 && <> · 👑 خاص بـ {o.groupIds.map((g) => groups.data?.find((x) => x.id === g)?.name).filter(Boolean).join("، ") || "مجموعة محذوفة"}</>}{!o.stackWithCoupon && " · لا يُجمع مع الكوبونات"}
                   {(o.startsAt || o.endsAt) && <> · {o.startsAt ? `من ${fmtDate(o.startsAt)}` : ""} {o.endsAt ? `حتى ${fmtDate(o.endsAt)}` : ""}</>}
                 </div>
               </div>
@@ -183,6 +184,17 @@ export function OffersPage() {
               </details>
             </div>
 
+            {(groups.data?.length ?? 0) > 0 && (
+              <div className="rounded-lg border p-3">
+                <div className="mb-2 text-sm font-medium">لمن العرض؟ <span className="font-normal text-slate-500">(اتركها فارغة ليكون لكل العملاء)</span></div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  {groups.data!.map((g) => (
+                    <label key={g.id} className="flex items-center gap-1 text-sm"><input type="checkbox" checked={edit.groupIds.includes(g.id)} onChange={(e) => set("groupIds", e.target.checked ? [...edit.groupIds, g.id] : edit.groupIds.filter((x) => x !== g.id))} />{g.name}</label>
+                  ))}
+                </div>
+                {edit.groupIds.length > 0 && <p className="mt-2 text-xs text-slate-500">العرض الخاص لا تظهر شارته للعامة، ويُطبَّق فقط لأعضاء المجموعة في السلة.</p>}
+              </div>
+            )}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="يبدأ (اختياري)"><input className="input" type="datetime-local" value={edit.startsAt} onChange={(e) => set("startsAt", e.target.value)} /></Field>
               <Field label="ينتهي (اختياري)"><input className="input" type="datetime-local" value={edit.endsAt} onChange={(e) => set("endsAt", e.target.value)} /></Field>

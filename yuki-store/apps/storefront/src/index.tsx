@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "26";
+const ASSET_VER = "27";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -876,7 +876,7 @@ app.get("/login", async (c) => {
   );
 });
 
-type Me = { name: string | null; phone: string; email: string | null; wallet: number; points: number; referralCode: string; marketingWhatsapp: boolean; marketingSms: boolean; marketingEmail: boolean };
+type Me = { group?: { name: string; color: string; discountPercent: number } | null; name: string | null; phone: string; email: string | null; wallet: number; points: number; referralCode: string; marketingWhatsapp: boolean; marketingSms: boolean; marketingEmail: boolean };
 
 app.get("/account", async (c) => {
   const [{ data: b }, meRes] = await Promise.all([
@@ -897,6 +897,7 @@ app.get("/account", async (c) => {
           <div class="who">
             <h1>أهلًا{me.name ? `، ${me.name}` : " بك"}</h1>
             <span dir="ltr">{me.phone}</span>
+            {me.group && <span class="grp-chip" style={`--g:${me.group.color}`}>👑 عضو {me.group.name}{me.group.discountPercent > 0 && ` · خصم ${me.group.discountPercent}% على كل طلباتك`}</span>}
           </div>
           <button class="icon-btn" type="button" data-logout aria-label="تسجيل الخروج" title="تسجيل الخروج"><Ic n="logout" /></button>
         </div>

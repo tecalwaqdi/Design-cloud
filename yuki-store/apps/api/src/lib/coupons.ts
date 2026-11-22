@@ -60,9 +60,9 @@ export async function evaluateCoupon(env: Env, rawCode: string, customerId: stri
 /** Counts a redemption once the order is paid (unpaid orders never consume a coupon). */
 export async function redeemCoupon(env: Env, orderId: string) {
   const o = await getDb(env.DB).select().from(schema.orders).where(eq(schema.orders.id, orderId)).get();
-  if (!o?.couponCode || o.discountHalalas - o.offerDiscountHalalas - o.pointsDiscountHalalas <= 0) return;
+  if (!o?.couponCode || o.discountHalalas - o.offerDiscountHalalas - o.pointsDiscountHalalas - o.groupDiscountHalalas <= 0) return;
   const c = await getDb(env.DB).select().from(schema.coupons).where(eq(schema.coupons.code, o.couponCode)).get();
   if (!c) return;
-  const ins = await env.DB.prepare("INSERT OR IGNORE INTO coupon_redemptions (order_id, coupon_id, customer_id, discount_halalas, created_at) VALUES (?, ?, ?, ?, ?)").bind(o.id, c.id, o.customerId, Math.max(0, o.discountHalalas - o.offerDiscountHalalas - o.pointsDiscountHalalas), Date.now()).run();
+  const ins = await env.DB.prepare("INSERT OR IGNORE INTO coupon_redemptions (order_id, coupon_id, customer_id, discount_halalas, created_at) VALUES (?, ?, ?, ?, ?)").bind(o.id, c.id, o.customerId, Math.max(0, o.discountHalalas - o.offerDiscountHalalas - o.pointsDiscountHalalas - o.groupDiscountHalalas), Date.now()).run();
   if (ins.meta.changes) await getDb(env.DB).update(schema.coupons).set({ usedCount: sql`${schema.coupons.usedCount} + 1` }).where(eq(schema.coupons.id, c.id));
 }

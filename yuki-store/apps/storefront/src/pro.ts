@@ -434,6 +434,8 @@ select.field{width:100%}
 .pts-earn{font-size:12.5px;text-align:center;margin:-4px 0 12px;opacity:.8}
 .pts-earn b{color:var(--primary)}
 
+.grp-chip{align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 45%,transparent);background:color-mix(in srgb,var(--primary) 10%,transparent)}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;

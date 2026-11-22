@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, like, or, sql, type SQL } from "drizzle-orm";
+import { and, isNull, count, desc, eq, gte, like, or, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { DEFAULT_THEME, maskPhone, themeSettingsSchema } from "@yuki/shared";
@@ -104,6 +104,8 @@ export const adminMisc = new Hono<AppEnv>()
     const where: SQL[] = [];
     if (q.q) where.push(or(like(schema.customers.name, `%${q.q}%`), ...(pii ? [like(schema.customers.phone, `%${q.q}%`)] : []))!);
     if (q.blocked === "1") where.push(eq(schema.customers.isBlocked, true));
+    if (q.group === "none") where.push(isNull(schema.customers.groupId));
+    else if (q.group) where.push(eq(schema.customers.groupId, q.group));
     const page = Math.max(1, Number(q.page) || 1);
     const perPage = Math.min(Number(q.perPage) || 25, 100);
     const db = getDb(c.env.DB);
@@ -127,13 +129,13 @@ export const adminMisc = new Hono<AppEnv>()
     return c.json({ ...r, phone: pii ? r.phone : maskPhone(r.phone), email: pii ? r.email : r.email ? "•••" : null });
   })
   .patch("/customers/:id", requireStaff("customers.edit"), async (c) => {
-    const b = await parseJson(c, z.object({ name: z.string().max(80).optional(), notes: z.string().max(2000).optional(), isBlocked: z.boolean().optional() }));
+    const b = await parseJson(c, z.object({ name: z.string().max(80).optional(), notes: z.string().max(2000).optional(), isBlocked: z.boolean().optional(), groupId: z.string().nullable().optional() }));
     const db = getDb(c.env.DB);
     const before = await db.select().from(schema.customers).where(eq(schema.customers.id, c.req.param("id"))).get();
     if (!before) throw new ApiError(404, "not_found", "العميل غير موجود");
     await db.update(schema.customers).set(b).where(eq(schema.customers.id, before.id));
     if (b.isBlocked) await db.delete(schema.customerSessions).where(eq(schema.customerSessions.customerId, before.id));
-    await audit(c, "customer.update", "customer", before.id, { name: before.name, notes: before.notes, isBlocked: before.isBlocked }, b);
+    await audit(c, "customer.update", "customer", before.id, { name: before.name, notes: before.notes, isBlocked: before.isBlocked, groupId: before.groupId }, b);
     return c.json({ ok: true });
   })
 

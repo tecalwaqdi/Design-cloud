@@ -167,8 +167,9 @@ export const storeAuth = new Hono<AppEnv>()
   .get("/me", requireCustomer(), async (c) => {
     const me = await getDb(c.env.DB).select().from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
     if (!me) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
-    const { consentLog: _l, notes: _n, isBlocked: _b, ...pub } = me;
-    return c.json({ ...pub, wallet: me.walletHalalas / 100 });
+    const { consentLog: _l, notes: _n, isBlocked: _b, groupId: _g, ...pub } = me;
+    const group = me.groupId ? await getDb(c.env.DB).select().from(schema.customerGroups).where(eq(schema.customerGroups.id, me.groupId)).get() : null;
+    return c.json({ ...pub, wallet: me.walletHalalas / 100, group: group ? { name: group.name, color: group.color, discountPercent: group.discountPercent } : null });
   })
 
   .patch("/me", requireCustomer(), async (c) => {
