@@ -245,8 +245,6 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
             {p.boot.loyalty?.enabled && <a href="/account/points"><Ic n="star" />نقاطي{p.boot.loyalty.referral ? " ودعوة الأصدقاء" : ""}</a>}
             <a href="/cart"><Ic n="cart" />السلة</a>
           </div>
-          {p.boot.footerPages.length > 0 && <h3>معلومات</h3>}
-          <div class="dr-links">{p.boot.footerPages.map((pg) => <a href={`/pages/${encodeURIComponent(pg.slug)}`}><Ic n="chevron" />{pg.title}</a>)}</div>
           {t.whatsapp && (
             <a class="dr-help" href={waLink(t.whatsapp)} target="_blank" rel="noopener">
               <Ic n="headset" /><span><b>تحتاج مساعدة؟</b><small>فريق الدعم متواجد على واتساب</small></span>
