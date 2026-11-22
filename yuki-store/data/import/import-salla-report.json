@@ -1,5 +1,22 @@
 [
   {
+    "seq": 1,
+    "sallaId": "863699015",
+    "name": "برمجة وتطوير المواقع الإلكترونية",
+    "status": "hidden",
+    "price": 250.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "البرمجة والتصميم"
+    ],
+    "notes": [
+      "سلة تذكر أنه يتطلب شحنًا؛ استوردته كخدمة بدون شحن"
+    ]
+  },
+  {
     "seq": 2,
     "sallaId": "472454984",
     "name": "تصميم المواقع الإلكترونية",
@@ -47,6 +64,133 @@
       "قسم خاص لـ سوشل ميديا > انستقرام"
     ],
     "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 5,
+    "sallaId": "566573594",
+    "name": "زيادة متابعين انستقرام",
+    "status": "active",
+    "price": 24.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 5,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > انستقرام"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 6,
+    "sallaId": "1067347154",
+    "name": "زيادة لايكات التيك توك",
+    "status": "active",
+    "price": 11.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تيك توك"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 7,
+    "sallaId": "1042670666",
+    "name": "زيادة مشاهدات التيك توك",
+    "status": "active",
+    "price": 15.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تيك توك"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 8,
+    "sallaId": "1193505499",
+    "name": "زيادة رتويت تويتر (منصة X)",
+    "status": "active",
+    "price": 11.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تويتر x"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 9,
+    "sallaId": "714692972",
+    "name": "زيادة لايكات تويتر X",
+    "status": "active",
+    "price": 11.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تويتر x"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 10,
+    "sallaId": "615400393",
+    "name": "زيادة متابعين سناب شات",
+    "status": "active",
+    "price": 40.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > سناب شات"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 11,
+    "sallaId": "604115880",
+    "name": "زيادة متابعين تيك توك",
+    "status": "hidden",
+    "price": 14.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 3,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تيك توك"
+    ],
+    "notes": [
+      "كان «غير متاح» في سلة → مخفي",
       "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
     ]
   },
@@ -231,6 +375,23 @@
     "notes": []
   },
   {
+    "seq": 23,
+    "sallaId": "1359185330",
+    "name": "سناب يوكي بلس ... يوم",
+    "status": "hidden",
+    "price": 3.75,
+    "compareAt": null,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "سناب يوكي بلس"
+    ],
+    "notes": [
+      "كان «غير متاح» في سلة → مخفي"
+    ]
+  },
+  {
     "seq": 24,
     "sallaId": "510112652",
     "name": "سناب يوكي بلس ... اسبوع",
@@ -242,6 +403,98 @@
     "inputs": 0,
     "categories": [
       "سناب يوكي بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 25,
+    "sallaId": "1270792454",
+    "name": "اشتراك فالكون برو - سنة",
+    "status": "active",
+    "price": 189.0,
+    "compareAt": 249.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك فالكون FALCON"
+    ],
+    "notes": [
+      "سلة تذكر أنه يتطلب شحنًا؛ استوردته كخدمة بدون شحن"
+    ]
+  },
+  {
+    "seq": 26,
+    "sallaId": "2131065183",
+    "name": "اشتراك فالكون برو - 6 اشهر",
+    "status": "active",
+    "price": 129.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك فالكون FALCON"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 27,
+    "sallaId": "2098014893",
+    "name": "اشتراك فالكون برو - 3 اشهر",
+    "status": "active",
+    "price": 79.0,
+    "compareAt": 129.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك فالكون FALCON"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 28,
+    "sallaId": "1613550763",
+    "name": "اشتراك فالكون برو - سنة لـ جهازين",
+    "status": "active",
+    "price": 299.0,
+    "compareAt": 389.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك فالكون FALCON"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 29,
+    "sallaId": "2021664721",
+    "name": "اشتراك تايقر لمدة - 6 اشهر",
+    "status": "active",
+    "price": 69.0,
+    "compareAt": 99.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك تايقر TAGER"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 30,
+    "sallaId": "406509879",
+    "name": "اشتراك تايقر لمدة - سنة",
+    "status": "active",
+    "price": 99.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك تايقر TAGER"
     ],
     "notes": []
   },
