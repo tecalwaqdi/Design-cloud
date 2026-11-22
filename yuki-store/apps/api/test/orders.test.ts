@@ -149,3 +149,43 @@ describe("Zero (00pays) provider", () => {
     expect(calls[1]!.url).toBe("https://zero.com.sa/api/v1/paylinks/abc123/status");
   });
 });
+
+describe("product options, customer inputs & legacy links", () => {
+  it("prices by the chosen option, requires inputs, and keeps them on the order", async () => {
+    const { c: a } = await setupOwner();
+    await a.put("/v1/admin/settings/payments", { provider: "test" });
+    expect((await a.post("/v1/admin/products", { type: "service", status: "active", nameAr: "بلا سعر", price: 0 })).status).toBe(422);
+    const p = await a.post("/v1/admin/products", {
+      type: "service", status: "active", nameAr: "زيادة لايكات", price: 0, deliveryMode: "manual", legacyId: "2146499259",
+      optionName: "اختر العدد", options: [{ label: "1000 لايك", price: 10 }, { label: "5000 لايك", price: 36 }],
+      inputFields: [{ label: "رابط المنشور", required: true }],
+    });
+    expect(p.status).toBe(201);
+    const full = (await a.get(`/v1/admin/products/${p.json.id}`)).json;
+    expect(full.price).toBe(10);
+    const [o1, o2] = full.options;
+    const field = full.inputFields[0].id;
+
+    const s = client();
+    const page = (await s.get(`/v1/store/products/${full.slug}`)).json;
+    expect(page.options.map((o: any) => o.price)).toEqual([10, 36]);
+    const noOpt = await s.post("/v1/store/cart/quote", { items: [{ productId: p.json.id, qty: 1 }] });
+    expect(noOpt.json.lines[0].problem).toBe("اختر اختر العدد");
+    const noField = await s.post("/v1/store/cart/quote", { items: [{ productId: p.json.id, qty: 1, optionId: o2.id }] });
+    expect(noField.json.lines[0].problem).toBe("أدخل: رابط المنشور");
+    const ok = await s.post("/v1/store/cart/quote", { items: [{ productId: p.json.id, qty: 2, optionId: o2.id, fields: { [field]: "https://instagram.com/p/x" } }, { productId: p.json.id, qty: 1, optionId: o1.id, fields: { [field]: "https://instagram.com/p/y" } }] });
+    expect(ok.json).toMatchObject({ ok: true, total: 82 });
+
+    const cu = client();
+    const r = await cu.post("/v1/store/auth/otp/request", { phone: "0551112233" });
+    await cu.post("/v1/store/auth/otp/verify", { challengeId: r.json.challengeId, code: r.json.devCode });
+    const co = await cu.post("/v1/store/checkout", { items: [{ productId: p.json.id, qty: 1, optionId: o2.id, fields: { [field]: "https://instagram.com/p/x" } }] });
+    expect(co.json.total).toBe(36);
+    const ord = (await cu.get(`/v1/store/orders/${co.json.number}`)).json;
+    expect(ord.items[0]).toMatchObject({ optionLabel: "5000 لايك", fields: [{ label: "رابط المنشور", value: "https://instagram.com/p/x" }] });
+
+    // old Salla URL → new product URL
+    const red = await s.get(`/v1/store/redirect?path=${encodeURIComponent("/ar/زيادة-لايكات-الانستقرام/p2146499259")}`);
+    expect(red.json.to).toBe(`/p/${encodeURIComponent(full.slug)}`);
+  });
+});

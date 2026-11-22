@@ -40,7 +40,7 @@ export const storeOrders = new Hono<AppEnv>()
     const rows = await db.select().from(schema.orders).where(eq(schema.orders.customerId, c.get("customer").id)).orderBy(desc(schema.orders.createdAt)).limit(50);
     const items = rows.length ? await db.select().from(schema.orderItems).where(inArray(schema.orderItems.orderId, rows.map((r) => r.id))) : [];
     return c.json(
-      rows.map((o) => ({ number: o.number, status: o.status, statusLabel: STATUS_AR[o.status], total: o.totalHalalas / 100, createdAt: o.createdAt, items: items.filter((i) => i.orderId === o.id).map((i) => ({ name: i.name, qty: i.qty })) })),
+      rows.map((o) => ({ number: o.number, status: o.status, statusLabel: STATUS_AR[o.status], total: o.totalHalalas / 100, createdAt: o.createdAt, items: items.filter((i) => i.orderId === o.id).map((i) => ({ name: i.optionLabel ? `${i.name} (${i.optionLabel})` : i.name, qty: i.qty })) })),
     );
   })
 
@@ -76,6 +76,8 @@ export const storeOrders = new Hono<AppEnv>()
         id: i.id,
         name: i.name,
         image: i.image,
+        optionLabel: i.optionLabel,
+        fields: i.fields ?? [],
         qty: i.qty,
         unitPrice: i.unitPriceHalalas / 100,
         total: i.totalHalalas / 100,

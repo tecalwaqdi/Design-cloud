@@ -1,0 +1,263 @@
+[
+  {
+    "seq": 2,
+    "sallaId": "472454984",
+    "name": "تصميم المواقع الإلكترونية",
+    "status": "hidden",
+    "price": 150.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "البرمجة والتصميم"
+    ],
+    "notes": [
+      "سلة تذكر أنه يتطلب شحنًا؛ استوردته كخدمة بدون شحن"
+    ]
+  },
+  {
+    "seq": 3,
+    "sallaId": "1975803194",
+    "name": "زيادة المشاهدات في الانستقرام",
+    "status": "active",
+    "price": 26.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 5,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > انستقرام"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 4,
+    "sallaId": "2146499259",
+    "name": "زيادة لايكات الانستقرام",
+    "status": "active",
+    "price": 10.0,
+    "compareAt": null,
+    "type": "service",
+    "options": 4,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > انستقرام"
+    ],
+    "notes": [
+      "خيار بلا سعر لم يُستورد: لطلب عدد اكبر التواصل على ( الواتساب )"
+    ]
+  },
+  {
+    "seq": 12,
+    "sallaId": "1437679564",
+    "name": "اشتراك متجر تطبيقات بلس للايفون",
+    "status": "hidden",
+    "price": 79.0,
+    "compareAt": 109.0,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للاندرويد",
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للايفون",
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للايباد",
+      "اشتراك متجر تطبيقات بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 13,
+    "sallaId": "2125809512",
+    "name": "اشتراك متجر تطبيقات بلس للايباد",
+    "status": "hidden",
+    "price": 39.0,
+    "compareAt": 69.0,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للاندرويد",
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للايباد",
+      "اشتراك متجر تطبيقات بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 14,
+    "sallaId": "1408353799",
+    "name": "اشتراك سمارترز برو ( 15 شهر )",
+    "status": "hidden",
+    "price": 96.0,
+    "compareAt": 99.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > سمارترز"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 15,
+    "sallaId": "1710543154",
+    "name": "اشتراك hulk هولك 3 شهور",
+    "status": "active",
+    "price": 98.0,
+    "compareAt": 149.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > هولـك HULK"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 16,
+    "sallaId": "1791331080",
+    "name": "اشتراك hulk هولك 6 شهور",
+    "status": "active",
+    "price": 147.0,
+    "compareAt": 199.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > هولـك HULK"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 17,
+    "sallaId": "809089306",
+    "name": "اشتراك hulk هولك لمدة سنة",
+    "status": "active",
+    "price": 245.0,
+    "compareAt": 299.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > هولـك HULK"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 18,
+    "sallaId": "1683704943",
+    "name": "اشتراك hulk هولك سنة ( جهازين )",
+    "status": "active",
+    "price": 394.0,
+    "compareAt": 450.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > هولـك HULK"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 19,
+    "sallaId": "344179134",
+    "name": "رفع مشاهدات بث Live تيك توك",
+    "status": "draft",
+    "price": 0,
+    "compareAt": null,
+    "type": "service",
+    "options": 0,
+    "inputs": 1,
+    "categories": [
+      "قسم خاص لـ سوشل ميديا",
+      "قسم خاص لـ سوشل ميديا > تيك توك"
+    ],
+    "notes": [
+      "بلا سعر في التصدير → مسودة حتى تحدد السعر"
+    ]
+  },
+  {
+    "seq": 20,
+    "sallaId": "1113135101",
+    "name": "اشتراك تطبيقات بلس للاندرويد",
+    "status": "hidden",
+    "price": 39.0,
+    "compareAt": 59.0,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك متجر تطبيقات بلس > تطبيقات بلس للاندرويد",
+      "اشتراك متجر تطبيقات بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 21,
+    "sallaId": "1978620321",
+    "name": "smarters pro اشتراك ( 15 شهر ) شاشتين بوقت واحد",
+    "status": "hidden",
+    "price": 136.0,
+    "compareAt": 194.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "الباقات الترفيهيه",
+      "الباقات الترفيهيه > سمارترز"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 22,
+    "sallaId": "560761152",
+    "name": "سناب يوكي بلس ... شهر",
+    "status": "hidden",
+    "price": 39.0,
+    "compareAt": null,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "سناب يوكي بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 24,
+    "sallaId": "510112652",
+    "name": "سناب يوكي بلس ... اسبوع",
+    "status": "hidden",
+    "price": 12.0,
+    "compareAt": null,
+    "type": "digital_code",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "سناب يوكي بلس"
+    ],
+    "notes": []
+  },
+  {
+    "seq": 31,
+    "sallaId": "929794662",
+    "name": "اشتراك تايقر لمدة - سنه ( جهازين )",
+    "status": "active",
+    "price": 179.0,
+    "compareAt": 219.0,
+    "type": "service",
+    "options": 0,
+    "inputs": 0,
+    "categories": [
+      "اشتراك تايقر TAGER"
+    ],
+    "notes": []
+  }
+]

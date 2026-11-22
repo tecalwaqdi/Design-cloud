@@ -44,6 +44,13 @@ const productInput = z.object({
   images: z.array(z.object({ url: z.string().url().max(1000), alt: z.string().max(200).optional() })).max(20).default([]),
   tags: z.array(z.string().max(40)).max(30).default([]),
   categoryIds: z.array(z.string()).max(20).default([]),
+  legacyId: z.string().max(40).nullable().optional(),
+  optionName: z.string().max(80).default(""),
+  options: z
+    .array(z.object({ id: z.string().max(40).optional(), label: z.string().min(1).max(120), price: sar, compareAtPrice: sar.nullable().optional() }))
+    .max(50)
+    .default([]),
+  inputFields: z.array(z.object({ id: z.string().max(40).optional(), label: z.string().min(1).max(120), required: z.boolean().default(true), placeholder: z.string().max(120).optional() })).max(10).default([]),
   seoTitle: z.string().max(120).default(""),
   seoDescription: z.string().max(320).default(""),
   sortOrder: z.number().int().default(0),
@@ -52,6 +59,7 @@ const productInput = z.object({
 type ProductRow = typeof schema.products.$inferSelect;
 export const productOut = (p: ProductRow, categoryIds: string[] = []) => ({
   ...p,
+  options: p.options.map((o) => ({ id: o.id, label: o.label, price: o.priceHalalas / 100, compareAtPrice: o.compareAtHalalas == null ? null : o.compareAtHalalas / 100 })),
   price: p.priceHalalas / 100,
   compareAtPrice: p.compareAtHalalas == null ? null : p.compareAtHalalas / 100,
   cost: p.costHalalas == null ? null : p.costHalalas / 100,
@@ -59,9 +67,14 @@ export const productOut = (p: ProductRow, categoryIds: string[] = []) => ({
   categoryIds,
 });
 
+const shortId = () => crypto.randomUUID().slice(0, 8);
+
 function toProductRow(b: z.infer<typeof productInput>) {
-  const { price, compareAtPrice, cost, categoryIds: _c, ...rest } = b;
-  if (compareAtPrice != null && compareAtPrice <= price) throw new ApiError(422, "bad_compare_price", "السعر قبل الخصم يجب أن يكون أعلى من السعر الحالي");
+  const { price: basePrice, compareAtPrice, cost, categoryIds: _c, options, inputFields, ...rest } = b;
+  // With options, the listed price is the cheapest option.
+  const price = options.length ? Math.min(...options.map((o) => o.price)) : basePrice;
+  if (b.status === "active" && price <= 0) throw new ApiError(422, "price_required", "لا يمكن نشر منتج بدون سعر");
+  if (!options.length && compareAtPrice != null && compareAtPrice <= price) throw new ApiError(422, "bad_compare_price", "السعر قبل الخصم يجب أن يكون أعلى من السعر الحالي");
   if (b.type === "digital_code" && b.deliveryMode === "none") throw new ApiError(422, "bad_delivery", "المنتج الرقمي يحتاج طريقة تسليم");
   return {
     ...rest,
@@ -69,6 +82,8 @@ function toProductRow(b: z.infer<typeof productInput>) {
     priceHalalas: toHalalas(price),
     compareAtHalalas: compareAtPrice == null ? null : toHalalas(compareAtPrice),
     costHalalas: cost == null ? null : toHalalas(cost),
+    options: options.map((o) => ({ id: o.id || shortId(), label: o.label, priceHalalas: toHalalas(o.price), compareAtHalalas: o.compareAtPrice == null ? null : toHalalas(o.compareAtPrice) })),
+    inputFields: inputFields.map((f) => ({ id: f.id || shortId(), label: f.label, required: f.required, placeholder: f.placeholder })),
   };
 }
 

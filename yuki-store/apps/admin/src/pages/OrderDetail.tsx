@@ -49,6 +49,8 @@ export function OrderDetailPage() {
                   <div className="font-medium">{i.name} <span className="text-sm text-slate-500">× {i.qty}</span></div>
                   <div>{fmtSar(i.total)}</div>
                 </div>
+                {i.optionLabel && <div className="mt-1 text-sm">الخيار: <b>{i.optionLabel}</b></div>}
+                {(i.fields ?? []).map((fl: any, k: number) => <div key={k} className="mt-1 rounded bg-amber-50 px-2 py-1 text-sm" dir="auto">{fl.label}: <b className="select-all">{fl.value}</b></div>)}
                 <div className="mt-1 text-xs text-slate-500">التسليم: {i.deliveryMode === "automatic" ? "آلي من مخزون الأكواد" : i.deliveryMode === "manual" ? "يدوي" : "بدون"}</div>
                 {i.units.length > 0 && (
                   <div className="mt-3 space-y-2">

@@ -28,10 +28,24 @@ async function nextOrderNumber(d1: D1Database): Promise<number> {
   return row!.value;
 }
 
-export const cartItemsSchema = z.array(z.object({ productId: z.string(), qty: z.number().int().min(1).max(20) })).min(1).max(30);
+export const cartItemsSchema = z
+  .array(
+    z.object({
+      productId: z.string(),
+      qty: z.number().int().min(1).max(20),
+      optionId: z.string().max(40).nullish(),
+      fields: z.record(z.string().max(40), z.string().max(500)).nullish(),
+    }),
+  )
+  .min(1)
+  .max(30);
 
 export interface QuotedLine {
+  key: string;
   productId: string;
+  optionId: string | null;
+  optionLabel: string | null;
+  fields: { id: string; label: string; value: string }[];
   slug: string;
   name: string;
   image: string | null;
@@ -47,9 +61,15 @@ export interface QuotedLine {
 /** Re-prices a cart from the database (never trusts client prices) and flags unavailable lines. */
 export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>) {
   const db = getDb(env.DB);
-  const merged = new Map<string, number>();
-  for (const i of items) merged.set(i.productId, Math.min(20, (merged.get(i.productId) ?? 0) + i.qty));
-  const ids = [...merged.keys()];
+  // Lines are distinct per product + option + typed fields.
+  const merged = new Map<string, z.infer<typeof cartItemsSchema>[number]>();
+  for (const i of items) {
+    const fields = Object.fromEntries(Object.entries(i.fields ?? {}).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+    const key = `${i.productId}|${i.optionId ?? ""}|${JSON.stringify(Object.entries(fields).sort())}`;
+    const prev = merged.get(key);
+    merged.set(key, { ...i, fields, qty: Math.min(20, (prev?.qty ?? 0) + i.qty) });
+  }
+  const ids = [...new Set([...merged.values()].map((i) => i.productId))];
   const prods = await db.select().from(schema.products).where(inArray(schema.products.id, ids));
   const stock = await db
     .select({ productId: schema.codeStock.productId, n: sql<number>`count(*)` })
@@ -57,24 +77,36 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
     .where(and(inArray(schema.codeStock.productId, ids), eq(schema.codeStock.status, "available")))
     .groupBy(schema.codeStock.productId);
   const lines: QuotedLine[] = [];
-  for (const [productId, qty] of merged) {
-    const p = prods.find((x) => x.id === productId);
+  for (const [key, item] of merged) {
+    const p = prods.find((x) => x.id === item.productId);
     if (!p) continue;
+    const qty = item.qty;
     let problem: string | null = null;
+    const opt = p.options.length ? p.options.find((o) => o.id === item.optionId) : null;
     if (p.status !== "active" || p.deletedAt) problem = "المنتج غير متاح حاليًا";
+    else if (p.options.length && !opt) problem = `اختر ${p.optionName || "الخيار"}`;
     else if (p.maxPerCustomer && qty > p.maxPerCustomer) problem = `الحد الأقصى ${p.maxPerCustomer} لكل طلب`;
     else if (p.deliveryMode === "automatic" && p.type === "digital_code") {
       const avail = stock.find((s) => s.productId === p.id)?.n ?? 0;
       if (avail < qty) problem = avail === 0 ? "نفدت الكمية" : `المتوفر ${avail} فقط`;
     }
+    const fields = p.inputFields.map((f) => ({ id: f.id, label: f.label, value: (item.fields ?? {})[f.id] ?? "" }));
+    const missing = p.inputFields.find((f) => f.required && !(item.fields ?? {})[f.id]);
+    if (!problem && missing) problem = `أدخل: ${missing.label}`;
+    const unit = opt ? opt.priceHalalas : p.priceHalalas;
+    if (!problem && unit <= 0) problem = "السعر غير محدد، تواصل معنا";
     lines.push({
+      key,
       productId: p.id,
+      optionId: opt?.id ?? null,
+      optionLabel: opt?.label ?? null,
+      fields: fields.filter((f) => f.value),
       slug: p.slug,
       name: p.nameAr,
       image: p.images[0]?.url ?? null,
-      unitPrice: p.priceHalalas / 100,
+      unitPrice: unit / 100,
       qty,
-      total: (p.priceHalalas * qty) / 100,
+      total: (unit * qty) / 100,
       deliveryMode: p.deliveryMode,
       type: p.type,
       available: !problem,
@@ -111,6 +143,9 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
         productId: l.productId,
         name: l.name,
         image: l.image,
+        optionId: l.optionId,
+        optionLabel: l.optionLabel,
+        fields: l.fields.length ? l.fields.map((f) => ({ label: f.label, value: f.value })) : null,
         unitPriceHalalas: Math.round(l.unitPrice * 100),
         costHalalas: prods.find((p) => p.id === l.productId)?.costHalalas ?? null,
         qty: l.qty,

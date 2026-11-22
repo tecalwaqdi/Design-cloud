@@ -8,12 +8,12 @@ interface Env {
   API: Fetcher;
 }
 
-type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string };
+type Card = { id: string; slug: string; name: string; price: number; compareAtPrice: number | null; image: string | null; rating: number; ratingCount: number; type: string; durationDays: number | null; shortDescription: string; needsChoice?: boolean; hasOptions?: boolean };
 type Boot = { theme: ThemeSettings; footerPages: { slug: string; title: string }[]; categories: { id: string; slug: string; name: string; imageUrl: string; parentId: string | null }[] };
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "6";
+const ASSET_VER = "7";
 
 /** Internal call to the private API worker via service binding. */
 async function call<T>(c: C, path: string): Promise<{ status: number; data: T }> {
@@ -143,10 +143,15 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => (
       <a class="name" href={`/p/${encodeURIComponent(p.slug)}`}>{p.name}</a>
       {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))}</div>}
       <div class="price">
+        {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
         <b><Sar v={p.price} /></b>
         {p.compareAtPrice && <s><Sar v={p.compareAtPrice} /></s>}
       </div>
-      <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
+      {p.needsChoice ? (
+        <a class="addbtn" href={`/p/${encodeURIComponent(p.slug)}`}>{raw(ICONS.bag)} {p.hasOptions ? "اختر الباقة" : "أضف للسلة"}</a>
+      ) : (
+        <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
+      )}
     </div>
   </div>
 );
@@ -295,7 +300,7 @@ app.get("/search", async (c) => {
   );
 });
 
-type ProductPage = Card & { description: string; images: { url: string; alt?: string }[]; deliveryMode: string; seoTitle: string; seoDescription: string; categories: { slug: string; name: string }[]; similar: Card[] };
+type ProductPage = Card & { optionName: string; options: { id: string; label: string; price: number; compareAtPrice: number | null }[]; inputFields: { id: string; label: string; required: boolean; placeholder?: string }[]; description: string; images: { url: string; alt?: string }[]; deliveryMode: string; seoTitle: string; seoDescription: string; categories: { slug: string; name: string }[]; similar: Card[] };
 
 app.get("/p/:slug", async (c) => {
   const slug = c.req.param("slug");
@@ -337,7 +342,25 @@ app.get("/p/:slug", async (c) => {
             {p.durationDays && <span class="tag">المدة: {p.durationDays} يوم</span>}
           </div>
           {p.shortDescription && <p>{p.shortDescription}</p>}
-          <div class="stack">
+          <div class="stack" id="buybox">
+            {p.options.length > 0 && (
+              <fieldset class="opts">
+                <legend>{p.optionName || "اختر"}</legend>
+                {p.options.map((o, i) => (
+                  <label class="opt">
+                    <input type="radio" name="opt" value={o.id} data-price={String(o.price)} checked={i === 0} />
+                    <span>{o.label}</span>
+                    <b><Sar v={o.price} /></b>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            {p.inputFields.map((f) => (
+              <label class="stack" style="gap:4px">
+                <span class="hint">{f.label}{f.required ? " *" : ""}</span>
+                <input class="field" data-field={f.id} data-label={f.label} required={f.required} placeholder={f.placeholder ?? ""} dir="auto" />
+              </label>
+            ))}
             <div style="display:flex;gap:10px;align-items:center">
               <span class="hint">الكمية</span>
               <div class="qty"><button type="button" id="qty-plus">+</button><span id="qty">1</span><button type="button" id="qty-minus">−</button></div>
@@ -466,7 +489,7 @@ app.get("/account", async (c) => {
   );
 });
 
-type OrderView = { number: number; status: string; statusLabel: string; total: number; vat: number; createdAt: number; payUrl: string | null; items: { id: string; name: string; image: string | null; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+type OrderView = { number: number; status: string; statusLabel: string; total: number; vat: number; createdAt: number; payUrl: string | null; items: { id: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
 
 app.get("/account/orders/:number", async (c) => {
   const num = c.req.param("number");
@@ -494,6 +517,8 @@ app.get("/account/orders/:number", async (c) => {
             {i.image ? <img src={i.image} alt="" /> : <div class="ph" />}
             <div class="grow">
               <div class="nm">{i.name}</div>
+              {i.optionLabel && <div class="hint">{i.optionLabel}</div>}
+              {i.fields.map((f) => <div class="hint" dir="auto">{f.label}: {f.value}</div>)}
               <div class="hint">{i.qty} × <Sar v={i.unitPrice} /></div>
             </div>
             {i.delivered.length > 0 && (

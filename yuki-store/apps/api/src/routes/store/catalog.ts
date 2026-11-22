@@ -20,6 +20,9 @@ const card = (p: P) => ({
   rating: p.ratingAvg / 100,
   ratingCount: p.ratingCount,
   durationDays: p.durationDays,
+  /** Card "add to cart" must open the product page when a choice or input is needed. */
+  needsChoice: p.options.length > 0 || p.inputFields.length > 0,
+  hasOptions: p.options.length > 0,
 });
 
 const visible = () => and(eq(schema.products.status, "active"), isNull(schema.products.deletedAt));
@@ -120,6 +123,9 @@ export const storeCatalog = new Hono<AppEnv>()
       images: p.images,
       deliveryMode: p.deliveryMode,
       maxPerCustomer: p.maxPerCustomer,
+      optionName: p.optionName,
+      options: p.options.map((o) => ({ id: o.id, label: o.label, price: o.priceHalalas / 100, compareAtPrice: o.compareAtHalalas == null ? null : o.compareAtHalalas / 100 })),
+      inputFields: p.inputFields,
       seoTitle: p.seoTitle,
       seoDescription: p.seoDescription,
       categories: cats.map((x) => ({ slug: x.slug, name: x.nameAr })),
@@ -128,8 +134,20 @@ export const storeCatalog = new Hono<AppEnv>()
   })
   .get("/redirect", async (c) => {
     const path = c.req.query("path") ?? "";
-    const r = await getDb(c.env.DB).select().from(schema.redirects).where(eq(schema.redirects.fromPath, path)).get();
-    if (!r) return c.json({ to: null });
+    const db = getDb(c.env.DB);
+    const r = await db.select().from(schema.redirects).where(eq(schema.redirects.fromPath, path)).get();
+    if (!r) {
+      // Old Salla URLs end with /p<productId> or /c<categoryId>
+      const m = path.match(/\/([pc])(\d{5,})\/?$/);
+      if (m) {
+        const hit =
+          m[1] === "p"
+            ? await db.select({ slug: schema.products.slug }).from(schema.products).where(and(eq(schema.products.legacyId, m[2]!), visible())).get()
+            : await db.select({ slug: schema.categories.slug }).from(schema.categories).where(eq(schema.categories.legacyId, m[2]!)).get();
+        if (hit) return c.json({ to: `/${m[1]}/${encodeURIComponent(hit.slug)}`, code: 301 });
+      }
+      return c.json({ to: null });
+    }
     c.executionCtx.waitUntil(c.env.DB.prepare("UPDATE redirects SET hits = hits + 1 WHERE from_path = ?").bind(path).run());
     return c.json({ to: r.toPath, code: r.code });
   });

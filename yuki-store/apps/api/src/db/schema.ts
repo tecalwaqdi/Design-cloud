@@ -178,6 +178,11 @@ export const products = sqliteTable(
     lowStockAt: integer("low_stock_at"),
     images: text("images", { mode: "json" }).$type<{ url: string; alt?: string }[]>().notNull().default(sql`'[]'`),
     tags: text("tags", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    /** One single-choice option group (e.g. "اختر العدد") where each value has its own price. */
+    optionName: text("option_name").notNull().default(""),
+    options: text("options", { mode: "json" }).$type<{ id: string; label: string; priceHalalas: number; compareAtHalalas?: number | null }[]>().notNull().default(sql`'[]'`),
+    /** Information the customer must type before buying (e.g. post link, username). */
+    inputFields: text("input_fields", { mode: "json" }).$type<{ id: string; label: string; required: boolean; placeholder?: string }[]>().notNull().default(sql`'[]'`),
     seoTitle: text("seo_title").notNull().default(""),
     seoDescription: text("seo_description").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
@@ -288,6 +293,9 @@ export const orderItems = sqliteTable(
     costHalalas: integer("cost_halalas"),
     qty: integer("qty").notNull(),
     totalHalalas: integer("total_halalas").notNull(),
+    optionId: text("option_id"),
+    optionLabel: text("option_label"),
+    fields: text("fields", { mode: "json" }).$type<{ label: string; value: string }[]>(),
     deliveryMode: text("delivery_mode", { enum: ["automatic", "manual", "none"] }).notNull(),
     productType: text("product_type").notNull(),
   },

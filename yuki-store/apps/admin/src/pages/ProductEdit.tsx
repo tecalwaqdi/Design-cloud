@@ -11,6 +11,8 @@ const EMPTY = {
   price: 0, compareAtPrice: "" as number | "", cost: "" as number | "", deliveryMode: "automatic", durationDays: "" as number | "",
   maxPerCustomer: "" as number | "", lowStockAt: "" as number | "", images: [] as { url: string; alt?: string }[], tags: [] as string[],
   categoryIds: [] as string[], seoTitle: "", seoDescription: "", sortOrder: 0,
+  optionName: "", options: [] as { id?: string; label: string; price: number | ""; compareAtPrice?: number | "" | null }[],
+  inputFields: [] as { id?: string; label: string; required: boolean; placeholder?: string }[],
 };
 
 const numOrNull = (v: number | "") => (v === "" || v == null ? null : Number(v));
@@ -48,6 +50,9 @@ export function ProductEditPage() {
       price: Number(f.price), compareAtPrice: numOrNull(f.compareAtPrice), cost: numOrNull(f.cost),
       deliveryMode: f.deliveryMode, durationDays: numOrNull(f.durationDays), maxPerCustomer: numOrNull(f.maxPerCustomer), lowStockAt: numOrNull(f.lowStockAt),
       images: f.images, tags: f.tags, categoryIds: f.categoryIds, seoTitle: f.seoTitle, seoDescription: f.seoDescription, sortOrder: Number(f.sortOrder),
+      optionName: f.optionName,
+      options: f.options.filter((o) => o.label.trim()).map((o) => ({ id: o.id, label: o.label.trim(), price: Number(o.price || 0), compareAtPrice: o.compareAtPrice === "" || o.compareAtPrice == null ? null : Number(o.compareAtPrice) })),
+      inputFields: f.inputFields.filter((x) => x.label.trim()),
     };
     try {
       if (isNew) {
@@ -100,6 +105,31 @@ export function ProductEditPage() {
               <button type="button" className="btn-ghost" onClick={() => { if (/^https:\/\//.test(imgUrl)) { setF({ ...f, images: [...f.images, { url: imgUrl }] }); setImgUrl(""); } }}>إضافة</button>
             </div>
             <p className="text-xs text-slate-500">رفع الصور مباشرة يُفعَّل بعد تشغيل تخزين R2 في حساب Cloudflare. الصورة الأولى هي الرئيسية.</p>
+          </div>
+          <div className="card space-y-3">
+            <div className="font-semibold">خيارات المنتج (باقات بأسعار مختلفة)</div>
+            <p className="text-xs text-slate-500">مثل «1000 لايك / 5000 لايك». عند إضافة خيارات يصبح سعر المنتج هو أقل سعر بينها.</p>
+            <Field label="اسم الخيار"><input className="input" placeholder="اختر العدد المطلوب" value={f.optionName} onChange={set("optionName")} /></Field>
+            {f.options.map((o, i) => (
+              <div key={i} className="flex gap-2">
+                <input className="input" placeholder="اسم الباقة" value={o.label} onChange={(e) => setF({ ...f, options: f.options.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
+                <input className="input w-28" type="number" step="0.01" min="0" placeholder="السعر" value={o.price} onChange={(e) => setF({ ...f, options: f.options.map((x, j) => (j === i ? { ...x, price: e.target.value === "" ? "" : Number(e.target.value) } : x)) })} />
+                <button type="button" className="btn-ghost px-3" onClick={() => setF({ ...f, options: f.options.filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="btn-ghost" onClick={() => setF({ ...f, options: [...f.options, { label: "", price: "" }] })}>+ إضافة خيار</button>
+          </div>
+          <div className="card space-y-3">
+            <div className="font-semibold">بيانات يطلبها المنتج من العميل</div>
+            <p className="text-xs text-slate-500">مثل «رابط المنشور» أو «اسم المستخدم»، وتظهر في الطلب لتنفيذ الخدمة.</p>
+            {f.inputFields.map((x, i) => (
+              <div key={i} className="flex items-center gap-2">
+                <input className="input" placeholder="اسم الحقل" value={x.label} onChange={(e) => setF({ ...f, inputFields: f.inputFields.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)) })} />
+                <label className="flex items-center gap-1 whitespace-nowrap text-xs"><input type="checkbox" checked={x.required} onChange={(e) => setF({ ...f, inputFields: f.inputFields.map((y, j) => (j === i ? { ...y, required: e.target.checked } : y)) })} /> إلزامي</label>
+                <button type="button" className="btn-ghost px-3" onClick={() => setF({ ...f, inputFields: f.inputFields.filter((_, j) => j !== i) })}>✕</button>
+              </div>
+            ))}
+            <button type="button" className="btn-ghost" onClick={() => setF({ ...f, inputFields: [...f.inputFields, { label: "", required: true }] })}>+ إضافة حقل</button>
           </div>
           {!isNew && f.deliveryMode === "automatic" && <CodesCard productId={id!} />}
           <div className="card space-y-4">
