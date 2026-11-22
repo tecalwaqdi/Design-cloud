@@ -128,6 +128,8 @@ a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .section.rv .rv-group>*{opacity:0;transform:translateY(10px);transition:opacity .45s var(--ease),transform .45s var(--ease);transition-delay:calc(var(--i,0) * 50ms)}
 .section.rv.in .rv-group>*{opacity:1;transform:none}
 
+.testimonials .rv-rail{scroll-snap-type:x mandatory}
+
 /* Toast */
 .toast{top:calc(14px + env(safe-area-inset-top));bottom:auto!important;transform:translate(-50%,-20px)!important;transition:opacity .25s,transform .35s var(--ease)!important;display:flex;align-items:center;gap:8px;border-radius:999px;padding:10px 18px!important;box-shadow:var(--shadow);z-index:120!important}
 .toast.on{transform:translate(-50%,0)!important}
@@ -278,6 +280,16 @@ $$('.section').forEach(s=>{const r=s.querySelector('.rail');s.querySelectorAll('
 const si=$('#q'),sg=$('#suggest');let st;
 if(si&&sg){si.addEventListener('input',e=>{e.stopImmediatePropagation();clearTimeout(st);const v=si.value.trim();if(v.length<2){sg.style.display='none';return}sg.innerHTML='<div class="skel" style="height:56px;margin:8px"></div>'.repeat(3);sg.style.display='block';
 st=setTimeout(async()=>{try{const r=await (await fetch('/api/v1/store/products?perPage=6&q='+encodeURIComponent(v))).json();sg.innerHTML=r.items.map(p=>'<a href="/p/'+encodeURIComponent(p.slug)+'">'+(p.image?'<img src="'+esc(p.image)+'" alt="">':'')+'<span class="s-name">'+esc(p.name)+'</span><b style="color:var(--primary)">'+fmt(p.price)+'</b></a>').join('')||'<a>لا توجد نتائج لـ «'+esc(v)+'»</a>'}catch{}},200)},true)}
+
+// Testimonials auto-play: one card every 3s, loops, pauses on touch/hover, runs only while visible
+$$('.rv-rail').forEach(r=>{if(reduce||r.children.length<2)return;let paused=false,visible=false,resumeT;
+const step=()=>{const c=r.children[0];return c?c.getBoundingClientRect().width+12:r.clientWidth};
+const atEnd=()=>Math.abs(r.scrollLeft)+r.clientWidth>=r.scrollWidth-8;
+setInterval(()=>{if(paused||!visible||document.hidden)return;if(atEnd())r.scrollTo({left:0,behavior:'smooth'});else r.scrollBy({left:-step(),behavior:'smooth'})},3000);
+const pause=()=>{paused=true;clearTimeout(resumeT)};const resume=()=>{clearTimeout(resumeT);resumeT=setTimeout(()=>{paused=false},4000)};
+['pointerdown','touchstart','mouseenter','focusin'].forEach(e=>r.addEventListener(e,pause,{passive:true}));
+['pointerup','touchend','mouseleave','focusout'].forEach(e=>r.addEventListener(e,resume,{passive:true}));
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting},{threshold:.3}).observe(r);else visible=true});
 
 // Fly-to-cart + mini cart, triggered by the core add-to-cart handler
 const sheet=$('.sheet'),sbg=$('.sheet-bg');
