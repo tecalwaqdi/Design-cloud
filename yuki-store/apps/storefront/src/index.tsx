@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "28";
+const ASSET_VER = "29";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -681,6 +681,8 @@ app.get("/p/:slug", async (c) => {
   const slug = c.req.param("slug");
   const [{ data: b }, res] = await Promise.all([call<Boot>(c, "/bootstrap"), call<ProductPage>(c, `/products/${encodeURIComponent(slug)}`)]);
   const reviews = res.status === 200 ? (await call<ReviewList>(c, `/reviews?productId=${res.data.id}&limit=20`)).data : { items: [], count: 0, average: 0 };
+  // No product reviews yet → show the store's own reviews (clearly labelled) instead of an empty block.
+  const storeReviews = res.status === 200 && reviews.count === 0 ? (await call<ReviewList>(c, "/reviews?limit=8&scope=store")).data : null;
   if (res.status === 404) {
     const r = await call<{ to: string | null; code?: number }>(c, `/redirect?path=${encodeURIComponent(`/p/${slug}`)}`);
     if (r.data.to) return c.redirect(r.data.to, (r.data.code ?? 301) as 301);
@@ -733,6 +735,23 @@ app.get("/p/:slug", async (c) => {
             <div class="hint">السعر شامل الضريبة</div>
           </div>
           {p.shortDescription && <p class="lead">{p.shortDescription}</p>}
+          {reviews.count > 0 && (
+            <div class="rv-peek">
+              <div class="rv-peek-head">
+                <b>آراء المشترين</b>
+                <span><Stars n={reviews.average} /> {reviews.average.toFixed(1)} · {reviews.count} تقييم</span>
+                <a href="#reviews">عرض الكل</a>
+              </div>
+              <div class="rv-peek-rail">
+                {reviews.items.filter((r) => r.body).slice(0, 6).map((r) => (
+                  <a class="rv-mini" href="#reviews">
+                    <span class="rm-top"><span class="avatar sm">{r.author.trim().charAt(0)}</span><b>{r.author}</b><Stars n={r.rating} /></span>
+                    <span class="rm-body">{r.body}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
           <div class="stack" id="buybox">
             {p.options.length > 0 && (
               <fieldset class="opts">
@@ -800,7 +819,15 @@ app.get("/p/:slug", async (c) => {
             <div class="rv-grid">{reviews.items.map((r) => <ReviewCard r={r} />)}</div>
           </div>
         ) : (
-          <div class="empty-state slim"><div class="es-ic"><Ic n="star" /></div><p>لا توجد تقييمات بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p></div>
+          <>
+            <div class="empty-state slim"><div class="es-ic"><Ic n="star" /></div><p>لا توجد تقييمات لهذا المنتج بعد. التقييم متاح لمن اشترى المنتج بعد استلام طلبه.</p></div>
+            {storeReviews && storeReviews.count > 0 && (
+              <div class="store-rv">
+                <div class="t-head"><div><h3>آراء عملاء المتجر</h3><div class="t-score"><Stars n={storeReviews.average} /><b>{storeReviews.average.toFixed(1)}</b><span>· {storeReviews.count} تقييم</span></div></div><a href="/reviews">مشاهدة الكل</a></div>
+                <div class="rail rv-rail">{storeReviews.items.map((r) => <ReviewCard r={r} />)}</div>
+              </div>
+            )}
+          </>
         )}
       </section>
       {p.similar.length > 0 && (

@@ -451,6 +451,23 @@ select.field{width:100%}
   .tn-sub a:hover{background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
 }
 
+/* Product: reviews preview near the top */
+.rv-peek{margin:0 0 14px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.rv-peek-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+.rv-peek-head b{font-size:14px}
+.rv-peek-head span{opacity:.8;display:inline-flex;align-items:center;gap:4px}
+.rv-peek-head a{margin-inline-start:auto;color:var(--primary);font-weight:700}
+.rv-peek-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,78%);gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rv-peek-rail::-webkit-scrollbar{display:none}
+.rv-mini{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.rm-top{display:flex;align-items:center;gap:8px;font-size:13px}
+.rm-top b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-top .stars{font-size:11px}
+.avatar.sm{width:26px;height:26px;font-size:12px}
+.rm-body{font-size:13px;line-height:1.75;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.store-rv{margin-top:14px;background:#F3EFE6;color:#1d1d21;border-radius:22px;padding:18px 14px}
+.store-rv h3{margin:0;font-size:18px}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;
