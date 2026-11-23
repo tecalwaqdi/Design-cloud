@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "29";
+const ASSET_VER = "30";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -735,23 +735,6 @@ app.get("/p/:slug", async (c) => {
             <div class="hint">السعر شامل الضريبة</div>
           </div>
           {p.shortDescription && <p class="lead">{p.shortDescription}</p>}
-          {reviews.count > 0 && (
-            <div class="rv-peek">
-              <div class="rv-peek-head">
-                <b>آراء المشترين</b>
-                <span><Stars n={reviews.average} /> {reviews.average.toFixed(1)} · {reviews.count} تقييم</span>
-                <a href="#reviews">عرض الكل</a>
-              </div>
-              <div class="rv-peek-rail">
-                {reviews.items.filter((r) => r.body).slice(0, 6).map((r) => (
-                  <a class="rv-mini" href="#reviews">
-                    <span class="rm-top"><span class="avatar sm">{r.author.trim().charAt(0)}</span><b>{r.author}</b><Stars n={r.rating} /></span>
-                    <span class="rm-body">{r.body}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
           <div class="stack" id="buybox">
             {p.options.length > 0 && (
               <fieldset class="opts">
