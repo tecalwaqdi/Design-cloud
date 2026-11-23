@@ -470,9 +470,22 @@ app.use("*", async (c, next) => {
 // ─── Static & proxy routes ───────────────────────────────────────────────────
 
 /** Uploaded images (logo, category images) — immutable, versioned ids. */
+/** Images are immutable per id: keep recent ones in memory so repeat views skip the API worker. */
+const MEDIA = new Map<string, { type: string; body: ArrayBuffer }>();
 app.get("/media/:id", async (c) => {
-  const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store/media/${encodeURIComponent(c.req.param("id"))}`));
-  return new Response(res.body, res);
+  const id = c.req.param("id");
+  const hit = MEDIA.get(id);
+  const headers = { "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" };
+  if (hit) return c.body(hit.body.slice(0), 200, { ...headers, "content-type": hit.type });
+  const res = await c.env.API.fetch(new Request(`https://api.internal/v1/store/media/${encodeURIComponent(id)}`));
+  if (res.status !== 200) return new Response(res.body, res);
+  const body = await res.arrayBuffer();
+  const type = res.headers.get("content-type") ?? "image/jpeg";
+  if (body.byteLength < 1_500_000) {
+    if (MEDIA.size >= 60) MEDIA.delete(MEDIA.keys().next().value!);
+    MEDIA.set(id, { type, body });
+  }
+  return c.body(body.slice(0), 200, { ...headers, "content-type": type });
 });
 
 app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));

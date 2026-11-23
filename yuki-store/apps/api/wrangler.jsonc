@@ -10,6 +10,6 @@
   "triggers": { "crons": ["* * * * *"] },
   "vars": { "ENVIRONMENT": "staging", "DEV_OTP_ECHO": "true" },
   "d1_databases": [
-    { "binding": "DB", "database_name": "yuki-store-db", "database_id": "18c6ddc4-9e44-4b45-9293-8bc136b6df6d", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "yuki-store-db", "database_id": "cfe6353f-7ea0-40f5-838f-f711fe5fb5f0", "migrations_dir": "migrations" }
   ]
 }

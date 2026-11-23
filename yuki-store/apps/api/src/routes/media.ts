@@ -40,11 +40,20 @@ export const adminMediaImport = new Hono<AppEnv>()
     return c.json(await mediaImportStatus(c.env));
   });
 
+/** Decoded images kept in memory (ids are immutable) — avoids re-decoding on every view. */
+const MEDIA_CACHE = new Map<string, { mime: string; bytes: Uint8Array<ArrayBuffer> }>();
+
 export const storeMedia = new Hono<AppEnv>().get("/media/:id", async (c) => {
   const id = c.req.param("id");
   if (!/^[a-f0-9]{16}$/.test(id)) throw new ApiError(404, "not_found", "غير موجود");
-  const row = await c.env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(`media:${id}`).first<{ value: string }>();
-  if (!row) throw new ApiError(404, "not_found", "غير موجود");
-  const v = JSON.parse(row.value) as { mime: string; b64: string };
-  return c.body(fromB64(v.b64), 200, { "content-type": v.mime, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });
+  let hit = MEDIA_CACHE.get(id);
+  if (!hit) {
+    const row = await c.env.DB.prepare("SELECT value FROM settings WHERE key = ?").bind(`media:${id}`).first<{ value: string }>();
+    if (!row) throw new ApiError(404, "not_found", "غير موجود");
+    const v = JSON.parse(row.value) as { mime: string; b64: string };
+    hit = { mime: v.mime, bytes: fromB64(v.b64) };
+    if (MEDIA_CACHE.size >= 80) MEDIA_CACHE.delete(MEDIA_CACHE.keys().next().value!);
+    MEDIA_CACHE.set(id, hit);
+  }
+  return c.body(hit.bytes.slice(), 200, { "content-type": hit.mime, "cache-control": "public, max-age=31536000, immutable", "x-content-type-options": "nosniff" });
 });

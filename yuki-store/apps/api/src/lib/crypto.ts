@@ -13,6 +13,9 @@ export function toB64(buf: ArrayBuffer | Uint8Array): string {
 }
 
 export function fromB64(s: string): Uint8Array<ArrayBuffer> {
+  // Native decoder when the runtime has it (much cheaper on CPU than the atob loop).
+  const native = (Uint8Array as unknown as { fromBase64?: (b: string) => Uint8Array<ArrayBuffer> }).fromBase64;
+  if (native) return native(s);
   const bin = atob(s);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
