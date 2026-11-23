@@ -1,0 +1,4 @@
+worker/static.js
+.wrangler/
+node_modules/
+.dev.vars

@@ -1,13 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "roof-gulf",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
   "account_id": "8eae51450ae2f523d4bacc18d1bd4fe3",
-  "assets": {
-    "directory": "./public",
-    "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  },
+  // يبني worker/static.js من public/assets قبل كل نشر
+  "build": { "command": "python3 build.py" },
+  // محتوى الموقع المعدّل من لوحة التحكم + كلمة مرور اللوحة
+  "kv_namespaces": [{ "binding": "CONTENT", "id": "58803b12be2844bb88a73f2cd9b44d05" }],
+  // الأسرار (تُضبط بـ wrangler secret put): ADMIN_PASSWORD, SESSION_SECRET
   "routes": [
     { "pattern": "roofgulf.com", "custom_domain": true },
     { "pattern": "www.roofgulf.com", "custom_domain": true }
