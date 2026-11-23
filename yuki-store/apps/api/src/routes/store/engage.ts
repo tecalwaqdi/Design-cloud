@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../../env";
@@ -54,21 +54,32 @@ export const storeEngage = new Hono<AppEnv>()
   // ─── Reviews ───
   .get("/reviews", async (c) => {
     const productId = c.req.query("productId");
+    const category = c.req.query("category"); // slug: reviews of products in this category and its sub-categories
     const storeOnly = c.req.query("scope") === "store";
     const limit = Math.min(Number(c.req.query("limit")) || 10, 50);
     const db = getDb(c.env.DB);
+    const inCategory = "product_id IN (SELECT pc.product_id FROM product_categories pc JOIN categories cat ON cat.id=pc.category_id WHERE cat.slug=? OR cat.parent_id=(SELECT id FROM categories WHERE slug=?))";
     const where = productId
       ? and(eq(schema.reviews.status, "published"), eq(schema.reviews.productId, productId))
-      : storeOnly
-        ? and(eq(schema.reviews.status, "published"), isNull(schema.reviews.productId))
-        : eq(schema.reviews.status, "published");
+      : category
+        ? and(eq(schema.reviews.status, "published"), sql`${schema.reviews.productId} IN (SELECT pc.product_id FROM product_categories pc JOIN categories cat ON cat.id=pc.category_id WHERE cat.slug=${category} OR cat.parent_id=(SELECT id FROM categories WHERE slug=${category}))`)
+        : storeOnly
+          ? and(eq(schema.reviews.status, "published"), isNull(schema.reviews.productId))
+          : eq(schema.reviews.status, "published");
     // featured first, then reviews with a written comment, newest first
     const rows = await db.select().from(schema.reviews).where(where).orderBy(desc(schema.reviews.isFeatured), desc(sql`length(${schema.reviews.body}) > 0`), desc(schema.reviews.createdAt)).limit(limit);
-    const agg = await c.env.DB.prepare(`SELECT count(*) n, coalesce(avg(rating),0) a FROM reviews WHERE status='published'${productId ? " AND product_id=?" : storeOnly ? " AND product_id IS NULL" : ""}`)
-      .bind(...(productId ? [productId] : []))
+    const agg = await c.env.DB.prepare(`SELECT count(*) n, coalesce(avg(rating),0) a FROM reviews WHERE status='published'${productId ? " AND product_id=?" : category ? ` AND ${inCategory}` : storeOnly ? " AND product_id IS NULL" : ""}`)
+      .bind(...(productId ? [productId] : category ? [category, category] : []))
       .first<{ n: number; a: number }>();
+    // With a category, say which product each review is about.
+    const pids = category ? [...new Set(rows.map((r) => r.productId).filter(Boolean) as string[])] : [];
+    const prods = pids.length ? await db.select({ id: schema.products.id, name: schema.products.nameAr, slug: schema.products.slug }).from(schema.products).where(inArray(schema.products.id, pids)) : [];
     c.header("cache-control", "public, max-age=60");
-    return c.json({ items: rows.map(publicReview), count: agg?.n ?? 0, average: Math.round((agg?.a ?? 0) * 10) / 10 });
+    return c.json({
+      items: rows.map((r) => { const p = prods.find((x) => x.id === r.productId); return { ...publicReview(r), ...(p ? { product: { name: p.name, slug: p.slug } } : {}) }; }),
+      count: agg?.n ?? 0,
+      average: Math.round((agg?.a ?? 0) * 10) / 10,
+    });
   })
   /** Verified review for a delivered order (one per product + one for the store). */
   .post("/orders/:number/reviews", requireCustomer(), async (c) => {

@@ -468,6 +468,8 @@ select.field{width:100%}
 .store-rv{margin-top:14px;background:#F3EFE6;color:#1d1d21;border-radius:22px;padding:18px 14px}
 .store-rv h3{margin:0;font-size:18px}
 
+.rv-prod{align-self:flex-start;font-size:12px;font-weight:700;color:var(--primary);padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent)}
+
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
 `;

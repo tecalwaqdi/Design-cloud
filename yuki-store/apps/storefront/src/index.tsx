@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "30";
+const ASSET_VER = "31";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -400,7 +400,7 @@ const SecHead: FC<{ title: string; href?: string; arrows?: boolean }> = ({ title
   </div>
 );
 
-type Review = { id: string; productId: string | null; author: string; rating: number; body: string; verified: boolean; reply: string | null; createdAt: number };
+type Review = { id: string; productId: string | null; product?: { name: string; slug: string }; author: string; rating: number; body: string; verified: boolean; reply: string | null; createdAt: number };
 type ReviewList = { items: Review[]; count: number; average: number };
 
 const Stars: FC<{ n: number }> = ({ n }) => <span class="stars" aria-label={`${n} من 5`}>{"★".repeat(Math.round(n))}<span style="opacity:.3">{"★".repeat(5 - Math.round(n))}</span></span>;
@@ -416,6 +416,7 @@ const ReviewCard: FC<{ r: Review }> = ({ r }) => (
       <Stars n={r.rating} />
     </div>
     {r.body && <p>{r.body}</p>}
+    {r.product && <a class="rv-prod" href={`/p/${encodeURIComponent(r.product.slug)}`}>{r.product.name}</a>}
     {r.createdAt > 0 && <time class="rv-date">{fmtDate(r.createdAt)}</time>}
     {r.reply && <div class="rv-reply"><b>رد المتجر:</b> {r.reply}</div>}
   </div>
@@ -615,10 +616,11 @@ app.get("/c/:slug", async (c) => {
   const slug = c.req.param("slug");
   const sort = c.req.query("sort") ?? "";
   const page = Math.max(1, Number(c.req.query("page")) || 1);
-  const [{ data: b }, cat, list] = await Promise.all([
+  const [{ data: b }, cat, list, rv] = await Promise.all([
     call<Boot>(c, "/bootstrap"),
     call<{ nameAr: string; description: string; seoTitle: string; seoDescription: string }>(c, `/categories/${encodeURIComponent(slug)}`),
     call<{ items: Card[]; hasMore: boolean }>(c, `/products?category=${encodeURIComponent(slug)}&sort=${sort}&page=${page}`),
+    call<ReviewList>(c, `/reviews?category=${encodeURIComponent(slug)}&limit=30`),
   ]);
   if (cat.status === 404) return notFound(c, b);
   const me = b.categories.find((x) => x.slug === slug);
@@ -643,6 +645,15 @@ app.get("/c/:slug", async (c) => {
       <SortBar base={`/c/${encodeURIComponent(slug)}`} sort={sort} />
       <Grid items={list.data.items} />
       <Pager base={`/c/${encodeURIComponent(slug)}?sort=${sort}`} page={page} hasMore={list.data.hasMore} />
+      {rv.status === 200 && rv.data.count > 0 && (
+        <section class="block" id="reviews">
+          <div class="sec-head"><h2>آراء عملاء {cat.data.nameAr}</h2></div>
+          <div class="rv-layout">
+            <RatingSummary list={rv.data} />
+            <div class="rv-grid">{rv.data.items.map((r) => <ReviewCard r={r} />)}</div>
+          </div>
+        </section>
+      )}
     </Layout>,
   );
 });

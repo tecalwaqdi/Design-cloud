@@ -142,3 +142,25 @@ describe("abandoned carts & reports", () => {
     expect(SELF).toBeDefined();
   });
 });
+
+describe("category reviews", () => {
+  it("lists reviews of products in a category and its sub-categories", async () => {
+    const { c: a } = await setupOwner();
+    const parent = (await a.post("/v1/admin/categories", { nameAr: "ترفيه", slug: "fun" })).json.id;
+    const hulk = (await a.post("/v1/admin/categories", { nameAr: "هولك", slug: "hulk", parentId: parent })).json.id;
+    const p1 = (await a.post("/v1/admin/products", { type: "service", status: "active", nameAr: "هولك شهر", price: 10, deliveryMode: "none", categoryIds: [hulk] })).json.id;
+    const p2 = (await a.post("/v1/admin/products", { type: "service", status: "active", nameAr: "أخرى", price: 10, deliveryMode: "none" })).json.id;
+    const imp = await a.post("/v1/admin/reviews/import", { rows: [
+      { externalId: "r1", productId: p1, author: "أ", rating: 5, body: "ممتاز" },
+      { externalId: "r2", productId: p1, author: "ب", rating: 4, body: "جيد" },
+      { externalId: "r3", productId: p2, author: "ج", rating: 1, body: "ليس من هولك" },
+      { externalId: "r4", productId: null, author: "د", rating: 5, body: "متجر رائع" },
+    ] });
+    expect(imp.status).toBe(200);
+    const r = (await client().get("/v1/store/reviews?category=hulk&limit=10")).json;
+    expect(r).toMatchObject({ count: 2, average: 4.5 });
+    expect(r.items[0].product).toMatchObject({ name: "هولك شهر" });
+    expect((await client().get("/v1/store/reviews?category=fun")).json.count).toBe(2); // parent includes sub-categories
+    expect((await client().get("/v1/store/reviews?category=x' OR 1=1 --")).json.count).toBe(0);
+  });
+});
