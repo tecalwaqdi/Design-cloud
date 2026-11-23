@@ -1,4 +1,5 @@
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
 import { LoginPage } from "./pages/Login";
 import { DashboardPage } from "./pages/Dashboard";
@@ -45,38 +46,72 @@ const NAV = [
 
 const SOON: string[] = [];
 
-function Shell() {
+/** Sidebar content, shared by the desktop column and the mobile drawer. */
+function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const { me, can, logout } = useAuth();
   return (
+    <>
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+        {NAV.filter((n) => can(n.perm)).map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === "/"} onClick={onNavigate} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm md:py-2 ${isActive ? "bg-brand-600 text-white" : "hover:bg-slate-800"}`}>
+            <span className="w-4 text-center">{n.icon}</span>
+            {n.label}
+          </NavLink>
+        ))}
+        {SOON.length > 0 && <div className="px-3 pb-1 pt-5 text-xs text-slate-500">قريبًا (المراحل القادمة)</div>}
+        {SOON.map((s) => (
+          <div key={s} className="cursor-not-allowed px-3 py-1.5 text-sm text-slate-500">{s}</div>
+        ))}
+      </nav>
+      <div className="border-t border-slate-800 p-4 text-sm">
+        <div className="font-medium text-white">{me?.name}</div>
+        <div className="truncate text-xs text-slate-400">{me?.email}</div>
+        <button className="mt-3 text-xs text-slate-300 underline" onClick={logout}>تسجيل الخروج</button>
+      </div>
+    </>
+  );
+}
+
+function Shell() {
+  const { can } = useAuth();
+  const loc = useLocation();
+  const [open, setOpen] = useState(false);
+  const current = NAV.filter((n) => can(n.perm)).find((n) => (n.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.to)));
+  useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
+  }, [open]);
+  return (
     <div className="flex min-h-screen">
-      <aside className="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-200 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-slate-900 text-slate-200 md:flex">
         <div className="px-6 py-5 text-lg font-bold text-white">يوكي ستور <span className="text-xs font-normal text-slate-400">لوحة التحكم</span></div>
-        <nav className="flex-1 space-y-1 px-3">
-          {NAV.filter((n) => can(n.perm)).map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === "/"} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${isActive ? "bg-brand-600 text-white" : "hover:bg-slate-800"}`}>
-              <span className="w-4 text-center">{n.icon}</span>
-              {n.label}
-            </NavLink>
-          ))}
-          {SOON.length > 0 && <div className="px-3 pb-1 pt-5 text-xs text-slate-500">قريبًا (المراحل القادمة)</div>}
-          {SOON.map((s) => (
-            <div key={s} className="cursor-not-allowed px-3 py-1.5 text-sm text-slate-500">{s}</div>
-          ))}
-        </nav>
-        <div className="border-t border-slate-800 p-4 text-sm">
-          <div className="font-medium text-white">{me?.name}</div>
-          <div className="truncate text-xs text-slate-400">{me?.email}</div>
-          <button className="mt-3 text-xs text-slate-300 underline" onClick={logout}>تسجيل الخروج</button>
-        </div>
+        <SideNav />
       </aside>
-      <div className="flex-1">
-        <header className="flex items-center justify-between border-b bg-white px-4 py-3 md:hidden">
-          <span className="font-bold">يوكي ستور</span>
-          <select className="input w-auto" onChange={(e) => (location.href = e.target.value)} value={location.pathname}>
-            {NAV.filter((n) => can(n.perm)).map((n) => <option key={n.to} value={n.to}>{n.label}</option>)}
-          </select>
+
+      {/* Mobile drawer */}
+      <div className={`fixed inset-0 z-40 bg-black/50 transition-opacity md:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} onClick={() => setOpen(false)} />
+      <aside className={`fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col bg-slate-900 text-slate-200 shadow-2xl transition-transform duration-300 md:hidden ${open ? "translate-x-0" : "translate-x-full"}`} aria-hidden={!open}>
+        <div className="flex items-center justify-between px-5 py-4">
+          <div className="text-lg font-bold text-white">يوكي ستور <span className="text-xs font-normal text-slate-400">لوحة التحكم</span></div>
+          <button type="button" className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800" onClick={() => setOpen(false)} aria-label="إغلاق القائمة">✕</button>
+        </div>
+        <SideNav onNavigate={() => setOpen(false)} />
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-white/95 px-3 py-2.5 backdrop-blur md:hidden">
+          <button type="button" className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 active:bg-slate-100" onClick={() => setOpen(true)} aria-label="فتح القائمة">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-sm font-bold">{current?.label ?? "لوحة التحكم"}</div>
+            <div className="text-[11px] text-slate-400">يوكي ستور</div>
+          </div>
         </header>
-        <main className="mx-auto max-w-6xl p-4 md:p-8">
+        <main className="mx-auto max-w-6xl p-3 sm:p-4 md:p-8">
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/orders" element={<OrdersPage />} />
