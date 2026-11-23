@@ -1,15 +1,18 @@
-import os, re, html
+import os, re, html, hashlib
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),"public")
 ICONS="/tmp/claude-0/package/icons/outline"
 def icon(n, size=28):
     s=open(f"{ICONS}/{n}.svg").read()
     s=re.sub(r'<!--.*?-->','',s,flags=re.S).strip()
-    s=re.sub(r'width="\d+"',f'width="{size}"',s,1); s=re.sub(r'height="\d+"',f'height="{size}"',s,1)
+    s=re.sub(r'width="\d+"',f'width="{size}"',s,count=1); s=re.sub(r'height="\d+"',f'height="{size}"',s,count=1)
     s=s.replace('class="icon icon-tabler','aria-hidden="true" class="ic icon-tabler')
     return s
 PHONE="+966 57 033 0003"; TEL="+966570330003"; WA="966570330003"; MAIL="info@roof-gulf.com"; WEB="www.roofgulf.com"; CR="7042792460"
 NAME="روف الخليج"; TAG="للمقاولات وإدارة المشاريع"
 NAV=[("/","الرئيسية"),("/about/","من نحن"),("/services/","خدماتنا"),("/projects/","مشاريعنا"),("/contact/","تواصل معنا")]
+NAV_IC={"/":"home","/about/":"info-circle","/services/":"tools","/projects/":"building-skyscraper","/contact/":"message-circle"}
+def logo(size,cls=""):
+    return f'<span class="lg {cls}"><img class="lg-gear" src="/assets/img/logo-gear.png" alt="" width="{size}" height="{size}"><img class="lg-mark" src="/assets/img/logo-mark.png" alt="شعار {NAME}" width="{size}" height="{size}"></span>'
 
 ABOUT_TXT="تأسست روف الخليج عام 2020، وهي شركة رائدة في المقاولات وإدارة المشاريع، متخصصة في تقديم التميّز في التطوير العقاري والإنشاءات. نفّذنا بنجاح العديد من المشاريع المتميزة، من بينها مبادرات رئيسية تدعم بشكل مباشر مستهدفات رؤية المملكة 2030. وبالتزامنا بالجودة والدقة والموثوقية، نحقق باستمرار نتائج استثنائية تلبي الاحتياجات المتجددة لعملائنا وشركائنا."
 CAP_TXT="ننطلق في روف الخليج من التزام راسخ بالتميّز والابتكار وتقديم قيمة مستدامة في كل مشروع ننفّذه. ومن خلال تركيزنا على الجودة والدقة ورضا العملاء، نحوّل الرؤى إلى واقع عبر تنفيذ احترافي ومعايير رائدة في القطاع. ويجمع فريقنا بين الخبرة الفنية والنهج المستقبلي لتقديم حلول مستدامة وفعّالة وعالية الجودة تتجاوز التوقعات وتسهم في بناء مجتمعات حديثة."
@@ -31,8 +34,9 @@ PROJECTS=[("01","تشطيبات","أعمال التشطيب الكاملة لب�
  ("07","مشاريع تجارية","مشروع مقهى المربع",None,"2,000,000","شهران"),
  ("08","بنية تحتية","أعمال البنية التحتية لشبكات الصرف الصحي وتصريف مياه الأمطار","شركة العُمير للمقاولات (المشروع الرئيسي: شركة خزام)","2,250,000",None)]
 
+def ver(f): return hashlib.md5(open(ROOT+f,"rb").read()).hexdigest()[:8]
 def layout(path,title,desc,body):
-    nav="".join(f'<a href="{u}"{" aria-current=\"page\"" if u==path else ""}>{t}</a>' for u,t in NAV)
+    nav="".join(f'<li style="--i:{i}"><a href="{u}"{" aria-current=\"page\"" if u==path else ""}>{icon(NAV_IC[u],22)}<span>{t}</span>{icon("chevron-left",18)}</a></li>' for i,(u,t) in enumerate(NAV))
     full=f"{title} | {NAME}" if path!="/" else f"{NAME} – {TAG}"
     return f'''<!doctype html>
 <html lang="ar" dir="rtl">
@@ -47,15 +51,22 @@ def layout(path,title,desc,body):
 <meta property="og:locale" content="ar_SA">
 <link rel="icon" type="image/png" href="/assets/img/favicon.png">
 <link rel="preload" href="/assets/fonts/IBMPlexSansArabic-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/fonts.css?v={ver("/assets/fonts.css")}">
+<link rel="preload" href="/assets/fonts/NotoKufiArabic-var-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v={ver("/assets/style.css")}">
+<script>(function(d){{var h=d.documentElement;h.classList.add('js');try{{if(sessionStorage.getItem('rg-intro')||matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('no-intro');else sessionStorage.setItem('rg-intro','1')}}catch(e){{h.classList.add('no-intro')}}}})(document)</script>
+<script src="/assets/site.js?v={ver("/assets/site.js")}" defer></script>
 </head>
 <body>
+<div class="intro" aria-hidden="true"><div class="intro-in">{logo(160,"lg-intro")}<b class="intro-name">{NAME}</b><span class="intro-tag">{TAG}</span><span class="intro-bar"></span></div></div>
 <header class="hdr"><div class="wrap hdr-in">
-<a class="brand" href="/"><img src="/assets/img/logo.png" alt="شعار {NAME}" width="52" height="52"><span><b>{NAME}</b><small>{TAG}</small></span></a>
-<button class="menu-btn" aria-label="القائمة" aria-expanded="false">{icon("menu-2",26)}</button>
-<nav class="nav">{nav}<a class="btn btn-sm" href="/contact/">اطلب استشارة</a></nav>
+<a class="brand" href="/">{logo(52,"lg-hdr")}<span><b>{NAME}</b><small>{TAG}</small></span></a>
+<nav class="nav" id="site-nav" aria-label="القائمة الرئيسية"><div class="nav-head">{logo(44)}<b>{NAME}</b></div><ul>{nav}</ul>
+<div class="nav-foot"><a class="btn" href="/contact/">اطلب استشارة</a><div class="nav-quick"><a href="tel:{TEL}" aria-label="اتصل بنا">{icon("phone",20)}<span dir="ltr">{PHONE}</span></a><a href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="واتساب">{icon("brand-whatsapp",20)}<span>واتساب</span></a></div></div></nav>
+<a class="btn btn-sm hdr-cta" href="/contact/">اطلب استشارة{icon("arrow-left",18)}</a>
+<button class="menu-btn" aria-label="فتح القائمة" aria-controls="site-nav" aria-expanded="false"><span></span><span></span><span></span></button>
 </div></header>
+<div class="nav-overlay"></div>
 <main>{body}</main>
 <footer class="ftr"><div class="wrap">
 <div class="ftr-grid">
@@ -68,7 +79,6 @@ def layout(path,title,desc,body):
 <div class="ftr-bottom">© 2026 {NAME} — جميع الحقوق محفوظة | الرقم الوطني الموحد: <span dir="ltr">{CR}</span></div>
 </div></footer>
 <a class="wa-float" href="https://wa.me/{WA}" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{icon("brand-whatsapp",30)}</a>
-<script>document.querySelector('.menu-btn').addEventListener('click',function(){{var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)}});</script>
 </body>
 </html>
 '''
@@ -92,8 +102,8 @@ home=f'''<section class="hero"><div class="wrap"><div class="hero-txt">
 <h1>نبني <em>برؤية</em> وهدف.</h1>
 <p class="lead">دقة في كل تفصيل، وثقة في كل تسليم.</p>
 <p>{NAME} شركة متخصصة في المقاولات وإدارة المشاريع، نقدّم التميّز في التطوير العقاري والإنشاءات والبنية التحتية والتشطيبات بما يدعم مستهدفات رؤية المملكة 2030.</p>
-<div class="btns"><a class="btn" href="/contact/">ناقش مشروعك معنا</a><a class="btn btn-ghost" href="/projects/">شاهد مشاريعنا</a></div>
-</div><div class="hero-logo"><img src="/assets/img/logo.png" alt="" width="256" height="256"></div></div></section>
+<div class="btns"><a class="btn" href="/contact/">ناقش مشروعك معنا{icon("arrow-left",18)}</a><a class="btn btn-ghost" href="/projects/">شاهد مشاريعنا</a></div>
+</div><div class="hero-logo"><div class="hero-badge">{logo(260,"lg-hero")}</div></div></div></section>
 {stats()}
 <section class="sec beige"><div class="wrap split"><div><span class="eyebrow">عن {NAME}</span><h2>التميّز <em>هو أساسنا.</em></h2><p class="muted">{ABOUT_TXT}</p><a class="btn" href="/about/">تعرّف علينا أكثر</a></div>{pillars()}</div></section>
 <section class="sec"><div class="wrap"><div class="center narrow"><span class="eyebrow">ماذا نقدّم</span><h2>خبرات متكاملة، ومعيار واحد للجودة.</h2><p class="muted">ست مجالات تخصص تغطي دورة المشروع كاملة، بإدارة موحّدة وفرق متخصصة.</p></div>{svc_cards()}<div class="btns center"><a class="btn btn-outline" href="/services/">تفاصيل الخدمات</a></div></div></section>
