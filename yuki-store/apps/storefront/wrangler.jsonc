@@ -4,6 +4,10 @@
   "main": "src/index.tsx",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "yuki-store.com", "custom_domain": true },
+    { "pattern": "www.yuki-store.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   "services": [{ "binding": "API", "service": "yuki-api" }]
 }

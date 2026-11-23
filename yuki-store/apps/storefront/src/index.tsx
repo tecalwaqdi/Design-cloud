@@ -453,6 +453,27 @@ app.use("*", async (c, next) => {
   if (c.res.headers.get("content-type")?.includes("text/html") && !c.res.headers.has("cache-control")) c.res.headers.set("cache-control", "no-cache");
 });
 
+// ─── www → main domain (one canonical address for SEO) ───
+app.use("*", async (c, next) => {
+  const u = new URL(c.req.url);
+  if (u.hostname.startsWith("www.")) {
+    u.hostname = u.hostname.slice(4);
+    return c.redirect(u.toString(), 301);
+  }
+  await next();
+});
+
+/** Edge cache (works on the custom domain; a no-op on workers.dev) for immutable files: images & versioned assets. */
+app.use("*", async (c, next) => {
+  const u = new URL(c.req.url);
+  if (c.req.method !== "GET" || !/^\/(media\/|assets\/)/.test(u.pathname)) return next();
+  const cache = (caches as unknown as { default: Cache }).default;
+  const hit = await cache.match(c.req.raw).catch(() => undefined);
+  if (hit) return new Response(hit.body, hit);
+  await next();
+  if (c.res.status === 200) c.executionCtx.waitUntil(cache.put(c.req.raw, c.res.clone()).catch(() => {}));
+});
+
 // ─── Anonymous HTML page cache (catalogue pages only; never account/cart/login) ───
 const CACHEABLE_PAGE = /^\/($|c\/|p\/|search$|reviews$|pages\/)/;
 app.use("*", async (c, next) => {
