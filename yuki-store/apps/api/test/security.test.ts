@@ -1,0 +1,22 @@
+import { describe, expect, it } from "vitest";
+import { client, setupOwner } from "./helpers";
+
+describe("admin 2FA policy", () => {
+  it("lets the owner switch to password-only login and back", async () => {
+    const { c: a } = await setupOwner();
+    expect((await a.get("/v1/admin/auth/security")).json).toEqual({ require2fa: true });
+    expect((await a.put("/v1/admin/auth/security", { require2fa: false })).status).toBe(200);
+
+    const b = client();
+    const r = await b.post("/v1/admin/auth/login", { email: "owner@yuki.test", password: "OwnerPass123" });
+    expect(r.json.next).toBe("active");
+    expect((await b.get("/v1/admin/dashboard")).status).toBe(200);
+    expect((await client().post("/v1/admin/auth/login", { email: "owner@yuki.test", password: "wrong-pass" })).status).toBe(401);
+
+    // Re-enabling forces enrolment on the next login
+    await b.put("/v1/admin/auth/security", { require2fa: true });
+    const c = client();
+    expect((await c.post("/v1/admin/auth/login", { email: "owner@yuki.test", password: "OwnerPass123" })).json.next).toBe("2fa_setup");
+    expect((await c.get("/v1/admin/dashboard")).status).toBe(401);
+  });
+});

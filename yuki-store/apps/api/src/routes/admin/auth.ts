@@ -1,3 +1,4 @@
+import { getSetting, putSetting } from "../../lib/settings";
 import { count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -18,6 +19,9 @@ export const passwordSchema = z
   .min(10, "كلمة المرور 10 أحرف على الأقل")
   .max(200)
   .refine((p) => /[A-Za-z]/.test(p) && /\d/.test(p), "كلمة المرور يجب أن تحتوي حروفًا وأرقامًا");
+
+/** Store-wide admin security policy. */
+export const adminSecuritySchema = z.object({ require2fa: z.boolean().default(true) });
 
 export const adminAuth = new Hono<AppEnv>()
   /** Is the store initialised (has an owner)? */
@@ -75,9 +79,26 @@ export const adminAuth = new Hono<AppEnv>()
       throw invalid();
     }
     await db.update(schema.staff).set({ failedLogins: 0, lockedUntil: null }).where(eq(schema.staff.id, user.id));
-    const stage = user.totpEnabled ? "2fa_pending" : "2fa_setup";
+    const sec = await getSetting(c.env.DB, "admin_security", adminSecuritySchema, { require2fa: true });
+    // 2FA: asked when the user enabled it; enrolment is forced only while the store requires 2FA.
+    const stage = user.totpEnabled ? "2fa_pending" : sec.require2fa ? "2fa_setup" : "active";
     await createStaffSession(c, user.id, stage);
+    if (stage === "active") {
+      await db.update(schema.staff).set({ lastLoginAt: Date.now() }).where(eq(schema.staff.id, user.id));
+      await audit(c, "staff.login", "staff", user.id, null, { method: "password" });
+    }
     return c.json({ ok: true, next: stage });
+  })
+
+  /** Admin security policy (owner / staff managers). Turning 2FA off also clears every user's authenticator. */
+  .get("/security", requireStaff("staff.manage"), async (c) => c.json(await getSetting(c.env.DB, "admin_security", adminSecuritySchema, { require2fa: true })))
+  .put("/security", requireStaff("staff.manage"), async (c) => {
+    const b = await parseJson(c, adminSecuritySchema);
+    const before = await getSetting(c.env.DB, "admin_security", adminSecuritySchema, { require2fa: true });
+    await putSetting(c.env.DB, "admin_security", b);
+    if (!b.require2fa) await c.env.DB.prepare("UPDATE staff SET totp_enabled=0, totp_secret=NULL").run();
+    await audit(c, "settings.admin_security", "settings", "admin_security", before, b);
+    return c.json(b);
   })
 
   /** Begin mandatory 2FA enrolment: returns a fresh secret + otpauth URI. */

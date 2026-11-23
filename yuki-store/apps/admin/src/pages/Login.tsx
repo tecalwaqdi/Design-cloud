@@ -46,7 +46,7 @@ export function LoginPage() {
         <p className="mb-6 text-sm text-slate-500">
           {step === "setup" && "تهيئة المتجر لأول مرة: أنشئ حساب المالك"}
           {step === "login" && "سجّل الدخول لحسابك"}
-          {step === "2fa_setup" && "المصادقة الثنائية إلزامية: امسح الرمز بتطبيق Google Authenticator أو Microsoft Authenticator"}
+          {step === "2fa_setup" && "التحقق بخطوتين مفعّل للمتجر: امسح الرمز بتطبيق Google Authenticator أو Microsoft Authenticator"}
           {step === "2fa_pending" && "أدخل الرمز من تطبيق المصادقة"}
         </p>
         <ErrorBox error={error} />
@@ -66,8 +66,9 @@ export function LoginPage() {
 
         {step === "login" && (
           <form className="space-y-4" onSubmit={run(async () => {
-            const r = await api<{ next: Step }>("/auth/login", { body: { email: f.email, password: f.password } });
-            setStep(r.next);
+            const r = await api<{ next: Step | "active" }>("/auth/login", { body: { email: f.email, password: f.password } });
+            if (r.next === "active") await refresh();
+            else setStep(r.next);
           })}>
             <Field label="البريد الإلكتروني"><input className="input" type="email" dir="ltr" value={f.email} onChange={set("email")} required autoComplete="username" /></Field>
             <Field label="كلمة المرور"><input className="input" type="password" dir="ltr" value={f.password} onChange={set("password")} required autoComplete="current-password" /></Field>

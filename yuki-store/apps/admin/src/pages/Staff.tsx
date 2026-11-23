@@ -4,6 +4,7 @@ import { useAuth } from "../auth";
 import { ErrorBox, Field, Modal, PageHeader, useLoad } from "../components/ui";
 
 export function StaffPage() {
+  const sec = useLoad<{ require2fa: boolean }>(() => api("/auth/security"));
   const { me } = useAuth();
   const staff = useLoad(() => api("/staff"));
   const roles = useLoad(() => api("/roles"));
@@ -44,7 +45,24 @@ export function StaffPage() {
 
   return (
     <>
-      <PageHeader title="الموظفون والصلاحيات" subtitle="المصادقة الثنائية إلزامية لكل حساب" />
+      <PageHeader title="الموظفون والصلاحيات" subtitle={sec.data?.require2fa ? "التحقق بخطوتين مطلوب لكل حساب" : "الدخول بكلمة المرور فقط"} />
+      {sec.data && (
+        <div className="card mb-4 flex flex-wrap items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">التحقق بخطوتين (رمز من تطبيق المصادقة)</div>
+            <p className="mt-1 text-xs text-slate-500">{sec.data.require2fa ? "مفعّل: كل موظف يدخل بكلمة المرور ثم رمز من 6 أرقام. أقوى حماية للوحة." : "موقوف: الدخول بالبريد وكلمة المرور فقط. استخدم كلمة مرور قوية ولا تشاركها."}</p>
+          </div>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={sec.data.require2fa} onChange={async (e) => {
+              const on = e.target.checked;
+              if (!on && !confirm("إيقاف التحقق بخطوتين لكل الحسابات؟ سيكفي البريد وكلمة المرور للدخول.")) return;
+              await api("/auth/security", { method: "PUT", body: { require2fa: on } });
+              sec.reload();
+            }} />
+            {sec.data.require2fa ? "مفعّل" : "موقوف"}
+          </label>
+        </div>
+      )}
       <ErrorBox error={err ?? staff.error ?? roles.error} />
 
       <div className="card mb-6 overflow-x-auto p-0">
