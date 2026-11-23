@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roof-gulf",
+  "compatibility_date": "2026-11-01",
+  "account_id": "8eae51450ae2f523d4bacc18d1bd4fe3",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "roofgulf.com", "custom_domain": true },
+    { "pattern": "www.roofgulf.com", "custom_domain": true }
+  ]
+}
