@@ -33,12 +33,12 @@ export function Logomark({ animated = true, className = "", id = "lm" }: { anima
           <feGaussianBlur stdDeviation="1.6" />
         </filter>
       </defs>
-      <path d={M_PATH} fill="none" stroke="#e6c98e" strokeOpacity="0.55" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id}-soft)`} />
+      <path d={M_PATH} fill="none" stroke="#e6c98e" strokeOpacity="0.45" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id}-soft)`} />
       <path
         d={M_PATH}
         fill="none"
         stroke={`url(#${id}-gold)`}
-        strokeWidth="3.4"
+        strokeWidth="2.3"
         strokeLinecap="round"
         strokeLinejoin="round"
         pathLength={1}
@@ -48,7 +48,7 @@ export function Logomark({ animated = true, className = "", id = "lm" }: { anima
         {animated && <animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.4s" fill="freeze" calcMode="spline" keySplines="0.45 0 0.2 1" keyTimes="0;1" />}
       </path>
       {animated && (
-        <circle r="4.5" fill={`url(#${id}-glow)`}>
+        <circle r="3.6" fill={`url(#${id}-glow)`}>
           <animateMotion dur="2.6s" begin="1.4s" repeatCount="indefinite" path={M_PATH} />
         </circle>
       )}
