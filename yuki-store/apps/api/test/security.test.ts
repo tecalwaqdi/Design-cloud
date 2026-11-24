@@ -1,4 +1,6 @@
+import { env as testEnv } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import type { Env } from "../src/env";
 import { client, setupOwner } from "./helpers";
 
 describe("admin 2FA policy", () => {
@@ -18,5 +20,22 @@ describe("admin 2FA policy", () => {
     const c = client();
     expect((await c.post("/v1/admin/auth/login", { email: "owner@yuki.test", password: "OwnerPass123" })).json.next).toBe("2fa_setup");
     expect((await c.get("/v1/admin/dashboard")).status).toBe(401);
+  });
+});
+
+describe("staff session lifetime", () => {
+  it("lasts 30 days and slides forward while the panel is used", async () => {
+    const env = testEnv as unknown as Env;
+    const { c: a } = await setupOwner();
+    const first = await env.DB.prepare("SELECT max(expires_at) e FROM staff_sessions WHERE stage='active'").first<{ e: number }>();
+    expect(first!.e - Date.now()).toBeGreaterThan(29 * 86400_000);
+    // Pretend the session was created 3 days ago → the next request renews it
+    await env.DB.prepare("UPDATE staff_sessions SET expires_at=? WHERE stage='active'").bind(Date.now() + 27 * 86400_000).run();
+    expect((await a.get("/v1/admin/dashboard")).status).toBe(200);
+    const after = await env.DB.prepare("SELECT max(expires_at) e FROM staff_sessions WHERE stage='active'").first<{ e: number }>();
+    expect(after!.e - Date.now()).toBeGreaterThan(29 * 86400_000);
+    // Expired sessions are rejected
+    await env.DB.prepare("UPDATE staff_sessions SET expires_at=?").bind(Date.now() - 1000).run();
+    expect((await a.get("/v1/admin/dashboard")).status).toBe(401);
   });
 });

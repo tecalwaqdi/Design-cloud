@@ -9,7 +9,9 @@ import { ApiError } from "./http";
 
 export const STAFF_COOKIE = "yk_admin";
 export const CUSTOMER_COOKIE = "yk_sess";
-const STAFF_TTL = 12 * 3600_000;
+/** Staff stay signed in on a device for 30 days, renewed while they keep using the panel (sliding). */
+const STAFF_TTL = 30 * 24 * 3600_000;
+const STAFF_RENEW_AFTER = 24 * 3600_000;
 const STAFF_PENDING_TTL = 10 * 60_000;
 const CUSTOMER_TTL = 60 * 24 * 3600_000;
 
@@ -58,6 +60,13 @@ export function requireStaff(permission?: Permission): MiddlewareHandler<AppEnv>
     if (!row || row.session.stage !== "active") throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
     const perms = new Set<Permission>(row.role.isOwner ? ALL_PERMISSIONS : (row.role.permissions as Permission[]));
     if (permission && !perms.has(permission)) throw new ApiError(403, "forbidden", "ليست لديك صلاحية لهذا الإجراء");
+    // Sliding expiry: at most once a day, push the session (and cookie) another 30 days ahead.
+    if (row.session.expiresAt - Date.now() < STAFF_TTL - STAFF_RENEW_AFTER) {
+      const expiresAt = Date.now() + STAFF_TTL;
+      await getDb(c.env.DB).update(schema.staffSessions).set({ expiresAt }).where(eq(schema.staffSessions.id, row.session.id));
+      const token = getCookie(c, STAFF_COOKIE);
+      if (token) setCookie(c, STAFF_COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Strict", path: "/", maxAge: STAFF_TTL / 1000 });
+    }
     c.set("staff", {
       id: row.staff.id,
       name: row.staff.name,

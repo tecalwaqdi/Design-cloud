@@ -70,8 +70,8 @@ export function LoginPage() {
             if (r.next === "active") await refresh();
             else setStep(r.next);
           })}>
-            <Field label="البريد الإلكتروني"><input className="input" type="email" dir="ltr" value={f.email} onChange={set("email")} required autoComplete="username" /></Field>
-            <Field label="كلمة المرور"><input className="input" type="password" dir="ltr" value={f.password} onChange={set("password")} required autoComplete="current-password" /></Field>
+            <Field label="البريد الإلكتروني"><input className="input" type="email" name="email" id="email" dir="ltr" value={f.email} onChange={set("email")} required autoComplete="username" autoCapitalize="none" inputMode="email" /></Field>
+            <Field label="كلمة المرور"><input className="input" type="password" name="password" id="password" dir="ltr" value={f.password} onChange={set("password")} required autoComplete="current-password" /></Field>
             <button className="btn-primary w-full" disabled={busy}>دخول</button>
           </form>
         )}
