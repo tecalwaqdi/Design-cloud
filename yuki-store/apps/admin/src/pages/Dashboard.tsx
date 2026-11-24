@@ -4,6 +4,7 @@ import { api, fmtSar } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, PageHeader, useLoad } from "../components/ui";
 import { ORDER_STATUS } from "./Orders";
+import { PushCard } from "../components/PushCard";
 
 type Kpi = { value: number; change: number };
 type Overview = {
@@ -150,6 +151,7 @@ export function DashboardPage() {
         }
       />
       <ErrorBox error={ov.error} />
+      <PushCard compact />
 
       {tasks.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2">

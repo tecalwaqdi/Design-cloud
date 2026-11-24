@@ -8,6 +8,7 @@ import { getSetting } from "./settings";
 import { notifyOrderDelivered, notifyOrderPaid } from "./whatsapp";
 import { evaluateCoupon, redeemCoupon } from "./coupons";
 import { sendPurchaseEvents } from "./pixels";
+import { pushToStaff } from "./push";
 import { offersForCart } from "./offers";
 import { earnFor, getLoyalty, loyaltyOnPaid, pointsToApply, spendablePoints } from "./loyalty";
 
@@ -300,6 +301,7 @@ export async function settlePaid(env: Env, paymentId: string, st: ProviderStatus
   // Notifications must never break settlement.
   await notifyOrderPaid(env, pay.orderId).catch((e) => console.error("notify paid", e));
   await loyaltyOnPaid(env, pay.orderId).catch((e) => console.error("loyalty", e));
+  await pushNewOrder(env, pay.orderId).catch((e) => console.error("push", e));
   await sendPurchaseEvents(env, pay.orderId).catch((e) => console.error("capi", e));
   return "paid";
 }
@@ -387,3 +389,18 @@ export async function sweepPayments(env: Env, limit = 25) {
   return { checked: due.results.length, expired: stale.results.length, late: late.results.length };
 }
 
+
+/** Push alert to staff phones for a newly paid order (free, via the admin panel's Web Push). */
+export async function pushNewOrder(env: Env, orderId: string) {
+  const o = await env.DB.prepare("SELECT o.number, o.total_halalas t, o.status, c.name FROM orders o JOIN customers c ON c.id=o.customer_id WHERE o.id=?").bind(orderId).first<{ number: number; t: number; status: string; name: string | null }>();
+  if (!o) return;
+  const items = await env.DB.prepare("SELECT name, option_label opt, qty FROM order_items WHERE order_id=?").bind(orderId).all<{ name: string; opt: string | null; qty: number }>();
+  const products = items.results.map((i) => `${i.name}${i.opt ? ` (${i.opt})` : ""}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join("، ");
+  const state = o.status === "delivered" ? "سُلِّم آليًا" : "بانتظار التسليم";
+  await pushToStaff(env, {
+    title: `🛒 طلب جديد #${o.number} · ${(o.t / 100).toFixed(2)} ر.س`,
+    body: `${o.name?.trim() || "عميل"}: ${products}\n${state}`.slice(0, 300),
+    url: `/orders/${orderId}`,
+    tag: `order-${orderId}`,
+  });
+}

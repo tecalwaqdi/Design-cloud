@@ -7,6 +7,7 @@ import { ImageUpload } from "../components/ImageUpload";
 import { HomeLayoutEditor } from "../components/HomeLayoutEditor";
 import { WhatsappSettings } from "../components/WhatsappSettings";
 import { AnnouncementEditor } from "../components/AnnouncementEditor";
+import { PushCard } from "../components/PushCard";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -36,6 +37,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="الإعدادات والهوية" />
+      <PushCard />
       <ErrorBox error={err} />
       {msg && <div className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">{msg}</div>}
 

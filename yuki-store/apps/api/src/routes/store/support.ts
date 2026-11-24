@@ -7,6 +7,7 @@ import { getDb, schema } from "../../lib/db";
 import { ApiError, parseJson } from "../../lib/http";
 import { rateLimit } from "../../lib/ratelimit";
 import { requireCustomer } from "../../lib/session";
+import { pushToStaff } from "../../lib/push";
 import { nextTicketNumber, TICKET_CATEGORY_AR, TICKET_STATUS_AR, ticketMessages } from "../../lib/support";
 
 const body = z.string().trim().min(2, "اكتب رسالتك").max(4000);
@@ -34,6 +35,7 @@ export const storeSupport = new Hono<AppEnv>()
       db.insert(schema.tickets).values({ id, number, customerId: me.id, orderId, subject: b.subject, category: b.category, status: "open", staffUnread: true, lastMessageAt: now }),
       db.insert(schema.ticketMessages).values({ id: newId(), ticketId: id, authorType: "customer", authorName: null, body: b.body, createdAt: now }),
     ]);
+    c.executionCtx.waitUntil(pushToStaff(c.env, { title: `💬 تذكرة دعم جديدة #${number}`, body: `${b.subject}\n${b.body}`.slice(0, 300), url: `/support/${id}`, tag: `ticket-${id}` }, "support.edit").catch(() => {}));
     return c.json({ number }, 201);
   })
   .get("/support/tickets/:number", requireCustomer(), async (c) => {

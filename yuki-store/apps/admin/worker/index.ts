@@ -4,7 +4,15 @@ interface Env {
   API: Fetcher;
 }
 
-const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", json: "application/json" };
+const TYPES: Record<string, string> = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", css: "text/css; charset=utf-8", svg: "image/svg+xml", json: "application/json", webmanifest: "application/manifest+json", png: "image/png" };
+const decoded = new Map<string, Uint8Array>();
+const body = (file: string) => {
+  const v = FILES[file]!;
+  if (!v.startsWith("b64:")) return v;
+  let b = decoded.get(file);
+  if (!b) decoded.set(file, (b = Uint8Array.from(atob(v.slice(4)), (c) => c.charCodeAt(0))));
+  return b;
+};
 const SECURITY: Record<string, string> = {
   "x-frame-options": "DENY",
   "referrer-policy": "no-referrer",
@@ -29,7 +37,8 @@ export default {
     const file = FILES[url.pathname] !== undefined ? url.pathname : "/index.html"; // SPA fallback
     const ext = file.split(".").pop()!;
     const headers = new Headers({ "content-type": TYPES[ext] ?? "application/octet-stream", ...SECURITY });
-    headers.set("cache-control", file.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache");
-    return new Response(FILES[file], { headers });
+    headers.set("cache-control", file.startsWith("/assets/") ? "public, max-age=31536000, immutable" : file.endsWith(".png") ? "public, max-age=86400" : "no-cache");
+    if (file === "/sw.js") headers.set("service-worker-allowed", "/");
+    return new Response(body(file), { headers });
   },
 };
