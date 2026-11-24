@@ -10,7 +10,7 @@ const path = require('path');
   const stills = process.argv[4];
   const browser = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
-  await page.goto('file://' + path.join(__dirname, 'teaser.html'));
+  await page.goto('file://' + path.join(__dirname, process.env.PAGE||'teaser.html'));
   await page.evaluate(() => window.ready);
   if (stills) {
     for (const s of stills.split(',')) {
