@@ -8,7 +8,7 @@ import '@fontsource/noto-kufi-arabic/700.css';
 import '@fontsource/noto-sans/500.css';
 import '@fontsource/noto-sans/700.css';
 import { AR, Bokeh, BrandBg, C, EN, Flash, Grain, H, KUFI, Particles, Photo, Range, Shockwave, Vignette, Words, back, clamp, ease, easeIn, easeInOut, lerp, s2f, shake } from './fx';
-import { Bug, Lockup, Mark } from './logo';
+import { Bug, Lockup, Mark, Wordmark } from './logo';
 import { IcAt, IcBolt, IcBug, IcCheck, IcClock, IcCrane, IcDoc, IcEye, IcGlobe, IcGov, IcKey, IcPhone, IcPin, IcPlan, IcShield, IcShop, IcSpark, IcTarget, IcTax } from './icons';
 import { CONTACT, L, T } from './data';
 
@@ -509,8 +509,7 @@ const Cta: React.FC = () => {
           <Mark size={400} p={markP} glow={f >= name ? 1 : 0} spin={interpolate(f, [name - 14, name + 8], [-90, 0], { ...clamp, easing: ease })} arrowLift={f >= fin ? lerp(f, fin, fin + 8, 0, 14, back) : 0} />
         </div>
         <div style={{ marginTop: 20 - up * 120, textAlign: 'center', opacity: lerp(f, name, name + 10, 0, 1), transform: `translateY(${lerp(f, name, name + 12, 30, 0)}px)` }}>
-          <div style={{ fontFamily: KUFI, fontWeight: 700, fontSize: 84, color: '#fff', direction: 'rtl', lineHeight: 1.3 }}>الشاطر لخدمات الأعمال</div>
-          <div style={{ fontFamily: EN, fontWeight: 500, fontSize: 50, color: '#dfe6ff', letterSpacing: 1 }}>EL-SHATER Business Services</div>
+          <Wordmark width={800} style={{ margin: '0 auto' }} />
         </div>
         {f >= jed - 2 && (
           <div style={{ marginTop: 36 - up * 30, display: 'flex', alignItems: 'center', gap: 14, direction: 'rtl', transform: `scale(${lerp(f, jed - 2, jed + 7, 0.4, 1, back)})`, padding: '8px 34px 14px', borderRadius: 99, border: `3px solid ${C.mint}`, background: 'rgba(8,24,84,0.7)' }}>

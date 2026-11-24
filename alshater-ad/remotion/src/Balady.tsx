@@ -7,7 +7,7 @@ import '@fontsource/noto-kufi-arabic/700.css';
 import '@fontsource/noto-sans/500.css';
 import '@fontsource/noto-sans/700.css';
 import { AR, Bokeh, BrandBg, C, EN, Flash, Grain, H, KUFI, Particles, Range, Shockwave, Vignette, back, clamp, ease, easeIn, easeInOut, lerp, s2f, shake } from './fx';
-import { Lockup, Mark } from './logo';
+import { Lockup, Mark, Wordmark } from './logo';
 import { IcAt, IcCheck, IcDoc, IcGlobe, IcPhone, IcPin, IcShop } from './icons';
 import { CONTACT } from './data';
 
@@ -377,8 +377,7 @@ const Cta: React.FC = () => {
             <Mark size={340} p={interpolate(f, [call, call + 20], [0, 1], clamp)} glow={1} arrowLift={f >= fin ? lerp(f, fin, fin + 8, 0, 14, back) : 0} />
           </div>
           <div style={{ marginTop: 10 - up * 90, textAlign: 'center', opacity: lerp(f, call + 12, call + 22, 0, 1) }}>
-            <div style={{ fontFamily: KUFI, fontWeight: 700, fontSize: 80, color: '#fff', direction: 'rtl', lineHeight: 1.3 }}>الشاطر لخدمات الأعمال</div>
-            <div style={{ fontFamily: EN, fontWeight: 500, fontSize: 46, color: '#dfe6ff', letterSpacing: 1 }}>EL-SHATER Business Services</div>
+          <Wordmark width={760} style={{ margin: '0 auto' }} />
           </div>
         </AbsoluteFill>
       )}

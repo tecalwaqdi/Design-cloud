@@ -1,5 +1,5 @@
 import React from 'react';
-import { interpolate } from 'remotion';
+import { Img, interpolate, staticFile } from 'remotion';
 import { AR, C, EN, KUFI, clamp, ease, back } from './fx';
 
 /* Vector paths copied verbatim from the profile PDF (page 13), via pdftocairo -svg. */
@@ -45,15 +45,23 @@ export const Mark: React.FC<{ size: number; p?: number; spin?: number; glow?: nu
   );
 };
 
-/** Horizontal lockup like the profile cover: mark + Arabic name + English line. */
+/* Official wordmark (assets/brand/wordmark.png, cropped from the client's logo file): Arabic name over the English line,
+   both set to the SAME width, exactly as in the official logo. Never retype it. */
+export const WORDMARK_RATIO = 812 / 159; // width / height of wordmark.png
+// Official proportions (logo_official.png): mark height 275, gap 39, wordmark (text block) height 150, text top 54 below mark top.
+export const Wordmark: React.FC<{ width: number; style?: React.CSSProperties }> = ({ width, style }) => (
+  <Img src={staticFile('brand/wordmark.png')} style={{ width, height: width / WORDMARK_RATIO, display: 'block', ...style }} />
+);
+
+/** Horizontal lockup with the official proportions: animated mark + the official wordmark. */
 export const Lockup: React.FC<{ scale?: number; p?: number; textP?: number; dark?: boolean }> = ({ scale = 1, p = 1, textP = 1, dark = false }) => {
-  const col = dark ? C.navy : '#fff';
+  const mh = 190 * scale; // mark height
+  const th = (mh * 150) / 275; // wordmark height
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 26 * scale, direction: 'ltr' }}>
-      <Mark size={190 * scale} p={p} />
-      <div style={{ textAlign: 'left', overflow: 'hidden', clipPath: `inset(0 0 0 ${(1 - textP) * 100}%)` }}>
-        <div style={{ fontFamily: KUFI, fontWeight: 600, fontSize: 64 * scale, color: col, direction: 'rtl', lineHeight: 1.25, whiteSpace: 'nowrap' }}>الشاطر لخدمات الأعمال</div>
-        <div style={{ fontFamily: EN, fontWeight: 500, fontSize: 40.5 * scale, color: col, letterSpacing: 0.3 * scale, whiteSpace: 'nowrap', marginTop: 2 * scale }}>EL-SHATER Business Services</div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: (mh * 39) / 275, direction: 'ltr' }}>
+      <Mark size={mh} p={p} />
+      <div style={{ overflow: 'hidden', clipPath: `inset(0 0 0 ${(1 - textP) * 100}%)`, marginTop: -mh * 0.06, filter: dark ? 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' : undefined }}>
+        <Wordmark width={th * WORDMARK_RATIO} />
       </div>
     </div>
   );
