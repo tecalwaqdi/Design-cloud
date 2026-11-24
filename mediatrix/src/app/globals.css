@@ -357,3 +357,14 @@ body[dir="rtl"] {
   padding-block: 0.08em;
   filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
 }
+
+/* ── waving flag in the language switch ── */
+.flag-wave { filter: drop-shadow(0 1px 1.5px rgba(31, 95, 134, .25)); }
+.flag-slice { animation: flagWave 1.4s ease-in-out infinite; }
+.flag-slice:first-child { border-radius: 2px 0 0 2px; }
+.flag-slice:last-child { border-radius: 0 2px 2px 0; }
+@keyframes flagWave {
+  0%, 100% { transform: translateY(-1.2px); filter: brightness(1.08); }
+  50% { transform: translateY(1.2px); filter: brightness(.9); }
+}
+@media (prefers-reduced-motion: reduce) { .flag-slice { animation: none; } }

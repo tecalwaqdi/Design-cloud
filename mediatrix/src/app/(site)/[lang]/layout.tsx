@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     description,
     keywords: c.seo.keywords,
     applicationName: c.identity.name,
-    alternates: { canonical: `/${lang}`, languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
+    alternates: { canonical: `/${lang}`, languages: { ar: "/ar", en: "/en", "x-default": "/en" } },
     openGraph: {
       title,
       description,

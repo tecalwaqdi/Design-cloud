@@ -24,6 +24,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Lan
   const { lang } = await params;
   return {
     title: lang === "ar" ? "سياسة الخصوصية | ميدياتركس" : "Privacy Policy | Mediatrix",
-    alternates: { canonical: `/${lang}/privacy`, languages: { ar: "/ar/privacy", en: "/en/privacy", "x-default": "/ar/privacy" } },
+    alternates: { canonical: `/${lang}/privacy`, languages: { ar: "/ar/privacy", en: "/en/privacy", "x-default": "/en/privacy" } },
   };
 }

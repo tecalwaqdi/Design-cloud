@@ -5,8 +5,8 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === "/") {
-    const pref = req.headers.get("accept-language") || "";
-    const lang = /^\s*en/i.test(pref) && !/ar/i.test(pref.split(",")[0]) ? "en" : "ar";
+    // English by default; a visitor who picked Arabic keeps it (cookie set by the language switch)
+    const lang = req.cookies.get("mtx_lang")?.value === "ar" ? "ar" : "en";
     return NextResponse.redirect(new URL(`/${lang}`, req.url));
   }
 

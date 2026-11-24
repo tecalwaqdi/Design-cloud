@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified,
       changeFrequency,
       priority,
-      alternates: { languages: { ar: `${base}/ar${path}`, en: `${base}/en${path}`, "x-default": `${base}/ar${path}` } },
+      alternates: { languages: { ar: `${base}/ar${path}`, en: `${base}/en${path}`, "x-default": `${base}/en${path}` } },
     }));
   return [...page("", 1, "weekly"), ...page("/privacy", 0.3, "yearly")];
 }
