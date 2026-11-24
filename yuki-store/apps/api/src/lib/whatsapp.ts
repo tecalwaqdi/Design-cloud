@@ -36,7 +36,7 @@ export const whatsappSettingsSchema = z.object({
       otp: z.string().default("yuki_login_code"),
       orderReceived: z.string().default("yuki_order_received"),
       orderDelivered: z.string().default("yuki_order_delivered"),
-      adminNewOrder: z.string().default("yuki_admin_new_order"),
+      adminNewOrder: z.string().default("yuki_admin_new_order_v2"),
     })
     .default({}),
   language: z.string().default("ar"),
@@ -155,9 +155,15 @@ export async function notifyOrderPaid(env: Env, orderId: string) {
   }
   if (cfg.settings.events.adminNewOrder) {
     const state = o.status === "delivered" ? "سُلِّم آليًا" : "بانتظار التسليم";
+    const items = await db.select({ name: schema.orderItems.name, option: schema.orderItems.optionLabel, qty: schema.orderItems.qty }).from(schema.orderItems).where(eq(schema.orderItems.orderId, o.id));
+    // Template parameters may not contain line breaks: one line, trimmed.
+    const products = items.map((i) => `${i.name}${i.option ? ` (${i.option})` : ""}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join("، ").replace(/\s+/g, " ").slice(0, 300) || "—";
+    const who = (cu?.name?.trim() || "عميل").replace(/\s+/g, " ").slice(0, 60);
     for (const phone of cfg.settings.adminPhones) {
       const link = `${cfg.settings.adminUrl.replace(/\/+$/, "")}/orders/${o.id}`;
-      await sendOnce(env, cfg, "admin_new_order", `${o.id}:${phone}`, phone, `🛒 طلب جديد رقم #${o.number}\nالمبلغ: ${sar(o.totalHalalas)} ريال\nالحالة: ${state}\n${link}`, t.adminNewOrder, [body(o.number, sar(o.totalHalalas), state), urlButton(o.id)]);
+      await sendOnce(env, cfg, "admin_new_order", `${o.id}:${phone}`, phone,
+        `🛒 طلب جديد رقم #${o.number}\nالعميل: ${who}\nالمنتجات: ${products}\nالمبلغ: ${sar(o.totalHalalas)} ريال\nالحالة: ${state}\nافتح الطلب: ${link}`,
+        t.adminNewOrder, [body(o.number, who, products, sar(o.totalHalalas), state), urlButton(o.id)]);
     }
   }
 }
@@ -218,7 +224,7 @@ export function templateDefinitions(s: WhatsappSettings) {
       category: "UTILITY",
       language: s.language,
       components: [
-        { type: "BODY", text: "طلب جديد رقم #{{1}}\nالمبلغ: {{2}} ريال\nالحالة: {{3}}\nافتح الطلب من لوحة التحكم.", example: { body_text: [["10001", "245.00", "بانتظار التسليم"]] } },
+        { type: "BODY", text: "طلب جديد رقم #{{1}}\nالعميل: {{2}}\nالمنتجات: {{3}}\nالمبلغ: {{4}} ريال\nالحالة: {{5}}\nافتح الطلب من لوحة التحكم.", example: { body_text: [["10001", "محمد", "اشتراك هولك 3 شهور", "98.00", "بانتظار التسليم"]] } },
         { type: "BUTTONS", buttons: [{ type: "URL", text: "فتح الطلب", url: `${admin}/orders/{{1}}`, example: [`${admin}/orders/abc123`] }] },
       ],
     },

@@ -89,7 +89,7 @@ describe("WhatsApp notifications", () => {
     await cu.get(`/v1/store/orders/${co.json.number}`); // second check must not resend
     expect(messages()).toEqual([
       { to: "966551234567", template: "yuki_order_received", params: ["يوكي ستور", String(co.json.number), "245.00"] },
-      { to: "966500000001", template: "yuki_admin_new_order", params: [String(co.json.number), "245.00", "بانتظار التسليم"] },
+      { to: "966500000001", template: "yuki_admin_new_order", params: [String(co.json.number), "عميل", "هولك سنة", "245.00", "بانتظار التسليم"] },
     ]);
 
     sent = [];
