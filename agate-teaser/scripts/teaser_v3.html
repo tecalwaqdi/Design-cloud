@@ -13,21 +13,21 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 /* background tuned to the burgundy velvet + warm gold of the ring photos */
-#stage{position:relative;width:1080px;height:1920px;overflow:hidden;
-  background:radial-gradient(ellipse 120% 75% at 50% 42%,#4a0f14 0%,#260609 45%,#090102 100%)}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;--bg:#4a0f14;--acc:#f0c46a;
+  background:radial-gradient(ellipse 120% 75% at 50% 42%,var(--bg) 0%,color-mix(in srgb,var(--bg) 45%,#000) 50%,#050102 100%)}
 .layer{position:absolute;inset:0}
 #velvet{background:repeating-linear-gradient(115deg,rgba(255,255,255,.012) 0 3px,transparent 3px 7px);opacity:.9}
 #pattern{opacity:.09}
 #beams div{position:absolute;left:50%;top:-30%;width:420px;height:170%;transform-origin:50% 0;
-  background:linear-gradient(90deg,transparent,rgba(255,176,90,.14),transparent);filter:blur(34px)}
-#bokeh div{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,190,100,.35),rgba(255,160,60,.12) 55%,transparent 70%);filter:blur(4px)}
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 16%,transparent),transparent);filter:blur(34px)}
+#bokeh div{position:absolute;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 38%,transparent),color-mix(in srgb,var(--acc) 12%,transparent) 55%,transparent 70%);filter:blur(4px)}
 canvas{position:absolute;inset:0}
-.gold{background:linear-gradient(180deg,#fff3cf 0%,#f0c46a 38%,#c58628 66%,#ffe2a0 100%);
+.gold{background:linear-gradient(180deg,#fffaf0 0%,var(--acc) 40%,color-mix(in srgb,var(--acc) 60%,#000) 68%,color-mix(in srgb,var(--acc) 50%,#fff) 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent}
 .txt{position:absolute;left:0;right:0;text-align:center;font-family:Plex;font-weight:700;white-space:nowrap}
 .sub{font-family:Taj;font-weight:700;color:#f6e7cf}
 .card{position:absolute;left:90px;top:300px;width:900px;height:1125px;border-radius:40px;overflow:hidden;background:#140304;
-  box-shadow:0 40px 90px rgba(0,0,0,.75),0 0 0 3px rgba(240,196,106,.9),0 0 70px rgba(255,150,60,.22)}
+  box-shadow:0 40px 90px rgba(0,0,0,.75),0 0 0 3px var(--acc),0 0 80px color-mix(in srgb,var(--acc) 35%,transparent)}
 .card img{position:absolute;left:50%;top:50%;height:100%;width:auto;min-width:100%;transform-origin:50% 50%}
 .card .fade{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,rgba(12,2,3,.85))}
 .shine{position:absolute;inset:0;pointer-events:none;
@@ -38,7 +38,7 @@ canvas{position:absolute;inset:0}
 .chip.on{background:linear-gradient(#ffe7a8,#c98a2a);color:#2a0903;border-color:transparent}
 #dots{position:absolute;left:0;right:0;top:1810px;display:flex;justify-content:center;gap:14px}
 #dots i{width:14px;height:14px;border-radius:50%;background:rgba(233,184,99,.3)}
-#dots i.on{background:#f0c46a;box-shadow:0 0 12px #f0c46a}
+#dots i.on{background:var(--acc);box-shadow:0 0 12px var(--acc)}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#fff6dc,#ffb560 60%,#ff8a30);mix-blend-mode:screen;opacity:0}
 .circle{position:absolute;width:230px;height:230px;border-radius:50%;overflow:hidden;
   box-shadow:0 0 0 4px #e9b863,0 18px 40px rgba(0,0,0,.7)}
@@ -55,9 +55,9 @@ canvas{position:absolute;inset:0}
 <body>
 <div id="stage">
   <div id="velvet" class="layer"></div>
-  <svg id="pattern" class="layer" width="1080" height="1920">
+  <svg id="pattern" class="layer" style="color:var(--acc)" width="1080" height="1920">
     <defs><pattern id="p" width="180" height="180" patternUnits="userSpaceOnUse">
-      <g fill="none" stroke="#f0c46a" stroke-width="2">
+      <g fill="none" stroke="currentColor" stroke-width="2">
         <polygon points="90,10 113,57 165,65 127,101 136,153 90,128 44,153 53,101 15,65 67,57"/>
         <circle cx="90" cy="90" r="22"/><path d="M0 0 L40 40 M180 0 L140 40 M0 180 L40 140 M180 180 L140 140"/>
       </g></pattern></defs>
@@ -69,7 +69,7 @@ canvas{position:absolute;inset:0}
   <canvas id="dust" width="1080" height="1920"></canvas>
   <div id="flash"></div>
   <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
-  <div id="ai">صور الخواتم معالَجة بالذكاء الاصطناعي من صور حقيقية</div>
+  <div id="ai">لقطات مقرّبة معالَجة بالذكاء الاصطناعي من صور حقيقية</div>
 </div>
 <script>
 const G=(k,s)=>`../assets/gen/${k}_${s}.jpg`;
@@ -84,7 +84,7 @@ const sc=document.getElementById('scenes');
 function el(html,parent=sc){const d=document.createElement('div');d.innerHTML=html.trim();const e=d.firstChild;parent.appendChild(e);return e}
 
 // bokeh discs (static positions, slow drift)
-let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+let seed=11;let DUSTC=[255,215,140];const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const BK=[...Array(14)].map(()=>{const s=60+rnd()*160;const e=el(`<div style="width:${s}px;height:${s}px"></div>`,document.getElementById('bokeh'));return {e,x:rnd()*1080,y:rnd()*1920,s,ph:rnd()*6}});
 
 // ---------- S1 intro (0 - 3.0)
@@ -93,23 +93,22 @@ const s1b=el(`<div class="txt gold" style="top:890px;font-size:200px">حكاية
 
 // ---------- S2 montage (3.0 - 5.6): three quick studio shots + headline
 const MONT=['t04','t02','t10'];
-const monts=MONT.map(k=>{const m=el(`<div class="mont"><img src="${G(k,'studio')}"><div class="vig"></div><div style="position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(transparent,rgba(12,2,3,.92))"></div></div>`);return {m,img:m.querySelector('img')}});
+const monts=MONT.map(k=>{const m=el(`<div class="mont"><img src="${G(k,'macro')}"><div class="vig"></div><div style="position:absolute;left:0;right:0;bottom:0;height:900px;background:linear-gradient(transparent,rgba(12,2,3,.92))"></div></div>`);return {m,img:m.querySelector('img')}});
 const s2a=el(`<div class="txt gold" style="top:1290px;font-size:132px">عشرةُ تصاميم</div>`);
-const s2b=el(`<div class="txt sub" style="top:1470px;font-size:68px">من كلِّ زاوية... وفي يدك</div>`);
+const s2b=el(`<div class="txt sub" style="top:1470px;font-size:68px">لكلِّ حجرٍ لونُه... وحكايته</div>`);
 
 // ---------- S3 rings
 const RINGS=[
  ['t01','الأحمر الملكي'],['t02','العسلي المذهّب'],['t03','السماوي'],['t04','الأسود الفخم'],['t05','البرتقالي المذهّب'],
  ['t06','الدخاني المزهّر'],['t07','الأبيض بعِرقٍ أحمر'],['t08','المينا الحمراء'],['t09','العسلي المنقوش'],['t10','البنفسجي'],
 ];
-const SHOTS=['studio','side','hand'], SHOTN=['أمامية','جانبية','في اليد'];
-const S3=5.6, RD=2.7, SH=[0,1.0,1.85]; // shot start offsets inside a ring
+const SHOTS=['macro','detail'];
+const S3=5.6, RD=2.7, SH=[0,1.35]; // shot start offsets inside a ring
 const rings=RINGS.map(([k,name],i)=>{
   const card=el(`<div class="card">${SHOTS.map(s=>`<img src="${G(k,s)}">`).join('')}<div class="fade"></div><div class="shine"></div></div>`);
   const num=el(`<div class="num gold">${AR[i]}</div>`);
-  const nm=el(`<div class="txt sub" style="top:1230px;font-size:64px;z-index:3">${name}</div>`);
-  const chips=el(`<div class="chips">${SHOTN.map(s=>`<span class="chip">${s}</span>`).join('')}</div>`);
-  return {card,num,nm,chips,imgs:[...card.querySelectorAll('img')],sh:card.querySelector('.shine'),cs:[...chips.children]};
+  const nm=el(`<div class="txt sub" style="top:1290px;font-size:70px;z-index:3">${name}</div>`);
+  return {card,num,nm,imgs:[...card.querySelectorAll('img')],sh:card.querySelector('.shine')};
 });
 const dots=el(`<div id="dots">${RINGS.map(()=>'<i></i>').join('')}</div>`);
 const dotEls=[...dots.children];
@@ -126,7 +125,7 @@ const END=S5+6.6;              // 42.0
 const s5t=el(`<div class="txt gold" style="top:130px;font-size:112px">أيُّها يُناسبك؟</div>`);
 const CP=[];[[3,420],[4,690],[3,960]].forEach(([n,y])=>{for(let j=0;j<n;j++){const gap=250;const x=540+((n-1)/2-j)*gap;CP.push([x,y])}});
 const circles=RINGS.map(([k],i)=>{
-  const c=el(`<div class="circle" style="left:${CP[i][0]-115}px;top:${CP[i][1]-115}px"><img src="${G(k,'studio')}"></div>`);
+  const c=el(`<div class="circle" style="left:${CP[i][0]-115}px;top:${CP[i][1]-115}px"><img src="${G(k,'macro')}"></div>`);
   const b=el(`<div class="badge" style="left:${CP[i][0]+40}px;top:${CP[i][1]+55}px">${AR[i]}</div>`);
   return {c,b};
 });
@@ -141,7 +140,7 @@ const P=[...Array(130)].map(()=>({x:rnd()*1080,y:rnd()*1920,r:.8+rnd()*3,v:10+rn
 const dctx=document.getElementById('dust').getContext('2d');
 function dust(t){dctx.clearRect(0,0,1080,1920);for(const p of P){const y=((p.y-p.v*t)%1920+1920)%1920,x=p.x+Math.sin(t*p.w+p.ph)*30;
   const a=.3+.6*Math.abs(Math.sin(t*1.7*p.w+p.ph));const g=dctx.createRadialGradient(x,y,0,x,y,p.r*4);
-  g.addColorStop(0,`rgba(255,215,140,${a})`);g.addColorStop(1,'rgba(255,180,80,0)');dctx.fillStyle=g;dctx.beginPath();dctx.arc(x,y,p.r*4,0,7);dctx.fill()}}
+  g.addColorStop(0,`rgba(${DUSTC},${a})`);g.addColorStop(1,`rgba(${DUSTC},0)`);dctx.fillStyle=g;dctx.beginPath();dctx.arc(x,y,p.r*4,0,7);dctx.fill()}}
 const gctx=document.getElementById('grain').getContext('2d');const gimg=gctx.createImageData(540,960);
 function grain(){const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=rnd()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gctx.putImageData(gimg,0,0)}
 const beams=[...document.querySelectorAll('#beams div')];
@@ -150,7 +149,25 @@ const set=(e,o,tf='',f='')=>{e.style.opacity=o;e.style.transform=tf;e.style.filt
 const blurIn=(t,a,d=.7)=>`blur(${(1-eo(lin(t,a,a+d)))*18}px)`;
 const DS=' drop-shadow(0 6px 18px rgba(0,0,0,.6))';
 
+const PAL=[ // [background, accent] picked from each stone
+ ['#6a0b10','#ff7a5c'],['#6a3407','#ffbe5c'],['#173a5a','#a9d8ff'],['#16161a','#e2e6ec'],['#6a2406','#ff9a4a'],
+ ['#233243','#c3d2e4'],['#4a3d38','#ffe4d4'],['#5a0715','#ff4d63'],['#4a3216','#f5c98a'],['#33225a','#cdb8ff']];
+const NEUTRAL=['#4a0f14','#f0c46a'];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const stage=document.getElementById('stage');
+function theme(t){
+  let cur=NEUTRAL,nxt=NEUTRAL,k=0;
+  const x=(t-S3)/RD;
+  if(t<S3-.4){cur=NEUTRAL;nxt=PAL[0];k=0}
+  else if(t<S3){cur=NEUTRAL;nxt=PAL[0];k=eio(lin(t,S3-.4,S3))}
+  else if(t<S4){const i=Math.floor(x),f=x-i;cur=PAL[i];nxt=i<9?PAL[i+1]:NEUTRAL;k=eio(lin(f,.86,1))}
+  else{cur=PAL[9];nxt=NEUTRAL;k=eio(lin(t,S4,S4+.6))}
+  stage.style.setProperty('--bg',mix(cur[0],nxt[0],k));stage.style.setProperty('--acc',mix(cur[1],nxt[1],k));
+  return mix(cur[1],nxt[1],k);
+}
 function render(t){
+  const acc=theme(t);DUSTC=hex(acc);
   document.getElementById('prect').setAttribute('transform',`rotate(${t*1.0} 540 960)`);
   beams.forEach((b,i)=>{b.style.transform=`translateX(-50%) rotate(${-25+i*25+Math.sin(t*.4+i)*8}deg)`;b.style.opacity=.6+.4*Math.sin(t*.7+i*2)});
   BK.forEach(b=>{b.e.style.transform=`translate(${b.x+Math.sin(t*.3+b.ph)*40-b.s/2}px,${b.y+Math.cos(t*.25+b.ph)*50-b.s/2}px)`;b.e.style.opacity=.35+.3*Math.sin(t*.8+b.ph)});
@@ -176,19 +193,17 @@ function render(t){
     set(r.card,vis,`translateX(${dir*(1-inP)*1100-dir*outP*1100}px) rotate(${dir*(1-inP)*7-dir*outP*7}deg)`);
     let cur=0;SH.forEach((o,j)=>{if(t>=a+o)cur=j});
     r.imgs.forEach((im,j)=>{
-      const s0=a+SH[j], s1=j<2?a+SH[j+1]:b;
+      const s0=a+SH[j], s1=j<SH.length-1?a+SH[j+1]:b;
       const op=j==0?1:eo(lin(t,s0-.12,s0+.12));
       im.style.opacity=(t>=s0-.12)?op:0;
       const p=lin(t,s0,s1+.1);
-      // studio: slow push in; side: lateral glide; hand: pull out
-      const tf=j==0?`translate(-50%,-50%) scale(${1.05+.1*p})`:j==1?`translate(calc(-50% + ${30-60*p}px),-50%) scale(1.12)`:`translate(-50%,-50%) scale(${1.38-.12*p})`;
+      // macro: slow push in; detail: lateral glide
+      const tf=j==0?`translate(-50%,-50%) scale(${1.04+.14*p})`:`translate(-50%,-50%) translateX(${(40-80*p).toFixed(2)}px) scale(${(1.14+.04*p).toFixed(4)})`;
       im.style.transform=tf;
     });
     r.sh.style.transform=`translateX(${-1000+2000*eio(lin(t,a+.35,a+.95))}px)`;
     set(r.num,vis*win(t,a+.15,b-.05,.35,.3),`scale(${.6+.4*back(lin(t,a+.15,a+.6))})`,DS);
     set(r.nm,vis*win(t,a+.3,b-.05,.35,.3),`translateY(${(1-eo(lin(t,a+.3,a+.75)))*30}px)`,'drop-shadow(0 4px 10px rgba(0,0,0,.9))');
-    set(r.chips,vis*win(t,a+.35,b-.05,.35,.3),'');
-    r.cs.forEach((c,j)=>c.classList.toggle('on',j==cur));
   });
   const ri=Math.floor((t-S3)/RD);
   set(dots,win(t,S3,S4,.3,.3),'');
@@ -212,7 +227,7 @@ function render(t){
 
   // flashes
   const fl=[[3.0,.4],[3.87,.3],[4.74,.3],[S4+.8,.45]];
-  RINGS.forEach((_,i)=>{fl.push([S3+i*RD+SH[1],.22]);fl.push([S3+i*RD+SH[2],.22])});
+  RINGS.forEach((_,i)=>{fl.push([S3+i*RD+SH[1],.22])});
   let f=0;for(const[c,w] of fl){const d=Math.abs(t-c);if(d<w/2)f=Math.max(f,1-d/(w/2))}
   flash.style.opacity=f*.55;
 }

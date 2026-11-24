@@ -6,13 +6,15 @@
 
 إعادة التصيير: `node scripts/render.cjs output/video_only.mp4` ثم `python3 scripts/mix.py output/music.wav` ثم دمجهما بـ ffmpeg.
 
-## النسخة الثانية — 10 خواتم من صورة المعرض
+## النسخة الثالثة (الحالية) — لقطات مقرّبة جداً بثيم يتغير مع كل خاتم
 
-`output/Agate_Teaser_v2_10rings_42s_1080x1920.mp4` — ‏42 ثانية، عمودي.
+`output/Agate_Teaser_v3_macro_42s_1080x1920.mp4` — ‏42 ثانية، عمودي 1080×1920.
 
-- قُصّت 10 خواتم من صورة المعرض (`assets/tray_rings/`)، ثم أُعيد تصوير كل خاتم بالذكاء الاصطناعي (ElevenLabs — Seedream 5 Lite) في 3 لقطات: أمامية، جانبية، وفي اليد، كلها على مخمل عنابي داكن بإضاءة ذهبية (`assets/gen/`).
-- خلفية الفيديو بنفس ألوان اللقطات: عنابي داكن، ذرات ذهبية، دوائر ضوء (bokeh) ونقش هندسي خفيف.
+- 10 خواتم مقصوصة من صورة المعرض (`assets/tray_rings/`).
+- لكل خاتم لقطتان ماكرو مقرّبتان جداً (`assets/gen/tXX_macro.jpg` للحجر، `tXX_detail.jpg` للنقش والإطار)، مُولّدتان بالذكاء الاصطناعي (ElevenLabs — Seedream 5 Lite) من صورة الخاتم الحقيقية، وخلفية كل لقطة بلون الحجر.
+- ألوان الفيديو (الخلفية، الذرات، الإطار، الأرقام) تتغير مع كل خاتم وتنتقل بنعومة للخاتم التالي.
+- بلا لقطات في اليد وبلا أسماء زوايا التصوير.
 - الخطوط المعتمدة: IBM Plex Sans Arabic للعناوين وTajawal للنصوص.
-- في أسفل الفيديو سطر إفصاح صغير: «صور الخواتم معالَجة بالذكاء الاصطناعي من صور حقيقية».
+- سطر إفصاح صغير أسفل الفيديو: «لقطات مقرّبة معالَجة بالذكاء الاصطناعي من صور حقيقية».
 
-إعادة التصيير: `PAGE=teaser_v2.html node scripts/render.cjs output/video_v2.mp4` ثم `python3 scripts/mix_v2.py output/music_v2.wav` ثم دمجهما بـ ffmpeg.
+إعادة التصيير: `PAGE=teaser_v3.html node scripts/render.cjs output/video_v3.mp4` ثم `python3 scripts/mix_v3.py output/music_v3.wav` ثم دمجهما بـ ffmpeg.

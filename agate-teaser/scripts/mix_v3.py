@@ -39,13 +39,13 @@ def whoosh(dur=.7,g=.25):
 add(bell(hz(74)),0.3,-.3,.8); add(bell(hz(81)),1.0,.3,.9)
 for i,c in enumerate([3.0,3.87,4.74]):
     add(boom(.35 if i else .5),c); add(bell(hz([86,89,93][i]),1.5,.07),c,(i-1)*.4)
-S3,RD,SH=5.6,2.7,[0,1.0,1.85]
+S3,RD,SH=5.6,2.7,[0,1.35]
 scale=[74,77,79,81,82,86,81,79,77,86]
 for i in range(10):
     a=S3+i*RD
     add(whoosh(.55,.22),a-.15,(-.5 if i%2==0 else .5))
     add(bell(hz(scale[i]),2.0,.11),a+.35,(.3 if i%2 else -.3))
-    add(bell(hz(scale[i]+7),1.0,.045),a+SH[1],.2); add(bell(hz(scale[i]+12),1.0,.04),a+SH[2],-.2)
+    add(bell(hz(scale[i]+12),1.4,.05),a+SH[1],.2)
 S4=S3+10*RD
 n=int(2.2*SR); tt=np.arange(n)/SR
 add(np.sin(2*np.pi*np.cumsum(200+600*(tt/2.2)**2)/SR)*.05*(tt/2.2)**2+rng.normal(0,1,n)*.04*(tt/2.2)**3,S4+.8-2.2)
