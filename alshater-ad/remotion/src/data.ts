@@ -25,11 +25,16 @@ export const T = {
   tawasal: a(38.67), name2: a(39.68), jeddah: a(41.52),
   finalHit: 48.72 + SHIFT, // music resolve (music_a 48.33 s placed at +0.39 s + SHIFT)
 };
-// From the profile PDF (contact page) and the services flyer.
+// Contact data from https://alshater.sa/contact/ (fetched 2026-11-25). Update here, then re-render.
 export const CONTACT = {
-  phones: ['0558874875', '0562857490', '0534445343'],
+  customer: '0558874875', // الإدارة العامة — خدمة العملاء
+  branches: [
+    { name: 'المركز الرئيسي', addr: 'جدة، حي البوادي شارع الخطيب التبريزي', phones: ['0534445343', '0559090438'] },
+    { name: 'فرع مشرفة', addr: 'جدة، حي مشرفة طريق المدينة مركز الشعلة الدور الثاني', phones: ['0530040696', '0534978419'] },
+  ],
+  hours: 'من الأحد إلى الخميس، من 10 ص إلى 10 م',
   web: 'alshater.sa',
-  social: '@alshater_jeddah',
-  hq: 'المركز الرئيسي: جدة – حي البوادي',
-  branch: 'فرع: جدة – حي مشرفة، مركز الشعلة التجاري',
+  social: '@alshater.jeddah', // Instagram + TikTok (X is @alshater_jeddah)
+  email: 'alshater.jeddah@gmail.com',
+  phones: ['0558874875', '0534445343'], // short list for compact layouts (customer service + head office)
 };

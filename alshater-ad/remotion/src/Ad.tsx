@@ -10,6 +10,7 @@ import '@fontsource/noto-sans/700.css';
 import { AR, Bokeh, BrandBg, C, EN, Flash, Grain, H, KUFI, Particles, Photo, Range, Shockwave, Vignette, Words, back, clamp, ease, easeIn, easeInOut, lerp, s2f, shake } from './fx';
 import { Bug, Lockup, Mark, Wordmark } from './logo';
 import { IcAt, IcBolt, IcBug, IcCheck, IcClock, IcCrane, IcDoc, IcEye, IcGlobe, IcGov, IcKey, IcPhone, IcPin, IcPlan, IcShield, IcShop, IcSpark, IcTarget, IcTax } from './icons';
+import { ContactCard } from './contact';
 import { CONTACT, L, T } from './data';
 
 export const DURATION = s2f(L(49.5));
@@ -518,41 +519,8 @@ const Cta: React.FC = () => {
           </div>
         )}
       </AbsoluteFill>
-      {/* contact card */}
-      {f >= card - 4 && (
-        <div style={{ position: 'absolute', left: 60, right: 60, top: 1080, transform: `translateY(${(1 - up) * 900}px)`, borderRadius: 40, background: 'rgba(5,14,58,0.88)', border: `2px solid rgba(111,227,174,0.6)`, boxShadow: '0 30px 70px rgba(0,0,0,0.5)', padding: '34px 44px 40px', direction: 'rtl' }}>
-          {CONTACT.phones.map((ph, i) => {
-            const p = lerp(f, card + 6 + i * 5, card + 16 + i * 5, 0, 1);
-            return (
-              <div key={ph} style={{ display: 'flex', alignItems: 'center', gap: 24, opacity: p, transform: `translateX(${(1 - p) * 60}px)`, marginBottom: 14 }}>
-                <IcPhone size={58} />
-                <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 66, color: '#fff', letterSpacing: 3, direction: 'ltr' }}>{ph}</span>
-              </div>
-            );
-          })}
-          <div style={{ height: 2, background: 'rgba(111,227,174,0.35)', margin: '18px 0 22px' }} />
-          {[
-            { Icon: IcGlobe, t: CONTACT.web },
-            { Icon: IcAt, t: CONTACT.social },
-          ].map((r, i) => {
-            const p = lerp(f, card + 22 + i * 5, card + 32 + i * 5, 0, 1);
-            return (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 24, opacity: p, transform: `translateX(${(1 - p) * 60}px)`, marginBottom: 12 }}>
-                <r.Icon size={54} />
-                <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 52, color: C.mint, direction: 'ltr' }}>{r.t}</span>
-              </div>
-            );
-          })}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 10, opacity: lerp(f, card + 34, card + 44, 0, 1) }}>
-            <IcPin size={54} />
-            <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 38, color: '#dfe6ff', lineHeight: 1.45 }}>
-              {CONTACT.hq}
-              <br />
-              {CONTACT.branch}
-            </div>
-          </div>
-        </div>
-      )}
+      
+      <ContactCard card={card} up={up} top={1060} />
       <Sweep at={fin - 4} dur={18} />
       <Flash at={fin} dur={10} color={C.mint} max={0.45} />
       <Shockwave at={name} cy={700} />
