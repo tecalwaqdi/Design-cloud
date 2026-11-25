@@ -1,0 +1,21 @@
+{
+  // Alternative deploy config: same Worker, D1 and R2 as ../wrangler.jsonc,
+  // but static files are uploaded through Workers Sites (KV).
+  // Use: npx wrangler deploy -c deploy/wrangler.sites.jsonc
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "mediatrix-sa",
+  "main": "sites-worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "site": { "bucket": "../.open-next/assets" },
+  "d1_databases": [{ "binding": "DB", "database_name": "mediatrix-sa-db" }],
+  // Uploaded images / videos (Workers KV, created automatically). To use R2 instead,
+  // enable R2 in the dashboard and add: "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "mediatrix-media" }]
+  "kv_namespaces": [{ "binding": "MEDIA_KV" }],
+  "workers_dev": true,
+  // Custom domain (later): mediatrix.sa / www.mediatrix.sa
+  "vars": { "SITE_URL": "https://mediatrix.sa", "STORE_URL": "" },
+  // Workers AI (free daily allowance) for the website assistant
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}

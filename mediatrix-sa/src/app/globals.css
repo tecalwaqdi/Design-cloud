@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-gold: var(--gold);
+}
+
+@theme {
+  --color-ice-50: #f8fbfa;
+  --color-ice-100: #eef4f5;
+  --color-ice-200: #e1ebed;
+  --color-ice-300: #d0dcdf;
+  --color-navy-soft: #4a7a96;
+  --color-mist: #6e8796;
+  --color-gold-light: #d8bf8a;
+  --color-gold-pale: #efe2c4;
+  --color-gold-deep: #7d6238;
+
+  --font-display: var(--f-display), "Cormorant Garamond", serif;
+  --font-logo: var(--f-logo), "Libre Baskerville", serif;
+  --font-brand: var(--f-brand), "Readex Pro", system-ui, sans-serif;
+  --font-sans: var(--f-sans), system-ui, sans-serif;
+  --font-ar-display: var(--f-ar-display), "Amiri", serif;
+  --font-ar: var(--f-ar), "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+:root {
+  --gold: #a8875a;
+  --navy: #1f5f86; /* deep sky blue (no navy/black in the brand) */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--color-navy);
+  background: var(--color-ice-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir="rtl"] body,
+body[dir="rtl"] {
+  font-family: var(--font-ar);
+}
+
+.font-heading {
+  font-family: var(--font-display);
+}
+[dir="rtl"] .text-gold-grad {
+  font-weight: 700;
+}
+[dir="rtl"] .font-heading {
+  font-family: var(--font-ar-display);
+}
+
+/* ---------- luxury helpers ---------- */
+
+.bg-ice {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, #ffffff 0%, transparent 60%),
+    radial-gradient(900px 500px at 100% 20%, #e7f1f3 0%, transparent 60%),
+    linear-gradient(180deg, #f6fafa 0%, #e6eff1 55%, #dce8ea 100%);
+}
+
+.text-gold-grad {
+  /* gradient text must cover descenders (e.g. the dots under a final ي) */
+  padding-block: 0.12em;
+  background: linear-gradient(100deg, #5e4626 0%, #8f6f3e 28%, #c9a96e 48%, #94743f 64%, #5e4626 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShift 7s ease-in-out infinite;
+}
+
+@keyframes goldShift {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #d9bd86 0%, #b8955f 45%, #9a7a4b 100%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 6px 16px -6px rgba(125, 98, 56, 0.55);
+  text-shadow: 0 1px 1px rgba(80, 60, 30, 0.35);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+.btn-gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s ease;
+}
+.btn-gold:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 10px 22px -8px rgba(125, 98, 56, 0.7);
+}
+.btn-gold:hover::after {
+  transform: translateX(120%);
+}
+.btn-gold[aria-disabled="true"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(239, 226, 196, 0.45));
+  color: #7d6238;
+  text-shadow: none;
+  box-shadow: inset 0 0 0 1px rgba(168, 135, 90, 0.45);
+  cursor: default;
+}
+.btn-gold[aria-disabled="true"]::after {
+  display: none;
+}
+
+/* light gold panel (replaces dark navy blocks) */
+.panel-gold {
+  background: linear-gradient(145deg, #fffaf0 0%, #f6ead0 55%, #ecdcb8 100%);
+  border: 1px solid rgba(201, 169, 110, 0.45);
+  box-shadow: 0 1px 0 #fff inset, 0 24px 46px -30px rgba(125, 98, 56, 0.55);
+  color: #1c2a3f;
+}
+.bar-gold {
+  background: linear-gradient(120deg, #c9a96e 0%, #a8875a 55%, #8a6c40 100%);
+  color: #fff;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(240, 246, 247, 0.62));
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 20px 40px -24px rgba(28, 42, 63, 0.35),
+    0 2px 6px -2px rgba(28, 42, 63, 0.08);
+}
+
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+}
+
+/* Travelling light that orbits a card border (used on country cards) */
+.orbit-border {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(from var(--a, 0deg), transparent 0deg, transparent 300deg, #f6e3b4 330deg, #fff 345deg, transparent 360deg);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+/* only the lit card (or the hovered one) animates, so idle cards cost nothing */
+.orbit-border[data-lit],
+.group:hover > .orbit-hover {
+  opacity: 1;
+  animation: orbit 3.2s linear infinite;
+}
+@property --a {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes orbit {
+  to {
+    --a: 360deg;
+  }
+}
+
+/* ---------- small ambient animations ---------- */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-140px) translateX(var(--drift, 10px));
+    opacity: 0;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(130%);
+  }
+}
+@keyframes burst {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+@keyframes shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+[dir="rtl"] .marquee-track {
+  animation-direction: reverse;
+}
+
+/* ---------- icy wordmark ---------- */
+.wm-ice-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background:
+    linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.7) 49%, rgba(255, 255, 255, 0) 55%) no-repeat,
+    linear-gradient(180deg, #4f9cc2 0%, #24668e 38%, #134262 72%, #0b2e47 100%);
+  background-size: 260% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85)) drop-shadow(0 6px 12px rgba(19, 66, 98, 0.18));
+  animation: frostGlint 5.5s ease-in-out infinite;
+}
+@keyframes frostGlint {
+  0%, 55% { background-position: 160% 0, 0 0; }
+  85%, 100% { background-position: -60% 0, 0 0; }
+}
+
+/* ---------- store carousel (phones & tablets) ---------- */
+.carousel {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-inline: 1.25rem;
+  touch-action: pan-x pan-y;
+}
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 1023px) {
+  /* backdrop blur on many moving cards is the main cause of scroll jank on phones */
+  .country-card/* light gold panel (replaces dark navy blocks) */
+.panel-gold {
+  background: linear-gradient(145deg, #fffaf0 0%, #f6ead0 55%, #ecdcb8 100%);
+  border: 1px solid rgba(201, 169, 110, 0.45);
+  box-shadow: 0 1px 0 #fff inset, 0 24px 46px -30px rgba(125, 98, 56, 0.55);
+  color: #1c2a3f;
+}
+.bar-gold {
+  background: linear-gradient(120deg, #c9a96e 0%, #a8875a 55%, #8a6c40 100%);
+  color: #fff;
+}
+
+.glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(180deg, #ffffff, #f2f7f8);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 14px 28px -20px rgba(28, 42, 63, 0.4);
+  }
+  .country-card {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .carousel {
+    scroll-padding-inline: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* wordmark letters: silver → sky blue */
+.wm-sky {
+  /* chosen wordmark: Cormorant Garamond (the first version's title face), deep sky-blue */
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12em;
+  letter-spacing: 0;
+  background: linear-gradient(180deg, #3a6f92 0%, #2b6185 55%, #1f4f70 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-block: 0.08em;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+/* ── waving flag in the language switch ── */
+.flag-wave { filter: drop-shadow(0 1px 1.5px rgba(31, 95, 134, .25)); }
+.flag-slice { animation: flagWave 1.4s ease-in-out infinite; }
+.flag-slice:first-child { border-radius: 2px 0 0 2px; }
+.flag-slice:last-child { border-radius: 0 2px 2px 0; }
+@keyframes flagWave {
+  0%, 100% { transform: translateY(-1.2px); filter: brightness(1.08); }
+  50% { transform: translateY(1.2px); filter: brightness(.9); }
+}
+@media (prefers-reduced-motion: reduce) { .flag-slice { animation: none; } }
