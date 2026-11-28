@@ -472,6 +472,42 @@ select.field{width:100%}
 
 /* Cards: calmer add button */
 .card .addbtn{height:40px;border-width:1px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
+
+/* WhatsApp chat widget */
+.waw{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:18px;z-index:45;display:flex;flex-direction:column;align-items:flex-start;gap:12px;transition:bottom .35s var(--ease)}
+[dir=ltr] .waw{left:auto;right:18px;align-items:flex-end}
+body:has(.bnav) .waw{bottom:calc(78px + env(safe-area-inset-bottom))}
+body.has-buybar .waw,body:has(.cart-bar.show) .waw{bottom:calc(84px + env(safe-area-inset-bottom))}
+.waw-btn{display:inline-flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 8px;border:0;border-radius:999px;background:#25D366;color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 10px 28px rgba(37,211,102,.35),0 4px 12px rgba(0,0,0,.35);position:relative}
+.waw-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;animation:wawPulse 2.6s infinite;pointer-events:none}
+.waw-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
+.waw-ic svg{width:24px;height:24px;fill:#fff}
+.waw.open .waw-btn::before{animation:none}
+@keyframes wawPulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 0 0 14px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+@media(max-width:767px){.waw-btn{padding:0;width:56px;height:56px;justify-content:center}.waw-lb{display:none}.waw-ic{background:none}.waw-ic svg{width:30px;height:30px}}
+.waw-card{width:min(340px,calc(100vw - 36px));border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);transform-origin:bottom left;animation:wawIn .28s var(--ease)}
+.waw-card[hidden]{display:none!important}
+[dir=ltr] .waw-card{transform-origin:bottom right}
+@keyframes wawIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.waw-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(135deg,#0b6b5c,#075E54);color:#fff}
+.waw-av{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex:none}
+.waw-av img{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.waw-av svg{width:24px;height:24px;fill:#fff}
+.waw-on{position:absolute;bottom:1px;left:1px;width:11px;height:11px;border-radius:50%;background:#25D366;border:2px solid #075E54}
+.waw-who{flex:1;display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.waw-who b{font-size:15px}
+.waw-who small{font-size:12px;opacity:.85}
+.waw-x{border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.waw-body{padding:16px 14px;display:flex;flex-direction:column;gap:12px;background-color:color-mix(in srgb,var(--bg) 88%,#0b6b5c);background-image:radial-gradient(color-mix(in srgb,var(--text) 6%,transparent) 1px,transparent 1px);background-size:16px 16px}
+.waw-msg{align-self:flex-start;max-width:88%;padding:10px 12px 20px;border-radius:14px;border-start-start-radius:4px;background:var(--card);color:var(--text);font-size:14px;line-height:1.7;position:relative;box-shadow:0 2px 6px rgba(0,0,0,.25);animation:wawIn .4s .1s var(--ease) both}
+.waw-msg time{position:absolute;bottom:4px;inset-inline-end:10px;font-size:10px;color:var(--muted)}
+.waw-topics{display:flex;flex-direction:column;gap:8px}
+.waw-topic{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid color-mix(in srgb,#25D366 40%,var(--line));color:var(--text);font-size:14px;font-weight:600;text-decoration:none;transition:transform .2s var(--ease),border-color .2s,background .2s}
+.waw-topic span{color:#25D366;font-size:16px}
+.waw-topic:hover,.waw-topic:focus-visible{border-color:#25D366;background:color-mix(in srgb,#25D366 10%,var(--card));transform:translateX(-3px)}
+.waw-start{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 14px 14px;height:46px;border-radius:12px;background:#25D366;color:#fff;font-weight:700;text-decoration:none}
+.waw-start svg{width:20px;height:20px;fill:#fff}
+@media(prefers-reduced-motion:reduce){.waw-btn::before,.waw-card,.waw-msg{animation:none}}
 `;
 
 export const PRO_JS = /* js */ `
@@ -503,5 +539,16 @@ $$('[data-copy-text]').forEach(b=>b.addEventListener('click',async()=>{try{await
 $$('[data-share-text]').forEach(b=>b.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({text:b.dataset.shareText});else{await navigator.clipboard.writeText(b.dataset.shareText);window.dispatchEvent(new CustomEvent('yk:toast',{detail:'تم نسخ رسالة الدعوة'}))}}catch(e){}}));
 // Phone field: tap anywhere focuses the input
 $$('.phone-field').forEach(f=>f.addEventListener('click',()=>$('input',f).focus()));
+
+// WhatsApp widget: open/close, page-aware message
+(()=>{const w=$('[data-waw]');if(!w)return;const card=$('#waw-card',w),btn=$('[data-waw-toggle]',w);
+const set=o=>{card.hidden=!o;w.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));if(o)setTimeout(()=>{const f=$('.waw-topic,.waw-start',card);f&&f.focus({preventScroll:true})},60)};
+btn.addEventListener('click',e=>{e.stopPropagation();set(card.hidden)});$('[data-waw-close]',w).addEventListener('click',()=>{set(false);btn.focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){set(false);btn.focus()}});
+document.addEventListener('click',e=>{if(!card.hidden&&!w.contains(e.target))set(false)});
+$$('a[data-topic]',w).forEach(a=>a.addEventListener('click',()=>{const u=new URL(a.href),topic=a.dataset.topic,h1=$('h1');
+let m=topic?'مرحبًا، '+topic:'مرحبًا 👋';if(location.pathname.startsWith('/p/')&&h1)m+='\\nالمنتج: '+h1.textContent.trim()+'\\n'+location.href;
+u.searchParams.set('text',m);a.href=u.href;set(false)}));
+})();
 })();
 `;

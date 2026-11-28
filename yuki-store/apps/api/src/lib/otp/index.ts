@@ -1,4 +1,7 @@
 import type { Env } from "../../env";
+import { z } from "zod";
+import { getSetting } from "../settings";
+import { getSmsConfig, otpText, sendSms } from "../sms";
 import { getWaConfig, otpComponents, sendTemplate, type WaConfig } from "../whatsapp";
 
 export interface OtpSendResult {
@@ -23,22 +26,12 @@ export function whatsappProvider(cfg: WaConfig | null): OtpProvider | null {
   };
 }
 
-/** Taqnyat SMS (Saudi). Requires a registered sender name. */
-export function taqnyatProvider(env: Env): OtpProvider | null {
-  if (!env.TAQNYAT_TOKEN || !env.TAQNYAT_SENDER) return null;
-  return {
-    name: "taqnyat",
-    channel: "sms",
-    async send(to, code) {
-      const res = await fetch("https://api.taqnyat.sa/v1/messages", {
-        method: "POST",
-        headers: { authorization: `Bearer ${env.TAQNYAT_TOKEN}`, "content-type": "application/json" },
-        body: JSON.stringify({ recipients: [to.replace("+", "")], body: `رمز التحقق: ${code}\nلا تشاركه مع أحد.`, sender: env.TAQNYAT_SENDER }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { messageId?: string | number; message?: string };
-      return res.ok ? { ok: true, providerId: data.messageId?.toString() } : { ok: false, error: data.message ?? `HTTP ${res.status}` };
-    },
-  };
+/** SMS gateway configured in the admin panel (Taqnyat / Unifonic / Msegat), env Taqnyat as fallback. */
+export async function smsProvider(env: Env): Promise<OtpProvider | null> {
+  const cfg = await getSmsConfig(env);
+  if (!cfg) return null;
+  const store = await getSetting(env.DB, "theme", z.object({ storeName: z.object({ ar: z.string() }) }).passthrough(), { storeName: { ar: "يوكي ستور" } });
+  return { name: cfg.provider, channel: "sms", send: (to, code) => sendSms(cfg, to, otpText(cfg.template, code, store.storeName.ar)) };
 }
 
 /** Test-only provider: never usable in production. */
@@ -59,7 +52,7 @@ export type OtpChannelPref = "whatsapp" | "sms";
 /** Picks providers in preference order; falls back to the other channel, then console (non-prod). */
 export async function resolveOtpProviders(env: Env, prefer: OtpChannelPref): Promise<OtpProvider[]> {
   const wa = whatsappProvider(await getWaConfig(env));
-  const sms = taqnyatProvider(env);
+  const sms = await smsProvider(env);
   const list = prefer === "sms" ? [sms, wa] : [wa, sms];
   return [...list, consoleProvider(env)].filter((p): p is OtpProvider => p !== null);
 }

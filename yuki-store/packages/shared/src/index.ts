@@ -114,6 +114,16 @@ export const themeSettingsSchema = z.object({
     })
     .default({}),
   whatsapp: z.string().default(""),
+  /** Floating WhatsApp chat button on the storefront. */
+  waButton: z
+    .object({
+      enabled: z.boolean().default(true),
+      label: z.string().max(30).default("تواصل معنا"),
+      greeting: z.string().max(160).default("أهلًا بك في يوكي ستور 👋 كيف نقدر نساعدك؟"),
+      topics: z.array(z.string().max(40)).max(5).default(["استفسار عن منتج", "مشكلة في طلب", "طرق الدفع"]),
+      hours: z.string().max(60).default("نرد عادة خلال دقائق"),
+    })
+    .default({}),
   social: z
     .object({ instagram: z.string().default(""), tiktok: z.string().default(""), snapchat: z.string().default(""), x: z.string().default(""), youtube: z.string().default("") })
     .default({}),

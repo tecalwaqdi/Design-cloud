@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "31";
+const ASSET_VER = "32";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -113,6 +113,32 @@ const HowItWorks: FC = () => (
     </ol>
   </section>
 );
+
+/** Floating WhatsApp chat: pill button + a chat-style card with quick topics. */
+const WaWidget: FC<{ t: any; name: string }> = ({ t, name }) => {
+  const w = t.waButton ?? { label: "تواصل معنا", greeting: "", topics: [], hours: "" };
+  return (
+    <div class="waw" data-waw>
+      <div class="waw-card" id="waw-card" role="dialog" aria-label="محادثة واتساب" hidden>
+        <div class="waw-head">
+          <span class="waw-av">{t.logoUrl ? <img src={t.logoUrl} alt="" width="40" height="40" /> : raw(ICONS.whatsapp)}<i class="waw-on" /></span>
+          <div class="waw-who"><b>{name}</b><small>{w.hours}</small></div>
+          <button type="button" class="waw-x" data-waw-close aria-label="إغلاق">×</button>
+        </div>
+        <div class="waw-body">
+          {w.greeting && <div class="waw-msg">{w.greeting}<time>الآن</time></div>}
+          <div class="waw-topics">
+            {w.topics.map((x: string) => <a class="waw-topic" href={waLink(t.whatsapp, `مرحبًا، ${x}`)} data-topic={x} target="_blank" rel="noopener">{x}<span aria-hidden="true">←</span></a>)}
+          </div>
+        </div>
+        <a class="waw-start" href={waLink(t.whatsapp)} data-topic="" target="_blank" rel="noopener">{raw(ICONS.whatsapp)} ابدأ المحادثة</a>
+      </div>
+      <button type="button" class="waw-btn" aria-expanded="false" aria-controls="waw-card" data-waw-toggle>
+        <span class="waw-ic">{raw(ICONS.whatsapp)}</span><span class="waw-lb">{w.label}</span>
+      </button>
+    </div>
+  );
+};
 
 const TrustStrip: FC<{ whatsapp: boolean; rating?: { average: number; count: number } }> = ({ whatsapp, rating }) => (
   <div class="trust-strip" role="list">
@@ -300,7 +326,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
             </div>
           </div>
         </footer>
-        {t.whatsapp && <a class="wa-float" href={waLink(t.whatsapp)} target="_blank" rel="noopener" aria-label="تواصل عبر واتساب">{raw(ICONS.whatsapp)}</a>}
+        {t.whatsapp && t.waButton?.enabled !== false && <WaWidget t={t} name={name} />}
         {t.home.mobileBottomNav && <nav class="bnav" aria-label="التنقل">
           <a href="/" data-path="/">{raw(ICONS.home)}الرئيسية</a>
           <a href="/search" data-path="/search">{raw(ICONS.grid)}المنتجات</a>

@@ -8,6 +8,8 @@ import { HomeLayoutEditor } from "../components/HomeLayoutEditor";
 import { WhatsappSettings } from "../components/WhatsappSettings";
 import { AnnouncementEditor } from "../components/AnnouncementEditor";
 import { PushCard } from "../components/PushCard";
+import { WaButtonEditor } from "../components/WaButtonEditor";
+import { SmsSettings } from "../components/SmsSettings";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -51,7 +53,7 @@ export function SettingsPage() {
           </Field>
           <Field label="العبارة التعريفية"><input className="input" value={t.tagline} onChange={set("tagline")} /></Field>
           <Field label="الخط"><select className="input" value={t.fontFamily} onChange={set("fontFamily")}>{["Readex Pro", "IBM Plex Sans Arabic", "Tajawal", "Cairo", "Almarai", "Noto Kufi Arabic"].map((f) => <option key={f}>{f}</option>)}</select></Field>
-          <Field label="رقم واتساب" hint="بالصيغة الدولية مثل 9665xxxxxxxx"><input className="input" dir="ltr" value={t.whatsapp} onChange={set("whatsapp")} /></Field>
+          <Field label="رقم واتساب" hint="بالصيغة الدولية مثل 9665xxxxxxxx — يظهر زر المحادثة في المتجر عند إدخاله"><input className="input" dir="ltr" value={t.whatsapp} onChange={set("whatsapp")} /></Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-4">
           {[["primaryColor", "اللون الأساسي (الذهبي)"], ["backgroundColor", "الخلفية"], ["cardColor", "خلفية البطاقات"], ["textColor", "النص"]].map(([k, l]) => (
@@ -61,6 +63,7 @@ export function SettingsPage() {
           ))}
         </div>
         <AnnouncementEditor value={t.announcement} onChange={(announcement) => setT({ ...t, announcement })} />
+        <WaButtonEditor value={t.waButton} phone={t.whatsapp} onChange={(waButton) => setT({ ...t, waButton })} />
         <Field label="نبذة المتجر في التذييل"><textarea className="input" value={t.footerText} onChange={set("footerText")} /></Field>
         <div className="grid gap-4 sm:grid-cols-3">
           {[["instagram", "إنستغرام"], ["tiktok", "تيك توك"], ["snapchat", "سناب شات"], ["x", "X (تويتر)"], ["youtube", "يوتيوب"]].map(([k, l]) => (
@@ -89,13 +92,14 @@ export function SettingsPage() {
       </div>
 
       {can("settings.edit") && <WhatsappSettings />}
+      {can("settings.edit") && <SmsSettings />}
       {can("settings.edit") && <PaymentSettings />}
 
       {o && (
         <div className="card mb-6 space-y-4">
           <h2 className="font-semibold">التحقق برقم الجوال (OTP)</h2>
           {otp.data.configuredProviders.every((p: any) => p.channel === "console") && (
-            <Notice>لم يُفعَّل واتساب بعد (القسم أعلاه). البيئة الحالية ({otp.data.environment}) تعرض الرمز على الشاشة للتجربة فقط.</Notice>
+            <Notice>لم يُفعَّل واتساب ولا الرسائل النصية بعد (الأقسام أعلاه). البيئة الحالية ({otp.data.environment}) تعرض الرمز على الشاشة للتجربة فقط.</Notice>
           )}
           <div className="text-sm">المزودون المفعّلون بالترتيب: {otp.data.configuredProviders.map((p: any) => p.name).join(" ← ") || "لا يوجد"}</div>
           <div className="grid gap-4 sm:grid-cols-2">
