@@ -1,4 +1,4 @@
-import { Alexandria, Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter, Libre_Baskerville, Readex_Pro } from "next/font/google";
+import { Alexandria, Almarai, Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter, Libre_Baskerville, Readex_Pro } from "next/font/google";
 
 export const display = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600", "700"], style: ["normal", "italic"], variable: "--f-display", display: "swap" });
 export const logo = Libre_Baskerville({ subsets: ["latin"], weight: ["400", "700"], variable: "--f-logo", display: "swap" });
@@ -12,4 +12,6 @@ export const brand = Readex_Pro({ subsets: ["latin", "latin-ext"], weight: ["500
 // Saudi site headings: modern, elegant Arabic + Latin
 export const saHead = Alexandria({ subsets: ["arabic", "latin"], weight: ["300", "400", "500", "600", "700"], variable: "--f-sa-head", display: "swap" });
 
-export const fontVars = [saHead.variable, brand.variable, display.variable, logo.variable, sans.variable, arDisplay.variable, ar.variable].join(" ");
+export const saAr = Almarai({ subsets: ["arabic"], weight: ["400", "700", "800"], variable: "--f-sa-ar", display: "swap" });
+
+export const fontVars = [saAr.variable, saHead.variable, brand.variable, display.variable, logo.variable, sans.variable, arDisplay.variable, ar.variable].join(" ");

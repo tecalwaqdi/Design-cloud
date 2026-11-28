@@ -372,10 +372,14 @@ body[dir="rtl"] {
 /* ── Saudi site typography: Alexandria headings + IBM Plex Sans Arabic / Inter body ── */
 .font-heading,
 [dir="rtl"] .font-heading {
-  font-family: var(--f-sa-head), "Alexandria", system-ui, sans-serif;
+  /* Almarai for Arabic, Alexandria for Latin letters and digits */
+  font-family: var(--f-sa-head), var(--f-sa-ar), "Almarai", system-ui, sans-serif;
   letter-spacing: -0.01em;
 }
-[dir="rtl"] .font-heading { letter-spacing: 0; }
+[dir="rtl"] .font-heading { letter-spacing: 0; font-family: var(--f-sa-ar), "Almarai", var(--f-sa-head), system-ui, sans-serif; }
+[dir="rtl"] .font-heading.font-semibold { font-weight: 700; }
+[dir="rtl"] h1.font-heading { font-weight: 800; }
 .font-heading.font-semibold { font-weight: 600; }
 .sa-num { font-family: var(--f-sa-head), "Alexandria", system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
 [dir="rtl"] .text-gold-grad.font-heading { font-weight: 600; }
+[dir="rtl"] .btn-gold { font-family: var(--f-sa-ar), "Almarai", var(--f-ar), sans-serif; }
