@@ -18,7 +18,7 @@ function Head({ kicker, title, lang, center = true, light = false }: { kicker: L
         {kicker[lang]}
         <span className="h-px w-8 bg-gradient-to-l from-transparent to-gold rtl:bg-gradient-to-r" />
       </p>
-      <h2 className={`font-heading mt-3 text-[1.9rem] font-semibold leading-tight md:text-[2.6rem] ${light ? "text-navy" : "text-navy"}`}>{title[lang]}</h2>
+      <h2 className={`font-heading mt-3 text-[1.6rem] font-semibold leading-snug md:text-[2.2rem] ${light ? "text-navy" : "text-navy"}`}>{title[lang]}</h2>
     </Reveal>
   );
 }
@@ -44,9 +44,9 @@ export function SaHome({ lang, email }: { lang: Lang; email: string }) {
               </p>
             </Reveal>
             <Reveal delay={0.1}>
-              <h1 className="font-heading mt-5 text-[2.4rem] font-semibold leading-[1.15] text-navy sm:text-5xl lg:text-[3.6rem]">
+              <h1 className="font-heading mt-5 text-[2rem] font-semibold leading-[1.3] text-navy sm:text-[2.6rem] lg:text-[2.6rem] xl:text-[2.9rem]">
                 {sa.hero.title1[lang]}
-                <span className="text-gold-grad block">{sa.hero.title2[lang]}</span>
+                <span className="text-gold-grad block pb-[0.22em] pt-[0.05em] leading-[1.35]">{sa.hero.title2[lang]}</span>
               </h1>
             </Reveal>
             <Reveal delay={0.2}>
@@ -82,7 +82,7 @@ export function SaHome({ lang, email }: { lang: Lang; email: string }) {
             <div className="glass grid grid-cols-2 overflow-hidden rounded-3xl md:grid-cols-4">
               {sa.stats.map((st, i) => (
                 <div key={i} className={`px-4 py-5 text-center md:py-6 ${i % 2 === 0 ? "border-e border-white/80" : ""} ${i < 2 ? "border-b border-white/80 md:border-b-0" : ""} md:border-e md:last:border-e-0`}>
-                  <p className="font-display text-gold-grad text-3xl font-bold md:text-[2.2rem]" dir="ltr">
+                  <p className="sa-num text-gold-grad text-[1.7rem] md:text-[2rem]" dir="ltr">
                     {st.v}
                   </p>
                   <p className="mt-1 text-xs leading-snug text-mist md:text-sm">{st.t[lang]}</p>
@@ -130,7 +130,7 @@ export function SaHome({ lang, email }: { lang: Lang; email: string }) {
             </Reveal>
             <Reveal delay={0.2}>
               <div className="panel-gold mt-6 flex items-start gap-4 rounded-2xl p-5">
-                <span className="font-display shrink-0 text-3xl font-bold leading-none text-gold-deep" dir="ltr">2030</span>
+                <span className="sa-num shrink-0 text-2xl leading-none text-gold-deep" dir="ltr">2030</span>
                 <p className="text-sm leading-relaxed text-[#5b4a2e]">{sa.about.vision2030[lang]}</p>
               </div>
             </Reveal>
@@ -139,7 +139,7 @@ export function SaHome({ lang, email }: { lang: Lang; email: string }) {
             {sa.about.cards.map((c, i) => (
               <Reveal key={i} delay={0.1 + i * 0.1}>
                 <div className="glass relative flex items-start gap-5 rounded-3xl p-6">
-                  <span className="font-display text-gold-grad shrink-0 text-4xl font-bold leading-none" dir="ltr">
+                  <span className="sa-num text-gold-grad shrink-0 text-3xl leading-none" dir="ltr">
                     0{i + 1}
                   </span>
                   <div>
@@ -245,7 +245,7 @@ export function SaHome({ lang, email }: { lang: Lang; email: string }) {
               {sa.quality.steps.map((st, i) => (
                 <Reveal key={i} delay={i * 0.12}>
                   <div className="relative text-center">
-                    <span className="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-white font-display text-xl font-bold text-gold-deep shadow-[0_10px_24px_-12px_rgba(125,98,56,.55)]" dir="ltr">
+                    <span className="relative z-10 mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-gold/40 bg-white sa-num text-lg text-gold-deep shadow-[0_10px_24px_-12px_rgba(125,98,56,.55)]" dir="ltr">
                       {i + 1}
                     </span>
                     <h3 className="font-heading mt-3 text-base font-semibold text-navy md:mt-4 md:text-lg">{st.t[lang]}</h3>

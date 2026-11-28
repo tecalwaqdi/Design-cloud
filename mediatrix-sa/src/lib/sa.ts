@@ -12,9 +12,9 @@ export const sa = {
 
   gate: {
     hello: { ar: "أهلاً بكم في", en: "Welcome to" },
-    sub: { ar: "مستلزمات وأجهزة طبية موثوقة — تسوّق مباشرة من متجرنا أو تعرّف علينا أكثر", en: "Trusted medical supplies and devices — shop our store or get to know us" },
+    sub: { ar: "مستلزمات وأجهزة طبية موثوقة — تسوّق مباشرة من متجرنا أو تابع ملفنا التعريفي", en: "Trusted medical supplies and devices — shop our store or continue to our company profile" },
     store: { ar: "تسوّق من متجرنا", en: "Shop Our Store" },
-    explore: { ar: "تعرّف علينا", en: "Discover Mediatrix" },
+    explore: { ar: "متابعة في الملف التعريفي", en: "Continue to Company Profile" },
     country: { ar: "المملكة العربية السعودية", en: "Kingdom of Saudi Arabia" },
   },
 

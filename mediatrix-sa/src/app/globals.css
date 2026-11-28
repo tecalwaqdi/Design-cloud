@@ -368,3 +368,14 @@ body[dir="rtl"] {
   50% { transform: translateY(1.2px); filter: brightness(.9); }
 }
 @media (prefers-reduced-motion: reduce) { .flag-slice { animation: none; } }
+
+/* ── Saudi site typography: Alexandria headings + IBM Plex Sans Arabic / Inter body ── */
+.font-heading,
+[dir="rtl"] .font-heading {
+  font-family: var(--f-sa-head), "Alexandria", system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+[dir="rtl"] .font-heading { letter-spacing: 0; }
+.font-heading.font-semibold { font-weight: 600; }
+.sa-num { font-family: var(--f-sa-head), "Alexandria", system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+[dir="rtl"] .text-gold-grad.font-heading { font-weight: 600; }

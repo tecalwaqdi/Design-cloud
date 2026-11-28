@@ -73,7 +73,7 @@ export function Gate({ lang }: { lang: Lang }) {
               <img src="/flags/SA.svg" alt="" className="h-3.5 w-auto rounded-[2px] ring-1 ring-white" />
               {sa.gate.country[lang]}
             </p>
-            <h2 className="font-heading mt-2 text-2xl font-semibold text-navy md:text-[1.7rem]">
+            <h2 className="font-heading mt-2 text-xl font-semibold leading-snug text-navy md:text-[1.5rem]">
               {sa.gate.hello[lang]} {sa.name[lang]}
             </h2>
             <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-mist">{sa.gate.sub[lang]}</p>
