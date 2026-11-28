@@ -19,6 +19,15 @@ canvas{position:absolute;inset:0}
 .c{font-family:Taj;font-weight:700;color:#21140d;background:linear-gradient(#f3dc9c,#c8a052);border-radius:999px;align-self:flex-start}
 .corner{position:absolute;width:var(--cs);height:var(--cs);border-color:#c8a052;border-style:solid;opacity:.85}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7b4"/><stop offset=".45" stop-color="#d4ac5c"/><stop offset="1" stop-color="#8c6627"/></linearGradient>
+  <radialGradient id="stone" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#f07a52"/><stop offset=".42" stop-color="#a82c16"/><stop offset="1" stop-color="#3a0905"/></radialGradient>
+  <symbol id="mark" viewBox="0 0 200 200">
+    <path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+    <path d="M40 98 A60 60 0 0 0 160 98" fill="none" stroke="#5a3d14" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".9"/>
+    <ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#gold)"/><ellipse cx="100" cy="52" rx="27" ry="20.5" fill="url(#stone)"/>
+    <path d="M84 45 Q100 35 116 45" fill="none" stroke="rgba(255,236,214,.75)" stroke-width="4" stroke-linecap="round"/>
+  </symbol></defs></svg>
 <div id="f">
   <img id="img">
   <div id="shade" class="layer"></div>
@@ -41,7 +50,7 @@ window.setup = async (cfg) => {
   document.getElementById('shade').style.setProperty('--shade', cfg.shade||'none');
   const tx=document.getElementById('txt');
   Object.assign(tx.style, cfg.txtBox||{display:'none'});
-  tx.innerHTML = (cfg.title?`<div class="t" id="tt" style="font-size:${cfg.tsize}px">${cfg.title}</div>`:'')+
+  tx.innerHTML = (cfg.mark?`<svg width="${cfg.mark}" height="${cfg.mark}" style="align-self:${cfg.markAlign||'flex-start'};margin-bottom:${cfg.mark*.12}px"><use href="#mark"/></svg>`:'')+(cfg.title?`<div class="t" id="tt" style="font-size:${cfg.tsize}px">${cfg.title}</div>`:'')+
     (cfg.sub?`<div class="s" style="font-size:${cfg.ssize}px;margin-top:${cfg.ssize*.3}px;opacity:.9">${cfg.sub}</div>`:'')+
     (cfg.cta?`<div class="c" style="font-size:${cfg.csize}px;padding:${cfg.csize*.35}px ${cfg.csize*1.1}px;margin-top:${cfg.csize*.9}px">${cfg.cta}</div>`:'');
   // gold corners
