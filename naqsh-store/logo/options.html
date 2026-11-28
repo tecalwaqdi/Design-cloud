@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Ruqaa;src:url(fonts/aref-ruqaa-arabic-700-normal.woff2)}
+@font-face{font-family:Kufi;src:url(fonts/reem-kufi-arabic-700-normal.woff2)}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Rakkas;src:url(fonts/rakkas-arabic-400-normal.woff2)}
+@font-face{font-family:Lat;src:url(fonts/ibm-plex-sans-arabic-latin-500-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0d0907;display:grid;grid-template-columns:repeat(3,600px);gap:24px;padding:24px;width:1872px;font-family:Lat}
+.card{width:600px;height:600px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:18px}
+.tag{position:absolute;top:18px;right:22px;width:46px;height:46px;border-radius:50%;background:#c8a052;color:#1a100a;font:700 26px/46px Lat;text-align:center}
+.g{background:linear-gradient(180deg,#f6e2a6,#c8a052 55%,#8a6526);-webkit-background-clip:text;background-clip:text;color:transparent}
+.en{letter-spacing:12px;font-size:20px;color:#c8a052;margin-top:10px;direction:ltr}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a6"/><stop offset=".55" stop-color="#c8a052"/><stop offset="1" stop-color="#8a6526"/></linearGradient>
+ <radialGradient id="st" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#e86a45"/><stop offset=".5" stop-color="#9e2b18"/><stop offset="1" stop-color="#3d0b06"/></radialGradient>
+</defs></svg>
+
+<!-- 1: Ruqaa calligraphy with a small stone as the dot -->
+<div class="card" style="background:#160d08"><div class="tag">1</div>
+  <div class="g" style="font-family:Ruqaa;font-size:230px;line-height:1">نقش</div>
+  <svg width="300" height="24" style="margin-top:6px"><path d="M10 12 H120 M180 12 H290" stroke="url(#gd)" stroke-width="2"/><ellipse cx="150" cy="12" rx="16" ry="11" fill="url(#st)" stroke="url(#gd)" stroke-width="2"/></svg>
+  <div class="en">NAQSH</div></div>
+
+<!-- 2: engraved seal (khatam) -->
+<div class="card" style="background:#120b07"><div class="tag">2</div>
+  <svg width="420" height="420" viewBox="0 0 420 420">
+    <circle cx="210" cy="210" r="196" fill="none" stroke="url(#gd)" stroke-width="5"/>
+    <circle cx="210" cy="210" r="178" fill="none" stroke="url(#gd)" stroke-width="1.5" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <circle cx="210" cy="210" r="160" fill="none" stroke="url(#gd)" stroke-width="2"/>
+    <g fill="url(#gd)">${''}</g>
+    <text x="210" y="250" text-anchor="middle" font-family="Amiri" font-size="140" fill="url(#gd)">نقش</text>
+    <text x="210" y="320" text-anchor="middle" font-family="Lat" font-size="18" letter-spacing="10" fill="#c8a052">NAQSH</text>
+    <path d="M150 120 q60 -40 120 0" fill="none" stroke="url(#gd)" stroke-width="2"/>
+    <ellipse cx="210" cy="112" rx="18" ry="13" fill="url(#st)" stroke="url(#gd)" stroke-width="2"/>
+  </svg></div>
+
+<!-- 3: geometric square kufic -->
+<div class="card" style="background:#1b120c"><div class="tag">3</div>
+  <div style="width:300px;height:300px;border:3px solid #c8a052;display:flex;align-items:center;justify-content:center;transform:rotate(45deg)">
+    <div style="transform:rotate(-45deg)" class="g"><span style="font-family:Kufi;font-size:150px">نقش</span></div></div>
+  <div class="en" style="margin-top:70px">NAQSH</div></div>
+
+<!-- 4: ring line-icon + modern wordmark, ivory on oud -->
+<div class="card" style="background:#2b1a12"><div class="tag">4</div>
+  <svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="108" r="46" fill="none" stroke="#f4ede1" stroke-width="7"/>
+    <ellipse cx="85" cy="52" rx="34" ry="26" fill="url(#st)" stroke="#f4ede1" stroke-width="6"/><path d="M66 44 q19 -14 38 0" stroke="rgba(255,240,220,.7)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+  <div style="font-family:Kufi;font-size:120px;color:#f4ede1;line-height:1.1;margin-top:8px">نقش</div>
+  <div class="en" style="color:#c8a052">NAQSH</div></div>
+
+<!-- 5: bold display, stone replaces a letter dot, on black -->
+<div class="card" style="background:#000"><div class="tag">5</div>
+  <div style="position:relative"><div class="g" style="font-family:Amiri;font-size:220px;line-height:1.3">نقش</div></div>
+  <div style="font-family:Amiri;font-size:30px;color:#c8a052;margin-top:4px">خواتم عقيق بحلقٍ منقوش</div></div>
+
+<!-- 6: classic naskh in an oval cartouche like a ring stone -->
+<div class="card" style="background:#160d08"><div class="tag">6</div>
+  <svg width="460" height="340" viewBox="0 0 460 340">
+    <ellipse cx="230" cy="170" rx="214" ry="150" fill="none" stroke="url(#gd)" stroke-width="6"/>
+    <ellipse cx="230" cy="170" rx="196" ry="133" fill="none" stroke="url(#gd)" stroke-width="2" stroke-dasharray="1 8" stroke-linecap="round"/>
+    <ellipse cx="230" cy="170" rx="178" ry="117" fill="#3a1009"/>
+    <text x="230" y="205" text-anchor="middle" font-family="Ruqaa" font-size="150" fill="url(#gd)">نقش</text>
+  </svg>
+  <div class="en">NAQSH</div></div>
+</body></html>
