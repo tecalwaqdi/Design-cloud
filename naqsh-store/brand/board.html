@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Kufi;src:url(../logo/fonts/reem-kufi-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Amiri;src:url(../logo/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Lat;src:url(../logo/fonts/ibm-plex-sans-arabic-latin-500-normal.woff2)}
+@font-face{font-family:Taj;src:url(../assets/tajawal-arabic-400-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:2000px;background:#0e0906;color:#f4ede1;font-family:Taj}
+.row{display:flex;gap:24px;padding:0 40px 24px}
+.box{border-radius:20px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.lbl{position:absolute;top:16px;right:20px;font:400 20px Taj;color:#b39a6a}
+.wm{font-family:Kufi;font-weight:700;line-height:1}
+.lat{font-family:Lat;letter-spacing:.42em;direction:ltr}
+h1{font:700 40px Kufi;padding:40px 40px 20px;color:#c8a052}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7b4"/><stop offset=".45" stop-color="#d4ac5c"/><stop offset="1" stop-color="#8c6627"/></linearGradient>
+  <linearGradient id="goldH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7633"/><stop offset=".5" stop-color="#f8e7b4"/><stop offset="1" stop-color="#9c7633"/></linearGradient>
+  <radialGradient id="stone" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#f07a52"/><stop offset=".42" stop-color="#a82c16"/><stop offset="1" stop-color="#3a0905"/></radialGradient>
+  <!-- THE MARK: the letter نـ as a ring band; its dot is the agate cabochon -->
+  <symbol id="mark" viewBox="0 0 200 200">
+    <!-- band (the bowl of ن) -->
+    <path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+    <!-- engraved line inside the band -->
+    <path d="M40 98 A60 60 0 0 0 160 98" fill="none" stroke="#5a3d14" stroke-width="2.2" stroke-dasharray="1 6" stroke-linecap="round" opacity=".9"/>
+    <!-- bezel + stone (the dot of ن) -->
+    <ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#gold)"/>
+    <ellipse cx="100" cy="52" rx="27" ry="20.5" fill="url(#stone)"/>
+    <path d="M84 45 Q100 35 116 45" fill="none" stroke="rgba(255,236,214,.75)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="markMono" viewBox="0 0 200 200">
+    <path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round"/>
+    <ellipse cx="100" cy="52" rx="34" ry="27" fill="currentColor"/>
+    <ellipse cx="100" cy="52" rx="22" ry="16" fill="none" stroke="var(--bg)" stroke-width="4"/>
+  </symbol>
+</defs></svg>
+
+<h1>هوية «نقش» — الرمز: حرف النون خاتماً، ونقطته فصّ العقيق</h1>
+
+<div class="row">
+  <!-- primary stacked lockup -->
+  <div class="box" style="width:900px;height:620px;background:radial-gradient(ellipse at 50% 40%,#2b1a12,#120b07)"><span class="lbl">الشعار الرئيسي</span>
+    <svg width="230" height="230"><use href="#mark"/></svg>
+    <div class="wm" style="font-size:120px;margin-top:-6px;background:linear-gradient(180deg,#f8e7b4,#d4ac5c 55%,#8c6627);-webkit-background-clip:text;color:transparent">نقش</div>
+    <div class="lat" style="font-size:22px;color:#c8a052;margin-top:18px">NAQSH</div>
+  </div>
+  <!-- horizontal lockup + light version -->
+  <div style="display:flex;flex-direction:column;gap:24px">
+    <div class="box" style="width:996px;height:298px;background:#120b07;flex-direction:row;gap:34px"><span class="lbl">أفقي — لرأس المتجر</span>
+      <svg width="150" height="150"><use href="#mark"/></svg>
+      <div style="width:2px;height:120px;background:linear-gradient(#0000,#c8a052,#0000)"></div>
+      <div><div class="wm" style="font-size:96px;color:#f4ede1">نقش</div><div class="lat" style="font-size:18px;color:#c8a052;margin-top:12px">NAQSH · AGATE</div></div>
+    </div>
+    <div class="box" style="width:996px;height:298px;background:#f4ede1;flex-direction:row;gap:34px"><span class="lbl" style="color:#8c6627">على خلفية فاتحة</span>
+      <svg width="150" height="150"><use href="#mark"/></svg>
+      <div style="width:2px;height:120px;background:linear-gradient(#0000,#8c6627,#0000)"></div>
+      <div><div class="wm" style="font-size:96px;color:#2b1a12">نقش</div><div class="lat" style="font-size:18px;color:#8c6627;margin-top:12px">NAQSH · AGATE</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- icon / avatar -->
+  <div class="box" style="width:300px;height:300px;background:#120b07"><span class="lbl">أيقونة</span>
+    <div style="width:200px;height:200px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2b1a12,#0b0604);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #c8a05255">
+      <svg width="140" height="140"><use href="#mark"/></svg></div></div>
+  <div class="box" style="width:300px;height:300px;background:#7a1e14;--bg:#7a1e14;color:#f4ede1"><span class="lbl" style="color:#f4ede1aa">لون واحد</span>
+    <svg width="170" height="170" style="color:#f4ede1"><use href="#markMono"/></svg></div>
+  <!-- ring box mockup -->
+  <div class="box" style="width:600px;height:300px;background:linear-gradient(160deg,#3a2418,#160d08)"><span class="lbl">علبة الخاتم</span>
+    <div style="width:300px;height:190px;border-radius:14px;background:linear-gradient(170deg,#2b1a12,#1a0f09);box-shadow:0 30px 50px #000a, inset 0 0 0 2px #c8a05266;display:flex;align-items:center;justify-content:center;gap:16px;transform:perspective(600px) rotateX(14deg)">
+      <svg width="80" height="80"><use href="#mark"/></svg><div class="wm" style="font-size:52px;color:#d4ac5c">نقش</div></div></div>
+  <!-- palette -->
+  <div class="box" style="width:676px;height:300px;background:#120b07;flex-direction:row;gap:16px;padding:40px"><span class="lbl">الألوان</span>
+    <div style="display:flex;gap:16px">
+      <div><div style="width:110px;height:140px;border-radius:12px;background:#2b1a12;border:1px solid #fff2"></div><div style="font:16px Lat;margin-top:8px;direction:ltr">#2B1A12 عود</div></div>
+      <div><div style="width:110px;height:140px;border-radius:12px;background:linear-gradient(#f8e7b4,#c8a052,#8c6627)"></div><div style="font:16px Lat;margin-top:8px;direction:ltr">#C8A052 ذهبي</div></div>
+      <div><div style="width:110px;height:140px;border-radius:12px;background:#7a1e14"></div><div style="font:16px Lat;margin-top:8px;direction:ltr">#7A1E14 عقيق</div></div>
+      <div><div style="width:110px;height:140px;border-radius:12px;background:#f4ede1"></div><div style="font:16px Lat;margin-top:8px;direction:ltr">#F4EDE1 عاجي</div></div>
+      <div><div style="width:110px;height:140px;border-radius:12px;background:#0e0906;border:1px solid #fff2"></div><div style="font:16px Lat;margin-top:8px;direction:ltr">#0E0906 ليل</div></div>
+    </div></div>
+</div>
+
+<div class="row">
+  <!-- store header mockup -->
+  <div class="box" style="width:1240px;height:300px;background:#0e0906;justify-content:flex-start"><span class="lbl">رأس المتجر</span>
+    <div style="width:100%;height:90px;margin-top:70px;background:#160d08;border-bottom:1px solid #c8a05244;display:flex;align-items:center;justify-content:space-between;padding:0 40px">
+      <div style="display:flex;align-items:center;gap:14px"><svg width="56" height="56"><use href="#mark"/></svg><div class="wm" style="font-size:44px;color:#f4ede1">نقش</div></div>
+      <div style="display:flex;gap:36px;font-size:22px;color:#e8dcc4"><span>الرئيسية</span><span>الخواتم</span><span>الأكثر طلباً</span><span>تواصل معنا</span></div>
+      <div style="font:20px Lat;color:#c8a052;direction:ltr">🛒</div></div>
+    <div style="margin-top:34px;font:700 40px Kufi;background:linear-gradient(180deg,#f8e7b4,#c8a052);-webkit-background-clip:text;color:transparent">في كلِّ خاتمٍ حكاية</div></div>
+  <!-- social post avatar -->
+  <div class="box" style="width:656px;height:300px;background:#160d08;flex-direction:row;gap:26px"><span class="lbl">حساب التواصل</span>
+    <div style="width:130px;height:130px;border-radius:50%;padding:4px;background:conic-gradient(#f8e7b4,#c8a052,#7a1e14,#f8e7b4)"><div style="width:100%;height:100%;border-radius:50%;background:#120b07;display:flex;align-items:center;justify-content:center"><svg width="90" height="90"><use href="#mark"/></svg></div></div>
+    <div><div style="font:700 34px Kufi;color:#f4ede1">نقش | NAQSH</div><div style="font-size:22px;color:#b39a6a;margin-top:8px">خواتم عقيق بحلقٍ منقوش</div><div style="font:18px Lat;color:#c8a052;margin-top:6px;direction:ltr">@naqsh.agate</div></div></div>
+</div>
+</body></html>
