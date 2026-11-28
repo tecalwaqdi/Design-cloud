@@ -1,0 +1,8 @@
+{
+  "name": "naqsh-media",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "account_id": "49d16603ca5b0a5262459077c74d1083",
+  "workers_dev": true,
+  "kv_namespaces": [{ "binding": "MEDIA", "id": "105b6da95c534f5d9106e24385463afc" }]
+}

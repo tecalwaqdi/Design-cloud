@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Plex;src:url(../assets/ibm-plex-sans-arabic-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Taj;src:url(../assets/tajawal-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:Taj;src:url(../assets/tajawal-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Mes;src:url(../assets/el-messiri-arabic-700-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000}
+#f{position:relative;overflow:hidden;background:#160d08}
+#img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.layer{position:absolute;inset:0;pointer-events:none}
+#shade{background:var(--shade)}
+#glow{mix-blend-mode:screen}
+#sweep{background:linear-gradient(105deg,transparent 40%,rgba(255,236,190,.28) 50%,transparent 60%);mix-blend-mode:screen}
+canvas{position:absolute;inset:0}
+#txt{position:absolute;display:flex;flex-direction:column;justify-content:center}
+.t{font-family:Plex;font-weight:700;line-height:1.25;color:transparent;-webkit-background-clip:text;background-clip:text}
+.s{font-family:Taj;font-weight:400;color:#F4EDE1}
+.c{font-family:Taj;font-weight:700;color:#21140d;background:linear-gradient(#f3dc9c,#c8a052);border-radius:999px;align-self:flex-start}
+.corner{position:absolute;width:var(--cs);height:var(--cs);border-color:#c8a052;border-style:solid;opacity:.85}
+</style></head><body>
+<div id="f">
+  <img id="img">
+  <div id="shade" class="layer"></div>
+  <div id="glow" class="layer"></div>
+  <canvas id="smoke"></canvas>
+  <canvas id="dust"></canvas>
+  <div id="sweep" class="layer"></div>
+  <div id="txt"></div>
+</div>
+<script>
+// Config comes in through window.CFG before render() is called.
+const TAU=Math.PI*2;
+let C, W, H, P=[], S=[], dctx, sctx;
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
+window.setup = async (cfg) => {
+  C=cfg; W=cfg.w; H=cfg.h;
+  const f=document.getElementById('f'); f.style.width=W+'px'; f.style.height=H+'px';
+  const img=document.getElementById('img'); img.src=cfg.img; img.style.objectPosition=cfg.pos||'50% 50%';
+  if(cfg.imgBox){ img.style.inset='auto'; Object.assign(img.style, cfg.imgBox); }
+  document.getElementById('shade').style.setProperty('--shade', cfg.shade||'none');
+  const tx=document.getElementById('txt');
+  Object.assign(tx.style, cfg.txtBox||{display:'none'});
+  tx.innerHTML = (cfg.title?`<div class="t" id="tt" style="font-size:${cfg.tsize}px">${cfg.title}</div>`:'')+
+    (cfg.sub?`<div class="s" style="font-size:${cfg.ssize}px;margin-top:${cfg.ssize*.3}px;opacity:.9">${cfg.sub}</div>`:'')+
+    (cfg.cta?`<div class="c" style="font-size:${cfg.csize}px;padding:${cfg.csize*.35}px ${cfg.csize*1.1}px;margin-top:${cfg.csize*.9}px">${cfg.cta}</div>`:'');
+  // gold corners
+  const cs=Math.round(H*.09), m=Math.round(H*.05), bw=Math.max(2,Math.round(H*.006));
+  if(cfg.corners!==false) [['top','right'],['top','left'],['bottom','right'],['bottom','left']].forEach(([v,h])=>{
+    const d=document.createElement('div'); d.className='corner'; d.style.setProperty('--cs',cs+'px');
+    d.style[v]=m+'px'; d.style[h]=m+'px'; d.style.borderWidth=`${v=='top'?bw:0}px ${h=='right'?bw:0}px ${v=='bottom'?bw:0}px ${h=='left'?bw:0}px`;
+    f.appendChild(d); });
+  for (const id of ['dust','smoke']) { const c=document.getElementById(id); c.width=W; c.height=H; }
+  dctx=document.getElementById('dust').getContext('2d'); sctx=document.getElementById('smoke').getContext('2d');
+  const r=rnd(cfg.seed||7);
+  P=[...Array(cfg.dust??70)].map(()=>({x:r()*W,y:r()*H,s:(.6+r()*2.2)*H/500,sp:1+Math.floor(r()*2),ph:r(),w:r()*TAU}));
+  S=[...Array(cfg.smoke?7:0)].map((_,i)=>({x:cfg.smoke.x*W+(r()-.5)*W*.05,ph:i/7,sz:(.08+r()*.07)*H,dr:(r()-.5)*.12*W}));
+  await Promise.all([document.fonts.ready, img.decode()]);
+};
+window.render = (u) => {   // u in [0,1): one seamless loop
+  const z=C.zoom||[1.04,1.1];
+  const k=(1-Math.cos(u*TAU))/2;
+  document.getElementById('img').style.transform=`scale(${z[0]+(z[1]-z[0])*k}) translate(${(C.pan||0)*Math.sin(u*TAU)}px,0)`;
+  document.getElementById('img').style.transformOrigin=C.origin||C.pos||'50% 50%';
+  // stone glow pulse
+  const g=C.glow; if(g){ const a=g.a*(0.55+0.45*Math.sin(u*TAU*2));
+    document.getElementById('glow').style.background=`radial-gradient(circle at ${g.x*100}% ${g.y*100}%, rgba(${g.c},${a}) 0%, rgba(${g.c},${a*.35}) ${g.r*45}%, transparent ${g.r*100}%)`; }
+  // light sweep: crosses once per loop, off-screen at the seam
+  const sw=document.getElementById('sweep'); const sp=(u*1.6)%1.6; sw.style.transform=`translateX(${(-1+sp*1.25)*W}px)`; sw.style.opacity=sp<1.2?1:0;
+  // shimmering title
+  const tt=document.getElementById('tt'); if(tt){ const p=(u*100)%100;
+    tt.style.backgroundImage=`linear-gradient(100deg,#c8a052 ${p-30}%,#fff4cf ${p-12}%,#f3dc9c ${p}%,#c8a052 ${p+18}%), linear-gradient(180deg,#f3dc9c,#c8a052 60%,#9c7633)`;
+    tt.style.backgroundSize='200% 100%, 100% 100%'; tt.style.backgroundPosition=`${100-p}% 0, 0 0`; }
+  // rising gold dust (period-aligned so the loop is seamless)
+  dctx.clearRect(0,0,W,H);
+  for(const q of P){ const y=((q.y-u*q.sp*H)%H+H)%H, x=q.x+Math.sin(u*TAU*q.sp+q.w)*H*.03;
+    const a=.25+.6*Math.abs(Math.sin(u*TAU*2+q.ph*TAU)); const rr=q.s*3;
+    const gr=dctx.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,`rgba(255,214,140,${a})`); gr.addColorStop(1,'rgba(255,190,90,0)');
+    dctx.fillStyle=gr; dctx.beginPath(); dctx.arc(x,y,rr,0,TAU); dctx.fill(); }
+  // drifting smoke
+  sctx.clearRect(0,0,W,H);
+  for(const s of S){ const t=(u+s.ph)%1; const y=C.smoke.y*H - t*H*.9; const x=s.x+Math.sin(t*TAU+s.ph*5)*W*.02+s.dr*t;
+    const a=.16*Math.sin(Math.PI*t); const rr=s.sz*(1+t*1.6);
+    const gr=sctx.createRadialGradient(x,y,0,x,y,rr); gr.addColorStop(0,`rgba(235,230,220,${a})`); gr.addColorStop(1,'rgba(235,230,220,0)');
+    sctx.fillStyle=gr; sctx.beginPath(); sctx.arc(x,y,rr,0,TAU); sctx.fill(); }
+};
+</script></body></html>

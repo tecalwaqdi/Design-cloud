@@ -20,3 +20,10 @@
 
 ## ملاحظة
 الصور مستضافة حالياً على GitHub (فرع `claude/optimistic-dirac-x4zml6`). لا تحذف الفرع، أو ارفع الصور من لوحة سلة لتُستضاف على CDN سلة.
+
+## التحديث 2 — بنرات متحركة واستضافة على Cloudflare
+- كل صور الواجهة صارت WebP متحركة (حلقة 4 ثوانٍ): تقريب بطيء، توهّج من الفص، ذرات ذهبية، دخان، لمعة ضوء، وبريق على العنوان (`src/motion.html` + `src/render_motion.cjs` → `motion/`).
+- الاستضافة: Worker اسمه `naqsh-media` على حساب Cloudflare (yukistore) يقرأ من Workers KV `105b6da95c534f5d9106e24385463afc`:
+  `https://naqsh-media.yukistore.workers.dev/<file>` (`cdn/worker.js`, `cdn/wrangler.jsonc`).
+- رفع ملف جديد: `wrangler kv key put <name> --path <file> --namespace-id 105b6da95c534f5d9106e24385463afc --remote`.
+- أُضيف قسم «خلفية المتجر» (parallax) بخلفية السجادة.
