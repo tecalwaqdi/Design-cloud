@@ -27,7 +27,7 @@ export const T = {
 };
 // Contact data from https://alshater.sa/contact/ (fetched 2026-11-25). Update here, then re-render.
 export const CONTACT = {
-  customer: '0558874875', // الإدارة العامة — خدمة العملاء
+  customer: '0558874875', // الإدارة العامة (shown last on the card, per client)
   branches: [
     { name: 'المركز الرئيسي', addr: 'جدة، حي البوادي شارع الخطيب التبريزي', phones: ['0534445343', '0559090438'] },
     { name: 'فرع مشرفة', addr: 'جدة، حي مشرفة طريق المدينة مركز الشعلة الدور الثاني', phones: ['0530040696', '0534978419'] },

@@ -17,17 +17,9 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number }> = 
   );
   return (
     <div style={{ position: 'absolute', left: 50, right: 50, top, transform: `translateY(${(1 - up) * 900}px)`, borderRadius: 40, background: 'rgba(5,14,58,0.92)', border: '2px solid rgba(111,227,174,0.6)', boxShadow: '0 30px 70px rgba(0,0,0,0.5)', padding: '26px 40px 30px', direction: 'rtl' }}>
-      {/* customer service */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 20, ...fade(0) }}>
-        <IcPhone size={56} />
-        <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 36, color: C.mint }}>خدمة العملاء</span>
-        <div style={{ flex: 1 }} />
-        {num(CONTACT.customer, 62)}
-      </div>
-      <div style={{ height: 2, background: 'rgba(111,227,174,0.35)', margin: '18px 0 16px' }} />
       {/* branches */}
       {CONTACT.branches.map((b, i) => (
-        <div key={b.name} style={{ marginBottom: i === 0 ? 18 : 0, ...fade(1 + i) }}>
+        <div key={b.name} style={{ marginBottom: i === 0 ? 18 : 0, ...fade(i) }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             <IcPin size={42} />
             <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 36, color: C.mint }}>{b.name}</span>
@@ -45,7 +37,7 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number }> = 
       ))}
       <div style={{ height: 2, background: 'rgba(111,227,174,0.35)', margin: '18px 0 14px' }} />
       {/* web · social · hours */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...fade(3) }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', ...fade(2) }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <IcGlobe size={42} sw={4} />
           {num(CONTACT.web, 40, C.mint)}
@@ -55,7 +47,15 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number }> = 
           {num(CONTACT.social, 40, C.mint)}
         </div>
       </div>
-      <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 27, color: '#bfc8e6', marginTop: 12, textAlign: 'center', ...fade(4) }}>{CONTACT.hours}</div>
+      <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 27, color: '#bfc8e6', marginTop: 12, textAlign: 'center', ...fade(3) }}>{CONTACT.hours}</div>
+      <div style={{ height: 2, background: 'rgba(111,227,174,0.35)', margin: '16px 0 14px' }} />
+      {/* general administration — last, per client */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20, ...fade(5) }}>
+        <IcPhone size={56} />
+        <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 36, color: C.mint }}>الإدارة العامة</span>
+        <div style={{ flex: 1 }} />
+        {num(CONTACT.customer, 62)}
+      </div>
     </div>
   );
 };
