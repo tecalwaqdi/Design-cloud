@@ -20,7 +20,7 @@
   --font-logo: var(--f-logo), "Libre Baskerville", serif;
   --font-brand: var(--f-brand), "Readex Pro", system-ui, sans-serif;
   --font-sans: var(--f-sans), system-ui, sans-serif;
-  --font-ar-display: var(--f-ar-display), "Amiri", serif;
+  --font-ar-display: var(--f-ar-display), "Almarai", system-ui, sans-serif;
   --font-ar: var(--f-ar), "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
@@ -368,3 +368,6 @@ body[dir="rtl"] {
   50% { transform: translateY(1.2px); filter: brightness(.9); }
 }
 @media (prefers-reduced-motion: reduce) { .flag-slice { animation: none; } }
+
+/* Almarai for gold buttons in Arabic */
+[dir="rtl"] .btn-gold { font-family: var(--font-ar-display); }
