@@ -27,10 +27,13 @@ a{transition:color var(--nq-t2) var(--nq-ease)}
 :focus-visible{outline:2px solid #B8893E!important;outline-offset:3px!important}
 
 /* ---------- top bar + header ---------- */
-.top-navbar,.store-top-bar,#topnav{background:var(--nq-ink)!important;color:var(--nq-sand)!important;border:0!important}
+.top-navbar,.store-top-bar,#topnav{background:var(--nq-ink)!important;color:var(--nq-sand)!important;border:0!important;height:auto!important;overflow:visible!important;padding-block:10px!important;position:relative;z-index:31}
+.top-navbar>.container,.top-navbar .container{display:flex;align-items:center;gap:10px;height:auto!important;min-height:48px}
 .top-navbar *{color:inherit}
 .top-navbar input,.top-navbar .s-search-input{background:rgba(246,241,231,.08)!important;border:1px solid rgba(226,194,126,.25)!important;color:var(--nq-ivory)!important;border-radius:2px!important}
-.main-nav-container,.store-header,header.store-header,#mainnav{background:rgba(246,241,231,.92)!important;-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--nq-line)!important;box-shadow:none!important;transition:box-shadow var(--nq-t2),background-color var(--nq-t2)}
+.main-nav-container,#mainnav{background:#F6F1E7!important;border-bottom:1px solid var(--nq-line)!important;box-shadow:none!important;transition:box-shadow var(--nq-t2)}
+/* never put filters/transforms on the header wrapper: it breaks Salla's sticky header */
+.store-header,header.store-header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
 .nq-scrolled .main-nav-container,.nq-scrolled #mainnav{box-shadow:0 10px 30px -22px rgba(26,18,12,.6)!important}
 .navbar-brand img,.store-header .logo img{max-height:52px!important;width:auto!important;border-radius:0!important;background:transparent!important}
 .main-menu a,.main-nav-container .main-menu>li>a{font-weight:500;color:var(--nq-ink)!important;position:relative}
