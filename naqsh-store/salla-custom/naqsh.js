@@ -105,7 +105,9 @@
       var anchor = price ? (price.closest('section') || price) : $('.product-form salla-add-product-button');
       if (!anchor) return;
       var box = doc.createElement('div'); box.className = 'nq-scarcity';
-      box.innerHTML = '<span>' + (qty === 1 ? 'القطعة الأخيرة من ' + EDITION : 'متبقٍّ ' + qty + ' من ' + EDITION + ' قطع فقط') + '</span><i><b style="width:' + (qty / EDITION * 100) + '%"></b></i>';
+      box.innerHTML = qty >= EDITION
+        ? '<span>إصدار محدود — ' + EDITION + ' قطع فقط من هذا التصميم</span>'
+        : '<span>' + (qty === 1 ? 'القطعة الأخيرة من ' + EDITION : 'متبقٍّ ' + qty + ' من ' + EDITION + ' قطع فقط') + '</span><i><b style="width:' + (qty / EDITION * 100) + '%"></b></i>';
       anchor.parentNode.insertBefore(box, anchor.nextSibling);
     };
     // Salla hides the raw stock (quantity = -1) but exposes the orderable maximum.
@@ -156,7 +158,19 @@
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 20) clearInterval(t); }, 500);
   });
 
-  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); };
+
+  /* ---------- 8. product page: hide empty blocks that only add blank space ---------- */
+  var tidy = safe(function () {
+    var isEmpty = function (el) { return el && !(el.innerText || '').trim() && !el.querySelector('img, .swiper-slide, .s-product-card-entry'); };
+    var run = function () {
+      $$('.s-block--bundle-out-of-stock-alternative, salla-comments, .s-comments-product').forEach(function (el) {
+        if (isEmpty(el)) el.style.display = 'none';
+      });
+    };
+    run(); var n = 0, t = setInterval(function () { run(); if (++n > 12) clearInterval(t); }, 500);
+  });
+
+  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });
