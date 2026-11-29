@@ -13,7 +13,11 @@
   // enable R2 in the dashboard and add: "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "mediatrix-media" }]
   "kv_namespaces": [{ "binding": "MEDIA_KV" }],
   "workers_dev": true,
-  // Custom domain (later): mediatrix.sa / www.mediatrix.sa
+  // Custom domain (DNS records are created automatically)
+  "routes": [
+    { "pattern": "mediatrix.sa", "custom_domain": true },
+    { "pattern": "www.mediatrix.sa", "custom_domain": true }
+  ],
   "vars": { "SITE_URL": "https://mediatrix.sa", "STORE_URL": "" },
   // Workers AI (free daily allowance) for the website assistant
   "ai": { "binding": "AI" },
