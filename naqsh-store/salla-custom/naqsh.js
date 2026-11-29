@@ -170,7 +170,107 @@
     run(); var n = 0, t = setInterval(function () { run(); if (++n > 12) clearInterval(t); }, 500);
   });
 
-  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); };
+
+  /* ---------- 9. ring size guide: in-store modal (product pages, footer link, #size-guide) ---------- */
+  var sizeGuide = safe(function () {
+    var CARD = 53.98; // short side of a bank / ID card in mm
+    var mem = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var cardPx = parseFloat(mem.get('nq-cardpx2')) || Math.round(CARD * (coarse ? 5.4 : 3.78));
+    var calibrated = !!mem.get('nq-cardpx2');
+    var d = 19.8, modal = null;
+    var sizeOf = function (dd) { return (dd - 11.63) / 0.8128; };
+    var dOf = function (s) { return 11.63 + 0.8128 * s; };
+    var f1 = function (n) { return (Math.round(n * 10) / 10).toString(); };
+
+    var build = function () {
+      modal = doc.createElement('div'); modal.id = 'nq-sg'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'دليل المقاسات');
+      var rows = ''; for (var s = 6; s <= 14; s += 0.5) rows += '<tr data-s="' + s + '"><td>' + s + '</td><td>' + f1(dOf(s)) + ' مم</td><td>' + f1(dOf(s) * Math.PI) + ' مم</td></tr>';
+      modal.innerHTML =
+        '<div class="nq-sg-back" data-x="1"></div>' +
+        '<div class="nq-sg-box">' +
+          '<div class="nq-sg-head"><h3>دليل المقاسات</h3><button type="button" class="nq-sg-x" data-x="1" aria-label="إغلاق">×</button></div>' +
+          '<div class="nq-sg-tabs" role="tablist"><button type="button" data-t="ring" class="on">عندي خاتم</button><button type="button" data-t="str">خيط أو ورقة</button><button type="button" data-t="tbl">الجدول</button></div>' +
+          '<div class="nq-sg-pane" data-p="ring">' +
+            '<p class="nq-sg-hint">ضع خاتماً تلبسه فوق الحلقة الذهبية، وحرّك حتى تلامس حافته <b>الداخلية</b>.</p>' +
+            '<div class="nq-sg-stage"><div class="nq-sg-ring"></div></div>' +
+            '<div class="nq-sg-row"><button type="button" class="nq-sg-step" data-d="-0.1" aria-label="أصغر">−</button><input type="range" class="nq-sg-range" min="14" max="24" step="0.1" value="19.8" aria-label="قطر الخاتم"><button type="button" class="nq-sg-step" data-d="0.1" aria-label="أكبر">+</button></div>' +
+            '<details class="nq-sg-cal"><summary>اضبط الشاشة ببطاقة (مرة واحدة)</summary>' +
+              '<p class="nq-sg-hint">ضع بطاقة بنكية أو بطاقة الهوية على الشاشة <b>بالطول</b>، وطابق الشريط الذهبي مع ضلعها القصير.</p>' +
+              '<div class="nq-sg-cardbar"></div>' +
+              '<div class="nq-sg-row"><button type="button" class="nq-sg-step" data-c="-1" aria-label="أقصر">−</button><input type="range" class="nq-sg-calr" min="150" max="380" step="1" aria-label="طول البطاقة"><button type="button" class="nq-sg-step" data-c="1" aria-label="أطول">+</button></div>' +
+              '<button type="button" class="nq-sg-done">تم الضبط</button>' +
+            '</details>' +
+          '</div>' +
+          '<div class="nq-sg-pane" data-p="str" hidden>' +
+            '<ol class="nq-sg-steps"><li>لفّ خيطاً أو شريط ورق حول قاعدة إصبعك، مريحاً لا ضاغطاً.</li><li>علّم نقطة التقاء الطرفين.</li><li>قِس الطول بالمسطرة بالمليمتر واكتبه هنا:</li></ol>' +
+            '<label class="nq-sg-lab">محيط الإصبع (مم)<input type="number" inputmode="decimal" class="nq-sg-circ" min="44" max="76" step="0.5" value="62"></label>' +
+          '</div>' +
+          '<div class="nq-sg-pane" data-p="tbl" hidden><table class="nq-sg-tbl"><thead><tr><th>المقاس</th><th>القطر الداخلي</th><th>المحيط</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+          '<div class="nq-sg-res" aria-live="polite"><span class="nq-sg-k">مقاسك</span><b class="nq-sg-big">10</b><span class="nq-sg-dim"></span><p class="nq-sg-adv"></p></div>' +
+          '<p class="nq-sg-foot">نصيحة: قِس في المساء، وإن كنت بين مقاسين فاختر الأكبر لأن حلقات نقش عريضة.</p>' +
+        '</div>';
+      doc.body.appendChild(modal);
+      var q = function (s) { return modal.querySelector(s); };
+      q('.nq-sg-calr').value = cardPx;
+      modal.addEventListener('click', function (e) {
+        var t = e.target;
+        if (t.getAttribute('data-x')) return close();
+        if (t.getAttribute('data-t')) { $$('.nq-sg-tabs button', modal).forEach(function (b) { b.classList.toggle('on', b === t); }); $$('.nq-sg-pane', modal).forEach(function (pn) { pn.hidden = pn.getAttribute('data-p') !== t.getAttribute('data-t'); }); }
+        if (t.getAttribute('data-d')) { d = Math.min(24, Math.max(14, Math.round((d + parseFloat(t.getAttribute('data-d'))) * 10) / 10)); render(); }
+        if (t.getAttribute('data-c')) { cardPx = Math.min(380, Math.max(150, cardPx + parseFloat(t.getAttribute('data-c')))); q('.nq-sg-calr').value = cardPx; render(); }
+        if (t.classList.contains('nq-sg-done')) { calibrated = true; mem.set('nq-cardpx2', String(cardPx)); q('.nq-sg-cal').open = false; render(); }
+      });
+      q('.nq-sg-range').addEventListener('input', function (e) { d = parseFloat(e.target.value); render(true); });
+      q('.nq-sg-calr').addEventListener('input', function (e) { cardPx = parseFloat(e.target.value); render(); });
+      q('.nq-sg-circ').addEventListener('input', function (e) { var c = parseFloat(e.target.value); if (c > 40 && c < 80) { d = c / Math.PI; render(); } });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+    };
+    var render = function (fromRange) {
+      var q = function (s) { return modal.querySelector(s); };
+      var px = d * cardPx / CARD, raw = sizeOf(d), half = Math.min(14, Math.max(6, Math.round(raw * 2) / 2));
+      var ring = q('.nq-sg-ring'); ring.style.width = ring.style.height = px + 'px';
+      q('.nq-sg-cardbar').style.width = cardPx + 'px';
+      if (!fromRange) q('.nq-sg-range').value = d;
+      q('.nq-sg-big').textContent = half;
+      q('.nq-sg-dim').textContent = 'القطر ' + f1(d) + ' مم · المحيط ' + f1(d * Math.PI) + ' مم' + (calibrated ? '' : ' · تقريبي حتى تضبط الشاشة');
+      var between = Math.abs(raw - half) > 0.15;
+      q('.nq-sg-adv').textContent = (raw < 6 || raw > 14) ? 'المقاس خارج الجدول، راسلنا ونساعدك.' : (between ? 'بين مقاسين، ننصحك بالأكبر: ' + (Math.ceil(raw * 2) / 2) : 'اختر المقاس ' + half + ' عند الطلب.');
+      $$('.nq-sg-tbl tr[data-s]', modal).forEach(function (tr) { tr.classList.toggle('hit', parseFloat(tr.getAttribute('data-s')) === half); });
+    };
+    var open = function () { if (!modal) build(); render(); modal.classList.add('open'); doc.documentElement.style.overflow = 'hidden'; var x = modal.querySelector('.nq-sg-x'); if (x) x.focus(); };
+    var close = function () { if (!modal) return; modal.classList.remove('open'); doc.documentElement.style.overflow = ''; if (location.hash === '#size-guide') history.replaceState(null, '', location.pathname + location.search); };
+
+    doc.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-nq-size-guide], a[href$="#size-guide"]'); if (a) { e.preventDefault(); open(); } }, true);
+    window.addEventListener('hashchange', function () { if (location.hash === '#size-guide') open(); });
+    if (location.hash === '#size-guide') setTimeout(open, 400);
+
+    var place = function () {
+      if (!$('[data-nq-size-guide]')) {
+        var price = $('.product-form .total-price') || $('.total-price');
+        var sec = price && (price.closest('section') || price);
+        if (sec && sec.parentNode) {
+          var btn = doc.createElement('button'); btn.type = 'button'; btn.className = 'nq-sg-link'; btn.setAttribute('data-nq-size-guide', '1');
+          btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>دليل المقاسات — اعرف مقاسك في دقيقة</span>';
+          var sc = $('.nq-scarcity'); (sc || sec).parentNode.insertBefore(btn, (sc || sec).nextSibling);
+        }
+      }
+      var foot = $('.store-footer');
+      if (foot && !foot.querySelector('.nq-sg-foot-link')) {
+        var links = [].slice.call(foot.querySelectorAll('a')).filter(function (a) { return /من نحن|الشروط|الخصوصية/.test(a.textContent); });
+        var host = links.length ? links[links.length - 1].closest('li') || links[links.length - 1] : null;
+        if (host && host.parentNode) {
+          var li = doc.createElement(host.tagName === 'LI' ? 'li' : 'div'); li.className = 'nq-sg-foot-link';
+          li.innerHTML = '<a href="#size-guide" data-nq-size-guide="1">دليل المقاسات</a>';
+          if (host.className) li.className += ' ' + host.className;
+          host.parentNode.appendChild(li);
+        }
+      }
+    };
+    place(); var n = 0, t = setInterval(function () { place(); if (++n > 16) clearInterval(t); }, 500);
+  });
+
+  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); sizeGuide(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });

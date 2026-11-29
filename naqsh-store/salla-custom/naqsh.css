@@ -196,6 +196,43 @@ input.form-input:focus,.s-form-control:focus{border-color:var(--nq-gold)!importa
 /* page fade between pages */
 body.nq-leave{opacity:0;transition:opacity .22s ease}
 
+/* ---------- size guide (button + modal) ---------- */
+.nq-sg-link{display:flex;align-items:center;gap:8px;margin:10px 0 2px;padding:0;background:none;border:0;color:var(--nq-gold-dk);font:500 14px 'IBM Plex Sans Arabic',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px}
+#nq-sg{position:fixed;inset:0;z-index:100000;display:none;align-items:flex-end;justify-content:center}
+#nq-sg.open{display:flex}
+#nq-sg .nq-sg-back{position:absolute;inset:0;background:rgba(26,18,12,.55);animation:nqFadeIn .25s ease both}
+#nq-sg .nq-sg-box{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--nq-ivory);color:var(--nq-ink);padding:18px 18px 22px;border-radius:14px 14px 0 0;font-family:'IBM Plex Sans Arabic',sans-serif;animation:nqSheet .42s var(--nq-ease) both}
+@media (min-width:700px){#nq-sg{align-items:center}#nq-sg .nq-sg-box{border-radius:4px}}
+#nq-sg .nq-sg-head{display:flex;align-items:center;justify-content:space-between}
+#nq-sg h3{font-family:'Amiri',serif;font-size:26px;margin:0}
+#nq-sg .nq-sg-x{width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--nq-ink);cursor:pointer}
+#nq-sg .nq-sg-tabs{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+#nq-sg .nq-sg-tabs button{height:40px;padding:0 16px;border-radius:99px;border:1px solid #CDBE9F;background:transparent;color:var(--nq-ink);font:inherit;font-size:14px;cursor:pointer;transition:background-color var(--nq-t2),color var(--nq-t2)}
+#nq-sg .nq-sg-tabs button.on{background:var(--nq-ink);color:var(--nq-ivory);border-color:var(--nq-ink)}
+#nq-sg .nq-sg-hint{font-size:14px;color:var(--nq-ink-2);margin:0 0 10px;line-height:1.7}
+#nq-sg .nq-sg-stage{height:230px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#fff,var(--nq-ivory-2) 70%);border:1px solid var(--nq-line);margin-bottom:10px}
+#nq-sg .nq-sg-ring{border-radius:50%;border:3px solid var(--nq-gold);box-shadow:0 0 30px -6px rgba(200,160,82,.6) inset;transition:width .15s,height .15s}
+#nq-sg .nq-sg-row{display:flex;align-items:center;gap:10px}
+#nq-sg .nq-sg-row input{flex:1;accent-color:var(--nq-gold);height:44px}
+#nq-sg .nq-sg-step{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--nq-line);background:transparent;font-size:22px;color:var(--nq-ink);cursor:pointer}
+#nq-sg .nq-sg-cal{margin-top:10px;border-top:1px solid var(--nq-line);padding-top:10px}
+#nq-sg .nq-sg-cal summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--nq-gold-dk);min-height:32px}
+#nq-sg .nq-sg-cardbar{height:40px;margin:8px auto;border-inline:2px solid var(--nq-gold);background:linear-gradient(var(--nq-gold),var(--nq-gold)) center/100% 2px no-repeat}
+#nq-sg .nq-sg-done{margin-top:8px;height:40px;padding:0 18px;border:1px solid var(--nq-ink);background:transparent;font:inherit;cursor:pointer}
+#nq-sg .nq-sg-steps{padding-inline-start:20px;margin:0 0 10px;font-size:14px;line-height:1.8}
+#nq-sg .nq-sg-lab{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:14px}
+#nq-sg .nq-sg-lab input{height:50px;font:inherit;font-size:20px;text-align:center;border:1px solid #CDBE9F;background:#FBF8F2;border-radius:2px}
+#nq-sg .nq-sg-tbl{width:100%;border-collapse:collapse;font-size:14px}
+#nq-sg .nq-sg-tbl th,#nq-sg .nq-sg-tbl td{padding:8px 10px;border-bottom:1px solid var(--nq-line);text-align:start}
+#nq-sg .nq-sg-tbl tr.hit td{background:var(--nq-ivory-2);font-weight:700}
+#nq-sg .nq-sg-res{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;padding:14px;background:var(--nq-ivory-2)}
+#nq-sg .nq-sg-k{font-size:13px;color:var(--nq-muted)}
+#nq-sg .nq-sg-big{font-family:'Amiri',serif;font-size:56px;line-height:1;color:var(--nq-agate)}
+#nq-sg .nq-sg-dim{font-size:12px;color:var(--nq-muted);text-align:center}
+#nq-sg .nq-sg-adv{margin:6px 0 0;font-size:14px;font-weight:500;text-align:center}
+#nq-sg .nq-sg-foot{margin:12px 0 0;font-size:12px;color:var(--nq-muted);text-align:center}
+@keyframes nqSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes nqFadeIn{from{opacity:0}to{opacity:1}}
 /* ---------- keyframes ---------- */
 @keyframes nqDraw{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
 @keyframes nqStone{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
