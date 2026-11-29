@@ -84,4 +84,6 @@ export async function sendSms(cfg: Pick<SmsConfig, "provider" | "sender" | "user
   }
 }
 
-export const otpText = (tpl: string, code: string, store: string) => tpl.replaceAll("{code}", code).replaceAll("{store}", store);
+/** Fills {code}/{store}; also accepts the double-brace style gateways use ({{code}}, {{store}}). */
+export const otpText = (tpl: string, code: string, store: string) =>
+  tpl.replace(/\{\{?\s*code\s*\}?\}/g, code).replace(/\{\{?\s*store\s*\}?\}/g, store);
