@@ -51,3 +51,9 @@
 - Header + footer menus: added «كل الخواتم» → category 2013001828.
 - Size guide page: size-guide/index.html (published privately as an artifact).
 - Custom CSS/JS motion layer: salla-custom/ (to paste in Salla dashboard).
+
+## Update 6 — calmer homepage (2026-11-29)
+- Hero slider 5 → 2 slides (brand + "from 99"). Hidden: «مختارات نقش» (778590629) and the products carousel (819592538).
+- New fixed_products grid 1627679729 «المجموعة الأولى» = category خواتم عقيق, 10 items.
+- Order: hero → trust strip (features) → collection grid → brand story (parallax).
+- CSS: trust strip as one 3-column row; quieter card buttons; audit fixes (wishlist, spacing, price font, menu, footer).
