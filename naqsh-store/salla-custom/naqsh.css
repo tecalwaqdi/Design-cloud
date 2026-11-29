@@ -166,7 +166,14 @@ html body .s-before-related>.s-block,html body .s-block--bundle-similar-products
 /* ---------- toast / modals / cart ---------- */
 .s-toast,.toastify{background:var(--nq-ink)!important;color:var(--nq-ivory)!important;border-radius:2px!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)!important;animation:nqDrop .48s var(--nq-ease) both}
 /* the add-product toast host stays in the DOM while idle: never paint the host itself */
-salla-add-product-toast,.s-add-product-toast{background:transparent!important;box-shadow:none!important;animation:none!important}
+salla-add-product-toast:not(.s-add-product-toast--visible){background:transparent!important;box-shadow:none!important;animation:none!important}
+salla-add-product-toast.s-add-product-toast--visible{background:var(--nq-ivory)!important;border:1px solid var(--nq-line)!important;border-radius:4px!important;box-shadow:0 24px 48px -20px rgba(26,18,12,.55)!important;color:var(--nq-ink)!important;animation:nqDrop .45s var(--nq-ease) both}
+.s-add-product-toast__progress{background:var(--nq-line)!important}.s-add-product-toast__progress-bar{background:var(--nq-gold)!important}
+.s-add-product-toast__title{font-weight:700!important;color:var(--nq-ink)!important}
+.s-add-product-toast__divider{background:var(--nq-line)!important}
+.s-add-product-toast__image{background:var(--nq-sand)!important;border-radius:2px!important;overflow:hidden}
+.s-add-product-toast__name{color:var(--nq-ink)!important;font-weight:500!important}
+.s-add-product-toast__actions .s-button-element{height:44px!important;border-radius:2px!important}
 .s-modal-body,.s-modal-wrapper .s-modal-body{border-radius:2px!important;animation:nqRise .42s var(--nq-ease) both}
 .s-modal-overlay{background:rgba(26,18,12,.5)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .cart-item,.s-cart-item{border-color:var(--nq-line)!important;border-radius:0!important;background:transparent!important}
