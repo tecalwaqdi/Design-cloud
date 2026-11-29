@@ -61,3 +61,9 @@
 ## Update 7 — animated banner hero (2026-11-29)
 - photos_slider 730796856 now holds the 4 animated GIF banners (uploaded by merchant), linked: أصالة→760308138, العود→1709565358 (العسلي), جمرة→869507403, الصنعة→category 2013001828. Shown first; enhanced slider 213805653 hidden.
 - CSS: full-bleed single banner on mobile.
+
+## Update 8 — sizes (2026-11-29)
+- In-store size guide modal (product pages, footer link, #size-guide).
+- Required size picker (7–13, half sizes) on product pages; size sent as cart-item note "المقاس: X" (verified in cart). Stock stays 5 per design (no variants).
+- Product-card buttons relabelled «اختر مقاسك» and open the product page.
+- pages/صفحات_نقش.txt: ready-to-paste info pages.

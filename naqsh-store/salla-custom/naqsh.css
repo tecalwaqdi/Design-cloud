@@ -233,6 +233,19 @@ body.nq-leave{opacity:0;transition:opacity .22s ease}
 #nq-sg .nq-sg-foot{margin:12px 0 0;font-size:12px;color:var(--nq-muted);text-align:center}
 @keyframes nqSheet{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 @keyframes nqFadeIn{from{opacity:0}to{opacity:1}}
+/* ---------- size picker on product page ---------- */
+.nq-size{margin:14px 0 6px;padding:14px;border:1px solid var(--nq-line);background:#FBF8F2;border-radius:2px}
+.nq-size-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.nq-size-head b{font:700 15px 'IBM Plex Sans Arabic',sans-serif;color:var(--nq-ink)}
+.nq-size-help{background:none;border:0;padding:0;min-height:40px;color:var(--nq-gold-dk);font:500 14px 'IBM Plex Sans Arabic',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.nq-size-chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.nq-size-chip{height:44px;border:1px solid #CDBE9F;background:transparent;color:var(--nq-ink);font:500 15px 'IBM Plex Sans Arabic',sans-serif;border-radius:2px;cursor:pointer;transition:background-color var(--nq-t2),color var(--nq-t2),border-color var(--nq-t2),transform var(--nq-t1)}
+.nq-size-chip:active{transform:scale(.94)}
+.nq-size-chip.on{background:var(--nq-ink);color:var(--nq-ivory);border-color:var(--nq-ink)}
+.nq-size-msg{margin:10px 0 0;min-height:20px;font-size:13px;font-weight:500;color:var(--nq-agate)}
+.nq-shake{animation:nqShake .45s ease}
+@keyframes nqShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+#nq-sg .nq-sg-use{margin-top:10px;height:46px;padding:0 24px;border:0;background:var(--nq-ink);color:var(--nq-ivory);font:500 15px 'IBM Plex Sans Arabic',sans-serif;border-radius:2px;cursor:pointer}
 /* ---------- keyframes ---------- */
 @keyframes nqDraw{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
 @keyframes nqStone{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
