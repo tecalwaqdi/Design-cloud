@@ -36,9 +36,20 @@
 
   /* ---------- 2. header shadow on scroll ---------- */
   var header = safe(function () {
-    var on = false;
-    var tick = function () { var y = window.scrollY > 8; if (y !== on) { on = y; root.classList.toggle('nq-scrolled', y); } };
-    window.addEventListener('scroll', tick, { passive: true }); tick();
+    var on = false, hidden = false, lastY = window.scrollY, ticking = false;
+    var tick = function () {
+      ticking = false;
+      var y = window.scrollY, s = y > 8;
+      if (s !== on) { on = s; root.classList.toggle('nq-scrolled', s); }
+      var dy = y - lastY;
+      if (Math.abs(dy) < 6) return;                      // ignore tiny jitters
+      var hide = dy > 0 && y > 160;                       // scrolling down, past the top area
+      if (y < 160) hide = false;                          // always show near the top
+      if (hide !== hidden) { hidden = hide; root.classList.toggle('nq-hdr-hide', hide); }
+      lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+    tick();
   });
 
   /* ---------- 3. scroll reveal + staggered product grids ---------- */

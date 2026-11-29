@@ -40,6 +40,10 @@ a{transition:color var(--nq-t2) var(--nq-ease)}
 /* never put filters/transforms on the header wrapper: it breaks Salla's sticky header */
 .store-header,header.store-header{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
 .nq-scrolled .main-nav-container,.nq-scrolled #mainnav{box-shadow:0 10px 30px -22px rgba(26,18,12,.6)!important}
+/* pinned header hides on scroll down, returns on scroll up */
+#mainnav .inner{transition:transform .38s var(--nq-ease),box-shadow var(--nq-t2)}
+html.nq-hdr-hide #mainnav.fixed-header .inner,html.nq-hdr-hide #mainnav.fixed-pinned .inner{transform:translateY(-110%)}
+html.nq-hdr-hide .sticky-product-bar{transform:none}
 .navbar-brand img,.store-header .logo img{max-height:52px!important;width:auto!important;border-radius:0!important;background:transparent!important}
 .main-menu a,.main-nav-container .main-menu>li>a{font-weight:500;color:var(--nq-ink)!important;position:relative}
 .main-menu>li>a::after{content:"";position:absolute;inset-inline:12px;bottom:6px;height:1px;background:var(--nq-gold);transform:scaleX(0);transition:transform var(--nq-t3) var(--nq-ease)}
@@ -305,9 +309,20 @@ body.nq-leave{opacity:0;transition:opacity .22s ease}
 
   /* ---------- 2. header shadow on scroll ---------- */
   var header = safe(function () {
-    var on = false;
-    var tick = function () { var y = window.scrollY > 8; if (y !== on) { on = y; root.classList.toggle('nq-scrolled', y); } };
-    window.addEventListener('scroll', tick, { passive: true }); tick();
+    var on = false, hidden = false, lastY = window.scrollY, ticking = false;
+    var tick = function () {
+      ticking = false;
+      var y = window.scrollY, s = y > 8;
+      if (s !== on) { on = s; root.classList.toggle('nq-scrolled', s); }
+      var dy = y - lastY;
+      if (Math.abs(dy) < 6) return;                      // ignore tiny jitters
+      var hide = dy > 0 && y > 160;                       // scrolling down, past the top area
+      if (y < 160) hide = false;                          // always show near the top
+      if (hide !== hidden) { hidden = hide; root.classList.toggle('nq-hdr-hide', hide); }
+      lastY = y;
+    };
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(tick); } }, { passive: true });
+    tick();
   });
 
   /* ---------- 3. scroll reveal + staggered product grids ---------- */
