@@ -250,8 +250,8 @@
       q('.nq-sg-adv').textContent = (raw < 6 || raw > 14) ? 'المقاس خارج الجدول، راسلنا ونساعدك.' : (between ? 'بين مقاسين، ننصحك بالأكبر: ' + (Math.ceil(raw * 2) / 2) : 'اختر المقاس ' + half + ' عند الطلب.');
       $$('.nq-sg-tbl tr[data-s]', modal).forEach(function (tr) { tr.classList.toggle('hit', parseFloat(tr.getAttribute('data-s')) === half); });
     };
-    var open = function () { if (!modal) build(); render(); var u = modal.querySelector('.nq-sg-use'); if (u) u.style.display = document.querySelector('.nq-size') ? '' : 'none'; modal.classList.add('open'); doc.documentElement.style.overflow = 'hidden'; var x = modal.querySelector('.nq-sg-x'); if (x) x.focus(); };
-    var close = function () { if (!modal) return; modal.classList.remove('open'); doc.documentElement.style.overflow = ''; if (location.hash === '#size-guide') history.replaceState(null, '', location.pathname + location.search); };
+    var open = function () { if (!modal) build(); render(); var u = modal.querySelector('.nq-sg-use'); if (u) u.style.display = (document.querySelector('.nq-size') || (window.__nqSheetOpen && window.__nqSheetOpen())) ? '' : 'none'; modal.classList.add('open'); doc.documentElement.style.overflow = 'hidden'; var x = modal.querySelector('.nq-sg-x'); if (x) x.focus(); };
+    var close = function () { if (!modal) return; modal.classList.remove('open'); doc.documentElement.style.overflow = (window.__nqSheetOpen && window.__nqSheetOpen()) ? 'hidden' : ''; if (location.hash === '#size-guide') history.replaceState(null, '', location.pathname + location.search); };
 
     doc.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-nq-size-guide], a[href$="#size-guide"]'); if (a) { e.preventDefault(); open(); } }, true);
     window.addEventListener('hashchange', function () { if (location.hash === '#size-guide') open(); });
@@ -292,19 +292,55 @@
     var pid = function () { try { return S && S.config && S.config.get('page.slug') === 'product.single' ? S.config.get('page.id') : null; } catch (e) { return null; } };
 
     // product cards (home, category, related): send shoppers to the product page to choose a size
-    var relabel = function () {
-      $$('.s-product-card-entry salla-add-product-button').forEach(function (el) {
-        if (el.__nqCard) return; el.__nqCard = true;
-        var t = el.querySelector('.s-button-text'); if (t) t.textContent = 'اختر مقاسك';
-      });
+    var relabel = function () {};
+    // quick-add sheet for product cards: pick a size without leaving the page
+    var sheet = null, sheetPid = null;
+    var openSheet = function (card, id) {
+      sheetPid = id;
+      if (!sheet) {
+        sheet = doc.createElement('div'); sheet.id = 'nq-qa'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'اختر المقاس');
+        sheet.innerHTML = '<div class="nq-qa-back" data-qx="1"></div><div class="nq-qa-box">' +
+          '<div class="nq-qa-top"><img alt=""><div><b class="nq-qa-name"></b><span class="nq-qa-price"></span></div><button type="button" class="nq-qa-x" data-qx="1" aria-label="إغلاق">×</button></div>' +
+          '<div class="nq-size-head"><b>اختر مقاسك</b><button type="button" class="nq-size-help" data-nq-size-guide="1">لا أعرف مقاسي</button></div>' +
+          '<div class="nq-size-chips" role="group" aria-label="المقاس">' + SIZES.map(function (s) { return '<button type="button" class="nq-size-chip" data-v="' + s + '" aria-pressed="false">' + s + '</button>'; }).join('') + '</div>' +
+          '<p class="nq-size-msg" aria-live="polite"></p>' +
+          '<button type="button" class="nq-qa-add">أضف إلى السلة</button></div>';
+        doc.body.appendChild(sheet);
+        sheet.addEventListener('click', function (e) {
+          var t = e.target;
+          if (t.getAttribute('data-qx')) return closeSheet();
+          var c = t.closest('.nq-size-chip'); if (c) return choose(c.getAttribute('data-v'));
+          if (t.closest('.nq-qa-add')) {
+            var m = sheet.querySelector('.nq-size-msg');
+            if (!chosen) { var g = sheet.querySelector('.nq-size-chips'); g.classList.remove('nq-shake'); void g.offsetWidth; g.classList.add('nq-shake'); m.textContent = 'اختر مقاسك أولاً'; return; }
+            var add = sheet.querySelector('.nq-qa-add'); add.disabled = true; add.textContent = '...';
+            lastAddBtn = add;
+            S.cart.addItem({ id: sheetPid, quantity: 1, notes: 'المقاس: ' + chosen })
+              .then(function () { add.textContent = 'أُضيف ✓'; setTimeout(closeSheet, 700); })
+              .catch(function () { m.textContent = 'تعذّرت الإضافة، حاول مرة أخرى'; })
+              .then(function () { setTimeout(function () { add.disabled = false; add.textContent = 'أضف إلى السلة'; }, 900); });
+          }
+        });
+      }
+      var img = card.querySelector('.s-product-card-image img'); var nm = card.querySelector('.s-product-card-content-title'); var pr = card.querySelector('.s-product-card-price, .s-product-card-sale-price h4');
+      sheet.querySelector('.nq-qa-top img').src = img ? (img.currentSrc || img.src) : '';
+      sheet.querySelector('.nq-qa-name').textContent = nm ? nm.textContent.trim() : '';
+      sheet.querySelector('.nq-qa-price').textContent = pr ? pr.textContent.trim() : '';
+      sheet.querySelector('.nq-size-msg').textContent = chosen ? 'مقاسك: ' + chosen : '';
+      choose(chosen || null);
+      sheet.classList.add('open'); root.style.overflow = 'hidden';
     };
+    var closeSheet = function () { if (sheet) { sheet.classList.remove('open'); root.style.overflow = ''; } };
+    window.__nqSheetOpen = function () { return !!(sheet && sheet.classList.contains('open')); };
     doc.addEventListener('click', function (e) {
       var btn = e.target.closest && e.target.closest('salla-add-product-button');
       if (!btn) return;
       var card = btn.closest('.s-product-card-entry');
       if (card) {
-        var a = card.querySelector('.s-product-card-content-title a, a[href*="/p"]');
-        if (a) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); location.href = a.href; }
+        var cid = parseInt(btn.getAttribute('product-id') || (btn.querySelector('[product-id]') || {}).getAttribute && btn.querySelector('[product-id]').getAttribute('product-id'), 10);
+        if (!cid) return;
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        openSheet(card, cid);
         return;
       }
       var id = pid(); if (!id) return;
@@ -323,9 +359,9 @@
     }, true);
 
     var choose = function (v) {
-      chosen = v; mem.set('nq-size', v);
+      chosen = v; if (v) mem.set('nq-size', v);
       $$('.nq-size-chip').forEach(function (c) { var on = c.getAttribute('data-v') === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      var m = $('.nq-size-msg'); if (m) m.textContent = 'مقاسك: ' + v;
+      $$('.nq-size-msg').forEach(function (m) { m.textContent = v ? 'مقاسك: ' + v : ''; });
     };
     window.__nqChooseSize = choose;
 
@@ -343,12 +379,34 @@
       box.addEventListener('click', function (e) { var c = e.target.closest('.nq-size-chip'); if (c) choose(c.getAttribute('data-v')); });
       var last = mem.get('nq-size'); if (last && SIZES.indexOf(last) > -1) choose(last);
     };
+    var remembered = mem.get('nq-size'); if (remembered && SIZES.indexOf(remembered) > -1) chosen = remembered;
     place(); var n = 0, t = setInterval(function () { place(); if (++n > 16) clearInterval(t); }, 500);
     var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(relabel, 150); });
     mo.observe(doc.body, { childList: true, subtree: true });
   });
 
-  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); sizeGuide(); sizePicker(); };
+
+  /* ---------- 11. WhatsApp contact button (pre-filled with the product name) ---------- */
+  var whatsapp = safe(function () {
+    if ($('#nq-wa')) return;
+    var NUM = '966577118808';
+    var a = doc.createElement('a'); a.id = 'nq-wa'; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', 'تواصل معنا عبر واتساب');
+    a.innerHTML = '<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.9-3.8-1.9-5.9C5 10 9.9 5.3 16 5.3S27 10 27 15.8s-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.3-.7.1-.3-.2-1.4-.5-2.7-1.6-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.1-.4-.2-.7-.4z"/></svg><span>تواصل معنا</span>';
+    var link = function () {
+      var name = '';
+      try { if (window.salla && salla.config.get('page.slug') === 'product.single') { var h = $('.product-entry__title, .main-content h1, h1'); name = h ? h.textContent.trim() : ''; } } catch (e) {}
+      var msg = name ? ('السلام عليكم، أستفسر عن ' + name + ' من متجر نقش') : 'السلام عليكم، لدي استفسار عن خواتم نقش';
+      a.href = 'https://wa.me/' + NUM + '?text=' + encodeURIComponent(msg);
+    };
+    link(); setTimeout(link, 2500);
+    doc.body.appendChild(a);
+    if (doc.body.classList.contains('is-sticky-product-bar') || $('.sticky-product-bar')) root.classList.add('nq-has-sticky');
+    setTimeout(function () { a.classList.add('nq-wa-in'); }, 1200);
+    setTimeout(function () { a.classList.add('nq-wa-tuck'); }, 7000);   // label tucks away after a few seconds
+  });
+
+  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });

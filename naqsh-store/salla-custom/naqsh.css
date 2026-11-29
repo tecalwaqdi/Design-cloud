@@ -250,6 +250,32 @@ body.nq-leave{opacity:0;transition:opacity .22s ease}
 .nq-shake{animation:nqShake .45s ease}
 @keyframes nqShake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 #nq-sg .nq-sg-use{margin-top:10px;height:46px;padding:0 24px;border:0;background:var(--nq-ink);color:var(--nq-ivory);font:500 15px 'IBM Plex Sans Arabic',sans-serif;border-radius:2px;cursor:pointer}
+/* ---------- quick-add sheet (cards) ---------- */
+#nq-qa{position:fixed;inset:0;z-index:99990;display:none;align-items:flex-end;justify-content:center}
+#nq-qa.open{display:flex}
+#nq-qa .nq-qa-back{position:absolute;inset:0;background:rgba(26,18,12,.5);animation:nqFadeIn .25s ease both}
+#nq-qa .nq-qa-box{position:relative;width:min(520px,100%);background:var(--nq-ivory);padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;font-family:'IBM Plex Sans Arabic',sans-serif;animation:nqSheet .4s var(--nq-ease) both}
+@media (min-width:700px){#nq-qa{align-items:center}#nq-qa .nq-qa-box{border-radius:4px}}
+#nq-qa .nq-qa-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--nq-line)}
+#nq-qa .nq-qa-top img{width:64px;height:64px;object-fit:cover;background:var(--nq-sand)}
+#nq-qa .nq-qa-top div{flex:1;display:flex;flex-direction:column;gap:2px}
+#nq-qa .nq-qa-name{font-size:16px;font-weight:700;color:var(--nq-ink)}
+#nq-qa .nq-qa-price{font-size:15px;color:var(--nq-ink-2)}
+#nq-qa .nq-qa-x{width:44px;height:44px;border:0;background:transparent;font-size:28px;color:var(--nq-ink);cursor:pointer}
+#nq-qa .nq-qa-add{width:100%;height:52px;margin-top:8px;border:0;background:var(--nq-ink);color:var(--nq-ivory);font:500 16px 'IBM Plex Sans Arabic',sans-serif;border-radius:2px;cursor:pointer;transition:background-color var(--nq-t2)}
+#nq-qa .nq-qa-add:disabled{opacity:.85}
+/* ---------- WhatsApp button ---------- */
+#nq-wa{position:fixed;left:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:9990;display:flex;align-items:center;gap:0;height:54px;padding:0 15px;border-radius:999px;background:var(--nq-ink);color:var(--nq-gold-lt);border:1px solid rgba(226,194,126,.55);box-shadow:0 14px 30px -12px rgba(26,18,12,.6);text-decoration:none;font:500 14px 'IBM Plex Sans Arabic',sans-serif;transform:translateY(90px);opacity:0;transition:transform .6s var(--nq-bounce),opacity .4s ease,padding .4s var(--nq-ease),gap .4s var(--nq-ease)}
+#nq-wa.nq-wa-in{transform:none;opacity:1;gap:10px}
+#nq-wa span{max-width:120px;overflow:hidden;white-space:nowrap;transition:max-width .45s var(--nq-ease),opacity .3s ease}
+#nq-wa.nq-wa-tuck{gap:0}
+#nq-wa.nq-wa-tuck span{max-width:0;opacity:0}
+#nq-wa:hover span{max-width:120px;opacity:1}#nq-wa:hover{gap:10px}
+#nq-wa svg{flex:none;color:#E2C27E}
+#nq-wa::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:1px solid rgba(226,194,126,.5);animation:nqWaPulse 2.8s ease-out 2s infinite;pointer-events:none}
+html.nq-has-sticky #nq-wa{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media (min-width:768px){html.nq-has-sticky #nq-wa{bottom:24px}}
+@keyframes nqWaPulse{0%{transform:scale(1);opacity:.8}70%,100%{transform:scale(1.25);opacity:0}}
 /* ---------- keyframes ---------- */
 @keyframes nqDraw{from{stroke-dashoffset:260}to{stroke-dashoffset:0}}
 @keyframes nqStone{0%{transform:scale(0);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
