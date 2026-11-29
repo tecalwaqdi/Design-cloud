@@ -338,7 +338,28 @@ body.nq-leave{opacity:0;transition:opacity .22s ease}
     window.addEventListener('pageshow', function () { doc.body.classList.remove('nq-leave'); });
   });
 
-  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); };
+
+  /* ---------- 7. product rows glide on their own (pause on touch / hover) ---------- */
+  var glide = safe(function () {
+    if (reduce) return;
+    var started = new WeakSet();
+    var arm = function () {
+      $$('salla-products-slider .swiper, .s-products-slider-wrapper .swiper').forEach(function (el) {
+        var sw = el.swiper; if (!sw || started.has(el)) return; started.add(el);
+        if (sw.autoplay && sw.autoplay.running) return;
+        var paused = false, hold = function () { paused = true; clearTimeout(el.__nqT); el.__nqT = setTimeout(function () { paused = false; }, 6000); };
+        ['touchstart', 'pointerdown', 'mouseenter', 'wheel'].forEach(function (ev) { el.addEventListener(ev, hold, { passive: true }); });
+        setInterval(function () {
+          if (paused || document.hidden) return;
+          var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+          if (sw.isEnd) sw.slideTo(0, 900); else sw.slideNext(700);
+        }, 3200);
+      });
+    };
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 20) clearInterval(t); }, 500);
+  });
+
+  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });
