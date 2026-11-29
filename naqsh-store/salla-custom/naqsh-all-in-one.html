@@ -170,13 +170,18 @@ a.link--primary,.link--primary{color:var(--nq-gold-dk)!important;text-decoration
 .product-single .s-share-btn,.product-single salla-social-share button{border-color:var(--nq-line)!important;border-radius:2px!important}
 /* product gallery: square, ring-centred frame instead of the tall portrait photo */
 salla-slider.details-slider .swiper,salla-slider.details-slider .swiper-wrapper{height:auto!important}
-salla-slider.details-slider .swiper-slide{aspect-ratio:1/1;height:auto!important;background:var(--nq-sand)}
+salla-slider.details-slider>.swiper .swiper-slide,salla-slider.details-slider .s-slider-container:not(.s-slider-thumbs-container) .swiper-slide{aspect-ratio:1/1;height:auto!important;background:var(--nq-sand)}
 salla-slider.details-slider .swiper-slide img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 62%}
 @media (min-width:768px){salla-slider.details-slider .swiper-slide{aspect-ratio:4/5}}
 /* product page: tighter rhythm below the buy box */
 html body .s-blocks-wrapper.s-before-related{margin-top:8px!important}
 html body .s-before-related>.s-block,html body .s-block--bundle-similar-products{margin-top:0!important}
 .nq-scarcity span{font-size:13px}
+/* gallery thumbnails: small squares, never tall strips */
+salla-slider.details-slider .s-slider-thumbs{margin-top:10px}
+salla-slider.details-slider .s-slider-thumbs .swiper-slide{width:64px!important;height:64px!important;aspect-ratio:auto!important;border-radius:2px;overflow:hidden;opacity:.6;border:1px solid var(--nq-line)}
+salla-slider.details-slider .s-slider-thumbs .swiper-slide-thumb-active{opacity:1;border-color:var(--nq-ink)}
+salla-slider.details-slider .s-slider-thumbs .swiper-slide img{width:100%!important;height:100%!important;object-fit:cover!important}
 /* ---------- toast / modals / cart ---------- */
 .s-toast,.toastify{background:var(--nq-ink)!important;color:var(--nq-ivory)!important;border-radius:2px!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)!important;animation:nqDrop .48s var(--nq-ease) both}
 /* the add-product toast host stays in the DOM while idle: never paint the host itself */
@@ -748,6 +753,11 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
           for (var i = 0; i < OLD.length; i++) { if ((src + bg).indexOf(OLD[i]) > -1) { sd.style.display = 'none'; changed = true; break; } }
         });
         var sw = sl.querySelector('.swiper'); if (changed && sw && sw.swiper) { try { sw.swiper.update(); sw.swiper.slideTo(0, 0); } catch (e) {} }
+        // a thumbnail strip with a single image is pointless: hide it
+        $$('.s-slider-thumbs', sl).forEach(function (th) {
+          var vis = $$('.swiper-slide', th).filter(function (x) { return x.style.display !== 'none'; }).length;
+          th.style.display = vis <= 1 ? 'none' : '';
+        });
       });
     };
     run(); var n = 0, t = setInterval(function () { run(); if (++n > 10) clearInterval(t); }, 400);

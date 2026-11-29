@@ -423,6 +423,11 @@
           for (var i = 0; i < OLD.length; i++) { if ((src + bg).indexOf(OLD[i]) > -1) { sd.style.display = 'none'; changed = true; break; } }
         });
         var sw = sl.querySelector('.swiper'); if (changed && sw && sw.swiper) { try { sw.swiper.update(); sw.swiper.slideTo(0, 0); } catch (e) {} }
+        // a thumbnail strip with a single image is pointless: hide it
+        $$('.s-slider-thumbs', sl).forEach(function (th) {
+          var vis = $$('.swiper-slide', th).filter(function (x) { return x.style.display !== 'none'; }).length;
+          th.style.display = vis <= 1 ? 'none' : '';
+        });
       });
     };
     run(); var n = 0, t = setInterval(function () { run(); if (++n > 10) clearInterval(t); }, 400);
