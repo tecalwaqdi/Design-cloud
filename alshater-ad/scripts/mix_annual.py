@@ -14,7 +14,8 @@ VO = os.path.join(N, 'vo_a.mp3')
 MUSIC = os.path.join(A, 'music_a.mp3')  # brand track
 
 # beat of silence before the solution line («خلّ سجلّك دايم قايم…») so the music drop lands on «خلّ»
-VO_PARTS = [(VO, 0.0, 24.55, 0.25), (VO, 24.60, 36.40, 25.93)]
+VO_HOOK = os.path.join(N, 'vo_hook_c.mp3')  # approved: first-video tone + phonetic «سِجِلَّك» (/sidʒillak/)
+VO_PARTS = [(VO_HOOK, 0.0, 4.45, 0.25), (VO, 4.62, 24.55, 4.87), (VO, 24.60, 36.40, 25.93)]
 # music_a on its 2-bar grid (downbeats 16.31 ± 2.0025k): 5 intro bars, restart the intro so the drop (16.31) hits at 26.03,
 # then jump 30.33 → 44.34 so the resolve (48.35) lands at 44.06
 MUSIC_PARTS = [(6.30, 16.31, 0.0), (0.29, 30.33, 10.01), (44.34, 50.0, 40.05)]
