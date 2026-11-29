@@ -3,6 +3,7 @@ import { api } from "../api";
 import { ErrorBox, Field, useLoad } from "./ui";
 
 const PROVIDERS = {
+  oursms: { name: "OurSMS", keyLabel: "API Token", where: "لوحة OurSMS ← المطورين / API ← أنشئ Token وانسخه", site: "https://oursms.com" },
   taqnyat: { name: "تقنيات", keyLabel: "Bearer Token", where: "لوحة تقنيات ← المطورين ← التطبيقات ← أنشئ تطبيقًا وانسخ الـ Token", site: "https://portal.taqnyat.sa" },
   unifonic: { name: "يونيفونك", keyLabel: "AppSid", where: "لوحة يونيفونك ← SMS ← Applications ← انسخ AppSid", site: "https://unifonic.com" },
   msegat: { name: "مسجات", keyLabel: "API Key", where: "لوحة مسجات ← الإعدادات ← API ← انسخ المفتاح، واسم المستخدم هو اسم دخولك", site: "https://www.msegat.com" },
@@ -43,7 +44,7 @@ export function SmsSettings() {
       </p>
       <ErrorBox error={err} />
       {msg && <div className="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-700">{msg}</div>}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-4">
         {(Object.keys(PROVIDERS) as P[]).map((k) => (
           <button key={k} type="button" onClick={() => setF({ ...f, provider: k })} className={`rounded-lg border p-3 text-start text-sm ${f.provider === k ? "border-amber-500 bg-amber-50 ring-1 ring-amber-500" : "hover:bg-slate-50"}`}>
             <b>{PROVIDERS[k].name}</b><div className="text-xs text-slate-500" dir="ltr">{PROVIDERS[k].site.replace("https://", "")}</div>

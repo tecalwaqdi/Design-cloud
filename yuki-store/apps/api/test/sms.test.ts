@@ -66,5 +66,14 @@ describe("SMS OTP providers", () => {
     expect((await a.post("/v1/admin/sms/test", { phone: "0551112222" })).status).toBe(200);
     expect(calls[0]!.url).toBe("https://api.taqnyat.sa/v1/messages");
     expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe("Bearer tq-token-abcdef");
+
+    await a.put("/v1/admin/sms", { enabled: true, provider: "oursms", sender: "YUKI", apiKey: "our-token-123456", template: "{code}" });
+    calls = mock(() => Response.json({ jobId: "j1", accepted: 1, rejected: [] }));
+    expect((await a.post("/v1/admin/sms/test", { phone: "0551112222" })).status).toBe(200);
+    expect(calls[0]!.url).toBe("https://api.oursms.com/msgs/sms");
+    expect((calls[0]!.init.headers as Record<string, string>).authorization).toBe("Bearer our-token-123456");
+    expect(JSON.parse(calls[0]!.init.body as string)).toMatchObject({ src: "YUKI", dests: ["966551112222"] });
+    mock(() => Response.json({ title: "Unauthorized" }, { status: 401 }));
+    expect((await a.post("/v1/admin/sms/test", { phone: "0551112222" })).json.error.message).toContain("Unauthorized");
   });
 });

@@ -4,7 +4,7 @@ import { decryptField } from "./crypto";
 import { getSetting } from "./settings";
 
 /** Saudi SMS gateways. Each needs a sender name registered with the provider (CST rules). */
-export const SMS_PROVIDERS = ["taqnyat", "unifonic", "msegat"] as const;
+export const SMS_PROVIDERS = ["oursms", "taqnyat", "unifonic", "msegat"] as const;
 export type SmsProviderId = (typeof SMS_PROVIDERS)[number];
 
 export const smsSettingsSchema = z.object({
@@ -40,6 +40,17 @@ const digits = (to: string) => to.replace(/\D/g, "");
 
 export async function sendSms(cfg: Pick<SmsConfig, "provider" | "sender" | "username" | "key">, to: string, body: string): Promise<SmsResult> {
   try {
+    if (cfg.provider === "oursms") {
+      const res = await fx("https://api.oursms.com/msgs/sms", {
+        method: "POST",
+        headers: { authorization: `Bearer ${cfg.key}`, "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ src: cfg.sender, dests: [digits(to)], body, priority: 0, msgClass: "transactional" }),
+      });
+      const d = (await res.json().catch(() => ({}))) as { jobId?: string | number; rejected?: unknown[]; message?: string; title?: string; errors?: unknown };
+      const rejected = Array.isArray(d.rejected) && d.rejected.length > 0;
+      if (res.ok && !rejected) return { ok: true, providerId: d.jobId?.toString() };
+      return { ok: false, error: (rejected ? `rejected: ${JSON.stringify(d.rejected).slice(0, 200)}` : d.message ?? d.title ?? (d.errors ? JSON.stringify(d.errors).slice(0, 200) : `HTTP ${res.status}`)) };
+    }
     if (cfg.provider === "taqnyat") {
       const res = await fx("https://api.taqnyat.sa/v1/messages", {
         method: "POST",
