@@ -258,9 +258,9 @@ const States: React.FC = () => {
           const at = s2f(it.t) - 2;
           const p = lerp(f, at, at + 9, 0, 1, back);
           return (
-            <div key={i} style={{ opacity: f >= at ? 1 : 0, transform: `translateX(${(1 - p) * (i % 2 ? 900 : -900)}px)`, width: 720, display: 'flex', alignItems: 'center', gap: 30, direction: 'rtl', padding: '26px 50px 34px', borderRadius: 44, background: 'rgba(5,14,58,0.9)', border: `4px solid ${it.s.c}`, boxShadow: `0 0 40px ${it.s.c}55` }}>
+            <div key={i} style={{ opacity: f >= at ? 1 : 0, transform: `translateX(${(1 - p) * (i % 2 ? 900 : -900)}px)`, width: 780, display: 'flex', alignItems: 'center', gap: 30, direction: 'rtl', padding: '26px 50px 34px', whiteSpace: 'nowrap', borderRadius: 44, background: 'rgba(5,14,58,0.9)', border: `4px solid ${it.s.c}`, boxShadow: `0 0 40px ${it.s.c}55` }}>
               <Dot c={it.s.c} size={44} />
-              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 92, color: '#fff' }}>{it.sub}</span>
+              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 86, color: '#fff' }}>{it.sub}</span>
             </div>
           );
         })}
