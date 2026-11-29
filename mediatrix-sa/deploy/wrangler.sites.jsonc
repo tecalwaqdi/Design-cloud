@@ -4,6 +4,7 @@
   // Use: npx wrangler deploy -c deploy/wrangler.sites.jsonc
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "mediatrix-sa",
+  "account_id": "eaf360b022bfbc8b85467c27247acc3c", // company account: Info@mediatrixglobal.com
   "main": "sites-worker.js",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
