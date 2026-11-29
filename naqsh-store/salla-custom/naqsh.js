@@ -466,6 +466,14 @@
     put(); var n = 0, t = setInterval(function () { put(); if (++n > 8) clearInterval(t); }, 400);
   });
 
+
+  /* lift the CSS splash as soon as the page has loaded (never earlier than the logo draw, ~1.1s) */
+  (function () {
+    var t0 = (window.performance && performance.now) ? performance.now() : 0;
+    var lift = function () { var wait = Math.max(0, 1100 - ((window.performance && performance.now) ? performance.now() - t0 : 0)); setTimeout(function () { root.classList.add('nq-loaded'); }, wait); };
+    if (doc.readyState === 'complete') lift(); else window.addEventListener('load', lift);
+  })();
+
   var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
