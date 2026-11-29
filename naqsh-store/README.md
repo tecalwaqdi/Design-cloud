@@ -41,3 +41,13 @@
 - الرئيسية: سلايدر محسّن متحرك النص (5 شرائح من صور المنتجات على CDN سلة) → مميزات (قطع محدودة، دفع آمن، شحن) → منتجات مع خلفية (6) → تشكيلة نقش (أحدث 12) → لكل خاتم مشهده (6) → بارالاكس العود.
 - السلايدر والبانر العريض القديمان مخفيان حتى تُرفع البنرات المتحركة الجديدة (بالرمز الجديد) من `upload/`.
 - «نقش — الداكن» (كليك) غير منشور الآن.
+
+## Update 5 — copy, SEO, navigation (2026-11-29)
+- All 10 products: story-led descriptions (facts unchanged), "الإصدار: 5 قطع فقط", care section,
+  SEO title + meta description, image label «إصدار محدود». Salla quality score 51 → 63/64.
+  Side effect of the API PUT: `show_in_app` turned off on all 10 (web channel unaffected) — re-enable in dashboard if the Salla app channel is used.
+  Product URLs now follow the SEO title (menu links use product ids, unaffected).
+- Homepage order: slider → مختارات (bg) → تشكيلة نقش → parallax story → store features.
+- Header + footer menus: added «كل الخواتم» → category 2013001828.
+- Size guide page: size-guide/index.html (published privately as an artifact).
+- Custom CSS/JS motion layer: salla-custom/ (to paste in Salla dashboard).
