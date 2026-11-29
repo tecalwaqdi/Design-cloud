@@ -14,8 +14,8 @@ VO = os.path.join(N, 'vo_a.mp3')
 MUSIC = os.path.join(A, 'music_a.mp3')  # brand track
 
 # beat of silence before the solution line («خلّ سجلّك دايم قايم…») so the music drop lands on «خلّ»
-VO_HOOK = os.path.join(N, 'vo_hook_c.mp3')  # approved: first-video tone + phonetic «سِجِلَّك» (/sidʒillak/)
-VO_PARTS = [(VO_HOOK, 0.0, 4.45, 0.25), (VO, 4.62, 24.55, 4.87), (VO, 24.60, 36.40, 25.93)]
+VO2 = os.path.join(N, 'vo2_a.mp3')  # v2: first-video tone, every «سجل» phonetic (/sidʒillak/, /assidʒill/)
+VO_PARTS = [(VO2, 0.0, 4.18, 0.25), (VO2, 4.18, 23.98, 0.70 + 4.18), (VO2, 24.0, 35.95, 24.0 + 1.977)]
 # music_a on its 2-bar grid (downbeats 16.31 ± 2.0025k): 5 intro bars, restart the intro so the drop (16.31) hits at 26.03,
 # then jump 30.33 → 44.34 so the resolve (48.35) lands at 44.06
 MUSIC_PARTS = [(6.30, 16.31, 0.0), (0.29, 30.33, 10.01), (44.34, 50.0, 40.05)]
@@ -24,47 +24,45 @@ S = lambda n: os.path.join(A, 'sfx', n)
 L = lambda n: os.path.join(A, n)
 P = lambda n: os.path.join(B, n)
 
-# (file, ad_time, gain_db, trim_len or None, trim_start)
+# (file, ad_time, gain_db, trim_len or None, trim_start) — times mirror Annual.tsx (AT)
+T = dict(yitallaq=1.57, stamp=2.93, tadri=3.77, nidham=5.01, lazim=6.22, kulSana=8.62,
+         qayd=10.17, yabda=11.18, tisaeen=14.22, yitallaq2=15.06, taaleeq=17.26, struck=18.95,
+         qaim=22.34, muallaq=23.06, mashtub=23.85, khalli=26.03, qayim=27.10, shater=28.02, name=28.83,
+         taakeed=31.02, wagtih=33.54, ihtirafia=34.14, qabl=35.38, kallimna=36.86, card=38.6, final=44.06)
 CUES = [
-    # hook: card slides in, «يتعلّق» (amber), «وينشطب!» (red stamp)
     (S('whoosh_2.wav'), 0.0, -10, None, 0),
     (L('sfx_clock.mp3'), 0.0, -14, 4.8, 0.42),
-    (P('sfx_alarm.mp3'), 1.52, -8, None, 0),
-    (L('sfx_stamp.mp3'), 3.17 - 0.196, -1, 0.6, 0), (S('bass_impact.wav'), 3.17, -6, 1.2, 0),
-    (S('soft_pop.wav'), 4.17, -7, None, 0),
-    # the new system
-    (S('whoosh_big.wav'), 4.55, -8, None, 0), (S('bass_impact.wav'), 5.05, -10, 1.0, 0),
-    (S('ui_click.wav'), 6.33, -10, None, 0),
-    (S('gold_pop.wav'), 8.65, -5, None, 0), (S('bass_impact.wav'), 8.65, -10, 1.0, 0),
-    # timeline
-    *[(S('soft_pop.wav'), t, -7, None, 0) for t in (10.21, 11.13, 17.21)],
-    *[(S('whoosh_4.wav'), t - 0.2, -13, None, 0) for t in (10.21, 11.13, 15.09, 17.21, 18.85)],
-    (L('sfx_clock.mp3'), 14.21, -11, 0.9, 0.42),
-    (P('sfx_alarm.mp3'), 15.05, -9, None, 0),
-    (L('sfx_stamp.mp3'), 19.0 - 0.196, -3, 0.6, 0), (S('bass_impact.wav'), 19.0, -6, 1.2, 0),
-    # three states
-    (S('whoosh_big.wav'), 19.75, -9, None, 0),
-    *[x for t in (22.25, 23.05, 23.97) for x in ((S('whoosh_3.wav'), t - 0.2, -11, None, 0), (S('bass_impact.wav'), t, -9, 1.0, 0))],
+    (P('sfx_alarm.mp3'), T['yitallaq'] - 0.05, -8, None, 0),
+    (L('sfx_stamp.mp3'), T['stamp'] - 0.196, -1, 0.6, 0), (S('bass_impact.wav'), T['stamp'], -6, 1.2, 0),
+    (S('soft_pop.wav'), T['tadri'], -7, None, 0),
+    (S('whoosh_big.wav'), 4.55, -8, None, 0), (S('bass_impact.wav'), T['nidham'], -10, 1.0, 0),
+    (S('ui_click.wav'), T['lazim'], -10, None, 0),
+    (S('gold_pop.wav'), T['kulSana'], -5, None, 0), (S('bass_impact.wav'), T['kulSana'], -10, 1.0, 0),
+    *[(S('soft_pop.wav'), T[k], -7, None, 0) for k in ('qayd', 'yabda', 'taaleeq')],
+    *[(S('whoosh_4.wav'), T[k] - 0.2, -13, None, 0) for k in ('qayd', 'yabda', 'yitallaq2', 'taaleeq')],
+    (S('whoosh_4.wav'), T['struck'] - 0.33, -13, None, 0),
+    (L('sfx_clock.mp3'), T['tisaeen'], -11, 0.9, 0.42),
+    (P('sfx_alarm.mp3'), T['yitallaq2'] - 0.04, -9, None, 0),
+    (L('sfx_stamp.mp3'), T['struck'] - 0.196, -3, 0.6, 0), (S('bass_impact.wav'), T['struck'], -6, 1.2, 0),
+    (S('whoosh_big.wav'), 19.6, -9, None, 0),
+    *[x for k in ('qaim', 'muallaq', 'mashtub') for x in ((S('whoosh_3.wav'), T[k] - 0.2, -11, None, 0), (S('bass_impact.wav'), T[k], -9, 1.0, 0))],
     (S('riser.wav'), 24.45, -12, 1.55, 0),
-    # solution: drop on «خلّ», «قايم», logo on «الشاطر»
-    (S('whoosh_big.wav'), 26.03 - 0.55, -7, None, 0),
-    (S('bass_impact_final.wav'), 26.03, -2, None, 0),
-    (S('gold_pop.wav'), 27.09, -3, None, 0),
-    (S('logo_reveal.wav'), 27.97 - 0.37, -5, None, 0),
-    # service
-    (S('ui_click.wav'), 28.83, -10, None, 0),
-    (S('whoosh_4.wav'), 30.91, -12, None, 0), (L('sfx_stamp.mp3'), 31.29 - 0.196, -5, 0.6, 0), (S('soft_pop.wav'), 31.31, -10, None, 0),
-    (S('gold_pop.wav'), 31.48, -7, None, 0),
-    (S('bass_impact.wav'), 33.37, -9, 1.0, 0), (S('gold_pop.wav'), 33.97, -5, None, 0),
-    # CTA + end card
-    (S('bass_impact.wav'), 35.22, -8, 1.2, 0),
-    (S('gold_pop.wav'), 36.65, -3, None, 0), (S('bass_impact.wav'), 36.65, -6, 1.4, 0),
-    (S('logo_reveal.wav'), 36.55, -5, None, 0),
-    (S('whoosh_2.wav'), 38.4, -8, None, 0),
-    *[(S('ui_click.wav'), 38.8 + k * 0.17, -12, None, 0) for k in range(5)],
-    (S('bass_impact_final.wav'), 44.06, -9, None, 0),
+    (S('whoosh_big.wav'), T['khalli'] - 0.55, -7, None, 0),
+    (S('bass_impact_final.wav'), T['khalli'], -2, None, 0),
+    (S('gold_pop.wav'), T['qayim'], -3, None, 0),
+    (S('logo_reveal.wav'), T['shater'] - 0.37, -5, None, 0),
+    (S('ui_click.wav'), T['name'], -10, None, 0),
+    (S('whoosh_4.wav'), T['taakeed'] - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), T['taakeed'] + 0.28 - 0.196, -5, 0.6, 0), (S('soft_pop.wav'), T['taakeed'] + 0.3, -10, None, 0),
+    (S('gold_pop.wav'), T['taakeed'] + 0.47, -7, None, 0),
+    (S('bass_impact.wav'), T['wagtih'], -9, 1.0, 0), (S('gold_pop.wav'), T['ihtirafia'], -5, None, 0),
+    (S('bass_impact.wav'), T['qabl'], -8, 1.2, 0),
+    (S('gold_pop.wav'), T['kallimna'], -3, None, 0), (S('bass_impact.wav'), T['kallimna'], -6, 1.4, 0),
+    (S('logo_reveal.wav'), T['kallimna'] - 0.1, -5, None, 0),
+    (S('whoosh_2.wav'), T['card'] - 0.2, -8, None, 0),
+    *[(S('ui_click.wav'), T['card'] + 0.2 + k * 0.17, -12, None, 0) for k in range(5)],
+    (S('bass_impact_final.wav'), T['final'], -9, None, 0),
 ]
-for c in (9.45, 28.75, 35.1):
+for c in (9.3, 28.75, 35.1):
     CUES.append((S('whoosh_big.wav'), c - 0.45, -8, None, 0))
 
 

@@ -13,18 +13,21 @@ import { ContactCard } from './contact';
 /* «التأكيد السنوي لبيانات السجل التجاري» — facts only from the Ministry of Commerce infographic the client sent
    (illustrative example: 01/04/2025 → 02/04/2026 → +90 days → 01/07/2026 suspended → +1 year → 01/07/2027 struck off).
    VO: assets/annual/vo_a.mp3. Part 1 (vo 0–24.55) at +0.25 s, part 2 (vo 24.60→) at +1.33 s so the music drop lands on «خلّ». */
+// v2 VO (assets/annual/vo2_a.mp3): first-video tone, every «سجل» written phonetically (/sidʒillak/, /assidʒill/).
+// Hook at +0.25 s, body at +0.70 s, solution/service/CTA at +1.977 s so the music drop lands on «خلّ» (26.03 s).
 const p1 = (v: number) => +(v + 0.25).toFixed(2);
-const p2 = (v: number) => +(v + 1.33).toFixed(2);
+const pB = (v: number) => +(v + 0.7).toFixed(2);
+const p2 = (v: number) => +(v + 1.977).toFixed(2);
 export const AT = {
-  sijillak: p1(0.08), yitallaq: p1(1.32), yinshitib: p1(2.72), tadri: p1(3.48),
-  nidham: p1(4.773), lazim: p1(6.08), kulSana: p1(8.4),
-  badSana: p1(9.24), qayd: p1(9.96), yabda: p1(10.88),
-  waitha: p1(12.949), tisaeen: p1(13.96), yitallaq2: p1(14.84),
-  walaw: p1(16.04), taaleeq: p1(16.96), yinshitib2: p1(18.6),
-  yani: p1(19.893), thalath: p1(20.8), qaim: p1(22.0), muallaq: p1(22.8), mashtub: p1(23.72), mashtubEnd: p1(24.48),
-  khalli: p2(24.698), dayim: p2(25.28), qayim: p2(25.76), shater: p2(26.64),
-  name: p2(27.497), yukhallis: p2(29.04), taakeed: p2(29.68), wagtih: p2(32.04), ihtirafia: p2(32.64),
-  qabl: p2(33.886), kallimna: p2(35.32), end: p2(36.32),
+  sijillak: p1(0.08), yitallaq: p1(1.32), yinshitib: p1(2.48), tadri: p1(3.52),
+  nidham: pB(4.307), lazim: pB(5.52), kulSana: pB(7.92),
+  badSana: pB(8.72), qayd: pB(9.467), yabda: pB(10.48),
+  waitha: pB(12.55), tisaeen: pB(13.52), yitallaq2: pB(14.36),
+  walaw: pB(15.547), taaleeq: pB(16.56), yinshitib2: pB(18.12),
+  yani: pB(19.417), thalath: pB(20.64), qaim: pB(21.64), muallaq: pB(22.36), mashtub: pB(23.147), mashtubEnd: pB(23.92),
+  khalli: p2(24.053), dayim: p2(24.72), qayim: p2(25.12), shater: p2(26.04),
+  name: p2(26.857), yukhallis: p2(28.4), taakeed: p2(29.04), wagtih: p2(31.56), ihtirafia: p2(32.16),
+  qabl: p2(33.406), kallimna: p2(34.88), end: p2(35.84),
   finalHit: 44.06, // music_a resolve after the bar-aligned jump 30.33 → 44.34
 };
 export const ANNUAL_DURATION = s2f(45.2);
@@ -173,7 +176,7 @@ const SPANS = [
 const LX = 860; // line x
 const Timeline: React.FC = () => {
   const f = useCurrentFrame();
-  const a = s2f(9.45);
+  const a = s2f(9.3);
   const lineP = (ti: number) => lerp(f, s2f(ti) - 3, s2f(ti) + 14, 0, 1, easeInOut);
   const days = Math.max(0, Math.round(interpolate(f, [s2f(AT.tisaeen), s2f(AT.yitallaq2)], [90, 0], clamp)));
   const struck = s2f(AT.yinshitib2);
@@ -233,7 +236,7 @@ const Timeline: React.FC = () => {
 /* ======================= 4. THREE STATES (20.1 – 25.9) ======================= */
 const States: React.FC = () => {
   const f = useCurrentFrame();
-  const a = s2f(20.1);
+  const a = s2f(20.0);
   const th = s2f(AT.thalath);
   const items = [
     { t: AT.qaim, s: STATE.active, sub: 'سجل قائم' },
@@ -446,7 +449,7 @@ const Glitch: React.FC<{ at: number; color?: string }> = ({ at, color = RED }) =
   );
 };
 
-export const ACUTS = { system: s2f(4.95), timeline: s2f(9.45), states: s2f(20.1), solution: s2f(25.9), service: s2f(28.75), cta: s2f(35.1) };
+export const ACUTS = { system: s2f(4.95), timeline: s2f(9.3), states: s2f(20.0), solution: s2f(25.9), service: s2f(28.75), cta: s2f(35.1) };
 
 export const AnnualAd: React.FC = () => (
   <AbsoluteFill style={{ background: C.navyDeep }}>
