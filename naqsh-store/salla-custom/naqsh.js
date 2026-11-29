@@ -443,7 +443,30 @@
     fix(); var n = 0, t = setInterval(function () { fix(); if (++n > 10) clearInterval(t); }, 500);
   });
 
-  var start = function () { header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); };
+
+  /* ---------- 14. header logo: crisp transparent brand mark + wordmark instead of the square JPEG ---------- */
+  var brandLogo = safe(function () {
+    var put = function () {
+      $$('.navbar-brand').forEach(function (a) {
+        if (a.querySelector('.nq-logo')) return;
+        var s = doc.createElement('span'); s.className = 'nq-logo'; s.setAttribute('aria-hidden', 'true');
+        s.innerHTML =
+          '<svg class="nq-logo-mark" viewBox="0 0 200 200" width="40" height="40">' +
+            '<defs><linearGradient id="nqlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C97F"/><stop offset=".55" stop-color="#C8A052"/><stop offset="1" stop-color="#8C6627"/></linearGradient>' +
+            '<radialGradient id="nqls" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#F07A52"/><stop offset=".45" stop-color="#A82C16"/><stop offset="1" stop-color="#3A0905"/></radialGradient></defs>' +
+            '<path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#nqlg)" stroke-width="22" stroke-linecap="round"/>' +
+            '<ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#nqlg)"/><ellipse cx="100" cy="52" rx="26" ry="20" fill="url(#nqls)"/>' +
+            '<path d="M86 45 Q100 36 114 45" fill="none" stroke="rgba(255,236,214,.75)" stroke-width="4" stroke-linecap="round"/>' +
+          '</svg>' +
+          '<span class="nq-logo-word">نَقْش</span>';
+        a.insertBefore(s, a.firstChild);
+        a.classList.add('nq-logo-on');
+      });
+    };
+    put(); var n = 0, t = setInterval(function () { put(); if (++n > 8) clearInterval(t); }, 400);
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });

@@ -42,6 +42,12 @@ a{transition:color var(--nq-t2) var(--nq-ease)}
 #mainnav .inner{transition:transform .38s var(--nq-ease),box-shadow var(--nq-t2)}
 html.nq-hdr-hide #mainnav.fixed-header .inner,html.nq-hdr-hide #mainnav.fixed-pinned .inner{transform:translateY(-110%)}
 html.nq-hdr-hide .sticky-product-bar{transform:none}
+/* header logo: transparent mark + wordmark (replaces the square JPEG once JS runs) */
+.navbar-brand.nq-logo-on img{display:none!important}
+.navbar-brand .nq-logo{display:inline-flex;align-items:center;gap:8px;line-height:1;text-decoration:none}
+.navbar-brand .nq-logo-mark{width:40px;height:40px;flex:none;filter:drop-shadow(0 2px 3px rgba(140,102,39,.25))}
+.navbar-brand .nq-logo-word{font-family:'Amiri',serif;font-weight:700;font-size:30px;color:var(--nq-ink);letter-spacing:0;padding-top:4px}
+@media (min-width:1024px){.navbar-brand .nq-logo-mark{width:46px;height:46px}.navbar-brand .nq-logo-word{font-size:34px}}
 .navbar-brand img,.store-header .logo img{max-height:52px!important;width:auto!important;border-radius:0!important;background:transparent!important}
 .main-menu a,.main-nav-container .main-menu>li>a{font-weight:500;color:var(--nq-ink)!important;position:relative}
 .main-menu>li>a::after{content:"";position:absolute;inset-inline:12px;bottom:6px;height:1px;background:var(--nq-gold);transform:scaleX(0);transition:transform var(--nq-t3) var(--nq-ease)}
