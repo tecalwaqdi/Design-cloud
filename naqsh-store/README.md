@@ -57,3 +57,7 @@
 - New fixed_products grid 1627679729 «المجموعة الأولى» = category خواتم عقيق, 10 items.
 - Order: hero → trust strip (features) → collection grid → brand story (parallax).
 - CSS: trust strip as one 3-column row; quieter card buttons; audit fixes (wishlist, spacing, price font, menu, footer).
+
+## Update 7 — animated banner hero (2026-11-29)
+- photos_slider 730796856 now holds the 4 animated GIF banners (uploaded by merchant), linked: أصالة→760308138, العود→1709565358 (العسلي), جمرة→869507403, الصنعة→category 2013001828. Shown first; enhanced slider 213805653 hidden.
+- CSS: full-bleed single banner on mobile.

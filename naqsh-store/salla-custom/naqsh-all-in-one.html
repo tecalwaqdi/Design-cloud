@@ -113,6 +113,13 @@ html body section.s-block.s-block--features>div.grid{display:grid!important;grid
 @media (max-width:640px){.s-block--features p{display:none}.s-block--features{padding-block:8px!important}}
 /* quieter add-to-cart on cards */
 .s-product-card-content-footer .s-button-element{height:42px!important;font-size:14px!important}
+/* animated banner slider: full-bleed, one banner at a time */
+html body .s-block--photos-slider{padding-block:0!important}
+html body .s-block--photos-slider .swiper{padding:0 0 30px!important}
+html body .s-block--photos-slider .swiper-slide{width:100%!important;margin:0!important}
+html body .s-block--photos-slider .swiper-slide img{border-radius:0!important;width:100%!important;height:auto!important;display:block}
+html body .s-block--photos-slider .swiper-pagination{bottom:8px!important}
+html body .s-block--photos-slider .swiper-pagination-bullet{background:var(--nq-gold)!important}
 /* hero slider */
 .s-slider-block,.home-slider,salla-slider.home-slider{background:var(--nq-ink)}
 .home-slider .swiper-slide img,.s-slider-block .swiper-slide img,.banner-entry img{animation:nqKen 18s ease-in-out infinite;transform-origin:50% 45%}
