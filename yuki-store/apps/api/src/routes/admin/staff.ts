@@ -1,3 +1,4 @@
+import { passwordSchema } from "./auth";
 import { and, count, desc, eq, like, lt, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -90,7 +91,7 @@ export const adminStaff = new Hono<AppEnv>()
   .patch("/staff/:id", requireStaff("staff.manage"), async (c) => {
     const body = await parseJson(
       c,
-      z.object({ name: z.string().min(2).max(80).optional(), roleId: z.string().optional(), isActive: z.boolean().optional(), reset2fa: z.boolean().optional() }),
+      z.object({ name: z.string().min(2).max(80).optional(), roleId: z.string().optional(), isActive: z.boolean().optional(), reset2fa: z.boolean().optional(), password: passwordSchema.optional() }),
     );
     const db = getDb(c.env.DB);
     const me = c.get("staff");
@@ -98,6 +99,7 @@ export const adminStaff = new Hono<AppEnv>()
     if (!target) throw new ApiError(404, "not_found", "الموظف غير موجود");
     const targetRole = await db.select().from(schema.roles).where(eq(schema.roles.id, target.roleId)).get();
     if (targetRole?.isOwner && !me.isOwner) throw new ApiError(403, "forbidden", "لا يمكن تعديل حساب المالك");
+    if (target.id === me.id && body.password) throw new ApiError(422, "self_change", "غيّر كلمة مرورك من «تغيير كلمة المرور» مع إدخال الحالية");
     if (target.id === me.id && (body.isActive === false || body.roleId)) throw new ApiError(422, "self_change", "لا يمكنك تعطيل حسابك أو تغيير دورك");
     if (body.roleId) {
       const r = await db.select().from(schema.roles).where(eq(schema.roles.id, body.roleId)).get();
@@ -109,9 +111,10 @@ export const adminStaff = new Hono<AppEnv>()
     if (body.roleId) patch.roleId = body.roleId;
     if (body.isActive !== undefined) patch.isActive = body.isActive;
     if (body.reset2fa) Object.assign(patch, { totpEnabled: false, totpSecret: null });
+    if (body.password) patch.passwordHash = await hashPassword(body.password);
     await db.update(schema.staff).set(patch).where(eq(schema.staff.id, target.id));
-    if (body.isActive === false || body.reset2fa || body.roleId) await db.delete(schema.staffSessions).where(eq(schema.staffSessions.staffId, target.id));
-    await audit(c, "staff.update", "staff", target.id, publicStaff(target), body);
+    if (body.isActive === false || body.reset2fa || body.roleId || body.password) await db.delete(schema.staffSessions).where(eq(schema.staffSessions.staffId, target.id));
+    await audit(c, "staff.update", "staff", target.id, publicStaff(target), { ...body, password: body.password ? "[changed]" : undefined });
     return c.json({ ok: true });
   })
 

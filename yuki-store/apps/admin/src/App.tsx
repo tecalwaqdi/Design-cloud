@@ -1,3 +1,4 @@
+import { ChangePasswordModal } from "./components/ChangePassword";
 import { useEffect, useState } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth";
@@ -49,6 +50,7 @@ const SOON: string[] = [];
 /** Sidebar content, shared by the desktop column and the mobile drawer. */
 function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const { me, can, logout } = useAuth();
+  const [pwOpen, setPwOpen] = useState(false);
   return (
     <>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
@@ -66,7 +68,8 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-t border-slate-800 p-4 text-sm">
         <div className="font-medium text-white">{me?.name}</div>
         <div className="truncate text-xs text-slate-400">{me?.email}</div>
-        <button className="mt-3 text-xs text-slate-300 underline" onClick={logout}>تسجيل الخروج</button>
+        <div className="mt-3 flex gap-4 text-xs"><button className="text-slate-300 underline" onClick={() => setPwOpen(true)}>🔑 تغيير كلمة المرور</button><button className="text-slate-300 underline" onClick={logout}>تسجيل الخروج</button></div>
+        <ChangePasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />
       </div>
     </>
   );

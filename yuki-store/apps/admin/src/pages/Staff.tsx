@@ -1,3 +1,4 @@
+import { SetStaffPasswordModal } from "../components/ChangePassword";
 import { useState, type FormEvent } from "react";
 import { api, fmtDate } from "../api";
 import { useAuth } from "../auth";
@@ -12,6 +13,7 @@ export function StaffPage() {
   const [err, setErr] = useState<string | null>(null);
   const [newStaff, setNewStaff] = useState<{ name: string; email: string; roleId: string } | null>(null);
   const [created, setCreated] = useState<{ email: string; tempPassword: string } | null>(null);
+  const [pwFor, setPwFor] = useState<any>(null);
   const [role, setRole] = useState<{ id?: string; name: string; permissions: string[] } | null>(null);
 
   const run = async (fn: () => Promise<unknown>) => {
@@ -87,7 +89,8 @@ export function StaffPage() {
                 <td className="td whitespace-nowrap text-xs">
                   {s.id !== me?.id && <>
                     <button className="text-brand-600" onClick={() => run(() => api(`/staff/${s.id}`, { method: "PATCH", body: { isActive: !s.isActive } }))}>{s.isActive ? "تعطيل" : "تفعيل"}</button>{" · "}
-                    <button className="text-brand-600" onClick={() => confirm("إعادة ضبط المصادقة الثنائية لهذا الموظف؟") && run(() => api(`/staff/${s.id}`, { method: "PATCH", body: { reset2fa: true } }))}>إعادة ضبط 2FA</button>
+                    <button className="text-brand-600" onClick={() => confirm("إعادة ضبط المصادقة الثنائية لهذا الموظف؟") && run(() => api(`/staff/${s.id}`, { method: "PATCH", body: { reset2fa: true } }))}>إعادة ضبط 2FA</button>{" · "}
+                    <button className="text-brand-600" onClick={() => setPwFor(s)}>كلمة مرور جديدة</button>
                   </>}
                 </td>
               </tr>
@@ -116,6 +119,7 @@ export function StaffPage() {
         </table>
       </div>
 
+      <SetStaffPasswordModal staff={pwFor} onClose={() => setPwFor(null)} />
       <Modal open={!!newStaff} onClose={() => setNewStaff(null)} title="إضافة موظف">
         {newStaff && (
           <form className="space-y-4" onSubmit={saveStaff}>
