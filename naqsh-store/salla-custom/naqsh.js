@@ -406,7 +406,44 @@
     setTimeout(function () { a.classList.add('nq-wa-tuck'); }, 7000);   // label tucks away after a few seconds
   });
 
-  var start = function () { splash(); header(); reveal(); feedback(); pageFade(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); };
+
+  /* ---------- 12. product gallery: hide the old heavy originals replaced by light copies ---------- */
+  var dedupeGallery = safe(function () {
+    var OLD = ['fIRXXiaRvMivc0mGyHx1iLuPFVHgwV4G9YRO5S26', 'sYjHzP8mzrRwIsI4bkCFIh6PsU8WEyZw7nXaPppQ', 'Dg6SSeWBGilzOCOBttszdabccbbz65PzfRKtSH9x',
+      'BVwkWyxOqvuys7CS93Hi2tHjmYW4dRaXJbla9UEO', 'ZcrqLA45GiGDucUll1LITYswGyi5HIcRRpzaYc7D', 'rPMaGdTuwDvdlt4oKihkv3zCTrMdMbeb5g9av9dm',
+      'am36J2MGvdRHKOndJocpv9fZGlPPBQIpi90Rddq9', 'WvDtbI6salIgVWDWeV7WRHnYohMj78gTtLUrU9zY', 'yBI0ew67yfBzRmXvPfjvQK0EiwB0pArL71Mxr4aa',
+      'zAXb5dDHyDLLXcyNFmFZgfwxBhPYPlJS2G7GsCMo'];
+    var run = function () {
+      var changed = false;
+      $$('salla-slider.details-slider, salla-slider.details-slider ~ salla-slider, .s-slider-thumbs, [class*="thumbs"]').forEach(function (sl) {
+        $$('.swiper-slide', sl).forEach(function (sd) {
+          if (sd.style.display === 'none') return;
+          var img = sd.querySelector('img'); var src = img ? (img.getAttribute('src') || img.getAttribute('data-src') || '') : '';
+          var bg = sd.getAttribute('style') || '';
+          for (var i = 0; i < OLD.length; i++) { if ((src + bg).indexOf(OLD[i]) > -1) { sd.style.display = 'none'; changed = true; break; } }
+        });
+        var sw = sl.querySelector('.swiper'); if (changed && sw && sw.swiper) { try { sw.swiper.update(); sw.swiper.slideTo(0, 0); } catch (e) {} }
+      });
+    };
+    run(); var n = 0, t = setInterval(function () { run(); if (++n > 10) clearInterval(t); }, 400);
+  });
+
+
+  /* ---------- 13. repair "redirect/manual/..." links saved by the design API (they return 410) ---------- */
+  var fixLinks = safe(function () {
+    var CATS = ['2013001828'];
+    var fix = function () {
+      $$('a[href*="/redirect/manual/"]').forEach(function (a) {
+        var href = a.getAttribute('href'); var i = href.indexOf('/redirect/manual/'); if (i < 0) return;
+        var base = href.slice(0, i); var v = decodeURIComponent(href.slice(i + 17));
+        if (/^https?:\/\//.test(v)) a.setAttribute('href', v);
+        else if (/^\d+$/.test(v)) a.setAttribute('href', base + '/redirect/' + (CATS.indexOf(v) > -1 ? 'categories' : 'products') + '/' + v);
+      });
+    };
+    fix(); var n = 0, t = setInterval(function () { fix(); if (++n > 10) clearInterval(t); }, 500);
+  });
+
+  var start = function () { header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
   else window.addEventListener('load', function () { setTimeout(scarcity, 600); });

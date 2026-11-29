@@ -3,7 +3,7 @@
    Paste into: Salla dashboard → Store design → custom CSS.
    Every rule is scoped to common Twilight classes; unknown ones are ignored.
    ===================================================================== */
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Cormorant+Garamond:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap');
 
 :root{
   --nq-ivory:#F6F1E7; --nq-ivory-2:#EFE7D8; --nq-sand:#E9DFCC; --nq-line:#DCCFB6;
@@ -59,7 +59,7 @@ salla-cart-summary .s-cart-summary-count,.s-cart-summary-count{background:var(--
 #mobile-menu a,.mm-spn a,.mm-spn span{color:var(--nq-ink)!important;font-size:16px!important;font-weight:500}
 #mobile-menu li:after,.mm-spn li:after{border-color:var(--nq-line)!important;opacity:1!important}
 #mobile-menu li:before{border-color:var(--nq-gold)!important}
-.mm-ocd{background:rgba(26,18,12,.45)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.mm-ocd{background:rgba(26,18,12,.45)!important}
 .close-mobile-menu,.btn--close-sm.close-mobile-menu{background:var(--nq-ink)!important;color:var(--nq-gold-lt)!important;border-radius:0!important}
 /* ---------- buttons ---------- */
 .btn,.s-button-element,salla-button button,.s-button-btn{border-radius:2px!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-weight:500!important;letter-spacing:.2px;transition:background-color var(--nq-t2) var(--nq-ease),color var(--nq-t2),box-shadow var(--nq-t2),transform var(--nq-t1) var(--nq-ease)!important}
@@ -122,9 +122,15 @@ html body .s-block--photos-slider .swiper-slide{width:100%!important;margin:0!im
 html body .s-block--photos-slider .swiper-slide img{border-radius:0!important;width:100%!important;height:auto!important;display:block}
 html body .s-block--photos-slider .swiper-pagination{bottom:8px!important}
 html body .s-block--photos-slider .swiper-pagination-bullet{background:var(--nq-gold)!important}
+/* lightweight motion on static banners: gold light sweep + gentle settle-in (no heavy GIFs needed) */
+html body .s-block--photos-slider .swiper-slide>a{position:relative;display:block;overflow:hidden}
+html body .s-block--photos-slider .swiper-slide>a::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,236,190,.30) 50%,transparent 62%);transform:translateX(-130%);animation:nqSweep 5.5s ease-in-out 1s infinite}
+html body .s-block--photos-slider .swiper-slide-active img{animation:nqSettle 6s var(--nq-ease) both}
+@keyframes nqSweep{0%,50%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes nqSettle{from{transform:scale(1.07)}to{transform:scale(1)}}
 /* hero slider */
 .s-slider-block,.home-slider,salla-slider.home-slider{background:var(--nq-ink)}
-.home-slider .swiper-slide img,.s-slider-block .swiper-slide img,.banner-entry img{animation:nqKen 18s ease-in-out infinite;transform-origin:50% 45%}
+.s-slider-block .swiper-slide img{transform-origin:50% 45%}
 .home-slider .swiper-slide h2,.home-slider .swiper-slide h1,.s-slider-block .swiper-slide h2{font-family:'Amiri',serif!important;background:linear-gradient(100deg,#E2C27E 30%,#FFF4CF 45%,#E2C27E 60%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:nqShimmer 4.5s linear infinite}
 .swiper-pagination-bullet{background:var(--nq-ivory)!important;opacity:.55;transition:width var(--nq-t2) var(--nq-ease),opacity var(--nq-t2)}
 .swiper-pagination-bullet-active{width:22px!important;border-radius:3px!important;opacity:1}
@@ -175,7 +181,7 @@ salla-add-product-toast.s-add-product-toast--visible{background:var(--nq-ivory)!
 .s-add-product-toast__name{color:var(--nq-ink)!important;font-weight:500!important}
 .s-add-product-toast__actions .s-button-element{height:44px!important;border-radius:2px!important}
 .s-modal-body,.s-modal-wrapper .s-modal-body{border-radius:2px!important;animation:nqRise .42s var(--nq-ease) both}
-.s-modal-overlay{background:rgba(26,18,12,.5)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.s-modal-overlay{background:rgba(26,18,12,.5)!important}
 .cart-item,.s-cart-item{border-color:var(--nq-line)!important;border-radius:0!important;background:transparent!important}
 
 .s-cart-empty-icon,.cart-empty .icon,[class*=empty] .sicon-shopping-bag{background:var(--nq-ivory-2)!important;color:var(--nq-gold-dk)!important}
@@ -192,9 +198,9 @@ input.form-input:focus,.s-form-control:focus{border-color:var(--nq-gold)!importa
 .store-footer .s-contacts-icon,.store-footer [class*=contacts] i{border-color:rgba(226,194,126,.45)!important;color:var(--nq-gold-lt)!important}
 
 /* ---------- scroll reveal (enabled by naqsh.js only) ---------- */
-.nq-js .nq-reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--nq-ease),transform .8s var(--nq-ease)}
+.nq-js .nq-reveal{opacity:0;transform:translateY(10px);transition:opacity .45s var(--nq-ease),transform .45s var(--nq-ease)}
 .nq-js .nq-reveal.nq-in{opacity:1;transform:none}
-.nq-js .nq-stagger>*{opacity:0;transform:translateY(16px);transition:opacity .7s var(--nq-ease),transform .7s var(--nq-ease)}
+.nq-js .nq-stagger>*{opacity:0;transform:translateY(8px);transition:opacity .4s var(--nq-ease),transform .4s var(--nq-ease)}
 .nq-js .nq-stagger.nq-in>*{opacity:1;transform:none}
 
 /* ---------- splash (first visit per session) ---------- */

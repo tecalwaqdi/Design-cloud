@@ -67,3 +67,11 @@
 - Required size picker (7–13, half sizes) on product pages; size sent as cart-item note "المقاس: X" (verified in cart). Stock stays 5 per design (no variants).
 - Product-card buttons relabelled «اختر مقاسك» and open the product page.
 - pages/صفحات_نقش.txt: ready-to-paste info pages.
+
+## Update 9 — speed (2026-11-29)
+- Homepage measured at ~15 MB (GIF banners 8 MB, full-size product originals 0.5–2.8 MB each).
+- All 10 products: light 562x1000 copy added as main image (webp 18–48 KB; PNG ones ~400–500 KB). Old originals hidden in the product gallery by JS (dedupeGallery).
+- Story section background → light copy; its button linked.
+- JS: removed splash + page-fade delay; faster reveal; fonts trimmed (Amiri 700, Plex 400/700); no infinite slider zoom; no backdrop blur.
+- JS fixLinks: design-API links saved as redirect/manual/<id> (410) are rewritten to redirect/products|categories.
+- motion/naqsh_banners_fast.zip: static JPG banners (~70 KB each, CSS light-sweep motion) + lighter GIFs.
