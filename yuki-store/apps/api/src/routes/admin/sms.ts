@@ -8,7 +8,7 @@ import { getDb, schema } from "../../lib/db";
 import { ApiError, parseJson } from "../../lib/http";
 import { requireStaff } from "../../lib/session";
 import { getSetting, putSetting } from "../../lib/settings";
-import { DEFAULT_SMS, SMS_PROVIDERS, getSmsConfig, sendSms, smsSettingsSchema } from "../../lib/sms";
+import { DEFAULT_SMS, SMS_PROVIDERS, getSmsConfig, otpText, sendSms, smsSettingsSchema } from "../../lib/sms";
 
 export const adminSms = new Hono<AppEnv>()
   .get("/sms", requireStaff("settings.edit"), async (c) => {
@@ -51,7 +51,10 @@ export const adminSms = new Hono<AppEnv>()
     const s = await getSetting(c.env.DB, "sms", smsSettingsSchema, DEFAULT_SMS);
     const cfg = s.keyEnc && s.sender ? { ...s, key: await decryptField(c.env.DATA_KEY, s.keyEnc) } : await getSmsConfig(c.env);
     if (!cfg) throw new ApiError(422, "incomplete", "احفظ المزود والمفتاح واسم المرسل أولًا");
-    const r = await sendSms(cfg, to, "رسالة تجريبية من لوحة تحكم المتجر ✓");
+    const store = await getSetting(c.env.DB, "theme", z.object({ storeName: z.object({ ar: z.string() }) }).passthrough(), { storeName: { ar: "يوكي ستور" } });
+    // Send the real OTP wording (with a sample code): gateways only accept pre-approved texts.
+    const sample = String(crypto.getRandomValues(new Uint32Array(1))[0]! % 900000 + 100000);
+    const r = await sendSms(cfg, to, otpText(s.template, sample, store.storeName.ar));
     await getDb(c.env.DB).insert(schema.messageLog).values({ id: newId(), channel: "sms", provider: cfg.provider, to, purpose: "test", status: r.ok ? "sent" : "failed", providerId: r.providerId ?? null, error: r.error ?? null });
     if (!r.ok) throw new ApiError(502, "send_failed", `رفض المزود الإرسال: ${r.error}`);
     return c.json({ ok: true });
