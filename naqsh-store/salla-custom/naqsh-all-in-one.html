@@ -50,6 +50,15 @@ salla-cart-summary .s-cart-summary-count,.s-cart-summary-count{background:var(--
 .header-btn:active,.s-cart-summary-wrapper:active{transform:scale(.94)}
 .nq-bump{animation:nqBump .55s var(--nq-bounce)}
 
+/* ---------- mobile side menu ---------- */
+.mm-ocd__content,#mobile-menu,.mm-spn{background:var(--nq-ivory)!important;color:var(--nq-ink)!important;--mm-spn-item-height:56px}
+.mm-spn.mm-spn--navbar:after{font-family:'Amiri',serif!important;font-weight:700!important;font-size:22px!important;color:var(--nq-ink)!important;opacity:1!important}
+.mm-spn.mm-spn--navbar:before{border-color:var(--nq-gold)!important}
+#mobile-menu a,.mm-spn a,.mm-spn span{color:var(--nq-ink)!important;font-size:16px!important;font-weight:500}
+#mobile-menu li:after,.mm-spn li:after{border-color:var(--nq-line)!important;opacity:1!important}
+#mobile-menu li:before{border-color:var(--nq-gold)!important}
+.mm-ocd{background:rgba(26,18,12,.45)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.close-mobile-menu,.btn--close-sm.close-mobile-menu{background:var(--nq-ink)!important;color:var(--nq-gold-lt)!important;border-radius:0!important}
 /* ---------- buttons ---------- */
 .btn,.s-button-element,salla-button button,.s-button-btn{border-radius:2px!important;font-family:'IBM Plex Sans Arabic',sans-serif!important;font-weight:500!important;letter-spacing:.2px;transition:background-color var(--nq-t2) var(--nq-ease),color var(--nq-t2),box-shadow var(--nq-t2),transform var(--nq-t1) var(--nq-ease)!important}
 .btn--primary,.s-button-primary,.s-button-solid.s-button-primary,salla-add-product-button .s-button-primary{background:var(--nq-ink)!important;border-color:var(--nq-ink)!important;color:var(--nq-ivory)!important}
@@ -68,17 +77,22 @@ salla-cart-summary .s-cart-summary-count,.s-cart-summary-count{background:var(--
 .s-product-card-entry{transition:transform var(--nq-t2) var(--nq-ease)}
 .s-product-card-entry:active{transform:scale(.985)}
 .s-product-card-content{padding:12px 2px 0!important;text-align:start}
+.s-product-card-content-main{display:flex!important;flex-direction:column;gap:2px;justify-content:flex-start!important;min-height:0!important;height:auto!important}
+.s-product-card-content-title{margin:0!important;min-height:0!important}
+.s-product-card-content-sub{margin-top:6px!important}
 .s-product-card-content-title,.s-product-card-content-title a{font-family:'IBM Plex Sans Arabic',sans-serif!important;font-weight:500!important;font-size:15px!important;color:var(--nq-ink)!important;line-height:1.5}
 .s-product-card-content-subtitle{color:var(--nq-muted)!important;font-size:13px!important}
 .s-product-card-price,.s-product-card-sale-price h4,.s-product-card-content .price{color:var(--nq-ink)!important;font-weight:700!important;font-size:16px!important}
 .s-product-card-sale-price span,.s-product-card-content .before{color:var(--nq-muted)!important}
-.s-product-card-wishlist-btn,.s-product-card-entry .s-product-card-wishlist-btn{background:rgba(246,241,231,.92)!important;border:0!important;width:40px!important;height:40px!important;border-radius:50%!important;color:var(--nq-ink)!important;transition:transform var(--nq-t1) var(--nq-ease)}
+/* wishlist: the salla-button host is the one visible circle; the inner button is flattened into it */
+html body salla-button.s-product-card-wishlist-btn.s-button-wrap{background:rgba(246,241,231,.92)!important;border:0!important;box-shadow:none!important;width:40px!important;height:40px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center;transition:transform var(--nq-t1) var(--nq-ease)}
+html body salla-button.s-product-card-wishlist-btn.s-button-wrap>button{position:static!important;inset:auto!important;transform:none!important;background:transparent!important;border:0!important;box-shadow:none!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border-radius:50%!important;color:var(--nq-ink)!important}
 .s-product-card-wishlist-btn.s-product-card-wishlist-added,.s-product-card-wishlist-btn.added{color:var(--nq-agate)!important}
 .nq-pop{animation:nqPop .45s var(--nq-bounce)}
 .s-product-card-promotion-title,.s-product-card-promotion{background:var(--nq-agate)!important;color:var(--nq-ivory)!important;border-radius:99px!important;font-size:11px!important}
 .s-product-card-content-footer .s-button-element{height:46px}
 
-.s-product-card-content-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3em}
+.s-product-card-content-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* ---------- homepage blocks ---------- */
 .s-block{padding-block:clamp(18px,4vw,64px)!important}
 @media (max-width:640px){.s-block{padding-block:14px!important}.s-block__title{margin-bottom:14px!important}}
@@ -101,6 +115,7 @@ salla-cart-summary .s-cart-summary-count,.s-cart-summary-count{background:var(--
 .banner-entry:hover img{transform:scale(1.04)}
 
 /* ---------- product page ---------- */
+.total-price,.s-product-card-price,.product-form .price,.before-price{font-family:'IBM Plex Sans Arabic',sans-serif!important;color:var(--nq-ink)!important}
 .product-single,.product-details{color:var(--nq-ink)}
 .product-single h1,.product-entry__title{font-size:clamp(28px,4vw,40px)!important;line-height:1.2!important}
 .product-single .price,.product-single .total-price,.product-price{font-size:24px!important;font-weight:700!important;color:var(--nq-ink)!important}
@@ -113,6 +128,12 @@ salla-cart-summary .s-cart-summary-count,.s-cart-summary-count{background:var(--
 .sticky-product-bar,.product-form .sticky-bar{background:rgba(246,241,231,.96)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--nq-line)!important}
 .details-slider img,.product-slider img,salla-slider.details-slider img{background:var(--nq-sand)}
 
+a.link--primary,.link--primary{color:var(--nq-gold-dk)!important;text-decoration:underline;text-underline-offset:4px}
+.s-comments,.s-comments-product{background:transparent!important}
+.product-single .bg-white,.product-details .bg-white{background:var(--nq-card,#FBF8F2)!important;border:1px solid var(--nq-line);border-radius:2px!important}
+.product-single .bg-white *{font-family:'IBM Plex Sans Arabic',sans-serif}
+.product-single .bg-white h2,.product-single .bg-white h4,.product-single .bg-white .total-price{font-weight:700!important;color:var(--nq-ink)!important}
+.product-single .s-share-btn,.product-single salla-social-share button{border-color:var(--nq-line)!important;border-radius:2px!important}
 /* ---------- toast / modals / cart ---------- */
 .s-toast,.toastify{background:var(--nq-ink)!important;color:var(--nq-ivory)!important;border-radius:2px!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.55)!important;animation:nqDrop .48s var(--nq-ease) both}
 /* the add-product toast host stays in the DOM while idle: never paint the host itself */
@@ -121,6 +142,7 @@ salla-add-product-toast,.s-add-product-toast{background:transparent!important;bo
 .s-modal-overlay{background:rgba(26,18,12,.5)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .cart-item,.s-cart-item{border-color:var(--nq-line)!important;border-radius:0!important;background:transparent!important}
 
+.s-cart-empty-icon,.cart-empty .icon,[class*=empty] .sicon-shopping-bag{background:var(--nq-ivory-2)!important;color:var(--nq-gold-dk)!important}
 /* ---------- forms ---------- */
 input.form-input,.s-form-control,select.form-input,textarea.form-input{border-radius:2px!important;border-color:#CDBE9F!important;background:#FBF8F2!important;transition:border-color var(--nq-t2),box-shadow var(--nq-t2)}
 input.form-input:focus,.s-form-control:focus{border-color:var(--nq-gold)!important;box-shadow:0 0 0 3px rgba(200,160,82,.18)!important}
@@ -271,17 +293,21 @@ body.nq-leave{opacity:0;transition:opacity .22s ease}
     if (!id || (slug && String(slug).indexOf('product') === -1)) return;
     var put = function (qty) {
       qty = parseInt(qty, 10); if (!(qty > 0) || qty > EDITION || $('.nq-scarcity')) return;
-      var anchor = $('.product-single .total-price') || $('.product-single .price') || $('.product-price') || $('.product-details .price') || $('salla-add-product-button');
+      var price = $('.product-form .total-price') || $('.total-price') || $('.product-price');
+      var anchor = price ? (price.closest('section') || price) : $('.product-form salla-add-product-button');
       if (!anchor) return;
       var box = doc.createElement('div'); box.className = 'nq-scarcity';
       box.innerHTML = '<span>' + (qty === 1 ? 'القطعة الأخيرة من ' + EDITION : 'متبقٍّ ' + qty + ' من ' + EDITION + ' قطع فقط') + '</span><i><b style="width:' + (qty / EDITION * 100) + '%"></b></i>';
       anchor.parentNode.insertBefore(box, anchor.nextSibling);
     };
-    var p = S.config.get('page.product') || {};
-    if (p.quantity != null) return put(p.quantity);
+    // Salla hides the raw stock (quantity = -1) but exposes the orderable maximum.
+    var fromDom = function () { var q = $('salla-quantity-input[max]') || $('input[name="quantity"][max]'); return q ? q.getAttribute('max') : null; };
+    var pick = function (d) { d = d || {}; return (d.quantity != null && d.quantity >= 0) ? d.quantity : (d.max_quantity != null ? d.max_quantity : fromDom()); };
+    var p = S.config.get('page.product');
+    if (p && pick(p) != null) return put(pick(p));
     if (S.product && S.product.getDetails) {
-      S.product.getDetails(id).then(function (r) { var d = (r && r.data) || {}; put(d.quantity); }).catch(function () {});
-    }
+      S.product.getDetails(id).then(function (r) { put(pick(r && r.data)); }).catch(function () { put(fromDom()); });
+    } else put(fromDom());
   });
 
   /* ---------- 6. soft fade between pages ---------- */

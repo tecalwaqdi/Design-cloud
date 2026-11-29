@@ -101,17 +101,21 @@
     if (!id || (slug && String(slug).indexOf('product') === -1)) return;
     var put = function (qty) {
       qty = parseInt(qty, 10); if (!(qty > 0) || qty > EDITION || $('.nq-scarcity')) return;
-      var anchor = $('.product-single .total-price') || $('.product-single .price') || $('.product-price') || $('.product-details .price') || $('salla-add-product-button');
+      var price = $('.product-form .total-price') || $('.total-price') || $('.product-price');
+      var anchor = price ? (price.closest('section') || price) : $('.product-form salla-add-product-button');
       if (!anchor) return;
       var box = doc.createElement('div'); box.className = 'nq-scarcity';
       box.innerHTML = '<span>' + (qty === 1 ? 'القطعة الأخيرة من ' + EDITION : 'متبقٍّ ' + qty + ' من ' + EDITION + ' قطع فقط') + '</span><i><b style="width:' + (qty / EDITION * 100) + '%"></b></i>';
       anchor.parentNode.insertBefore(box, anchor.nextSibling);
     };
-    var p = S.config.get('page.product') || {};
-    if (p.quantity != null) return put(p.quantity);
+    // Salla hides the raw stock (quantity = -1) but exposes the orderable maximum.
+    var fromDom = function () { var q = $('salla-quantity-input[max]') || $('input[name="quantity"][max]'); return q ? q.getAttribute('max') : null; };
+    var pick = function (d) { d = d || {}; return (d.quantity != null && d.quantity >= 0) ? d.quantity : (d.max_quantity != null ? d.max_quantity : fromDom()); };
+    var p = S.config.get('page.product');
+    if (p && pick(p) != null) return put(pick(p));
     if (S.product && S.product.getDetails) {
-      S.product.getDetails(id).then(function (r) { var d = (r && r.data) || {}; put(d.quantity); }).catch(function () {});
-    }
+      S.product.getDetails(id).then(function (r) { put(pick(r && r.data)); }).catch(function () { put(fromDom()); });
+    } else put(fromDom());
   });
 
   /* ---------- 6. soft fade between pages ---------- */
