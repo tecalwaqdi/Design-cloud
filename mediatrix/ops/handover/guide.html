@@ -1,0 +1,139 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>دليل تسليم مشروع Mediatrix</title>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;800&display=block" rel="stylesheet">
+<style>
+@page{size:A4;margin:16mm 14mm}
+*{box-sizing:border-box}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;color:#2b4a5e;font-size:11.5pt;line-height:1.75;margin:0}
+h1,h2,h3{font-family:'Almarai',sans-serif;color:#16557a;margin:0}
+h2{font-size:17pt;margin:26px 0 10px;padding-bottom:6px;border-bottom:2px solid #e8dcc3;page-break-after:avoid}
+h3{font-size:12.5pt;margin:14px 0 6px;color:#7d6238}
+.cover{height:255mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always;background:radial-gradient(60% 40% at 50% 35%,#eef6f8,transparent 70%)}
+.cover .t{font:800 30pt 'Almarai';color:#16557a;margin-top:22px}
+.cover .s{font:700 14pt 'Almarai';color:#a8875a;margin-top:8px}
+.cover .m{margin-top:40px;color:#6e8796;font-size:11pt}
+.en{font-family:'Plus Jakarta Sans',sans-serif;direction:ltr;unicode-bidi:embed}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:10.5pt;page-break-inside:avoid}
+th{background:#f3ead7;color:#5b4a2e;font-family:'Almarai';font-weight:700;text-align:right;padding:8px 10px}
+td{border-bottom:1px solid #e4ecef;padding:8px 10px;vertical-align:top}
+.box{border:1px solid #e8dcc3;background:#fffaf0;border-radius:12px;padding:12px 16px;margin:10px 0;page-break-inside:avoid}
+.warn{border-color:#f0c9a8;background:#fff6ee}
+.ok{color:#2f8a5b;font-weight:600}.pend{color:#b7791f;font-weight:600}
+ul,ol{margin:4px 0;padding-right:22px}
+li{margin:2px 0}
+.ltr{direction:ltr;unicode-bidi:embed;font-family:'Plus Jakarta Sans',monospace;font-size:10pt}
+.blank{border-bottom:1px dashed #b9c7cd;min-width:150px;display:inline-block;height:1.2em}
+.pb{page-break-before:always}
+</style></head><body>
+
+<div class="cover">
+<svg width="160" height="90" viewBox="3 8 58 46"><path d="M7 35 H15 Q18 29 21 35 H25 L28 39 L32 13 L36 47 L39 32 L41 35 H44 Q48.5 27 53 35 H57" fill="none" stroke="#a8875a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="en" style="font:800 40pt 'Plus Jakarta Sans';color:#1f5f86;letter-spacing:-.02em">Mediatrix</div>
+<div class="t">دليل تسليم المشروع</div>
+<div class="s">الموقع العالمي · الموقع السعودي · البريد · لوحات التحكم</div>
+<div class="m">تاريخ الإصدار: <span class="blank" style="min-width:120px"></span> &nbsp;·&nbsp; المستلم: <span class="blank" style="min-width:160px"></span></div>
+</div>
+
+<h2>١. ما الذي تستلمه</h2>
+<table>
+<tr><th>#</th><th>الأصل</th><th>الرابط / المكان</th><th>الحالة</th></tr>
+<tr><td>1</td><td>الموقع العالمي (عربي/إنجليزي)</td><td class="ltr">https://mediatrixglobal.com</td><td class="ok">يعمل</td></tr>
+<tr><td>2</td><td>لوحة تحكم الموقع العالمي</td><td class="ltr">https://mediatrixglobal.com/admin</td><td class="ok">تعمل</td></tr>
+<tr><td>3</td><td>الموقع التعريفي السعودي</td><td class="ltr">https://mediatrix.sa</td><td class="pend">قيد الربط</td></tr>
+<tr><td>4</td><td>لوحة تحكم الموقع السعودي</td><td class="ltr">https://mediatrix.sa/admin</td><td class="pend">ضمن المرحلة القادمة</td></tr>
+<tr><td>5</td><td>رابط المتجر السعودي</td><td class="ltr">https://mediatrix.sa/store</td><td class="pend">بانتظار رابط المتجر</td></tr>
+<tr><td>6</td><td>نطاق mediatrixglobal.com</td><td>Cloudflare Registrar</td><td class="ok">مسجّل</td></tr>
+<tr><td>7</td><td>نطاق mediatrix.sa</td><td>DNET (رقميات نت) — مسجّل باسم العميل</td><td class="ok">مسجّل</td></tr>
+<tr><td>8</td><td>البريد info@mediatrixglobal.com</td><td>Google Workspace</td><td class="ok">يعمل</td></tr>
+<tr><td>9</td><td>البريد info@mediatrix.sa</td><td>Google Workspace (Alias مجاني)</td><td class="pend">بعد ربط النطاق</td></tr>
+<tr><td>10</td><td>المساعد الذكي (شات بوت) + زر واتساب</td><td>داخل الموقع العالمي</td><td class="ok">يعمل</td></tr>
+<tr><td>11</td><td>الكود المصدري الكامل</td><td>مستودع GitHub باسم العميل</td><td class="pend">يُنقل يوم التسليم</td></tr>
+<tr><td>12</td><td>الهوية: الشعار، الألوان، الخطوط، صور المشاركة</td><td>داخل الكود + ملفات الشعار</td><td class="ok">جاهزة</td></tr>
+<tr><td>13</td><td>نظام النسخ الاحتياطي</td><td>داخل لوحة التحكم + سجل الإصدارات</td><td class="ok">يعمل</td></tr>
+</table>
+
+<h2>٢. الحسابات التي ستكون باسمك</h2>
+<p>كل حساب أدناه يجب أن يكون <b>بإيميل الشركة وبطاقة دفعها</b>، ومفعّل عليه التحقق بخطوتين.</p>
+<table>
+<tr><th>الحساب</th><th>الغرض</th><th>التكلفة</th><th>عند الاستلام</th></tr>
+<tr><td><b>Cloudflare</b><br><span class="ltr">dash.cloudflare.com</span></td><td>استضافة الموقعين، قواعد البيانات، الصور، نطاق mediatrixglobal.com وإدارة DNS للنطاقين</td><td>الاستضافة على الباقة المجانية حالياً. تجديد نطاق .com سنوياً بسعر التكلفة</td><td>إنشاء حساب باسم الشركة + بطاقة الدفع + تفعيل التحقق بخطوتين</td></tr>
+<tr><td><b>Google Workspace</b><br><span class="ltr">admin.google.com</span></td><td>البريد الرسمي للنطاقين</td><td>اشتراك شهري لكل مستخدم (إضافة mediatrix.sa مجانية)</td><td>تغيير كلمة المرور، بريد/جوال الاسترداد، بطاقة الدفع</td></tr>
+<tr><td><b>DNET (رقميات نت)</b></td><td>تسجيل نطاق mediatrix.sa</td><td>99 ريال سنوياً تقريباً (شاملة الضريبة)</td><td>التأكد أن الحساب ببيانات الشركة + التجديد التلقائي</td></tr>
+<tr><td><b>Google Search Console</b><br><span class="ltr">search.google.com/search-console</span></td><td>متابعة ظهور الموقع في جوجل</td><td>مجاني</td><td>جعل إيميل الشركة «مالكاً»</td></tr>
+<tr><td><b>GitHub</b><br><span class="ltr">github.com</span></td><td>حفظ الكود المصدري ونسخه</td><td>مجاني</td><td>إنشاء حساب واستلام المستودع</td></tr>
+</table>
+
+<h2>٣. لوحة التحكم — كيف تعدّل موقعك بنفسك</h2>
+<p>ادخل <span class="ltr">/admin</span> بكلمة المرور، ثم عدّل ما تريد واضغط <b>«حفظ ونشر»</b>. التعديل يظهر على الموقع خلال ثوانٍ.</p>
+<table>
+<tr><th>التبويب</th><th>ماذا تفعل منه</th></tr>
+<tr><td>نظرة عامة</td><td>زيارات اليوم و٣٠ يوماً، نقرات المتاجر، الرسائل الجديدة</td></tr>
+<tr><td>الهوية والواجهة</td><td>الاسم، الشعار، الألوان، صورة البنر</td></tr>
+<tr><td>الدول والمتاجر</td><td>إضافة/حذف/ترتيب الدول، ووضع <b>رابط المتجر</b> لكل دولة (بدون رابط يظهر «قريباً»)</td></tr>
+<tr><td>من نحن والرؤية · الخدمات · الفروع · الشركاء · معرض الصور</td><td>تعديل النصوص بالعربي والإنجليزي ورفع الصور والفيديو</td></tr>
+<tr><td>التواصل</td><td>الإيميل، الجوال، <b>رقم واتساب</b>، العنوان، ساعات العمل، حسابات التواصل الاجتماعي</td></tr>
+<tr><td>ترتيب الأقسام</td><td>إظهار/إخفاء أقسام الصفحة الرئيسية وترتيبها</td></tr>
+<tr><td>SEO والخصوصية</td><td>عنوان ووصف الموقع في جوجل، الكلمات المفتاحية، صورة المشاركة</td></tr>
+<tr><td>المساعد الذكي</td><td>تشغيل/إيقاف البوت، رسالة الترحيب، الأسئلة الشائعة</td></tr>
+<tr><td>الرسائل</td><td>رسائل نموذج «تواصل معنا» وطلبات التحويل من البوت</td></tr>
+<tr><td>النسخ الاحتياطية</td><td>كل حفظ يأخذ نسخة تلقائياً (آخر ٣٠). اضغط «استرجاع» للعودة لأي نسخة</td></tr>
+<tr><td>الأمان</td><td><b>تغيير كلمة المرور</b> — غيّرها أول يوم</td></tr>
+</table>
+
+<h2 class="pb">٤. الأمان — افعل هذا أول يوم</h2>
+<ol>
+<li>غيّر كلمة مرور <b>لوحة التحكم</b> من تبويب «الأمان».</li>
+<li>غيّر كلمة مرور <b>Google Workspace</b> وفعّل التحقق بخطوتين.</li>
+<li>فعّل التحقق بخطوتين في <b>Cloudflare</b> و<b>DNET</b> و<b>GitHub</b>.</li>
+<li>تأكد أن بريد وجوال الاسترداد في كل حساب هما للشركة.</li>
+<li>احذف أي عضو أو مفتاح API غير معروف من حساب Cloudflare (Manage Account ← Members، وMy Profile ← API Tokens).</li>
+<li>احفظ كلمات المرور في مدير كلمات مرور (مثل Bitwarden أو 1Password)، ولا ترسلها في واتساب أو بريد.</li>
+</ol>
+
+<h2>٥. التجديدات والمدفوعات</h2>
+<table>
+<tr><th>البند</th><th>الجهة</th><th>الدورة</th><th>ملاحظة</th></tr>
+<tr><td>نطاق mediatrixglobal.com</td><td>Cloudflare</td><td>سنوي</td><td>فعّل التجديد التلقائي</td></tr>
+<tr><td>نطاق mediatrix.sa</td><td>DNET</td><td>سنوي</td><td>فعّل التجديد التلقائي — انتهاء النطاق يوقف الموقع والبريد</td></tr>
+<tr><td>Google Workspace</td><td>Google</td><td>شهري</td><td>لكل مستخدم</td></tr>
+<tr><td>الاستضافة</td><td>Cloudflare</td><td>—</td><td>مجانية ضمن الحدود الحالية؛ عند نمو الزيارات بشكل كبير قد تحتاج باقة Workers المدفوعة</td></tr>
+</table>
+
+<h2>٦. النسخ الاحتياطي والاسترجاع</h2>
+<ul>
+<li><b>المحتوى:</b> نسخة تلقائية مع كل حفظ في لوحة التحكم، ويمكن استرجاع أي نسخة بضغطة (تبويب «النسخ الاحتياطية»).</li>
+<li><b>التصميم والكود:</b> كل تعديل محفوظ كإصدار في GitHub، وكل نشر له رقم إصدار في Cloudflare يمكن الرجوع إليه من Workers ← Deployments.</li>
+<li>يُنصح بتصدير نسخة من قاعدة البيانات شهرياً (أو نجهّزها لك تلقائياً عند الطلب).</li>
+</ul>
+
+<h2>٧. أعمال متبقية (تُستكمل)</h2>
+<table>
+<tr><th>البند</th><th>المطلوب</th></tr>
+<tr><td>ربط mediatrix.sa بالموقع السعودي</td><td>تغيير الـ Nameservers في لوحة DNET إلى عنواني Cloudflare</td></tr>
+<tr><td>رابط المتجر</td><td>رابط المتجر السعودي لتفعيل mediatrix.sa/store وبطاقة السعودية</td></tr>
+<tr><td>info@mediatrix.sa</td><td>إضافة النطاق في Google Workspace بعد الربط</td></tr>
+<tr><td>رقم واتساب وروابط المتاجر الأخرى</td><td>تُضاف من لوحة التحكم</td></tr>
+<tr><td>الموقع السعودي — المرحلتان ٢ و٣</td><td>صفحات مستقلة لكل قسم، نموذج عرض سعر، لوحة تحكم، المساعد الذكي</td></tr>
+<tr><td>بيانات رسمية</td><td>السجل التجاري، الرقم الضريبي، ترخيص هيئة الغذاء والدواء، الشهادات — لعرضها في الموقع</td></tr>
+</table>
+
+<h2 class="pb">٨. سجل بيانات الدخول (يُعبّأ يدوياً ويُحفظ في مكان آمن)</h2>
+<div class="box warn">⚠️ هذه الصفحة تُطبع وتُعبّأ باليد أو تُنقل إلى مدير كلمات مرور. لا تُرسل كلمات المرور بالبريد أو واتساب.</div>
+<table>
+<tr><th style="width:26%">الخدمة</th><th>الرابط</th><th>اسم المستخدم / الإيميل</th><th>كلمة المرور</th><th>التحقق بخطوتين</th></tr>
+<tr><td>Cloudflare</td><td class="ltr">dash.cloudflare.com</td><td><span class="blank"></span></td><td><span class="blank" style="min-width:90px"></span></td><td>☐</td></tr>
+<tr><td>Google Workspace (مدير)</td><td class="ltr">admin.google.com</td><td><span class="blank"></span></td><td><span class="blank" style="min-width:90px"></span></td><td>☐</td></tr>
+<tr><td>بريد info@</td><td class="ltr">mail.google.com</td><td><span class="blank"></span></td><td><span class="blank" style="min-width:90px"></span></td><td>☐</td></tr>
+<tr><td>DNET</td><td class="ltr">dnet.sa</td><td><span class="blank"></span></td><td><span class="blank" style="min-width:90px"></span></td><td>☐</td></tr>
+<tr><td>لوحة تحكم الموقع العالمي</td><td class="ltr">mediatrixglobal.com/admin</td><td>—</td><td><span class="blank" style="min-width:90px"></span></td><td>—</td></tr>
+<tr><td>لوحة تحكم الموقع السعودي</td><td class="ltr">mediatrix.sa/admin</td><td>—</td><td><span class="blank" style="min-width:90px"></span></td><td>—</td></tr>
+<tr><td>GitHub</td><td class="ltr">github.com</td><td><span class="blank"></span></td><td><span class="blank" style="min-width:90px"></span></td><td>☐</td></tr>
+<tr><td>Search Console</td><td class="ltr">search.google.com</td><td><span class="blank"></span></td><td>(حساب Google)</td><td>☐</td></tr>
+</table>
+
+<h2>٩. إقرار الاستلام</h2>
+<div class="box">
+<p>أقرّ أنا الموقّع أدناه باستلام المشروع الموضّح في هذا الدليل، وتغيير كلمات المرور وبطاقات الدفع في الحسابات المذكورة.</p>
+<p style="margin-top:22px">اسم المستلم: <span class="blank" style="min-width:220px"></span> &nbsp;&nbsp; التوقيع: <span class="blank" style="min-width:160px"></span></p>
+<p style="margin-top:18px">اسم المسلِّم: <span class="blank" style="min-width:220px"></span> &nbsp;&nbsp; التاريخ: <span class="blank" style="min-width:160px"></span></p>
+</div>
+</body></html>
