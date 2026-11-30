@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Amiri;src:url(../logo/fonts/amiri-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(../assets/ibm-plex-sans-arabic-arabic-500-normal.woff2);font-weight:500}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000}
+#c{position:relative;overflow:hidden;font-family:Plex,sans-serif}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 55% 45% at var(--gx) var(--gy),var(--glow1),var(--glow2) 45%,transparent 70%),
+  radial-gradient(ellipse 120% 90% at 50% 40%,var(--b1) 0%,var(--b2) 45%,var(--b3) 100%)}
+.pat{position:absolute;inset:0;opacity:.10}
+.dust{position:absolute;inset:0}
+.frame{position:absolute;inset:var(--fi);border:1.5px solid rgba(214,177,106,.55)}
+.frame::after{content:"";position:absolute;inset:10px;border:1px solid rgba(214,177,106,.22)}
+.ring{position:absolute;filter:drop-shadow(0 40px 60px rgba(0,0,0,.65))}
+.floor{position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.brand{position:absolute;display:flex;align-items:center;gap:14px;color:#E2C27E}
+.brand b{font-family:Amiri;font-size:var(--bs);line-height:1}
+.title{position:absolute;text-align:right}
+.title h1{font-family:Amiri;font-weight:700;line-height:1.1;background:linear-gradient(180deg,#F8E7B4,#D6B16A 55%,#9C7633);-webkit-background-clip:text;background-clip:text;color:transparent}
+.title p{color:#E9DFCC;opacity:.9;margin-top:14px}
+.title .ed{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:10px 22px;border:1px solid rgba(214,177,106,.6);color:#E2C27E;letter-spacing:.5px}
+.title .ed i{width:8px;height:8px;border-radius:50%;background:#C0392B;box-shadow:0 0 10px #E25A3B}
+</style></head><body>
+<div id="c">
+  <div class="bg"></div>
+  <svg class="pat" width="100%" height="100%"><defs>
+    <pattern id="ar" width="120" height="120" patternUnits="userSpaceOnUse">
+      <path d="M60 4 C80 30 80 30 116 60 C80 90 80 90 60 116 C40 90 40 90 4 60 C40 30 40 30 60 4Z" fill="none" stroke="#D6B16A" stroke-width="1"/>
+      <circle cx="60" cy="60" r="10" fill="none" stroke="#D6B16A" stroke-width=".8"/>
+      <path d="M0 0 L20 20 M120 0 L100 20 M0 120 L20 100 M120 120 L100 100" stroke="#D6B16A" stroke-width=".7"/>
+    </pattern>
+    <radialGradient id="fade" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></radialGradient>
+    <mask id="m"><rect width="100%" height="100%" fill="url(#fade)"/></mask></defs>
+    <rect width="100%" height="100%" fill="url(#ar)" mask="url(#m)"/></svg>
+  <canvas class="dust" id="dust"></canvas>
+  <div class="floor"></div>
+  <img class="ring" id="ring">
+  <div class="frame"></div>
+  <div class="brand" id="brand"><svg width="44" height="44" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E7B4"/><stop offset=".5" stop-color="#C8A052"/><stop offset="1" stop-color="#8C6627"/></linearGradient></defs><path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"/><ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#g)"/><ellipse id="mstone" cx="100" cy="52" rx="26" ry="20" fill="#2F5DA8"/></svg><b>نَقْش</b></div>
+  <div class="title" id="title"><h1></h1><p></p><div class="ed"><i></i>إصدار محدود — 5 قطع فقط</div></div>
+</div>
+<script>
+window.setup = async (o) => {
+  const c = document.getElementById('c'); c.style.width = o.w + 'px'; c.style.height = o.h + 'px';
+  c.style.setProperty('--gx', o.gx); c.style.setProperty('--gy', o.gy); c.style.setProperty('--fi', o.fi + 'px'); c.style.setProperty('--bs', o.bs + 'px');
+  ['glow1','glow2','b1','b2','b3'].forEach(k => c.style.setProperty('--' + k, o.pal[k]));
+  document.getElementById('mstone').setAttribute('fill', o.pal.stone);
+  const r = document.getElementById('ring'); r.src = o.img; Object.assign(r.style, o.ring);
+  const b = document.getElementById('brand'); Object.assign(b.style, o.brand);
+  const t = document.getElementById('title');
+  t.querySelector('h1').textContent = o.name || ''; t.querySelector('p').textContent = o.sub || '';
+  if (o.title) { Object.assign(t.style, o.title); t.querySelector('h1').style.fontSize = o.ts + 'px'; t.querySelector('p').style.fontSize = o.ps + 'px'; t.querySelector('.ed').style.fontSize = o.es + 'px'; } else t.style.display = 'none';
+  const cv = document.getElementById('dust'); cv.width = o.w; cv.height = o.h; const x = cv.getContext('2d');
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < o.dust; i++) { const px = rnd() * o.w, py = rnd() * o.h, rr = 0.6 + rnd() * 2.2, a = 0.15 + rnd() * 0.45;
+    const gr = x.createRadialGradient(px, py, 0, px, py, rr * 3); gr.addColorStop(0, `rgba(240,210,140,${a})`); gr.addColorStop(1, 'rgba(240,210,140,0)');
+    x.fillStyle = gr; x.beginPath(); x.arc(px, py, rr * 3, 0, 7); x.fill(); }
+  await document.fonts.ready; await r.decode();
+};
+</script></body></html>
