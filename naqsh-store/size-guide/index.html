@@ -50,7 +50,7 @@ label{font-weight:500;font-size:15px}
 .result .k{font-size:14px;color:var(--muted)}
 .big{font-family:Amiri,serif;font-weight:700;font-size:clamp(72px,12vw,112px);line-height:1;color:var(--agate);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .big.bump{transform:scale(1.08)}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
 .facts div{background:var(--chip);padding:10px;display:flex;flex-direction:column}
 .facts b{font-size:20px;white-space:nowrap}.facts span{font-size:13px;color:var(--muted)}
 .advice{font-size:14px;color:var(--ink);background:var(--chip);padding:12px 14px;text-align:start}
@@ -144,10 +144,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
     </div>
 
     <aside class="panel result" aria-live="polite">
-      <span class="k">مقاسك في نقش</span>
+      <span class="k">مقاسك (الأمريكي)</span>
       <div class="big" id="size">10</div>
       <div class="facts">
-        <div><b id="fD">19.8 مم</b><span>القطر الداخلي</span></div>
+        <div><b id="fG">22</b><span>خليجي/أوروبي</span></div><div><b id="fD">19.8 مم</b><span>القطر الداخلي</span></div>
         <div><b id="fC">62.1 مم</b><span>محيط الإصبع</span></div>
       </div>
       <p class="advice" id="advice"></p>
@@ -160,7 +160,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
   <h2>جدول المقاسات</h2>
   <p class="hint">المقاسات بالنظام الأمريكي، وهو المعتمد في خواتم نقش. السطر المظلل هو مقاسك.</p>
   <div class="scroll"><table>
-    <thead><tr><th>المقاس</th><th>القطر الداخلي</th><th>المحيط</th></tr></thead>
+    <thead><tr><th>أمريكي</th><th>خليجي/أوروبي</th><th>القطر الداخلي</th><th>المحيط</th></tr></thead>
     <tbody id="chart"></tbody>
   </table></div>
 </div></section>
@@ -185,7 +185,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
   const sizeFromD = (d) => (d - 11.63) / 0.8128;
   const dFromSize = (s) => 11.63 + 0.8128 * s;
   const fmt = (n, p = 1) => n.toFixed(p).replace(/\.0$/, '');
-  const guess = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 5.4 : 3.78;
+  const guess = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 6.05 : 3.78;
   let cardPx = parseFloat(store.get('nq-cardpx2')) || Math.round(CARD_MM * guess);
   let calibrated = !!store.get('nq-cardpx2');
   let d = 19.8;
@@ -207,6 +207,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
     const big = $('size'); const txt = fmt(size);
     if (big.textContent !== txt) { big.textContent = txt; big.classList.remove('bump'); void big.offsetWidth; big.classList.add('bump'); setTimeout(() => big.classList.remove('bump'), 300); }
     $('fD').textContent = fmt(d) + ' مم';
+    $('fG').textContent = Math.round(d * Math.PI - 40);
     $('fC').textContent = fmt(d * Math.PI) + ' مم';
     const between = Math.abs(raw - half) > 0.15;
     $('advice').textContent = raw < 6 || raw > 14
@@ -215,7 +216,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-a
       : 'مقاس مطابق. اختر ' + txt + ' عند الطلب.';
     $('chart').innerHTML = chartRows.map((s) => {
       const dd = dFromSize(s);
-      return '<tr' + (s === size ? ' class="hit"' : '') + '><td>' + fmt(s) + '</td><td class="n">' + fmt(dd) + ' مم</td><td class="n">' + fmt(dd * Math.PI) + ' مم</td></tr>';
+      return '<tr' + (s === size ? ' class="hit"' : '') + '><td>' + fmt(s) + '</td><td class="n">' + Math.round(dd * Math.PI - 40) + '</td><td class="n">' + fmt(dd) + ' مم</td><td class="n">' + fmt(dd * Math.PI) + ' مم</td></tr>';
     }).join('');
     $('ghost').style.width = cardPx + 'px';
     $('calState').textContent = calibrated ? 'الشاشة مضبوطة، والحلقة بحجمها الحقيقي.' : 'حتى تكون الحلقة بحجمها الحقيقي، اضبط الشاشة مرة واحدة ببطاقة بنكية.';
