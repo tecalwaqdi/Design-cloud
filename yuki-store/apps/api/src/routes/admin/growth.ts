@@ -200,15 +200,14 @@ export const adminGrowth = new Hono<AppEnv>()
       .select({ cart: schema.carts, cu: schema.customers })
       .from(schema.carts)
       .innerJoin(schema.customers, eq(schema.customers.id, schema.carts.customerId))
-      .where(lt(schema.carts.updatedAt, Date.now() - cfg.abandonedAfterMinutes * 60_000))
       .orderBy(desc(schema.carts.updatedAt))
-      .limit(200);
+      .limit(250);
+    const cutoff = Date.now() - cfg.abandonedAfterMinutes * 60_000;
     const pids = [...new Set(rows.flatMap((r) => (r.cart.items as { productId: string }[]).map((i) => i.productId)))];
     const prods = pids.length ? await db.select({ id: schema.products.id, name: schema.products.nameAr }).from(schema.products).where(inArray(schema.products.id, pids)) : [];
     const pii = c.get("staff").permissions.has("customers.pii");
     const recovered = await c.env.DB.prepare("SELECT count(*) n, coalesce(sum(total_halalas),0) t FROM orders WHERE from_abandoned_cart=1 AND status IN ('paid','processing','delivered') AND paid_at > ?").bind(Date.now() - 30 * 86400_000).first<{ n: number; t: number }>();
-    return c.json({
-      items: rows.map(({ cart, cu }) => ({
+    const view = ({ cart, cu }: (typeof rows)[number]) => ({
         customerId: cu.id,
         name: cu.name,
         phone: pii ? cu.phone : maskPhone(cu.phone),
@@ -220,8 +219,14 @@ export const adminGrowth = new Hono<AppEnv>()
         coupon: cart.recoveryCoupon,
         marketingConsent: cu.marketingWhatsapp,
         items: (cart.items as { productId: string; qty: number }[]).map((i) => ({ name: prods.find((p) => p.id === i.productId)?.name ?? "منتج محذوف", qty: i.qty })),
-      })),
-      stats: { open: rows.length, openValue: rows.reduce((s, r) => s + r.cart.subtotalHalalas, 0) / 100, recovered30d: recovered?.n ?? 0, recoveredRevenue30d: (recovered?.t ?? 0) / 100 },
+      });
+    const abandoned = rows.filter((r) => r.cart.updatedAt < cutoff);
+    const active = rows.filter((r) => r.cart.updatedAt >= cutoff);
+    return c.json({
+      items: abandoned.map(view),
+      active: active.map(view),
+      abandonedAfterMinutes: cfg.abandonedAfterMinutes,
+      stats: { open: abandoned.length, openValue: abandoned.reduce((s, r) => s + r.cart.subtotalHalalas, 0) / 100, recovered30d: recovered?.n ?? 0, recoveredRevenue30d: (recovered?.t ?? 0) / 100 },
     });
   })
   /** Builds the WhatsApp reminder (opened from the merchant's own WhatsApp — free) and marks the cart as reminded. */

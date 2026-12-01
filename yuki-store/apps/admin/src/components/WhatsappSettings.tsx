@@ -27,7 +27,7 @@ export function WhatsappSettings() {
   useEffect(() => {
     if (!cfg.data) return;
     const d = cfg.data;
-    setF({ ...d, adminPhones: d.adminPhones.join(", "), adminUrl: d.adminUrl || location.origin, storeUrl: d.storeUrl || location.origin.replace("yuki-admin", "yuki-store") });
+    setF({ ...d, adminPhones: d.adminPhones.join(", "), adminUrl: d.adminUrl || location.origin, storeUrl: d.storeUrl || location.origin.replace("://admin.", "://").replace("yuki-admin", "yuki-store") });
   }, [cfg.data]);
   if (!f) return null;
   const owner = !!me?.isOwner;

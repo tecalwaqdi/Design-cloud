@@ -34,4 +34,4 @@ export function ImageUpload({ value, onChange, maxSide = 512, label = "رفع ص
 }
 
 /** Storefront origin for previews: same account subdomain with yuki-store instead of yuki-admin, or configured. */
-export const storeOrigin = () => localStorage.getItem("yk_store_url") || location.origin.replace("yuki-admin", "yuki-store");
+export const storeOrigin = () => localStorage.getItem("yk_store_url") || location.origin.replace("://admin.", "://").replace("yuki-admin", "yuki-store");
