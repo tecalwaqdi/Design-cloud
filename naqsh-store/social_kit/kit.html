@@ -1,0 +1,11 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;src:url(../logo/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;src:url(../assets/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1080px;height:1080px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#2a1a0e,#120a06 60%,#070403);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Plex}
+svg{width:var(--s);height:var(--s)}
+h1{font-family:Amiri;font-size:var(--f);margin-top:10px;background:linear-gradient(180deg,#F8E7B4,#D6B16A 60%,#9C7633);-webkit-background-clip:text;color:transparent}
+.ring{position:absolute;inset:60px;border:2px solid rgba(214,177,106,.35);border-radius:50%}
+</style></head><body><div class="ring" id="r"></div>
+<svg viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E7B4"/><stop offset=".5" stop-color="#C8A052"/><stop offset="1" stop-color="#8C6627"/></linearGradient><radialGradient id="s" cx=".4" cy=".35"><stop offset="0" stop-color="#E8553A"/><stop offset="1" stop-color="#8E2414"/></radialGradient></defs><path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"/><ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#g)"/><ellipse cx="100" cy="52" rx="26" ry="20" fill="url(#s)"/></svg>
+<h1 id="t"></h1>
+<script>window.set=o=>{document.body.style.setProperty('--s',o.s);document.body.style.setProperty('--f',o.f);t.textContent=o.t||'';r.style.display=o.ring?'block':'none'}</script></body></html>
