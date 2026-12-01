@@ -39,7 +39,7 @@ body{background:#000}
   <img class="ring" id="ring">
   <div class="frame"></div>
   <div class="brand" id="brand"><svg width="44" height="44" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E7B4"/><stop offset=".5" stop-color="#C8A052"/><stop offset="1" stop-color="#8C6627"/></linearGradient></defs><path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"/><ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#g)"/><ellipse id="mstone" cx="100" cy="52" rx="26" ry="20" fill="#2F5DA8"/></svg><b>نَقْش</b></div>
-  <div class="title" id="title"><h1></h1><p></p><div class="ed"><i></i>إصدار محدود — 5 قطع فقط</div></div>
+  <div class="title" id="title"><h1></h1><p></p></div>
 </div>
 <script>
 window.setup = async (o) => {
@@ -51,7 +51,7 @@ window.setup = async (o) => {
   const b = document.getElementById('brand'); Object.assign(b.style, o.brand);
   const t = document.getElementById('title');
   t.querySelector('h1').textContent = o.name || ''; t.querySelector('p').textContent = o.sub || '';
-  if (o.title) { Object.assign(t.style, o.title); t.querySelector('h1').style.fontSize = o.ts + 'px'; t.querySelector('p').style.fontSize = o.ps + 'px'; t.querySelector('.ed').style.fontSize = o.es + 'px'; } else t.style.display = 'none';
+  if (o.title) { Object.assign(t.style, o.title); t.querySelector('h1').style.fontSize = o.ts + 'px'; t.querySelector('p').style.fontSize = o.ps + 'px'; var ed = t.querySelector('.ed'); if (ed) ed.style.fontSize = o.es + 'px'; } else t.style.display = 'none';
   const cv = document.getElementById('dust'); cv.width = o.w; cv.height = o.h; const x = cv.getContext('2d');
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < o.dust; i++) { const px = rnd() * o.w, py = rnd() * o.h, rr = 0.6 + rnd() * 2.2, a = 0.15 + rnd() * 0.45;

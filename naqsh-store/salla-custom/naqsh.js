@@ -480,8 +480,29 @@
     if (doc.readyState === 'complete') lift(); else window.addEventListener('load', lift);
   })();
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); };
+
+  /* ---------- 15. sort list: add price / best-seller options (store settings only expose «مقترحاتنا») ---------- */
+  var sortOptions = safe(function () {
+    var OPTS = [['ourSuggest', 'مقترحاتنا'], ['priceFromLowToTop', 'السعر: من الأقل إلى الأعلى'], ['priceFromTopToLow', 'السعر: من الأعلى إلى الأقل'], ['bestSell', 'الأكثر مبيعاً'], ['topRated', 'الأعلى تقييماً']];
+    var arm = function () {
+      $$('select').forEach(function (sel) {
+        if (sel.__nqSort) return;
+        var vals = [].map.call(sel.options, function (o) { return o.value; });
+        if (vals.indexOf('ourSuggest') < 0) return;
+        sel.__nqSort = true;
+        OPTS.forEach(function (o) { if (vals.indexOf(o[0]) < 0) { var op = doc.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); } });
+        var cur = new URLSearchParams(location.search).get('sort'); if (cur) sel.value = cur;
+        sel.addEventListener('change', function (e) {
+          e.stopImmediatePropagation();
+          var u = new URL(location.href); u.searchParams.set('sort', sel.value); u.searchParams.delete('page');
+          location.href = u.toString();
+        }, true);
+      });
+    };
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 500);
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
-  if (window.salla && salla.onReady) { try { salla.onReady(scarcity); } catch (e) { setTimeout(scarcity, 1500); } }
-  else window.addEventListener('load', function () { setTimeout(scarcity, 600); });
+  /* limited-edition bar removed at the merchant's request */
 })();
