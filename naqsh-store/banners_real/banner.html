@@ -1,0 +1,17 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;src:url(../logo/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;src:url(../assets/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+*{margin:0;box-sizing:border-box}body{width:1108px;height:428px;overflow:hidden;background:#0d0806;font-family:Plex}
+.img{position:absolute;left:0;top:0;width:560px;height:428px;background-size:cover;background-position:center 45%}
+.img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,#0d0806 100%)}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,var(--g),transparent 70%)}
+.t{position:absolute;right:70px;top:50%;transform:translateY(-50%);text-align:right;width:430px}
+.mk{width:38px;height:38px;margin-bottom:10px}
+h1{font-family:Amiri;font-size:50px;line-height:1.15;background:linear-gradient(180deg,#F8E7B4,#D6B16A 60%,#9C7633);-webkit-background-clip:text;color:transparent}
+p{color:#E9DFCC;font-size:20px;margin-top:8px;opacity:.9}
+.b{display:inline-block;margin-top:20px;padding:9px 26px;border-radius:30px;background:linear-gradient(180deg,#F1D58F,#C79A45);color:#2a1a08;font-size:17px}
+.fr{position:absolute;inset:14px;border:1px solid rgba(214,177,106,.35)}
+</style></head><body><div class="bg"></div><div class="img" id="img"></div><div class="fr"></div>
+<div class="t"><svg class="mk" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8E7B4"/><stop offset="1" stop-color="#8C6627"/></linearGradient></defs><path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#g)" stroke-width="22" stroke-linecap="round"/><ellipse cx="100" cy="52" rx="30" ry="24" fill="url(#g)"/><ellipse cx="100" cy="52" rx="22" ry="17" fill="#A8321E"/></svg>
+<h1 id="h"></h1><p id="p"></p><span class="b">تسوّق الآن</span></div>
+<script>window.set=(o)=>{document.getElementById('img').style.backgroundImage=`url(${o.img})`;h.textContent=o.h;p.textContent=o.p;document.body.style.setProperty('--g',o.g)}</script></body></html>
