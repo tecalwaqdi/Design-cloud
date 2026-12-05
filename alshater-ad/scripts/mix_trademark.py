@@ -1,0 +1,31 @@
+"""Mix for «الاسم التجاري والعلامة التجارية» (51 s). Cue times mirror remotion/src/Trademark.tsx (TT / TCUTS)."""
+import os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from mixlib import ROOT, S, L, P, build_all
+VO = os.path.join(ROOT, 'assets', 'trademark', 'vo_a.mp3')
+VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 43.10, 30.01)]  # beat before «هويتك التجارية…»
+# music_a: 7 bars of intro (2.29→16.31), restart → drop at 30.04; jump 32.33 → 44.34 → resolve at 50.07
+MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 32.33, 14.02), (44.34, 50.0, 46.06)]
+CUES = [
+    (S('whoosh_2.wav'), 0.2, -10, None, 0), (L('sfx_stamp.mp3'), 0.73 - 0.196, -3, 0.6, 0),
+    (S('soft_pop.wav'), 2.57, -8, None, 0),
+    (S('bass_impact.wav'), 3.29, -5, 1.2, 0), (S('shatter.wav'), 3.29, -9, 1.0, 0), (P('sfx_alarm.mp3'), 3.25, -9, None, 0),
+    *[(S('soft_pop.wav'), t, -8, None, 0) for t in (5.13, 7.25, 8.25)],
+    (S('whoosh_3.wav'), 10.8, -9, None, 0), (S('bass_impact.wav'), 11.25, -10, 1.0, 0),
+    *[(S('soft_pop.wav'), t, -8, None, 0) for t in (13.53, 14.33, 18.25)],
+    (S('gold_pop.wav'), 16.77, -5, None, 0),
+    (S('whoosh_3.wav'), 20.3, -9, None, 0), (S('bass_impact.wav'), 20.53, -9, 1.0, 0), (S('soft_pop.wav'), 23.77, -8, None, 0),
+    (S('bass_impact.wav'), 27.61, -6, 1.2, 0), (P('sfx_alarm.mp3'), 27.57, -9, None, 0),
+    (S('riser.wav'), 28.6, -12, 1.4, 0),
+    (S('whoosh_big.wav'), 30.04 - 0.55, -7, None, 0), (S('bass_impact_final.wav'), 30.04, -2, None, 0),
+    (S('gold_pop.wav'), 32.45, -3, None, 0), (S('logo_reveal.wav'), 33.13 - 0.37, -5, None, 0),
+    (S('ui_click.wav'), 35.07, -10, None, 0),
+    *[x for t in (37.29, 39.09) for x in ((S('whoosh_4.wav'), t - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), t + 0.38 - 0.196, -5, 0.6, 0))],
+    (S('bass_impact.wav'), 40.99, -8, 1.2, 0),
+    (S('gold_pop.wav'), 43.01, -3, None, 0), (S('bass_impact.wav'), 43.01, -6, 1.4, 0), (S('logo_reveal.wav'), 42.91, -5, None, 0),
+    (S('whoosh_2.wav'), 44.8, -8, None, 0), *[(S('ui_click.wav'), 45.2 + k * 0.17, -12, None, 0) for k in range(5)],
+    (S('bass_impact_final.wav'), 50.07, -9, None, 0),
+    *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 34.95, 40.9)],
+]
+if __name__ == '__main__':
+    build_all('trademark', VO_PARTS, MUSIC_PARTS, CUES, 51.0)

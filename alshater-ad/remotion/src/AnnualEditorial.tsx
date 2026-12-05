@@ -62,7 +62,7 @@ const Page: React.FC<{ dark?: boolean; children?: React.ReactNode }> = ({ dark, 
 );
 
 /* ---------- kinetic type: a line that rises out of a mask ---------- */
-const Line: React.FC<{ at: number; size: number; color?: string; weight?: number; children: React.ReactNode; style?: React.CSSProperties; dur?: number }> = ({ at, size, color = INK, weight = 800, children, style, dur = 12 }) => {
+export const Line: React.FC<{ at: number; size: number; color?: string; weight?: number; children: React.ReactNode; style?: React.CSSProperties; dur?: number }> = ({ at, size, color = INK, weight = 800, children, style, dur = 12 }) => {
   const f = useCurrentFrame();
   const p = lerp(f, at, at + dur, 0, 1, ease);
   return (
@@ -71,7 +71,7 @@ const Line: React.FC<{ at: number; size: number; color?: string; weight?: number
     </div>
   );
 };
-const Kicker: React.FC<{ at: number; children: React.ReactNode; color?: string; dark?: boolean }> = ({ at, children, color = GREEN, dark }) => {
+export const Kicker: React.FC<{ at: number; children: React.ReactNode; color?: string; dark?: boolean }> = ({ at, children, color = GREEN, dark }) => {
   const f = useCurrentFrame();
   const p = lerp(f, at, at + 12, 0, 1);
   return (
@@ -81,7 +81,7 @@ const Kicker: React.FC<{ at: number; children: React.ReactNode; color?: string; 
     </div>
   );
 };
-const Tag: React.FC<{ bg: string; color?: string; size?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ bg, color = '#fff', size = 64, children, style }) => (
+export const Tag: React.FC<{ bg: string; color?: string; size?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ bg, color = '#fff', size = 64, children, style }) => (
   <span style={{ display: 'inline-block', background: bg, color, fontFamily: AR, fontWeight: 800, fontSize: size, padding: `${size * 0.06}px ${size * 0.35}px ${size * 0.18}px`, borderRadius: size * 0.16, lineHeight: 1.15, ...style }}>{children}</span>
 );
 
@@ -457,7 +457,7 @@ const Service: React.FC = () => {
 };
 
 /* ======================= 7. CTA + end card ======================= */
-const LightContact: React.FC<{ card: number; up: number }> = ({ card, up }) => {
+export const LightContact: React.FC<{ card: number; up: number }> = ({ card, up }) => {
   const f = useCurrentFrame();
   if (f < card - 4) return null;
   const fade = (k: number) => {

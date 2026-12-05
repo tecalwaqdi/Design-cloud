@@ -5,6 +5,8 @@ import { SoftwarePost, SoftwareStory } from './Software';
 import { BALADY_DURATION, BaladyAd } from './Balady';
 import { ANNUAL_DURATION, AnnualAd } from './Annual';
 import { EDITORIAL_DURATION, AnnualEditorialAd } from './AnnualEditorial';
+import { SURVEY_DURATION, SurveyAd } from './Survey';
+import { TRADEMARK_DURATION, TrademarkAd } from './Trademark';
 
 export const Root: React.FC = () => (
   <>
@@ -12,6 +14,8 @@ export const Root: React.FC = () => (
     <Composition id="BaladyAd" component={BaladyAd} durationInFrames={BALADY_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="AnnualAd" component={AnnualAd} durationInFrames={ANNUAL_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="AnnualEditorial" component={AnnualEditorialAd} durationInFrames={EDITORIAL_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="SurveyAd" component={SurveyAd} durationInFrames={SURVEY_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="TrademarkAd" component={TrademarkAd} durationInFrames={TRADEMARK_DURATION} fps={30} width={1080} height={1920} />
     <Still id="SoftwareStory" component={SoftwareStory} width={1080} height={1920} />
     <Still id="SoftwarePost" component={SoftwarePost} width={1080} height={1350} />
   </>
