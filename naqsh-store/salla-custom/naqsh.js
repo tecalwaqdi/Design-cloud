@@ -1,3 +1,5 @@
+/* google search console verification */
+(function(){try{if(!document.querySelector('meta[name="google-site-verification"]')){var m=document.createElement('meta');m.name='google-site-verification';m.content='Ze0K2F9BChuHEEmwh5CyXPAlZMS0IvitFqY9IsXoYPo';document.head.appendChild(m);}}catch(e){}})();
 /* =====================================================================
    NAQSH — motion & feedback layer for the Salla storefront.
    Paste into: Salla dashboard → Store design → custom JavaScript.
