@@ -280,7 +280,7 @@ const Solution: React.FC = () => {
       {f >= sh - 8 && (
         <div style={{ position: 'absolute', top: 1330, left: PAD, right: PAD, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 26, direction: 'rtl' }}>
           <div style={{ background: '#fff', borderRadius: 34, padding: 18 }}>
-            <Mark size={150} p={interpolate(f, [sh - 8, sh + 10], [0, 1], clamp)} />
+            <Mark size={150} p={interpolate(f, [sh - 8, sh + 10], [0, 1], clamp)} arrowColor={NAVY} />
           </div>
           <Line at={sh} size={76} color="#fff">والشاطر يرتّبها لك</Line>
         </div>

@@ -18,7 +18,7 @@ const DIRS = [[-95, -50], [0, -110], [95, -50], [95, 55], [0, 110], [-95, 55]];
 const VB = '262 143 318 310';
 
 /** The EL-SHATER star mark. `p` 0..1 assembles it (petals fly in from outside, arrow pops last). */
-export const Mark: React.FC<{ size: number; p?: number; spin?: number; glow?: number; arrowLift?: number; mono?: string; style?: React.CSSProperties }> = ({ size, p = 1, spin = 0, glow = 0, arrowLift = 0, mono, style }) => {
+export const Mark: React.FC<{ size: number; p?: number; spin?: number; glow?: number; arrowLift?: number; mono?: string; arrowColor?: string; style?: React.CSSProperties }> = ({ size, p = 1, spin = 0, glow = 0, arrowLift = 0, mono, arrowColor, style }) => {
   return (
     <svg width={size} height={size} viewBox={VB} style={{ overflow: 'visible', filter: glow ? `drop-shadow(0 0 ${18 * glow}px rgba(111,227,174,${0.75 * glow}))` : undefined, ...style }}>
       <g transform={`rotate(${spin} ${CX} ${CY})`}>
@@ -39,7 +39,8 @@ export const Mark: React.FC<{ size: number; p?: number; spin?: number; glow?: nu
       </g>
       {(() => {
         const a = interpolate(p, [0.62, 0.9], [0, 1], { ...clamp, easing: back });
-        return <path d={ARROW} fill="#fff" opacity={Math.min(1, a * 2)} transform={`translate(0 ${(1 - a) * 40 - arrowLift}) translate(${CX} ${CY + 14}) scale(${Math.max(0.001, a)}) translate(${-CX} ${-CY - 14})`} />;
+        // the arrow is white on dark grounds; on a white/light ground pass arrowColor (navy) so it never disappears
+        return <path d={ARROW} fill={arrowColor ?? mono ?? '#fff'} opacity={Math.min(1, a * 2)} transform={`translate(0 ${(1 - a) * 40 - arrowLift}) translate(${CX} ${CY + 14}) scale(${Math.max(0.001, a)}) translate(${-CX} ${-CY - 14})`} />;
       })()}
     </svg>
   );
