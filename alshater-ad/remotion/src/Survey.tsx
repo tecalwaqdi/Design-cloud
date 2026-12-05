@@ -174,7 +174,7 @@ const Definition: React.FC = () => {
     <Blueprint>
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
         <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 30, color: C.mint, letterSpacing: 4, opacity: lerp(f, a, a + 8, 0, 1) }}>DEFINITION</div>
-        <Line at={a + 2} size={140} color="#fff">القرار المساحي</Line>
+        <Line at={a + 2} size={116} color="#fff">القرار المساحي</Line>
         <Line at={s2f(ST.i3timad) - 4} size={72} weight={700} color={C.mint}>اعتماد بيانات أرضك</Line>
       </div>
       {/* permit card with stamp */}
@@ -344,7 +344,7 @@ const Solution: React.FC = () => {
         </div>
       </AbsoluteFill>
       {f >= sh && (
-        <div style={{ position: 'absolute', top: 1500, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: `scale(${lerp(f, sh, sh + 8, 1.4, 1, back)})` }}>
+        <div style={{ position: 'absolute', top: 1500, left: PAD, right: PAD, display: 'flex', justifyContent: 'center', transform: `scale(${lerp(f, sh, sh + 8, 1.4, 1, back)})` }}>
           <Tag bg={C.mint} color={BP} size={70}>والشاطر يضبطها لك!</Tag>
         </div>
       )}
@@ -411,7 +411,7 @@ const Cta: React.FC = () => {
       {f < call && (
         <div style={{ position: 'absolute', top: 360, right: PAD, left: PAD, opacity: 1 - lerp(f, call - 8, call - 1, 0, 1) }}>
           <Line at={ib} size={130} color="#fff">ابدأ مشروعك</Line>
-          <div style={{ marginTop: 14 }}><Tag bg={C.mint} color={BP} size={150}>صح…</Tag></div>
+          <div style={{ marginTop: 14, direction: 'rtl', textAlign: 'right' }}><Tag bg={C.mint} color={BP} size={150}>صح…</Tag></div>
         </div>
       )}
       {f >= call - 1 && (

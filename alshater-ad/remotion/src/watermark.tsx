@@ -7,7 +7,7 @@ import { Mark, Wordmark } from './logo';
  *  bug that moves to a different corner every few seconds, so it can't be cropped out or blurred in one place.
  *  `tone` = 'light' on dark pages, 'dark' on light pages. */
 const SPOTS: [number, number][] = [
-  [80, 260], [700, 260], [700, 1560], [80, 1560], [390, 900],
+  [60, 60], [720, 1640], [60, 1640], [720, 60], [60, 1180],
 ];
 export const Watermark: React.FC<{ tone?: 'light' | 'dark'; every?: number }> = ({ tone = 'light', every = 150 }) => {
   const f = useCurrentFrame();
@@ -29,7 +29,7 @@ export const Watermark: React.FC<{ tone?: 'light' | 'dark'; every?: number }> = 
         </div>
       </AbsoluteFill>
       {/* moving logo bug */}
-      <div style={{ position: 'absolute', left: x, top: y, width: 300, opacity: 0.22, display: 'flex', alignItems: 'center', gap: 10, direction: 'ltr' }}>
+      <div style={{ position: 'absolute', left: x, top: y, width: 300, opacity: 0.18, display: 'flex', alignItems: 'center', gap: 10, direction: 'ltr' }}>
         <Mark size={70} mono={ink} />
         <div style={{ filter: tone === 'dark' ? 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' : undefined }}>
           <Wordmark width={210} />

@@ -65,9 +65,12 @@ const Page: React.FC<{ dark?: boolean; children?: React.ReactNode }> = ({ dark, 
 export const Line: React.FC<{ at: number; size: number; color?: string; weight?: number; children: React.ReactNode; style?: React.CSSProperties; dur?: number }> = ({ at, size, color = INK, weight = 800, children, style, dur = 12 }) => {
   const f = useCurrentFrame();
   const p = lerp(f, at, at + dur, 0, 1, ease);
+  // Mask only the bottom edge while the line rises (top/sides open so dots, hamza and shadda are never clipped),
+  // and drop the mask once the line has landed. Long lines wrap (balanced) instead of being cut.
+  const masked = p < 0.999;
   return (
-    <div style={{ overflow: 'hidden', paddingBottom: size * 0.12, ...style }}>
-      <div style={{ transform: `translateY(${(1 - p) * 110}%)`, fontFamily: AR, fontWeight: weight, fontSize: size, lineHeight: 1.18, color, direction: 'rtl', whiteSpace: 'nowrap' }}>{children}</div>
+    <div style={{ clipPath: masked ? `inset(${-size}px ${-size}px 0px ${-size}px)` : undefined, direction: 'rtl', textAlign: 'right', ...style }}>
+      <div style={{ transform: `translateY(${(1 - p) * 115}%)`, opacity: Math.min(1, p * 3), fontFamily: AR, fontWeight: weight, fontSize: size, lineHeight: 1.3, paddingBottom: size * 0.3, color, direction: 'rtl', textAlign: 'right', whiteSpace: 'normal', textWrap: 'balance' as React.CSSProperties['textWrap'] }}>{children}</div>
     </div>
   );
 };
@@ -82,7 +85,7 @@ export const Kicker: React.FC<{ at: number; children: React.ReactNode; color?: s
   );
 };
 export const Tag: React.FC<{ bg: string; color?: string; size?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ bg, color = '#fff', size = 64, children, style }) => (
-  <span style={{ display: 'inline-block', background: bg, color, fontFamily: AR, fontWeight: 800, fontSize: size, padding: `${size * 0.06}px ${size * 0.35}px ${size * 0.18}px`, borderRadius: size * 0.16, lineHeight: 1.15, ...style }}>{children}</span>
+  <span style={{ display: 'inline-block', background: bg, color, fontFamily: AR, fontWeight: 800, fontSize: size, padding: `${size * 0.1}px ${size * 0.38}px ${size * 0.26}px`, borderRadius: size * 0.16, lineHeight: 1.3, whiteSpace: 'nowrap', ...style }}>{children}</span>
 );
 
 /* ---------- persistent chrome ---------- */

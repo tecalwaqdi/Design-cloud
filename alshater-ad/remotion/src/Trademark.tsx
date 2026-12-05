@@ -93,7 +93,7 @@ const Hook: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={0} size={104} color="#fff">حجزت اسمك التجاري…</Line>
+        <Line at={0} size={84} color="#fff">حجزت اسمك التجاري…</Line>
         <Line at={s2f(TT.tahsib) - 4} size={80} weight={700} color={C.mint}>وتحسب علامتك محمية؟</Line>
       </div>
       <div style={{ position: 'absolute', top: 760, right: PAD + 10, transform: `rotate(3deg) scale(${lerp(f, hz, hz + 10, 0.6, 1, back)})` }}>
@@ -133,7 +133,7 @@ const TradeName: React.FC = () => {
     <Stage split={split} hinge={0.6}>
       <div style={{ position: 'absolute', top: 210, right: PAD, width: 1080 * 0.78 - PAD * 1.6 }}>
         <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 28, color: C.mint, letterSpacing: 4, textAlign: 'right' }}>01 · TRADE NAME</div>
-        <Line at={a + 4} size={120} color="#fff">الاسم التجاري</Line>
+        <Line at={a + 4} size={96} color="#fff">الاسم التجاري</Line>
         <div style={{ marginTop: 40 }}><NamePlate size={1.1} /></div>
         <div style={{ marginTop: 60, display: 'flex', flexDirection: 'column', gap: 26 }}>
           {rows.map((r, i) => {
@@ -168,7 +168,7 @@ const TradeMark: React.FC = () => {
     <Stage split={split} hinge={0.6}>
       <div style={{ position: 'absolute', top: 210, left: PAD, width: 1080 * 0.78 - PAD * 1.6, direction: 'rtl' }}>
         <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 28, color: '#fff', letterSpacing: 4, textAlign: 'right' }}>02 · TRADEMARK</div>
-        <Line at={a + 6} size={110} color="#fff">العلامة التجارية</Line>
+        <Line at={a + 6} size={88} color="#fff">العلامة التجارية</Line>
         <div style={{ marginTop: 40, display: 'flex', alignItems: 'center', gap: 30 }}>
           <TmBadge size={1.05} />
           {f >= s2f(TT.tusajjal) - 2 && <div style={{ transform: `scale(${shieldP})` }}><Shield size={200} ok /></div>}
@@ -228,7 +228,7 @@ const Warning: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
       <div style={{ position: 'absolute', top: 210, right: PAD, left: PAD }}>
-        <Line at={a + 2} size={92} color="#fff">يعني حجز الاسم التجاري…</Line>
+        <Line at={a + 2} size={84} color="#fff">يعني حجز الاسم التجاري…</Line>
       </div>
       <div style={{ position: 'absolute', top: 620, left: 0, right: 0, display: 'flex', justifyContent: 'space-around', alignItems: 'center', direction: 'rtl', transform: shake(f, yh, 10, 16) }}>
         <div style={{ position: 'relative' }}>
@@ -265,20 +265,20 @@ const Solution: React.FC = () => {
   return (
     <Stage split={merge} hinge={1 - lerp(f, km - 4, km + 6, 0, 1)}>
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={hw} size={96} color="#fff">هويتك التجارية تستاهل</Line>
-        <div style={{ marginTop: 10 }}><Tag bg="#fff" color={NAVY} size={96}>حماية كاملة</Tag></div>
-      </div>
-      <div style={{ position: 'absolute', top: 720, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 60, direction: 'rtl' }}>
-        <NamePlate size={0.8} />
-        <TmBadge size={0.85} />
+        <Line at={hw} size={88} color="#fff">هويتك التجارية تستاهل</Line>
+        <div style={{ marginTop: 12, direction: 'rtl', textAlign: 'right' }}><Tag bg="#fff" color={NAVY} size={90}>حماية كاملة</Tag></div>
       </div>
       {f >= km - 4 && (
         <AbsoluteFill style={{ alignItems: 'center', paddingTop: 560, opacity: Math.min(1, sp) * 0.9 }}>
           <div style={{ transform: `scale(${sp})` }}><Shield size={620} color="rgba(255,255,255,0.22)" ok /></div>
         </AbsoluteFill>
       )}
+      <div style={{ position: 'absolute', top: 720, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 60, direction: 'rtl' }}>
+        <NamePlate size={0.8} />
+        <TmBadge size={0.85} />
+      </div>
       {f >= sh - 8 && (
-        <div style={{ position: 'absolute', top: 1330, left: 0, right: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26, direction: 'rtl' }}>
+        <div style={{ position: 'absolute', top: 1330, left: PAD, right: PAD, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: 26, direction: 'rtl' }}>
           <div style={{ background: '#fff', borderRadius: 34, padding: 18 }}>
             <Mark size={150} p={interpolate(f, [sh - 8, sh + 10], [0, 1], clamp)} />
           </div>
