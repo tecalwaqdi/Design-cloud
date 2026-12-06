@@ -527,7 +527,33 @@
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 500);
   });
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); };
+  /* ---------- 17. «عرض المزيد» under each homepage product slider ---------- */
+  var moreButtons = safe(function () {
+    if (!doc.getElementById('nq-more-css')) {
+      var st = doc.createElement('style'); st.id = 'nq-more-css';
+      st.textContent = '.nq-more-wrap{display:flex;justify-content:center;margin:18px 0 6px}' +
+        '.nq-more{display:inline-flex;align-items:center;gap:10px;padding:11px 30px;border:1px solid var(--nq-gold,#C8A052);border-radius:999px;color:var(--nq-ink,#1A120C)!important;background:transparent;font:500 15px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;transition:background-color .24s,color .24s,transform .24s}' +
+        '.nq-more:hover{background:var(--nq-ink,#1A120C);color:var(--nq-gold-lt,#E2C27E)!important;transform:translateY(-2px)}' +
+        '.nq-more span{font-size:18px;line-height:1;transition:transform .24s}.nq-more:hover span{transform:translateX(-4px)}';
+      doc.head.appendChild(st);
+    }
+    var base = '/' + (doc.documentElement.lang === 'en' ? 'en' : 'ar') + '/%D8%AE%D9%88%D8%A7%D8%AA%D9%85-%D8%B9%D9%82%D9%8A%D9%82/c2013001828';
+    var arm = function () {
+      $$('salla-products-slider').forEach(function (sl) {
+        if (sl.__nqMore) return; sl.__nqMore = true;
+        var title = sl.getAttribute('block-title') || '';
+        var sort = /النخبة|Elite/i.test(title) ? 'priceFromTopToLow' : 'priceFromLowToTop';
+        var url = sl.getAttribute('display-all-url') || (base + '?sort=' + sort);
+        var w = doc.createElement('div'); w.className = 'nq-more-wrap';
+        var en = doc.documentElement.lang === 'en';
+        w.innerHTML = '<a class="nq-more" href="' + url + '">' + (en ? 'View more' : 'عرض المزيد') + ' <span>' + (en ? '→' : '←') + '</span></a>';
+        sl.parentNode.insertBefore(w, sl.nextSibling);
+      });
+    };
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 10) clearInterval(t); }, 600);
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
