@@ -1,0 +1,43 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;src:url(../logo/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;src:url(../assets/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0d0805;font-family:Plex;color:#F6F1E7;position:relative}
+.glow{position:absolute;left:50%;top:790px;width:1300px;height:1300px;margin:-650px 0 0 -650px;border-radius:50%;background:radial-gradient(circle,rgba(200,160,82,.22),rgba(13,8,5,0) 62%);animation:pulse 8s ease-in-out both}
+.ph{position:absolute;top:250px;left:0;width:1080px;height:1080px;overflow:hidden;animation:phIn 1.2s cubic-bezier(.2,.8,.2,1) both}
+.ph img{width:100%;height:100%;object-fit:cover;animation:zoom 8s linear both}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0d0805 0%,rgba(13,8,5,0) 14%,rgba(13,8,5,0) 80%,#0d0805 100%)}
+.shine{position:absolute;top:250px;left:0;width:1080px;height:1080px;overflow:hidden;pointer-events:none}
+.shine i{position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,240,200,.22),transparent);transform:rotate(12deg);animation:sweep 1.6s 2.2s ease-in-out both}
+.brand{position:absolute;top:60px;left:0;right:0;text-align:center;animation:fade .9s .2s both}
+.brand b{font-family:Amiri;font-size:92px;background:linear-gradient(180deg,#F8E7B4,#C8A052);-webkit-background-clip:text;color:transparent}
+.brand small{display:block;font-size:24px;letter-spacing:8px;color:#8f7a5e;margin-top:-6px}
+.band{position:absolute;top:1290px;left:0;right:0;text-align:center}
+.kick{font-size:36px;color:#C8A052;animation:up .8s 1.2s both}
+h1{font-family:Amiri;font-size:130px;line-height:1.1;background:linear-gradient(180deg,#F8E7B4,#D6B16A 60%,#9C7633);-webkit-background-clip:text;color:transparent;animation:up .9s 1.5s both}
+.row{display:flex;justify-content:center;align-items:center;gap:30px;margin-top:24px}
+.price{font-size:72px;font-weight:600;animation:up .8s 3s both}.price small{font-size:40px;color:#C8A052;margin-right:10px}
+.pill{display:inline-flex;align-items:center;gap:14px;padding:14px 28px;border:2px solid rgba(224,83,58,.6);border-radius:99px;font-size:36px;color:#F2B8A8;background:rgba(224,83,58,.12);animation:pop .6s 4.2s cubic-bezier(.3,1.6,.5,1) both}
+.pill i{width:16px;height:16px;border-radius:50%;background:#E0533A;box-shadow:0 0 0 8px rgba(224,83,58,.25)}
+.cta{position:absolute;bottom:80px;left:0;right:0;text-align:center;animation:up .8s 5.6s both}
+.cta span{display:inline-block;padding:20px 54px;border-radius:99px;background:linear-gradient(180deg,#E2C27E,#B98F45);color:#1a120c;font-size:44px;font-weight:600}
+.cta small{display:block;margin-top:22px;font-size:30px;letter-spacing:4px;color:#8f7a5e}
+@keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.16)}}
+@keyframes phIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes sweep{from{left:-60%}to{left:130%}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{opacity:0}30%{opacity:1}65%{opacity:.6}100%{opacity:1}}
+</style></head><body>
+<div class="glow"></div>
+<div class="ph"><img id="img"></div><div class="shine"><i></i></div>
+<div class="brand"><b>نقش</b><small>NAQSH</small></div>
+<div class="band"><div class="kick" id="k">خاتم</div><h1 id="t"></h1><div class="row" id="row"></div></div>
+<div class="cta"><span>اطلبه الآن</span><small>NAQSHRING.COM</small></div>
+<script>
+window.set=o=>{img.src=o.img;k.textContent=o.kick||'خاتم';t.textContent=o.title;
+ row.innerHTML=(o.price?'<div class="price">'+o.price+'<small>ر.س</small></div>':'')+'<div class="pill"><i></i>باقي قطعة واحدة فقط</div>';
+ return new Promise(r=>img.complete?r():img.onload=r)};
+window.seek=ms=>document.getAnimations().forEach(a=>{a.pause();a.currentTime=ms});
+</script></body></html>
