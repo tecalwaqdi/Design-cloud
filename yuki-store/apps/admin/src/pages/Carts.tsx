@@ -44,7 +44,7 @@ export function CartsPage() {
           <div className="divide-y">{data.active.map((r: any) => (
             <div key={r.customerId} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
               <div><b>{r.name || "عميل"}</b> <span className="text-xs text-slate-500" dir="ltr">{r.phone}</span><div className="text-xs text-slate-600">{r.items.map((i: any) => `${i.name} × ${i.qty}`).join("، ")}</div></div>
-              <div className="text-left"><b>{fmtSar(r.value)}</b><div className="text-xs text-slate-500">{ago(r.updatedAt)}</div></div>
+              <div className="flex items-center gap-3"><div className="text-left"><b>{fmtSar(r.value)}</b><div className="text-xs text-slate-500">{ago(r.updatedAt)}</div></div>{r.canContact && <button className="rounded bg-green-600 px-2 py-1 text-xs text-white" onClick={() => remind(r.customerId)}>واتساب</button>}</div>
             </div>
           ))}</div>
         </div>
