@@ -19,16 +19,16 @@ CUES = [
     (S('whoosh_3.wav'), 20.3, -9, None, 0), (S('bass_impact.wav'), 20.53, -9, 1.0, 0), (S('soft_pop.wav'), 23.77, -8, None, 0),
     (S('bass_impact.wav'), 27.61, -6, 1.2, 0), (P('sfx_alarm.mp3'), 27.57, -9, None, 0),
     (S('riser.wav'), 28.6, -12, 1.4, 0),
-    (S('whoosh_big.wav'), 30.04 - 0.55, -7, None, 0), (S('bass_impact_final.wav'), 30.04, -2, None, 0),
-    (S('gold_pop.wav'), 32.45, -3, None, 0), (S('logo_reveal.wav'), 33.13 - 0.37, -5, None, 0),
-    (S('ui_click.wav'), 35.07, -10, None, 0),
+    (S('whoosh_big.wav'), 30.04 - 0.55, -7, None, 0), (S('bass_impact_final.wav'), 30.04, -3, 2.6, 0),
+    (S('gold_pop.wav'), 32.45, -5, 0.6, 0), (S('logo_reveal.wav'), 33.13 - 0.37, -9, 1.2, 0),  # short: VO «والشاطر يرتّبها لك» on top
+    (S('whoosh_big.wav'), 34.95 - 0.35, -16, 0.7, 0),  # soft cut under the VO pause (no click on «الشاطر»)
     *[x for t in (37.29, 39.09) for x in ((S('whoosh_4.wav'), t - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), t + 0.38 - 0.196, -5, 0.6, 0))],
     (S('whoosh_3.wav'), 40.65, -10, None, 0), *[(S('soft_pop.wav'), 41.08 + k * 0.3, -9, None, 0) for k in range(6)],
     (S('bass_impact.wav'), 40.99 + D, -8, 1.2, 0),
     (S('gold_pop.wav'), 43.01 + D, -3, None, 0), (S('bass_impact.wav'), 43.01 + D, -6, 1.4, 0), (S('logo_reveal.wav'), 42.91 + D, -5, None, 0),
     (S('whoosh_2.wav'), 44.8 + D, -8, None, 0), *[(S('ui_click.wav'), 45.2 + D + k * 0.17, -12, None, 0) for k in range(5)],
     (S('bass_impact_final.wav'), 50.07 + D, -9, None, 0),
-    *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 34.95, 40.9 + D)],
+    *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 40.9 + D)],
 ]
 if __name__ == '__main__':
     build_all('trademark', VO_PARTS, MUSIC_PARTS, CUES, 55.0)
