@@ -38,6 +38,9 @@ svcs = [16.43, 17.95, 19.15] + [SH(t) for t in (18.77, 20.85, 22.61, 24.53, 26.7
 cuts = [9.5, 15.75, SH(30.5), SH(36.1), SH(39.4)]
 
 # (file, ad_time, gain_db, trim_len or None, trim_start)
+# logo_reveal.wav: riser 0–1.0 s, then a choir-like chord hit (~3.5 s). Mid-video it is cut before the hit (0.95);
+# the last one lands its hit right after the last spoken word, never under the voice (client: «صوتين متداخلين»).
+VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 CUES = [
     (L('sfx_clock.mp3'), 0.0, -11, 6.9, 0.42),
 ]
@@ -55,7 +58,7 @@ CUES += [
     (S('whoosh_big.wav'), 8.69 - 0.55, -6, None, 0),
     (S('bass_impact_final.wav'), 8.69, -1, None, 0),
     (L('sfx_paper.mp3'), 8.69 - 0.90, -3, None, 0),
-    (S('logo_reveal.wav'), 8.69 - 0.37, -6, None, 0),
+    (S('logo_reveal.wav'), 8.69 - 0.37, -6, 0.95, 0),
     # brand
     (S('ui_click.wav'), 9.62, -10, None, 0),
     (S('whoosh_2.wav'), 11.31, -9, None, 0), (S('gold_pop.wav'), 11.71, -6, None, 0),
@@ -78,7 +81,7 @@ LATE = [
     (S('gold_pop.wav'), 38.21, -4, None, 0), (S('bass_impact.wav'), 38.21, -10, 1.4, 0),
     # CTA + end card
     (S('gold_pop.wav'), 39.52, -3, None, 0), (S('bass_impact.wav'), 39.52, -6, 1.4, 0),
-    (S('logo_reveal.wav'), 40.53 - 0.37 - 0.3, -3, None, 0),
+    (S('logo_reveal.wav'), VO_END - 0.95 - SHIFT, -5, None, 0),
     (S('soft_pop.wav'), 42.37, -6, None, 0),
     (S('whoosh_2.wav'), 43.1, -8, None, 0),
     *[(S('ui_click.wav'), 43.5 + k * 0.17, -12, None, 0) for k in range(5)],
@@ -136,6 +139,9 @@ def build(with_vo, out_wav):
 
 
 if __name__ == '__main__':
+    import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+    from cuefix import tame
+    CUES[:] = tame(CUES, VO_PARTS)
     os.makedirs(OUT, exist_ok=True)
     build(True, os.path.join(OUT, 'mix_full.wav'))
     build(False, os.path.join(OUT, 'mix_no_vo.wav'))

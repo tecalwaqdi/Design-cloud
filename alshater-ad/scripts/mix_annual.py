@@ -29,6 +29,9 @@ T = dict(yitallaq=1.57, stamp=2.93, tadri=3.77, nidham=5.01, lazim=6.22, kulSana
          qayd=10.17, yabda=11.18, tisaeen=14.22, yitallaq2=15.06, taaleeq=17.26, struck=18.95,
          qaim=22.34, muallaq=23.06, mashtub=23.85, khalli=26.03, qayim=27.10, shater=28.02, name=28.83,
          taakeed=31.02, wagtih=33.54, ihtirafia=34.14, qabl=35.38, kallimna=36.86, card=38.6, final=44.06)
+# logo_reveal.wav: riser 0–1.0 s, then a choir-like chord hit (~3.5 s). Mid-video it is cut before the hit (0.95);
+# the last one lands its hit right after the last spoken word, never under the voice (client: «صوتين متداخلين»).
+VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 CUES = [
     (S('whoosh_2.wav'), 0.0, -10, None, 0),
     (L('sfx_clock.mp3'), 0.0, -14, 4.8, 0.42),
@@ -50,14 +53,14 @@ CUES = [
     (S('whoosh_big.wav'), T['khalli'] - 0.55, -7, None, 0),
     (S('bass_impact_final.wav'), T['khalli'], -2, None, 0),
     (S('gold_pop.wav'), T['qayim'], -3, None, 0),
-    (S('logo_reveal.wav'), T['shater'] - 0.37, -5, None, 0),
+    (S('logo_reveal.wav'), T['shater'] - 0.37, -5, 0.95, 0),
     (S('ui_click.wav'), T['name'], -10, None, 0),
     (S('whoosh_4.wav'), T['taakeed'] - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), T['taakeed'] + 0.28 - 0.196, -5, 0.6, 0), (S('soft_pop.wav'), T['taakeed'] + 0.3, -10, None, 0),
     (S('gold_pop.wav'), T['taakeed'] + 0.47, -7, None, 0),
     (S('bass_impact.wav'), T['wagtih'], -9, 1.0, 0), (S('gold_pop.wav'), T['ihtirafia'], -5, None, 0),
     (S('bass_impact.wav'), T['qabl'], -8, 1.2, 0),
     (S('gold_pop.wav'), T['kallimna'], -3, None, 0), (S('bass_impact.wav'), T['kallimna'], -6, 1.4, 0),
-    (S('logo_reveal.wav'), T['kallimna'] - 0.1, -5, None, 0),
+    (S('logo_reveal.wav'), VO_END - 0.95, -5, None, 0),
     (S('whoosh_2.wav'), T['card'] - 0.2, -8, None, 0),
     *[(S('ui_click.wav'), T['card'] + 0.2 + k * 0.17, -12, None, 0) for k in range(5)],
     (S('bass_impact_final.wav'), T['final'], -9, None, 0),
@@ -113,6 +116,9 @@ def build(with_vo, out_wav):
 
 
 if __name__ == '__main__':
+    import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+    from cuefix import tame
+    CUES[:] = tame(CUES, VO_PARTS)
     os.makedirs(OUT, exist_ok=True)
     build(True, os.path.join(OUT, 'annual_mix_full.wav'))
     build(False, os.path.join(OUT, 'annual_mix_no_vo.wav'))

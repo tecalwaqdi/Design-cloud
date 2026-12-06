@@ -8,6 +8,8 @@ VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 
 # music_a: 7 bars of intro (2.29→16.31), restart → drop at 30.04; jump 32.33 → 44.34 → resolve at 50.07
 # + bars 24.32→28.325 repeated once (seamless downbeat loop) for the 2-bar hold
 MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 28.325, 14.02), (24.32, 32.33, 42.055), (44.34, 50.0, 46.06 + D)]
+# logo_reveal.wav: riser 0–1.0 s, then a choir-like chord hit; it lands right after the last spoken word, never under the voice.
+VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 CUES = [
     (S('whoosh_2.wav'), 0.2, -10, None, 0), (L('sfx_stamp.mp3'), 0.73 - 0.196, -3, 0.6, 0),
     (S('soft_pop.wav'), 2.57, -8, None, 0),
@@ -25,10 +27,13 @@ CUES = [
     *[x for t in (37.29, 39.09) for x in ((S('whoosh_4.wav'), t - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), t + 0.38 - 0.196, -5, 0.6, 0))],
     (S('whoosh_3.wav'), 40.65, -10, None, 0), *[(S('soft_pop.wav'), 41.08 + k * 0.3, -9, None, 0) for k in range(6)],
     (S('bass_impact.wav'), 40.99 + D, -8, 1.2, 0),
-    (S('gold_pop.wav'), 43.01 + D, -3, None, 0), (S('bass_impact.wav'), 43.01 + D, -6, 1.4, 0), (S('logo_reveal.wav'), 43.06 + D - 1.0, -7, None, 0),  # its chord hit is ~1.0 s in: land it AFTER «كلّم الشاطر», never under the VO
+    (S('gold_pop.wav'), 43.01 + D, -3, None, 0), (S('bass_impact.wav'), 43.01 + D, -6, 1.4, 0), (S('logo_reveal.wav'), VO_END - 0.95, -7, None, 0),  # its chord hit is ~1.0 s in: land it AFTER «كلّم الشاطر», never under the VO
     (S('whoosh_2.wav'), 44.8 + D, -8, None, 0), *[(S('ui_click.wav'), 45.2 + D + k * 0.17, -12, None, 0) for k in range(5)],
     (S('bass_impact_final.wav'), 50.07 + D, -9, None, 0),
     *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 40.9 + D)],
 ]
 if __name__ == '__main__':
+    import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+    from cuefix import tame
+    CUES[:] = tame(CUES, VO_PARTS)
     build_all('trademark', VO_PARTS, MUSIC_PARTS, CUES, 55.0)
