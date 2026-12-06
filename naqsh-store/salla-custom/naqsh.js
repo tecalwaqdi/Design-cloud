@@ -587,7 +587,7 @@
         var btn = $('salla-add-product-button');
         if (anchor && !(btn && soldOut.test(btn.textContent || ''))) {
           var d = doc.createElement('div'); d.className = 'nq-lp-page';
-          d.innerHTML = en ? '<i></i>Only 1 piece left — this design is not repeated' : '<i></i>باقي قطعة واحدة فقط — هذا التصميم لا يتكرر';
+          d.innerHTML = en ? '<i></i>Only 1 piece left' : '<i></i>باقي قطعة واحدة فقط';
           anchor.parentNode.insertBefore(d, anchor.nextSibling);
         }
       }
