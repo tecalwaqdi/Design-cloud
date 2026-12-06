@@ -513,7 +513,10 @@
         if (vals.indexOf('ourSuggest') < 0) return;
         sel.__nqSort = true;
         OPTS.forEach(function (o) { if (vals.indexOf(o[0]) < 0) { var op = doc.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); } });
-        var cur = new URLSearchParams(location.search).get('sort'); if (cur) sel.value = cur;
+        var cur = new URLSearchParams(location.search).get('sort');
+        /* default listing order: cheapest first (merchant request) */
+        if (!cur) { var du = new URL(location.href); du.searchParams.set('sort', 'priceFromLowToTop'); location.replace(du.toString()); return; }
+        sel.value = cur;
         sel.addEventListener('change', function (e) {
           e.stopImmediatePropagation();
           var u = new URL(location.href); u.searchParams.set('sort', sel.value); u.searchParams.delete('page');

@@ -330,6 +330,8 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
 }
 </style>
 <script>
+/* google search console verification */
+(function(){try{if(!document.querySelector('meta[name="google-site-verification"]')){var m=document.createElement('meta');m.name='google-site-verification';m.content='Ze0K2F9BChuHEEmwh5CyXPAlZMS0IvitFqY9IsXoYPo';document.head.appendChild(m);}}catch(e){}})();
 /* =====================================================================
    NAQSH — motion & feedback layer for the Salla storefront.
    Paste into: Salla dashboard → Store design → custom JavaScript.
@@ -843,7 +845,10 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
         if (vals.indexOf('ourSuggest') < 0) return;
         sel.__nqSort = true;
         OPTS.forEach(function (o) { if (vals.indexOf(o[0]) < 0) { var op = doc.createElement('option'); op.value = o[0]; op.textContent = o[1]; sel.appendChild(op); } });
-        var cur = new URLSearchParams(location.search).get('sort'); if (cur) sel.value = cur;
+        var cur = new URLSearchParams(location.search).get('sort');
+        /* default listing order: cheapest first (merchant request) */
+        if (!cur) { var du = new URL(location.href); du.searchParams.set('sort', 'priceFromLowToTop'); location.replace(du.toString()); return; }
+        sel.value = cur;
         sel.addEventListener('change', function (e) {
           e.stopImmediatePropagation();
           var u = new URL(location.href); u.searchParams.set('sort', sel.value); u.searchParams.delete('page');
@@ -858,4 +863,5 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
+
 </script>
