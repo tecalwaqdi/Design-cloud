@@ -885,7 +885,51 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 10) clearInterval(t); }, 600);
   });
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); sizeGuide(); sizePicker(); whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); };
+  /* ---------- 18. «باقي قطعة واحدة» badge on product cards + product page (every ring is a single piece) ---------- */
+  var lastPiece = safe(function () {
+    if (!doc.getElementById('nq-lp-css')) {
+      var st = doc.createElement('style'); st.id = 'nq-lp-css';
+      st.textContent =
+        '.nq-lp{position:absolute;bottom:10px;right:10px;z-index:3;display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 11px;border-radius:999px;background:rgba(26,18,12,.86);color:#F6F1E7;font:600 12px/1 "IBM Plex Sans Arabic",sans-serif;box-shadow:0 6px 16px -8px rgba(26,18,12,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none}' +
+        '.nq-lp i,.nq-lp-page i{position:relative;width:7px;height:7px;border-radius:50%;background:#E0533A;flex:none}' +
+        '.nq-lp i:after,.nq-lp-page i:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #E0533A;opacity:0;animation:nqPing 1.8s cubic-bezier(.2,.8,.2,1) infinite}' +
+        '.nq-lp b{color:#E2C27E;font-weight:700}' +
+        '@keyframes nqPing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.6);opacity:0}}' +
+        '@media (max-width:640px){.nq-lp{bottom:8px;right:8px;padding:5px 10px 5px 9px;font-size:11px}}' +
+        '@media (prefers-reduced-motion:reduce){.nq-lp i:after,.nq-lp-page i:after{animation:none}}' +
+        '.nq-lp-page{display:inline-flex;align-items:center;gap:9px;margin:12px 0 4px;padding:8px 14px;border:1px solid rgba(142,42,23,.25);border-radius:999px;background:rgba(142,42,23,.06);color:#8E2A17;font:600 14px/1.2 "IBM Plex Sans Arabic",sans-serif}';
+      doc.head.appendChild(st);
+    }
+    var en = doc.documentElement.lang === 'en';
+    var TXT = en ? '<i></i>Only <b>1</b> left' : '<i></i>باقي <b>قطعة واحدة</b> فقط';
+    var soldOut = /نفد|نفذ|غير متوفر|out of stock|sold out/i;
+    var arm = function () {
+      $$('custom-salla-product-card, salla-product-card').forEach(function (c) {
+        if (c.__nqLp) return;
+        var img = c.querySelector('.s-product-card-image'); if (!img) return;
+        c.__nqLp = true;
+        if (soldOut.test(c.textContent || '') || c.classList.contains('s-product-card-out-of-stock')) return;
+        if (getComputedStyle(img).position === 'static') img.style.position = 'relative';
+        var b = doc.createElement('span'); b.className = 'nq-lp'; b.innerHTML = TXT; img.appendChild(b);
+      });
+      var S = window.salla, slug = null; try { slug = S && S.config && S.config.get('page.slug'); } catch (e) {}
+      if (slug === 'product.single' && !$('.nq-lp-page')) {
+        var price = $('.product-form .total-price') || $('.total-price') || $('.product-price');
+        var anchor = price ? (price.closest('section') || price) : null;
+        var btn = $('salla-add-product-button');
+        if (anchor && !(btn && soldOut.test(btn.textContent || ''))) {
+          var d = doc.createElement('div'); d.className = 'nq-lp-page';
+          d.innerHTML = en ? '<i></i>Only 1 piece left — this design is not repeated' : '<i></i>باقي قطعة واحدة فقط — هذا التصميم لا يتكرر';
+          anchor.parentNode.insertBefore(d, anchor.nextSibling);
+        }
+      }
+      // size guide is paused: hide the description bullet that points to it
+      $$('li').forEach(function (li) { if (!li.__nqSg && /دليل المقاسات يساعدك/.test(li.textContent)) { li.__nqSg = 1; li.style.display = 'none'; } });
+    };
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 600);
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
