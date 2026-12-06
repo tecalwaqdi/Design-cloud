@@ -102,7 +102,8 @@ def build(with_vo, out_wav):
                           f'afade=t=in:d=0.01,afade=t=out:st={b - a - 0.04}:d=0.04,adelay={ms}|{ms}[v{k}]')
             vo.append(f'[v{k}]')
         chains.append(f'{"".join(vo)}amix=inputs={len(vo)}:normalize=0,highpass=f=70,equalizer=f=3000:t=q:w=1.2:g=2.5,'
-                      'acompressor=threshold=-20dB:ratio=3.5:attack=4:release=110:makeup=5dB,volume=2dB,asplit=2[vo][key]')
+                      'acompressor=threshold=-20dB:ratio=3.5:attack=4:release=110:makeup=5dB,volume=2dB,'
+                      f'apad=whole_dur={DUR},atrim=0:{DUR},asplit=2[vo][key]')  # key must not end early
         chains.append('[music][key]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=320:makeup=1[md]')
         chains.append('[md][sfx][vo]amix=inputs=3:normalize=0[pre]')
     else:
