@@ -1,11 +1,13 @@
-"""Mix for «الاسم التجاري والعلامة التجارية» (51 s). Cue times mirror remotion/src/Trademark.tsx (TT / TCUTS)."""
+"""Mix for «الاسم التجاري والعلامة التجارية» (55 s). Cue times mirror remotion/src/Trademark.tsx (TT / TCUTS)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, P, build_all
 VO = os.path.join(ROOT, 'assets', 'trademark', 'vo_a.mp3')
-VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 43.10, 30.01)]  # beat before «هويتك التجارية…»
+D = 4.005  # 2-bar hold for the trademark-services list before «احمِ اسمك…»
+VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 30.01 + D)]  # beat before «هويتك التجارية…»
 # music_a: 7 bars of intro (2.29→16.31), restart → drop at 30.04; jump 32.33 → 44.34 → resolve at 50.07
-MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 32.33, 14.02), (44.34, 50.0, 46.06)]
+# + bars 24.32→28.325 repeated once (seamless downbeat loop) for the 2-bar hold
+MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 28.325, 14.02), (24.32, 32.33, 42.055), (44.34, 50.0, 46.06 + D)]
 CUES = [
     (S('whoosh_2.wav'), 0.2, -10, None, 0), (L('sfx_stamp.mp3'), 0.73 - 0.196, -3, 0.6, 0),
     (S('soft_pop.wav'), 2.57, -8, None, 0),
@@ -21,11 +23,12 @@ CUES = [
     (S('gold_pop.wav'), 32.45, -3, None, 0), (S('logo_reveal.wav'), 33.13 - 0.37, -5, None, 0),
     (S('ui_click.wav'), 35.07, -10, None, 0),
     *[x for t in (37.29, 39.09) for x in ((S('whoosh_4.wav'), t - 0.1, -12, None, 0), (L('sfx_stamp.mp3'), t + 0.38 - 0.196, -5, 0.6, 0))],
-    (S('bass_impact.wav'), 40.99, -8, 1.2, 0),
-    (S('gold_pop.wav'), 43.01, -3, None, 0), (S('bass_impact.wav'), 43.01, -6, 1.4, 0), (S('logo_reveal.wav'), 42.91, -5, None, 0),
-    (S('whoosh_2.wav'), 44.8, -8, None, 0), *[(S('ui_click.wav'), 45.2 + k * 0.17, -12, None, 0) for k in range(5)],
-    (S('bass_impact_final.wav'), 50.07, -9, None, 0),
-    *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 34.95, 40.9)],
+    (S('whoosh_3.wav'), 40.65, -10, None, 0), *[(S('soft_pop.wav'), 41.08 + k * 0.3, -9, None, 0) for k in range(6)],
+    (S('bass_impact.wav'), 40.99 + D, -8, 1.2, 0),
+    (S('gold_pop.wav'), 43.01 + D, -3, None, 0), (S('bass_impact.wav'), 43.01 + D, -6, 1.4, 0), (S('logo_reveal.wav'), 42.91 + D, -5, None, 0),
+    (S('whoosh_2.wav'), 44.8 + D, -8, None, 0), *[(S('ui_click.wav'), 45.2 + D + k * 0.17, -12, None, 0) for k in range(5)],
+    (S('bass_impact_final.wav'), 50.07 + D, -9, None, 0),
+    *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 34.95, 40.9 + D)],
 ]
 if __name__ == '__main__':
-    build_all('trademark', VO_PARTS, MUSIC_PARTS, CUES, 51.0)
+    build_all('trademark', VO_PARTS, MUSIC_PARTS, CUES, 55.0)

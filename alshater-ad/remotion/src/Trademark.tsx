@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import '@fontsource/almarai/400.css';
 import '@fontsource/almarai/700.css';
 import '@fontsource/almarai/800.css';
@@ -20,6 +20,8 @@ import { Watermark } from './watermark';
    ============================================================================================ */
 const a1 = (v: number) => +(v + 0.25).toFixed(2);
 const a2 = (v: number) => +(v + 1.01).toFixed(2);
+// part 3 («احمِ اسمك…») is held 2 music bars (4.005 s) later to make room for the trademark-services list
+const a3 = (v: number) => +(v + 1.01 + 4.005).toFixed(3);
 export const TT = {
   hajazt: a1(0.08), tahsib: a1(1.44), mahmiya: a1(2.32), la: a1(3.04),
   ism: a1(3.8), yusajjal: a1(4.88), wizara: a1(7.0), yumayyiz: a1(8.0),
@@ -28,12 +30,13 @@ export const TT = {
   yani: a1(25.28), hajz: a1(25.68), yahmi: a1(27.36),
   huwiya: a2(29.027), kamila: a2(31.44), shater: a2(32.12),
   name: a2(34.057), hajz2: a2(36.28), tasjeel: a2(38.08),
-  ihmi: a2(39.977), alamatak: a2(40.6), kallim: a2(42.0), end: a2(43.04),
-  card: 45.0,
-  finalHit: 50.07, // music_a resolve (48.35) after jump 32.33 → 44.34
+  more: 40.75, // services list (from the client's «خدمات العلامات التجارية» flyer)
+  ihmi: a3(39.977), alamatak: a3(40.6), kallim: a3(42.0), end: a3(43.04),
+  card: 49.005,
+  finalHit: 54.075, // music_a resolve, shifted by the 2-bar hold
 };
-export const TRADEMARK_DURATION = s2f(51.0);
-export const TCUTS = { name: s2f(3.9), mark: s2f(10.95), indep: s2f(20.45), warn: s2f(25.45), solution: s2f(29.6), service: s2f(34.95), cta: s2f(40.9) };
+export const TRADEMARK_DURATION = s2f(55.0);
+export const TCUTS = { name: s2f(3.9), mark: s2f(10.95), indep: s2f(20.45), warn: s2f(25.45), solution: s2f(29.6), service: s2f(34.95), cta: s2f(44.905) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
@@ -187,7 +190,25 @@ const TradeMark: React.FC = () => {
           })}
         </div>
       </div>
+      {f >= s2f(TT.tusajjal) - 2 && <Certificate at={s2f(TT.tusajjal) - 2} />}
     </Stage>
+  );
+};
+
+/* sample registration certificate supplied by the client (government logos masked out) */
+const Certificate: React.FC<{ at: number }> = ({ at }) => {
+  const f = useCurrentFrame();
+  const p = lerp(f, at, at + 14, 0, 1, back);
+  const w = 800;
+  return (
+    <div style={{ position: 'absolute', left: 30, top: 1130, width: w, transform: `translateY(${(1 - p) * 500}px) rotate(${-2 + (1 - p) * -6}deg) scale(${1 + lerp(f, at + 14, at + 110, 0, 0.04)})`, transformOrigin: 'center bottom' }}>
+      <div style={{ borderRadius: 18, overflow: 'hidden', boxShadow: '0 30px 60px rgba(4,11,46,0.45)', border: '6px solid #fff' }}>
+        <Img src={staticFile('trademark/certificate.jpg')} style={{ width: '100%', display: 'block' }} />
+      </div>
+      <div style={{ position: 'absolute', right: -14, top: -40, opacity: lerp(f, at + 10, at + 16, 0, 1) }}>
+        <Tag bg={NAVY} size={34}>نموذج شهادة تسجيل علامة تجارية</Tag>
+      </div>
+    </div>
   );
 };
 
@@ -201,7 +222,7 @@ const Independent: React.FC = () => {
     <Stage split={split} hinge={1}>
       <AbsoluteFill style={{ alignItems: 'center', paddingTop: 200 }}>
         <div style={{ background: '#fff', borderRadius: 30, padding: '18px 44px 28px', boxShadow: '0 20px 50px rgba(0,0,0,0.3)', transform: `scale(${lerp(f, s2f(TT.unsurain) - 2, s2f(TT.unsurain) + 8, 0.6, 1, back)})` }}>
-          <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 74, color: NAVY }}>عنصران <span style={{ color: GREEN }}>مستقلّان</span> نظامياً</span>
+          <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 74, color: NAVY }}>عنصرين <span style={{ color: GREEN }}>مستقلّين</span> نظامياً</span>
         </div>
       </AbsoluteFill>
       <div style={{ position: 'absolute', top: 560, right: 40, width: 460, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 30 }}>
@@ -290,9 +311,19 @@ const Solution: React.FC = () => {
 };
 
 /* ======================= 7. SERVICE ======================= */
+export const TM_SERVICES = [
+  'دراسة العلامة قبل التقديم',
+  'متابعة الطلب والرد على الملاحظات',
+  'نقل ملكية العلامة التجارية',
+  'تغيير صورة العلامة التجارية',
+  'تغيير اسم مالك العلامة',
+  'تغيير عنوان مالك العلامة',
+];
+export const tmServiceAt = (k: number) => s2f(TT.more) + 10 + k * 9;
 const Service: React.FC = () => {
   const f = useCurrentFrame();
-  const name = s2f(TT.name);
+  const name = s2f(TT.name), more = s2f(TT.more);
+  const m = lerp(f, more - 4, more + 12, 0, 1, easeInOut); // phase B: cards compact, services list in
   const cards = [
     { t: TT.hajz2, w: 'حجز الاسم التجاري', bg: NAVY, el: <NamePlate size={0.55} /> },
     { t: TT.tasjeel, w: 'تسجيل العلامة التجارية', bg: GREEN, el: <TmBadge size={0.55} /> },
@@ -300,27 +331,46 @@ const Service: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: '#f3f5f9' }}>
       <AbsoluteFill style={{ backgroundImage: 'radial-gradient(rgba(8,24,84,0.08) 2px, transparent 2px)', backgroundSize: '36px 36px' }} />
-      <AbsoluteFill style={{ alignItems: 'center', paddingTop: 200 }}>
-        <div style={{ opacity: lerp(f, name - 6, name, 0, 1), background: NAVY, borderRadius: 30, padding: '24px 40px' }}>
+      <AbsoluteFill style={{ alignItems: 'center', paddingTop: 200 - m * 60 }}>
+        <div style={{ opacity: lerp(f, name - 6, name, 0, 1), background: NAVY, borderRadius: 30, padding: '24px 40px', transform: `scale(${1 - m * 0.25})`, transformOrigin: 'center top' }}>
           <Lockup scale={0.85} p={interpolate(f, [name - 6, name + 16], [0, 1], clamp)} textP={lerp(f, name + 2, name + 22, 0, 1)} />
         </div>
       </AbsoluteFill>
-      <div style={{ position: 'absolute', top: 600, left: PAD, right: PAD, display: 'flex', gap: 30, direction: 'rtl' }}>
+      <div style={{ position: 'absolute', top: 600 - m * 150, left: PAD, right: PAD, display: 'flex', gap: 30, direction: 'rtl' }}>
         {cards.map((c, i) => {
           const at = s2f(c.t) - 3;
           const p = lerp(f, at, at + 12, 0, 1);
           const chk = lerp(f, at + 12, at + 17, 0, 1, back);
           return (
-            <div key={i} style={{ flex: 1, height: 620, borderRadius: 34, background: c.bg, opacity: f >= at ? 1 : 0.15, transform: `translateY(${(1 - p) * 200}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 40, position: 'relative', boxShadow: '0 30px 60px rgba(8,24,84,0.25)' }}>
-              {c.el}
-              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 48, color: '#fff', textAlign: 'center', padding: '0 20px', lineHeight: 1.3 }}>{c.w}</span>
-              <div style={{ position: 'absolute', top: -30, left: -20, width: 100, height: 100, borderRadius: 50, background: '#fff', border: `6px solid ${GREEN}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${chk})` }}>
-                <IcCheck size={60} color={GREEN} sw={7} />
+            <div key={i} style={{ flex: 1, height: 620 - m * 360, borderRadius: 34, background: c.bg, opacity: f >= at ? 1 : 0.15, transform: `translateY(${(1 - p) * 200}px)`, display: 'flex', flexDirection: m > 0.5 ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', gap: 40 - m * 20, position: 'relative', boxShadow: '0 30px 60px rgba(8,24,84,0.25)' }}>
+              <div style={{ transform: `scale(${1 - m * 0.35})`, display: m > 0.5 ? 'none' : 'block' }}>{c.el}</div>
+              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 48 - m * 6, color: '#fff', textAlign: 'center', padding: '0 20px', lineHeight: 1.3 }}>{c.w}</span>
+              <div style={{ position: 'absolute', top: -30, left: -20, width: 100 - m * 30, height: 100 - m * 30, borderRadius: 50, background: '#fff', border: `6px solid ${GREEN}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${chk})` }}>
+                <IcCheck size={60 - m * 18} color={GREEN} sw={7} />
               </div>
             </div>
           );
         })}
       </div>
+      {f >= more - 2 && (
+        <div style={{ position: 'absolute', top: 790, left: PAD, right: PAD, direction: 'rtl' }}>
+          <Line at={more} size={58} color={NAVY}>وكل خدمات علامتك التجارية:</Line>
+          <div style={{ marginTop: 26, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, direction: 'rtl' }}>
+            {TM_SERVICES.map((w, k) => {
+              const at = tmServiceAt(k);
+              const p = lerp(f, at, at + 10, 0, 1, back);
+              return (
+                <div key={k} style={{ height: 150, borderRadius: 26, background: '#fff', boxShadow: '0 14px 34px rgba(8,24,84,0.14)', borderRight: `10px solid ${k % 2 ? NAVY : GREEN}`, display: 'flex', alignItems: 'center', gap: 18, padding: '0 22px', direction: 'rtl', opacity: Math.min(1, p * 2), transform: `scale(${0.7 + p * 0.3})` }}>
+                  <div style={{ width: 62, height: 62, borderRadius: 31, background: k % 2 ? NAVY : GREEN, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <IcCheck size={36} color="#fff" sw={7} />
+                  </div>
+                  <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 36, color: NAVY, lineHeight: 1.35, textAlign: 'right' }}>{w}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
