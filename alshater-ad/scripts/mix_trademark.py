@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, P, build_all
 VO = os.path.join(ROOT, 'assets', 'trademark', 'vo_a.mp3')
 D = 4.005  # 2-bar hold for the trademark-services list before «احمِ اسمك…»
-VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 30.01 + D)]  # beat before «هويتك التجارية…»
+VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 39.69 + 1.01 + D)]  # beat before «هويتك التجارية…»
 # music_a: 7 bars of intro (2.29→16.31), restart → drop at 30.04; jump 32.33 → 44.34 → resolve at 50.07
 # + bars 24.32→28.325 repeated once (seamless downbeat loop) for the 2-bar hold
 MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 28.325, 14.02), (24.32, 32.33, 42.055), (44.34, 50.0, 46.06 + D)]
