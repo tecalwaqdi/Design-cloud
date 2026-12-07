@@ -14,7 +14,7 @@ import { mediaImportStatus, runMediaImport, startMediaImport } from "../lib/medi
 const MAX_BYTES = 450 * 1024;
 const ALLOWED = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
-export const adminMedia = new Hono<AppEnv>().post("/media", requireStaff("design.edit"), async (c) => {
+export const adminMedia = new Hono<AppEnv>().post("/media", requireStaff(["design.edit", "products.edit"]), async (c) => {
   const { dataUrl, name } = await parseJson(c, z.object({ dataUrl: z.string().max(700_000), name: z.string().max(80).default("") }));
   const m = dataUrl.match(/^data:([a-z/+.-]+);base64,([A-Za-z0-9+/=]+)$/);
   if (!m || !ALLOWED.includes(m[1]!)) throw new ApiError(422, "bad_image", "الصيغ المسموحة: PNG أو JPG أو WEBP");

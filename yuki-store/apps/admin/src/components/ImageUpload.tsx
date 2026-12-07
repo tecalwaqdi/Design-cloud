@@ -33,5 +33,8 @@ export function ImageUpload({ value, onChange, maxSide = 512, label = "رفع ص
   );
 }
 
+/** Uploaded images live on the store's domain (/media/…); show them from there in the admin. */
+export const mediaSrc = (url: string) => (url.startsWith("/media/") ? `${storeOrigin()}${url}` : url);
+
 /** Storefront origin for previews: same account subdomain with yuki-store instead of yuki-admin, or configured. */
 export const storeOrigin = () => localStorage.getItem("yk_store_url") || location.origin.replace("://admin.", "://").replace("yuki-admin", "yuki-store");

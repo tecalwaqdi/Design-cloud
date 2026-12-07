@@ -1,3 +1,4 @@
+import { mediaSrc } from "../components/ImageUpload";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api, fmtSar } from "../api";
@@ -101,7 +102,7 @@ export function ProductsPage() {
                   <td className="td"><input type="checkbox" checked={sel.includes(p.id)} onChange={(e) => setSel(e.target.checked ? [...sel, p.id] : sel.filter((x) => x !== p.id))} /></td>
                   <td className="td">
                     <div className="flex items-center gap-3">
-                      {p.images[0] ? <img src={p.images[0].url} className="h-10 w-10 rounded object-cover" alt="" /> : <div className="h-10 w-10 rounded bg-slate-100" />}
+                      {p.images[0] ? <img src={mediaSrc(p.images[0].url)} className="h-10 w-10 rounded object-cover" alt="" /> : <div className="h-10 w-10 rounded bg-slate-100" />}
                       <div>
                         <Link to={`/products/${p.id}`} className="font-medium hover:text-brand-600">{p.nameAr}</Link>
                         {p.sku && <div className="text-xs text-slate-400" dir="ltr">{p.sku}</div>}

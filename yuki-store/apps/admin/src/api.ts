@@ -26,12 +26,23 @@ export const fmtDate = (ms: number | null | undefined) => (ms ? new Date(ms).toL
 export async function uploadImage(file: File, maxSide = 512): Promise<string> {
   if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new ApiError(422, "bad_image", "الصيغ المسموحة: PNG أو JPG أو WEBP");
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  const dataUrl = canvas.toDataURL(file.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.9);
+  const LIMIT = 440 * 1024 * 1.37; // stored limit, as base64 length
+  let side = maxSide;
+  let dataUrl = "";
+  // Keep the original look when it fits; otherwise fall back to JPEG and shrink until it does.
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const scale = Math.min(1, side / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    const ctx = canvas.getContext("2d")!;
+    const jpeg = file.type === "image/jpeg" || attempt > 0;
+    if (jpeg) { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    dataUrl = canvas.toDataURL(jpeg ? "image/jpeg" : "image/png", jpeg ? 0.85 : undefined);
+    if (dataUrl.length <= LIMIT) break;
+    if (attempt > 0) side = Math.round(side * 0.8);
+  }
   const r = await api<{ url: string }>("/media", { body: { dataUrl, name: file.name.slice(0, 80) } });
   return r.url;
 }

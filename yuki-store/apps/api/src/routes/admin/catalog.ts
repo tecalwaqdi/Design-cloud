@@ -41,7 +41,7 @@ const productInput = z.object({
   durationDays: z.number().int().positive().nullable().default(null),
   maxPerCustomer: z.number().int().positive().nullable().default(null),
   lowStockAt: z.number().int().nonnegative().nullable().default(null),
-  images: z.array(z.object({ url: z.string().url().max(1000), alt: z.string().max(200).optional() })).max(20).default([]),
+  images: z.array(z.object({ url: z.union([z.string().url(), z.string().regex(/^\/media\/[a-f0-9]{16}$/)]).pipe(z.string().max(1000)), alt: z.string().max(200).optional() })).max(20).default([]),
   tags: z.array(z.string().max(40)).max(30).default([]),
   categoryIds: z.array(z.string()).max(20).default([]),
   legacyId: z.string().max(40).nullable().optional(),

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { api } from "../api";
+import { api, uploadImage } from "../api";
+import { mediaSrc } from "../components/ImageUpload";
 import { useAuth } from "../auth";
 import { ErrorBox, Field, PageHeader, useLoad } from "../components/ui";
 import { STATUS, TYPE_LABEL } from "./Products";
@@ -27,6 +28,8 @@ export function ProductEditPage() {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [imgUrl, setImgUrl] = useState("");
+  const [upBusy, setUpBusy] = useState("");
+  const [upErr, setUpErr] = useState<string | null>(null);
   const cats = useLoad(() => api("/categories"));
   const prod = useLoad(() => (isNew ? Promise.resolve(null) : api(`/products/${id}`)), [id]);
 
@@ -94,17 +97,37 @@ export function ProductEditPage() {
             <div className="flex flex-wrap gap-3">
               {f.images.map((im, i) => (
                 <div key={im.url + i} className="relative">
-                  <img src={im.url} className="h-24 w-24 rounded-lg border object-cover" alt="" />
+                  <img src={mediaSrc(im.url)} className="h-24 w-24 rounded-lg border object-cover" alt="" />
                   <button type="button" className="absolute -end-2 -top-2 h-6 w-6 rounded-full bg-red-600 text-xs text-white" onClick={() => setF({ ...f, images: f.images.filter((_, j) => j !== i) })}>✕</button>
                   {i > 0 && <button type="button" className="absolute bottom-1 start-1 rounded bg-white/90 px-1 text-xs" onClick={() => { const a = [...f.images]; [a[i - 1], a[i]] = [a[i]!, a[i - 1]!]; setF({ ...f, images: a }); }}>→</button>}
                 </div>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className={`btn-primary cursor-pointer ${upBusy || f.images.length >= 20 ? "pointer-events-none opacity-60" : ""}`}>
+                {upBusy ? `جارٍ الرفع… ${upBusy}` : "📷 رفع صور من جهازك"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" multiple className="hidden" onChange={async (e) => {
+                  const files = [...(e.target.files ?? [])].slice(0, 20 - f.images.length);
+                  e.target.value = "";
+                  if (!files.length) return;
+                  setUpErr(null);
+                  const added: { url: string }[] = [];
+                  for (const [i, file] of files.entries()) {
+                    setUpBusy(`${i + 1}/${files.length}`);
+                    try { added.push({ url: await uploadImage(file, 1200) }); } catch (x: any) { setUpErr(`${file.name}: ${x.message}`); }
+                  }
+                  setUpBusy("");
+                  if (added.length) setF((cur) => ({ ...cur, images: [...cur.images, ...added] }));
+                }} />
+              </label>
+              <span className="text-xs text-slate-500">أو أضف برابط:</span>
+            </div>
+            {upErr && <div className="text-xs text-red-600">{upErr}</div>}
             <div className="flex gap-2">
               <input className="input" dir="ltr" placeholder="https://… رابط الصورة" value={imgUrl} onChange={(e) => setImgUrl(e.target.value)} />
               <button type="button" className="btn-ghost" onClick={() => { if (/^https:\/\//.test(imgUrl)) { setF({ ...f, images: [...f.images, { url: imgUrl }] }); setImgUrl(""); } }}>إضافة</button>
             </div>
-            <p className="text-xs text-slate-500">رفع الصور مباشرة يُفعَّل بعد تشغيل تخزين R2 في حساب Cloudflare. الصورة الأولى هي الرئيسية.</p>
+            <p className="text-xs text-slate-500">تقدر تختار أكثر من صورة مرة وحدة (حتى 20). تُصغَّر تلقائيًا وتُحفظ في متجرك. الصورة الأولى هي الرئيسية، وزر → يقدّم الصورة. لا تنسَ <b>حفظ</b> المنتج بعد الرفع.</p>
           </div>
           <div className="card space-y-3">
             <div className="font-semibold">خيارات المنتج (باقات بأسعار مختلفة)</div>

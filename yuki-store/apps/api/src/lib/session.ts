@@ -54,12 +54,14 @@ export async function endStaffSession(c: Context<AppEnv>) {
 }
 
 /** Requires a fully authenticated (2FA-passed) staff session and, optionally, a permission. */
-export function requireStaff(permission?: Permission): MiddlewareHandler<AppEnv> {
+/** Any one of the listed permissions is enough. */
+export function requireStaff(permission?: Permission | Permission[]): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
     const row = await loadStaffSession(c);
     if (!row || row.session.stage !== "active") throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
     const perms = new Set<Permission>(row.role.isOwner ? ALL_PERMISSIONS : (row.role.permissions as Permission[]));
-    if (permission && !perms.has(permission)) throw new ApiError(403, "forbidden", "ليست لديك صلاحية لهذا الإجراء");
+    const need = permission === undefined ? [] : Array.isArray(permission) ? permission : [permission];
+    if (need.length && !need.some((p) => perms.has(p))) throw new ApiError(403, "forbidden", "ليست لديك صلاحية لهذا الإجراء");
     // Sliding expiry: at most once a day, push the session (and cookie) another 30 days ahead.
     if (row.session.expiresAt - Date.now() < STAFF_TTL - STAFF_RENEW_AFTER) {
       const expiresAt = Date.now() + STAFF_TTL;
