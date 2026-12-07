@@ -85,12 +85,15 @@ export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher
 export async function ngeniusCheck(cfg: NgeniusConfig, fetcher?: typeof fetch) {
   const p = ngeniusProvider(cfg, "", fetcher);
   try {
-    await p.getStatus("yuki-credentials-check");
+    // Any well-formed but unknown order reference: auth + outlet are checked, no money moves.
+    await p.getStatus(crypto.randomUUID());
     return { ok: true as const };
   } catch (e) {
     const status = e instanceof PaymentProviderError ? e.httpStatus : 0;
     // A valid key + outlet answers 404 for an unknown order.
     if (status === 404) return { ok: true as const };
+    // Token was issued and the outlet answered; it only disliked the lookup reference.
+    if (status === 400 && e instanceof Error && /order reference/i.test(e.message)) return { ok: true as const };
     return { ok: false as const, status, error: e instanceof Error ? e.message : "error" };
   }
 }

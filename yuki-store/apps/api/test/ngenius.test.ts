@@ -20,7 +20,7 @@ describe("N-Genius (Network International) payments", () => {
         return h.authorization === `Basic ${goodKey}` ? Response.json({ access_token: "tok-1", expires_in: 300 }) : Response.json({ message: "Unauthorized" }, { status: 401 });
       }
       expect(h.authorization).toBe("Bearer tok-1");
-      if (url.endsWith("/orders/yuki-credentials-check")) return Response.json({ message: "not found" }, { status: 404 });
+      if (/\/orders\/[0-9a-f-]{36}$/.test(url)) return Response.json({ message: "not found" }, { status: 404 });
       if (init!.method === "POST" && url.endsWith("/transactions/outlets/out-1/orders")) {
         expect(h["content-type"]).toBe("application/vnd.ni-payment.v2+json");
         const b = JSON.parse(init!.body as string);
