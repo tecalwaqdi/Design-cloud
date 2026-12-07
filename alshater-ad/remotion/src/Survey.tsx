@@ -153,7 +153,7 @@ const Hook: React.FC = () => {
     <Blueprint>
       <div style={{ position: 'absolute', top: 170, right: PAD, left: PAD }}>
         <Line at={0} size={150} color="#fff">ناوي تبني؟</Line>
-        <Line at={s2f(ST.tooba) - 6} size={64} weight={700} color={C.mint}>قبل أول طوبة…</Line>
+        <Line at={s2f(ST.tooba) - 6} size={64} weight={700} color={C.mint}>قبل أول خطوة…</Line>
       </div>
       <Plot draw={lerp(f, ard - 4, ard + 18, 0, 1, easeInOut)} dims={lerp(f, arq - 6, arq + 14, 0, 1)} fill={lerp(f, ard + 10, ard + 24, 0, 1)} y={260} scale={0.9} />
       {f >= arq - 3 && (
@@ -344,8 +344,8 @@ const Solution: React.FC = () => {
         </div>
       </AbsoluteFill>
       {f >= sh && (
-        <div style={{ position: 'absolute', top: 1500, left: PAD, right: PAD, display: 'flex', justifyContent: 'center', transform: `scale(${lerp(f, sh, sh + 8, 1.4, 1, back)})` }}>
-          <Tag bg={C.mint} color={BP} size={70}>والشاطر يضبطها لك!</Tag>
+        <div style={{ position: 'absolute', top: 1610, left: PAD, right: PAD, display: 'flex', justifyContent: 'center', direction: 'rtl', transform: `scale(${lerp(f, sh, sh + 8, 1.4, 1, back)})` }}>
+          <Tag bg={C.mint} color={BP} size={70}>والشاطر يضبطها لك</Tag>
         </div>
       )}
       <TitleBlock sheet={6} title="الدقة" />
@@ -417,8 +417,8 @@ const Cta: React.FC = () => {
       {f >= call - 1 && (
         <AbsoluteFill style={{ alignItems: 'center', transform: `translateY(${-up * 140}px)` }}>
           <div style={{ marginTop: 280, transform: `scale(${callP})`, border: `4px solid ${C.mint}`, background: C.green, borderRadius: 24, padding: '22px 60px 34px', display: 'flex', alignItems: 'center', gap: 22, direction: 'rtl', boxShadow: `0 0 50px rgba(111,227,174,0.45)` }}>
+            <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 92, color: '#fff' }}>اتصل فينا اليوم</span>
             <IcPhone size={80} color="#fff" sw={4} />
-            <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 92, color: '#fff' }}>اتصل فينا اليوم!</span>
           </div>
           <div style={{ marginTop: 80 - up * 40, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - up * 0.3})` }}>
             <Mark size={300} p={interpolate(f, [call, call + 20], [0, 1], clamp)} glow={0.8} arrowLift={f >= fin ? lerp(f, fin, fin + 8, 0, 14, back) : 0} />

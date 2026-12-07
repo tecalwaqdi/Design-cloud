@@ -394,8 +394,8 @@ const Cta: React.FC = () => {
       {f >= call - 1 && (
         <AbsoluteFill style={{ alignItems: 'center', transform: `translateY(${-up * 140}px)` }}>
           <div style={{ marginTop: 280, transform: `scale(${callP})`, background: '#fff', borderRadius: 99, padding: '20px 64px 32px', display: 'flex', alignItems: 'center', gap: 22, direction: 'rtl', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}>
+            <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 96, color: NAVY }}>كلّم الشاطر</span>
             <IcPhone size={80} color={NAVY} sw={4} />
-            <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 96, color: NAVY }}>كلّم الشاطر!</span>
           </div>
           <div style={{ marginTop: 80 - up * 40, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - up * 0.3})` }}>
             <Mark size={300} p={interpolate(f, [call, call + 20], [0, 1], clamp)} glow={0.8} arrowLift={f >= fin ? lerp(f, fin, fin + 8, 0, 14, back) : 0} />

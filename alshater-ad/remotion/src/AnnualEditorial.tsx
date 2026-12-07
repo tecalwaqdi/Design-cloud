@@ -85,7 +85,7 @@ export const Kicker: React.FC<{ at: number; children: React.ReactNode; color?: s
   );
 };
 export const Tag: React.FC<{ bg: string; color?: string; size?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ bg, color = '#fff', size = 64, children, style }) => (
-  <span style={{ display: 'inline-block', background: bg, color, fontFamily: AR, fontWeight: 800, fontSize: size, padding: `${size * 0.1}px ${size * 0.38}px ${size * 0.26}px`, borderRadius: size * 0.16, lineHeight: 1.3, whiteSpace: 'nowrap', ...style }}>{children}</span>
+  <span style={{ display: 'inline-block', background: bg, color, fontFamily: AR, fontWeight: 800, fontSize: size, padding: `${size * 0.1}px ${size * 0.38}px ${size * 0.26}px`, borderRadius: size * 0.16, lineHeight: 1.3, whiteSpace: 'nowrap', direction: 'rtl', unicodeBidi: 'isolate', ...style }}>{children}</span>
 );
 
 /* ---------- persistent chrome ---------- */

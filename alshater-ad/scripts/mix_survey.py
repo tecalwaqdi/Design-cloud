@@ -3,7 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, P, build_all
 VO = os.path.join(ROOT, 'assets', 'survey', 'vo_a.mp3')
-VO_PARTS = [(VO, 0.0, 23.65, 0.25), (VO, 23.70, 36.70, 25.00)]  # beat before «الدقة تبدأ…»
+HOOK = os.path.join(ROOT, 'assets', 'survey', 'vo_hook_khatwa.mp3')  # «قبل أول خَطْوَة» (client: replaces «طوبة»), same word timing
+VO_PARTS = [(HOOK, 0.0, 4.25, 0.25), (VO, 4.25, 23.65, 4.50), (VO, 23.70, 36.70, 25.00)]  # beat before «الدقة تبدأ…»
 # music_a: 18 beats of intro (7.30→16.31), restart → drop (16.31) at 25.03; jump 32.33 → 44.34 → resolve at 45.06
 MUSIC_PARTS = [(7.30, 16.31, 0.0), (0.29, 32.33, 9.01), (44.34, 50.0, 41.05)]
 # logo_reveal.wav: riser 0–1.0 s, then a choir-like chord hit (~3.5 s). Mid-video it is cut before the hit (0.95);
