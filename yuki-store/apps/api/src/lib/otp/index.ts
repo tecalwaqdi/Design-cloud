@@ -54,5 +54,9 @@ export async function resolveOtpProviders(env: Env, prefer: OtpChannelPref): Pro
   const wa = whatsappProvider(await getWaConfig(env));
   const sms = await smsProvider(env);
   const list = prefer === "sms" ? [sms, wa] : [wa, sms];
-  return [...list, consoleProvider(env)].filter((p): p is OtpProvider => p !== null);
+  const real = list.filter((p): p is OtpProvider => p !== null);
+  // Once a real gateway is configured, never fall back to the on-screen test code.
+  if (real.length) return real;
+  const dev = consoleProvider(env);
+  return dev ? [dev] : [];
 }
