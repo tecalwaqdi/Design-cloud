@@ -91,10 +91,10 @@ export function OrderDetailPage() {
           {pay && (
             <div className="card space-y-1 text-sm">
               <h2 className="mb-2 font-semibold">الدفع</h2>
-              <div>البوابة: {pay.provider === "zero" ? "Zero (00pays)" : "تجريبية"}</div>
+              <div>البوابة: {pay.provider === "ngenius" ? "N-Genius (Network International)" : pay.provider === "zero" ? "Zero (00pays)" : "تجريبية"}</div>
               <div>الحالة: <b>{PAY_STATUS[pay.status] ?? pay.status}</b></div>
               <div>المبلغ: {fmtSar(pay.amount)}</div>
-              {pay.method && <div>الوسيلة: {pay.method}</div>}
+              {pay.method && <div>الوسيلة: {payMethodLabel(pay.method)}</div>}
               {pay.fee != null && <div>رسوم البوابة: {fmtSar(pay.fee)} · الصافي: {fmtSar(pay.amount - pay.fee)}</div>}
               {pay.ref && <div className="text-xs text-slate-500" dir="ltr">ref: {pay.ref}</div>}
               <div className="text-xs text-slate-500">عدد مرات التحقق: {pay.checks} · آخر تحقق: {fmtDate(pay.lastCheckedAt)}</div>
@@ -117,4 +117,11 @@ export function OrderDetailPage() {
       </Modal>
     </>
   );
+}
+
+function payMethodLabel(m: string) {
+  const v = m.toLowerCase();
+  const wallet = v.includes("apple") ? "Apple Pay" : v.includes("samsung") ? "Samsung Pay" : v.includes("google") ? "Google Pay" : "";
+  const card = v.includes("mada") ? "مدى" : v.includes("visa") ? "فيزا" : v.includes("master") ? "ماستركارد" : v.includes("amex") ? "أمريكان إكسبريس" : "";
+  return [wallet, card].filter(Boolean).join(" — ") || m;
 }
