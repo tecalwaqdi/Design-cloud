@@ -869,13 +869,25 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
         '.nq-more span{font-size:18px;line-height:1;transition:transform .24s}.nq-more:hover span{transform:translateX(-4px)}';
       doc.head.appendChild(st);
     }
-    var base = '/' + (doc.documentElement.lang === 'en' ? 'en' : 'ar') + '/%D8%AE%D9%88%D8%A7%D8%AA%D9%85-%D8%B9%D9%82%D9%8A%D9%82/c2013001828';
+    var lang = doc.documentElement.lang === 'en' ? 'en' : 'ar';
+    /* homepage block title -> its Salla category (slug, id, default sort) */
+    var CATS = [
+      [/النخبة|Elite/i, 'خواتم-النخبة', 272007335, 'priceFromTopToLow'],
+      [/أسود|اسود|Black/i, 'عقيق-أسود', 1954759333],
+      [/أحمر|احمر|Red/i, 'عقيق-أحمر', 1073270433],
+      [/عسلي|Honey|Amber/i, 'عقيق-عسلي', 1645457312],
+      [/أزرق|ازرق|سماوي|Blue|Sky/i, 'عقيق-أزرق-وسماوي', 163966370],
+      [/شجري|مشجر|Moss|Tree/i, 'عقيق-مشجر', 1181245862]
+    ];
+    var catUrl = function (title) {
+      var c = ['', 'خواتم-عقيق', 2013001828];
+      for (var i = 0; i < CATS.length; i++) if (CATS[i][0].test(title)) { c = CATS[i]; break; }
+      return '/' + lang + '/' + encodeURIComponent(c[1]) + '/c' + c[2] + '?sort=' + (c[3] || 'priceFromLowToTop');
+    };
     var arm = function () {
       $$('salla-products-slider').forEach(function (sl) {
         if (sl.__nqMore) return; sl.__nqMore = true;
-        var title = sl.getAttribute('block-title') || '';
-        var sort = /النخبة|Elite/i.test(title) ? 'priceFromTopToLow' : 'priceFromLowToTop';
-        var url = sl.getAttribute('display-all-url') || (base + '?sort=' + sort);
+        var url = catUrl(sl.getAttribute('block-title') || '');
         var w = doc.createElement('div'); w.className = 'nq-more-wrap';
         var en = doc.documentElement.lang === 'en';
         w.innerHTML = '<a class="nq-more" href="' + url + '">' + (en ? 'View more' : 'عرض المزيد') + ' <span>' + (en ? '→' : '←') + '</span></a>';
@@ -933,5 +945,4 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
-
 </script>
