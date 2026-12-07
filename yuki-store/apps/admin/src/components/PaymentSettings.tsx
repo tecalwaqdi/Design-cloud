@@ -12,11 +12,13 @@ export function PaymentSettings() {
   const [ngKey, setNgKey] = useState("");
   const [ngOutlet, setNgOutlet] = useState("");
   const [ngEnv, setNgEnv] = useState<"sandbox" | "live">("sandbox");
+  const [ngSession, setNgSession] = useState("");
+  const [ngEmbedded, setNgEmbedded] = useState(true);
   const [t, setT] = useState<any>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    if (pay.data) { setProvider(pay.data.provider); setNgOutlet(pay.data.ngeniusOutlet ?? ""); setNgEnv(pay.data.ngeniusEnv ?? "sandbox"); }
+    if (pay.data) { setProvider(pay.data.provider); setNgOutlet(pay.data.ngeniusOutlet ?? ""); setNgEnv(pay.data.ngeniusEnv ?? "sandbox"); setNgEmbedded(pay.data.ngeniusEmbedded ?? true); }
   }, [pay.data]);
   useEffect(() => setT(tax.data), [tax.data]);
 
@@ -24,7 +26,8 @@ export function PaymentSettings() {
     setErr(null);
     setMsg(null);
     try {
-      await api("/settings/payments", { method: "PUT", body: { provider, ...(key ? { zeroApiKey: key } : {}), ...(provider === "ngenius" || ngKey ? { ngeniusOutlet: ngOutlet, ngeniusEnv: ngEnv } : {}), ...(ngKey ? { ngeniusApiKey: ngKey } : {}) } });
+      await api("/settings/payments", { method: "PUT", body: { provider, ...(key ? { zeroApiKey: key } : {}), ...(provider === "ngenius" || ngKey ? { ngeniusOutlet: ngOutlet, ngeniusEnv: ngEnv } : {}), ...(ngKey ? { ngeniusApiKey: ngKey } : {}), ...(provider === "ngenius" ? { ngeniusEmbedded: ngEmbedded } : {}), ...(ngSession ? { ngeniusSessionKey: ngSession } : {}) } });
+      setNgSession("");
       setKey("");
       setNgKey("");
       setMsg("تم حفظ إعدادات الدفع");
@@ -75,6 +78,13 @@ export function PaymentSettings() {
           <Field label="معرّف المنفذ (Outlet Reference)" hint="بوابة N-Genius ← Settings ← Organisational hierarchy ← اضغط على المنفذ ← Reference">
             <input className="input font-mono" dir="ltr" value={ngOutlet} onChange={(e) => setNgOutlet(e.target.value)} disabled={!me?.isOwner} />
           </Field>
+          <Field label="مفتاح الدفع داخل الموقع (Hosted Session)" hint={pay.data.ngeniusSessionKeyConfigured ? `محفوظ (${pay.data.ngeniusSessionKeyPreview}). اكتب مفتاحًا جديدًا لاستبداله` : "بوابة N-Genius ← Settings ← Integrations ← Service Accounts ← Add ← النوع: Hosted Session Service Account"}>
+            <input className="input" dir="ltr" type="password" autoComplete="off" value={ngSession} onChange={(e) => setNgSession(e.target.value)} placeholder={pay.data.ngeniusSessionKeyConfigured ? "••••••••" : ""} disabled={!me?.isOwner} />
+          </Field>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" checked={ngEmbedded} onChange={(e) => setNgEmbedded(e.target.checked)} disabled={!me?.isOwner} />
+            الدفع بالبطاقة داخل الموقع (بدون الانتقال لصفحة البنك){!pay.data.ngeniusSessionKeyConfigured && " — يعمل بعد حفظ المفتاح أعلاه"}
+          </label>
         </div>
       )}
       <div className={provider === "zero" ? "grid gap-4 sm:grid-cols-2" : "hidden"}>

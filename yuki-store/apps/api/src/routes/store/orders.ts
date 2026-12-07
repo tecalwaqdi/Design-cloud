@@ -1,11 +1,12 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { z } from "zod";
 import type { AppEnv } from "../../env";
 import { decryptField } from "../../lib/crypto";
 import { getDb, schema } from "../../lib/db";
 import { ApiError, clientIp, parseJson } from "../../lib/http";
-import { cartItemsSchema, checkPayment, createOrder, quoteCart } from "../../lib/orders";
+import { cartItemsSchema, checkPayment, createOrder, orderEvent, quoteCart } from "../../lib/orders";
+import { embeddedPaymentConfig, ngeniusFor, PaymentProviderError } from "../../lib/payments";
 import { rateLimit } from "../../lib/ratelimit";
 import { optionalCustomer, requireCustomer } from "../../lib/session";
 import { attributionSchema, cookieValue } from "../../lib/pixels";
@@ -95,6 +96,7 @@ export const storeOrders = new Hono<AppEnv>()
       createdAt: order.createdAt,
       paidAt: order.paidAt,
       payUrl: order.status === "pending_payment" ? (pay?.checkoutUrl ?? null) : null,
+      payPath: order.status === "pending_payment" && pay?.provider === "ngenius" ? `/pay/${order.number}` : null,
       items: items.map((i) => ({
         id: i.id,
         productId: i.productId,
@@ -109,6 +111,55 @@ export const storeOrders = new Hono<AppEnv>()
         delivered: delivered.filter((d) => d.itemId === i.id).sort((a, b) => a.idx - b.idx).map((d) => d.data),
       })),
     });
+  })
+
+  /** Public Web SDK settings for the store's own pay page (null = use the gateway's hosted page). */
+  .get("/payment-config", async (c) => c.json({ embedded: await embeddedPaymentConfig(c.env) }))
+
+  /** Pay an order with a one-time Web SDK session (card fields embedded on our pay page). */
+  .post("/orders/:number/pay/session", requireCustomer(), async (c) => {
+    const { sessionId } = await parseJson(c, z.object({ sessionId: z.string().trim().min(8).max(200).regex(/^[A-Za-z0-9_.:-]+$/) }));
+    await rateLimit(c.env.DB, `paysession:${c.get("customer").id}`, 20, 15 * 60_000);
+    const { order, pay } = await payableOrder(c, Number(c.req.param("number")));
+    // A previous attempt may already have gone through (e.g. after 3-D Secure): never charge twice.
+    if (pay.providerRef && (await checkPayment(c.env, pay.id)) === "paid") return c.json({ paid: true });
+    const ng = await ngeniusFor(c.env);
+    if (!ng) throw new ApiError(503, "payments_unavailable", "الدفع الإلكتروني غير متاح حاليًا");
+    let res: any;
+    try {
+      res = await ng.payWithSession(sessionId, pay.amountHalalas, order.number);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      await orderEvent(getDb(c.env.DB), order.id, "payment_error", "تعذر تنفيذ الدفع بالبطاقة", { type: "system" }, { error: msg.slice(0, 300) });
+      throw new ApiError(502, "payment_failed", e instanceof PaymentProviderError && e.httpStatus < 500 ? "تعذر تنفيذ العملية، تأكد من بيانات البطاقة وحاول مرة أخرى" : "تعذر الاتصال ببوابة الدفع، حاول مرة أخرى");
+    }
+    const ref = typeof res?.orderReference === "string" ? res.orderReference : null;
+    if (ref) {
+      await c.env.DB.prepare("UPDATE payments SET provider_ref=?, checkout_url=NULL, last_checked_at=NULL WHERE id=? AND status IN ('pending','expired')").bind(ref, pay.id).run();
+      if (["PURCHASED", "CAPTURED"].includes(res?.state) && (await checkPayment(c.env, pay.id)) === "paid") return c.json({ paid: true, payment: res });
+    }
+    return c.json({ paid: false, payment: res });
+  })
+
+  /** Fallback / Apple Pay: the gateway's hosted page for this order. */
+  .post("/orders/:number/pay/page", requireCustomer(), async (c) => {
+    const { storefrontBase } = await parseJson(c, z.object({ storefrontBase: z.string().url().optional() }));
+    await rateLimit(c.env.DB, `paypage:${c.get("customer").id}`, 20, 15 * 60_000);
+    const { order, pay } = await payableOrder(c, Number(c.req.param("number")));
+    if (pay.checkoutUrl) return c.json({ url: pay.checkoutUrl });
+    if (pay.providerRef && (await checkPayment(c.env, pay.id)) === "paid") return c.json({ paid: true });
+    const ng = await ngeniusFor(c.env, storefrontBase ?? "");
+    if (!ng) throw new ApiError(503, "payments_unavailable", "الدفع الإلكتروني غير متاح حاليًا");
+    const me = await getDb(c.env.DB).select().from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
+    let ck: { ref: string; url: string };
+    try {
+      ck = await ng.createCheckout({ orderId: order.id, orderNumber: order.number, amountHalalas: pay.amountHalalas, title: `طلب #${order.number}`, customer: { phone: me!.phone, name: me!.name, email: me!.email } });
+    } catch (e) {
+      await orderEvent(getDb(c.env.DB), order.id, "payment_error", "تعذر إنشاء رابط الدفع", { type: "system" }, { error: String((e as Error).message).slice(0, 300) });
+      throw new ApiError(502, "payment_link_failed", "تعذر الاتصال ببوابة الدفع، حاول مرة أخرى");
+    }
+    await c.env.DB.prepare("UPDATE payments SET provider_ref=?, checkout_url=?, last_checked_at=NULL WHERE id=? AND status IN ('pending','expired')").bind(ck.ref, ck.url, pay.id).run();
+    return c.json({ url: ck.url });
   })
 
   /** Simulated gateway page actions (staging only). */
@@ -131,3 +182,14 @@ export const storeOrders = new Hono<AppEnv>()
     const v = JSON.parse(row.value);
     return c.json({ amount: v.amount / 100, paid: v.paid });
   });
+
+/** The customer's own unpaid order and its latest N-Genius payment row. */
+async function payableOrder(c: Context<AppEnv>, number: number) {
+  const db = getDb(c.env.DB);
+  const order = await db.select().from(schema.orders).where(and(eq(schema.orders.number, number), eq(schema.orders.customerId, c.get("customer").id))).get();
+  if (!order) throw new ApiError(404, "not_found", "الطلب غير موجود");
+  const pay = await db.select().from(schema.payments).where(eq(schema.payments.orderId, order.id)).orderBy(desc(schema.payments.createdAt)).get();
+  if (order.status !== "pending_payment" || !pay || pay.provider !== "ngenius") throw new ApiError(409, "not_payable", order.status === "pending_payment" ? "لا يمكن الدفع لهذا الطلب" : "تم دفع هذا الطلب أو انتهت مهلته");
+  if (pay.status !== "pending") throw new ApiError(409, "not_payable", "تم دفع هذا الطلب أو انتهت مهلته");
+  return { order, pay };
+}

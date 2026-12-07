@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "33";
+const ASSET_VER = "34";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -175,7 +175,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         {t.faviconUrl || t.logoUrl ? <link rel="icon" href={t.faviconUrl || t.logoUrl} /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-        <script type="speculationrules">{raw(JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/api/*", "/account*", "/cart", "/login*", "/r/*", "/checkout/*", "/webhooks/*"] } }] }, eagerness: "moderate" }] }))}</script>
+        <script type="speculationrules">{raw(JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/api/*", "/account*", "/cart", "/login*", "/r/*", "/checkout/*", "/pay/*", "/webhooks/*"] } }] }, eagerness: "moderate" }] }))}</script>
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
@@ -1100,7 +1100,49 @@ const Timeline: FC<{ status: string }> = ({ status }) => {
   );
 };
 
-type OrderView = { id: string; number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+type OrderView = { id: string; number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; payPath?: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+
+/** The store's own pay page: card fields from the gateway's Web SDK, styled like the store. */
+app.get("/pay/:number", async (c) => {
+  const num = c.req.param("number");
+  const [{ data: b }, res] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    c.env.API.fetch(new Request(`https://api.internal/v1/store/orders/${encodeURIComponent(num)}`, { headers: { cookie: c.req.header("cookie") ?? "", "cf-connecting-ip": c.req.header("cf-connecting-ip") ?? "" } })),
+  ]);
+  if (res.status === 401) return c.redirect(`/login?next=/pay/${encodeURIComponent(num)}`);
+  if (res.status !== 200) return notFound(c, b);
+  const o = (await res.json()) as OrderView;
+  if (o.status !== "pending_payment") return c.redirect(`/account/orders/${o.number}`);
+  if (!o.payPath && o.payUrl) return c.redirect(o.payUrl);
+  const t = b.theme;
+  return c.html(
+    <Layout boot={b} title={`الدفع — طلب #${o.number}`} noindex>
+      <ol class="steps2"><li class="done"><i>1</i>السلة</li><li class="done"><i>2</i>تسجيل الدخول</li><li class="on"><i>3</i>الدفع</li><li><i>4</i>الاستلام</li></ol>
+      <div class="paypage" id="paypage" data-number={String(o.number)} data-fg={t.textColor} data-card={t.backgroundColor} data-line={`color-mix(in srgb, ${t.textColor} 18%, transparent)`} data-primary={t.primaryColor}>
+        <div class="pp-main panel">
+          <h1 class="pp-h">{raw(ICONS.lock)} الدفع الآمن</h1>
+          <p class="hint">طلب #{o.number} — أدخل بيانات بطاقتك. البيانات تُشفّر وتُرسل مباشرة للبنك ولا تُحفظ في المتجر.</p>
+          <div class="pp-brands"><span>mada مدى</span><span>VISA</span><span>Mastercard</span></div>
+          <div class="pp-card"><div id="ni-card"><div class="skel" style="height:220px" /></div></div>
+          <div class="err" id="pp-err" />
+          <button class="btn pp-pay" id="pp-pay" type="button" disabled>{raw(ICONS.lock)} ادفع <Sar v={o.total} /></button>
+          <div class="pp-or"><span>أو</span></div>
+          <button class="btn ghost pp-alt" id="pp-alt" type="button"><span class="pp-alt-ap">ادفع بـ Apple Pay</span><span class="pp-alt-other">الدفع عبر صفحة البنك الآمنة</span></button>
+          <p class="hint pp-note">{raw(ICONS.shield)} مدعوم من Network International — معتمد PCI DSS</p>
+        </div>
+        <aside class="pp-sum panel">
+          <b>ملخص الطلب</b>
+          {o.items.map((i) => (
+            <div class="row"><span>{i.name}{i.optionLabel ? ` (${i.optionLabel})` : ""} × {i.qty}</span><span><Sar v={i.total} /></span></div>
+          ))}
+          {o.discount > 0 && <div class="row"><span>الخصم</span><span>−<Sar v={o.discount} /></span></div>}
+          <div class="row total"><span>الإجمالي</span><span style="color:var(--primary)"><Sar v={o.total} /></span></div>
+        </aside>
+      </div>
+      <div class="ni3ds" id="ni-3ds-wrap" hidden><div class="ni3ds-box"><div class="hint" style="text-align:center;margin-bottom:8px">تحقق البنك — أكمل الخطوة للمتابعة</div><div id="ni-3ds" /></div></div>
+    </Layout>,
+  );
+});
 
 app.get("/account/orders/:number", async (c) => {
   const num = c.req.param("number");
@@ -1122,7 +1164,7 @@ app.get("/account/orders/:number", async (c) => {
         {o.status === "pending_payment" && (
           <div class="notice">
             بانتظار إتمام الدفع. إن لم تُفتح صفحة الدفع، اضغط الزر أدناه. تتحدث هذه الصفحة تلقائيًا بعد الدفع.
-            {o.payUrl && <p><a class="btn" href={o.payUrl} target="_blank" rel="noopener">ادفع الآن</a></p>}
+            {o.payPath ? <p><a class="btn" href={o.payPath}>ادفع الآن</a></p> : o.payUrl && <p><a class="btn" href={o.payUrl} target="_blank" rel="noopener">ادفع الآن</a></p>}
           </div>
         )}
         {o.status === "processing" && <div class="notice">تم استلام الدفع ✓ وطلبك قيد التجهيز، ستظهر بيانات التسليم هنا فور جاهزيتها.</div>}

@@ -19,7 +19,7 @@ async function closeCartAfterPurchase(env: Env, orderId: string) {
   const cart = await env.DB.prepare("DELETE FROM carts WHERE customer_id=? RETURNING reminded_at").bind(o.customerId).first<{ reminded_at: number | null }>();
   if (cart?.reminded_at) await env.DB.prepare("UPDATE orders SET from_abandoned_cart=1 WHERE id=?").bind(orderId).run();
 }
-import { DEFAULT_PAYMENT_SETTINGS, paymentSettingsSchema, PaymentProviderError, providerFor, resolvePaymentProvider, type ProviderStatus } from "./payments";
+import { DEFAULT_PAYMENT_SETTINGS, embeddedPaymentConfig, paymentSettingsSchema, PaymentProviderError, providerFor, resolvePaymentProvider, type ProviderStatus } from "./payments";
 
 export const taxSettingsSchema = z.object({
   vatRegistered: z.boolean().default(false),
@@ -190,7 +190,7 @@ export async function quoteCart(env: Env, items: z.infer<typeof cartItemsSchema>
 }
 
 /** Creates a pending order + payment link. The order total is computed server-side only. */
-export async function createOrder(env: Env, customer: { id: string; phone: string; name: string | null; email: string | null }, items: z.infer<typeof cartItemsSchema>, note: string | null, storefrontBase: string, couponCode?: string | null, usePoints = false) {
+export async function createOrder(env: Env, customer: { id: string; phone: string; name: string | null; email: string | null }, items: z.infer<typeof cartItemsSchema>, note: string | null, storefrontBase: string, couponCode?: string | null, usePoints = false): Promise<{ orderId: string; number: number; payUrl: string | null; payPath: string | null; total: number }> {
   const quote = await quoteCart(env, items, { couponCode, customerId: customer.id, usePoints });
   if (quote.coupon && !quote.coupon.ok) throw new ApiError(422, "coupon_invalid", quote.coupon.error ?? "الكوبون غير صالح");
   if (!quote.ok) throw new ApiError(409, "cart_invalid", quote.lines.find((l) => l.problem)?.problem ?? "السلة غير صالحة");
@@ -227,6 +227,12 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
   ]);
   await orderEvent(db, orderId, "created", `تم إنشاء الطلب #${number}`, { type: "customer", name: customer.name });
 
+  // Card fields on the store's own pay page: the gateway order is created when the customer pays.
+  if (provider.name === "ngenius" && (await embeddedPaymentConfig(env))) {
+    await db.insert(schema.payments).values({ id: newId(), orderId, provider: "ngenius", providerRef: null, checkoutUrl: null, amountHalalas: quote.totalHalalas });
+    return { orderId, number, payUrl: null, payPath: `/pay/${number}`, total: quote.total };
+  }
+
   let checkout: { ref: string; url: string };
   try {
     checkout = await provider.createCheckout({
@@ -243,7 +249,7 @@ export async function createOrder(env: Env, customer: { id: string; phone: strin
   }
   await db.insert(schema.payments).values({ id: newId(), orderId, provider: provider.name, providerRef: checkout.ref, checkoutUrl: checkout.url, amountHalalas: quote.totalHalalas });
   await orderEvent(db, orderId, "payment_link", "أُنشئ رابط الدفع", { type: "system" }, { provider: provider.name });
-  return { orderId, number, payUrl: checkout.url, total: quote.total };
+  return { orderId, number, payUrl: checkout.url, payPath: null, total: quote.total };
 }
 
 /**
@@ -367,7 +373,7 @@ export async function sweepPayments(env: Env, limit = 25) {
   const s = await getSetting(env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
   const now = Date.now();
   const due = await env.DB
-    .prepare("SELECT id FROM payments WHERE status='pending' AND created_at > ? AND (last_checked_at IS NULL OR last_checked_at < ?) ORDER BY last_checked_at IS NOT NULL, last_checked_at LIMIT ?")
+    .prepare("SELECT id FROM payments WHERE status='pending' AND provider_ref IS NOT NULL AND created_at > ? AND (last_checked_at IS NULL OR last_checked_at < ?) ORDER BY last_checked_at IS NOT NULL, last_checked_at LIMIT ?")
     .bind(now - s.expireMinutes * 60_000, now - 45_000, limit)
     .all<{ id: string }>();
   for (const p of due.results) await checkPayment(env, p.id);
@@ -383,7 +389,7 @@ export async function sweepPayments(env: Env, limit = 25) {
   }
   // The payment link stays payable after expiry, so keep watching expired payments for 7 days (every ~30 min).
   const late = await env.DB
-    .prepare("SELECT id FROM payments WHERE status='expired' AND created_at > ? AND (last_checked_at IS NULL OR last_checked_at < ?) LIMIT 10")
+    .prepare("SELECT id FROM payments WHERE status='expired' AND provider_ref IS NOT NULL AND created_at > ? AND (last_checked_at IS NULL OR last_checked_at < ?) LIMIT 10")
     .bind(now - 7 * 86400_000, now - 30 * 60_000)
     .all<{ id: string }>();
   for (const p of late.results) await checkPayment(env, p.id);

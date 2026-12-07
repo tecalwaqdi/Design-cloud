@@ -178,6 +178,32 @@ footer.site{margin-top:48px;border-top:1px solid var(--line);padding:32px 0 24px
 .wa-float{position:fixed;bottom:18px;inset-inline-end:18px;width:54px;height:54px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:30}
 [dir=rtl] .wa-float{inset-inline-end:auto;left:18px}
 .wa-float svg{width:30px;height:30px;fill:#fff}
+.paypage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start;max-width:960px;margin:0 auto 40px}
+.paypage .panel{max-width:none;margin:0}
+.pp-h{display:flex;align-items:center;gap:8px;font-size:22px;margin:0 0 6px}
+.pp-h .ic{width:22px;height:22px;color:var(--primary)}
+.pp-brands{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.pp-brands span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;background:#fff;color:#1a1f71}
+.pp-card{min-height:200px;margin-bottom:6px}
+.pp-card iframe{width:100%;border:0}
+.pp-pay{width:100%;height:54px;font-size:17px;margin-top:6px}
+.pp-pay:disabled{opacity:.55;cursor:not-allowed}
+.pp-pay.loading{opacity:.8;pointer-events:none}
+.pp-or{display:flex;align-items:center;gap:10px;margin:14px 0;color:color-mix(in srgb,var(--fg) 55%,transparent);font-size:13px}
+.pp-or:before,.pp-or:after{content:"";flex:1;height:1px;background:var(--line)}
+.pp-alt{width:100%;height:50px;background:transparent;border:1px solid var(--line);color:var(--fg)}
+.pp-alt-ap{display:none}.paypage.ap .pp-alt{background:#000;color:#fff;border-color:#000}.paypage.ap .pp-alt-ap{display:inline}.paypage.ap .pp-alt-other{display:none}
+.paypage.nofields .pp-pay,.paypage.nofields .pp-or{display:none}
+.paypage.nofields .pp-alt-ap,.paypage.nofields .pp-alt-other{display:inline}.paypage.nofields .pp-alt-ap:after{content:" / "}
+.pp-note{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:14px}
+.pp-note .ic{width:16px;height:16px}
+.pp-sum .row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pp-sum .row.total{border:0;font-size:17px;font-weight:800}
+.ni3ds{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:12px}
+.ni3ds[hidden]{display:none}
+.ni3ds-box{background:#fff;color:#111;border-radius:16px;padding:12px;width:min(520px,100%);height:min(640px,92vh);display:flex;flex-direction:column}
+#ni-3ds{flex:1;min-height:0}#ni-3ds iframe{width:100%;height:100%;border:0}
+@media(max-width:820px){.paypage{grid-template-columns:1fr}.pp-sum{order:-1}}
 `;
 
 /** Client script: header search & drawer, live suggestions, gallery, OTP login, account. */
@@ -255,9 +281,27 @@ const cbar=$('.cart-bar');if(cbar&&'IntersectionObserver' in window)new Intersec
 cartEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const line=b.closest('.cart-line');line.style.opacity='0';line.style.transform='translateX(-30px)';setTimeout(()=>{const c=getCart();c.splice(+b.dataset.rm,1);setCart(c);render()},250)});
 cartEl.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const c=getCart();const f=c[+b.dataset.q];if(f){f.qty=Math.min(20,f.qty+(+b.dataset.d))}setCart(c.filter(i=>i.qty>0));render()});
 $('#cpn-apply').onclick=()=>{if(q.coupon&&q.coupon.ok){setCoupon('')}else{setCoupon($('#cpn').value.trim())}render()};
-$('#checkout').onclick=async()=>{const err=$('#cerr'),btn=$('#checkout');err.textContent='';btn.disabled=true;try{const r=await api('/checkout',{items:getCart(),note:$('#note').value||undefined,storefrontBase:location.origin,couponCode:(q.coupon&&q.coupon.ok)?q.coupon.code:null,usePoints:usePts,attribution:window.ykAttr?window.ykAttr():undefined});setCart([]);setCoupon('');location.href=r.payUrl}catch(e){btn.disabled=false;if(/تسجيل الدخول/.test(e.message)){location.href='/login?next=/cart';return}err.textContent=e.message}}};
+$('#checkout').onclick=async()=>{const err=$('#cerr'),btn=$('#checkout');err.textContent='';btn.disabled=true;try{const r=await api('/checkout',{items:getCart(),note:$('#note').value||undefined,storefrontBase:location.origin,couponCode:(q.coupon&&q.coupon.ok)?q.coupon.code:null,usePoints:usePts,attribution:window.ykAttr?window.ykAttr():undefined});setCart([]);setCoupon('');location.href=r.payUrl||r.payPath}catch(e){btn.disabled=false;if(/تسجيل الدخول/.test(e.message)){location.href='/login?next=/cart';return}err.textContent=e.message}}};
 render()}
 // order page polling while waiting for payment / delivery
+const pp=$('#paypage');if(pp){const n=pp.dataset.number,err=$('#pp-err'),btn=$('#pp-pay'),alt=$('#pp-alt'),box=$('#ni-card'),tds=$('#ni-3ds-wrap');let ok=false,busy=false,cfg=null;
+if(window.ApplePaySession)pp.classList.add('ap');
+const done=()=>{location.href='/account/orders/'+n+'?new=1'};
+const fail=m=>{err.textContent=m};
+const page=async()=>{alt.disabled=true;err.textContent='';try{const r=await api('/orders/'+n+'/pay/page',{storefrontBase:location.origin});if(r.paid)return done();location.href=r.url}catch(e){fail(e.message);alt.disabled=false}};
+alt.onclick=page;
+const st={main:{width:'100%'},base:{color:pp.dataset.fg,backgroundColor:pp.dataset.card,borderColor:pp.dataset.line,borderStyle:'solid',borderWidth:'1px',borderRadius:'12px',fontSize:'16px',height:'48px',padding:'0 14px'},input:{color:pp.dataset.fg,backgroundColor:pp.dataset.card},invalid:{borderColor:'#e5484d'},showInputsLabel:true};
+const noFields=()=>{pp.classList.add('nofields');box.innerHTML='';fail('تعذر تحميل نموذج البطاقة، استخدم زر الدفع عبر صفحة البنك بالأسفل')};
+const mount=()=>{ok=false;btn.disabled=true;try{if(window.NI.unMountCardInputs)window.NI.unMountCardInputs()}catch(x){}box.innerHTML='';window.NI.mountCardInput('ni-card',{apiKey:cfg.apiKey,outletRef:cfg.outletRef,language:'ar',style:st,onSuccess:()=>pp.classList.add('ready'),onFail:noFields,onChangeValidStatus:s=>{ok=!!(s.isCVVValid&&s.isExpiryValid&&s.isNameValid&&s.isPanValid);btn.disabled=!ok||busy}})};
+const settled=async()=>{try{const o=await api('/orders/'+n);return o.status!=='pending_payment'}catch(x){return false}};
+btn.onclick=async()=>{if(!ok||busy)return;busy=true;btn.disabled=true;btn.classList.add('loading');err.textContent='';
+let sid;try{sid=(await window.NI.generateSessionId()).session_id}catch(x){busy=false;btn.classList.remove('loading');mount();return fail('انتهت صلاحية النموذج لدواعٍ أمنية، أعد إدخال بيانات البطاقة')}
+try{const r=await api('/orders/'+n+'/pay/session',{sessionId:sid});if(r.paid)return done();tds.hidden=false;const o=await window.NI.handlePaymentResponse(r.payment,{mountId:'ni-3ds',style:{width:'100%',height:'100%'}});tds.hidden=true;const P=window.NI.paymentStates||{};
+if([P.AUTHORISED,P.CAPTURED,P.PURCHASED].includes(o.status)||await settled())return done();
+fail(o.status===P.THREE_DS_FAILURE?'لم يكتمل تحقق البنك، حاول مرة أخرى':'رُفضت العملية من البنك، تأكد من البيانات أو جرّب بطاقة أخرى');mount()}
+catch(e){tds.hidden=true;if(await settled())return done();fail(e&&e.message?e.message:'حدث خطأ، حاول مرة أخرى');mount()}
+finally{busy=false;btn.classList.remove('loading');btn.disabled=!ok}};
+(async()=>{try{cfg=(await api('/payment-config')).embedded}catch(x){}if(!cfg)return page();const s=document.createElement('script');s.src=cfg.sdkUrl;s.onload=mount;s.onerror=noFields;document.head.appendChild(s)})()}
 const op=$('[data-order-poll]');if(op){let n=0;const iv=setInterval(async()=>{n++;try{const o=await api('/orders/'+op.dataset.orderPoll);if(o.status!==op.dataset.status){clearInterval(iv);location.reload()}}catch{}if(n>120)clearInterval(iv)},5000)}
 document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{navigator.clipboard.writeText(b.closest('.code-box').querySelector('pre').textContent).then(()=>toast('تم النسخ'))}));
 const tp=$('#testpay');if(tp)tp.onclick=async()=>{tp.disabled=true;const r=await api('/test-pay/'+encodeURIComponent(tp.dataset.ref)+'/complete',{});location.href=r.orderNumber?'/account/orders/'+r.orderNumber:'/account'};

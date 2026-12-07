@@ -178,11 +178,11 @@ export const adminOrders = new Hono<AppEnv>()
   // ─── Payment & tax settings ───
   .get("/settings/payments", requireStaff("settings.edit"), async (c) => {
     const s = await getSetting(c.env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
-    return c.json({ provider: s.provider, zeroKeyConfigured: !!s.zeroApiKeyEnc || !!c.env.ZERO_API_KEY, zeroKeyPreview: s.zeroKeyPreview, ngeniusKeyConfigured: !!s.ngeniusKeyEnc, ngeniusKeyPreview: s.ngeniusKeyPreview, ngeniusOutlet: s.ngeniusOutlet, ngeniusEnv: s.ngeniusEnv, expireMinutes: s.expireMinutes, environment: c.env.ENVIRONMENT });
+    return c.json({ provider: s.provider, zeroKeyConfigured: !!s.zeroApiKeyEnc || !!c.env.ZERO_API_KEY, zeroKeyPreview: s.zeroKeyPreview, ngeniusKeyConfigured: !!s.ngeniusKeyEnc, ngeniusKeyPreview: s.ngeniusKeyPreview, ngeniusOutlet: s.ngeniusOutlet, ngeniusEnv: s.ngeniusEnv, ngeniusSessionKeyConfigured: !!s.ngeniusSessionKey, ngeniusSessionKeyPreview: s.ngeniusSessionKey ? `${s.ngeniusSessionKey.slice(0, 4)}…${s.ngeniusSessionKey.slice(-4)}` : "", ngeniusEmbedded: s.ngeniusEmbedded, expireMinutes: s.expireMinutes, environment: c.env.ENVIRONMENT });
   })
   .put("/settings/payments", requireStaff("settings.edit"), async (c) => {
     if (!c.get("staff").isOwner) throw new ApiError(403, "owner_only", "إعدادات الدفع للمالك فقط");
-    const b = await parseJson(c, z.object({ provider: z.enum(["none", "zero", "test", "ngenius"]), zeroApiKey: z.string().min(10).max(500).optional(), ngeniusApiKey: z.string().trim().min(20).max(1000).optional(), ngeniusOutlet: z.string().trim().max(80).optional(), ngeniusEnv: z.enum(["sandbox", "live"]).optional(), expireMinutes: z.number().int().min(15).max(10080).optional() }));
+    const b = await parseJson(c, z.object({ provider: z.enum(["none", "zero", "test", "ngenius"]), zeroApiKey: z.string().min(10).max(500).optional(), ngeniusApiKey: z.string().trim().min(20).max(1000).optional(), ngeniusOutlet: z.string().trim().max(80).optional(), ngeniusEnv: z.enum(["sandbox", "live"]).optional(), ngeniusSessionKey: z.union([z.literal(""), z.string().trim().min(20).max(1000).regex(/^[A-Za-z0-9+/=_.:-]+$/, "مفتاح غير صالح")]).optional(), ngeniusEmbedded: z.boolean().optional(), expireMinutes: z.number().int().min(15).max(10080).optional() }));
     if (b.provider === "test" && c.env.ENVIRONMENT === "production") throw new ApiError(422, "test_in_prod", "بوابة التجربة غير متاحة في الإنتاج");
     const cur = await getSetting(c.env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
     const next = { ...cur, provider: b.provider, expireMinutes: b.expireMinutes ?? cur.expireMinutes };
@@ -198,6 +198,8 @@ export const adminOrders = new Hono<AppEnv>()
     }
     if (b.ngeniusOutlet !== undefined) next.ngeniusOutlet = b.ngeniusOutlet;
     if (b.ngeniusEnv) next.ngeniusEnv = b.ngeniusEnv;
+    if (b.ngeniusSessionKey !== undefined) next.ngeniusSessionKey = b.ngeniusSessionKey;
+    if (b.ngeniusEmbedded !== undefined) next.ngeniusEmbedded = b.ngeniusEmbedded;
     const ngChanged = !!b.ngeniusApiKey || b.ngeniusOutlet !== undefined || !!b.ngeniusEnv;
     if (next.provider === "ngenius" || b.ngeniusApiKey) {
       const apiKey = b.ngeniusApiKey ?? (next.ngeniusKeyEnc ? await decryptField(c.env.DATA_KEY, next.ngeniusKeyEnc) : "");
@@ -210,7 +212,7 @@ export const adminOrders = new Hono<AppEnv>()
     }
     if (next.provider === "zero" && !next.zeroApiKeyEnc && !c.env.ZERO_API_KEY) throw new ApiError(422, "no_key", "أدخل مفتاح Zero API أولًا");
     await putSetting(c.env.DB, "payments", next);
-    await audit(c, "settings.payments", "settings", "payments", { provider: cur.provider }, { provider: next.provider, keyChanged: !!b.zeroApiKey || !!b.ngeniusApiKey, ngeniusEnv: next.ngeniusEnv });
+    await audit(c, "settings.payments", "settings", "payments", { provider: cur.provider }, { provider: next.provider, keyChanged: !!b.zeroApiKey || !!b.ngeniusApiKey, ngeniusEnv: next.ngeniusEnv, embedded: !!next.ngeniusSessionKey && next.ngeniusEmbedded });
     return c.json({ ok: true });
   })
   .get("/settings/tax", requireStaff("settings.edit"), async (c) => c.json(await getSetting(c.env.DB, "tax", taxSettingsSchema, DEFAULT_TAX)))

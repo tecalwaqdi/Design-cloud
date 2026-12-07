@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Env } from "../../env";
 import { decryptField } from "../crypto";
 import { getSetting } from "../settings";
-import { ngeniusProvider } from "./ngenius";
+import { ngeniusProvider, ngeniusSdkUrl } from "./ngenius";
 
 export interface CheckoutInput {
   orderId: string;
@@ -38,6 +38,9 @@ export const paymentSettingsSchema = z.object({
   ngeniusKeyPreview: z.string().default(""),
   ngeniusOutlet: z.string().default(""),
   ngeniusEnv: z.enum(["sandbox", "live"]).default("sandbox"),
+  /** Hosted Session (Web SDK) key: public by design (used in the browser), lets card fields live on our own pay page. */
+  ngeniusSessionKey: z.string().default(""),
+  ngeniusEmbedded: z.boolean().default(true),
   /** Minutes before an unpaid order expires. */
   expireMinutes: z.number().int().min(15).max(7 * 24 * 60).default(24 * 60),
 });
@@ -122,6 +125,19 @@ export async function resolvePaymentProvider(env: Env, storefrontBase = ""): Pro
   if (s.provider === "ngenius") return ngeniusFrom(env, s, storefrontBase);
   if (s.provider === "test" && env.ENVIRONMENT !== "production") return testProvider(env.DB, storefrontBase);
   return null;
+}
+
+/** Card fields embedded on the store's own pay page (N-Genius Web SDK), when configured. */
+export async function embeddedPaymentConfig(env: Env) {
+  const s = await getSetting(env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
+  if (s.provider !== "ngenius" || !s.ngeniusEmbedded || !s.ngeniusSessionKey || !s.ngeniusOutlet || !s.ngeniusKeyEnc) return null;
+  return { provider: "ngenius" as const, apiKey: s.ngeniusSessionKey, outletRef: s.ngeniusOutlet, sdkUrl: ngeniusSdkUrl(s.ngeniusEnv) };
+}
+
+/** The N-Genius provider with its session-payment call (null unless N-Genius is configured). */
+export async function ngeniusFor(env: Env, storefrontBase = "") {
+  const s = await getSetting(env.DB, "payments", paymentSettingsSchema, DEFAULT_PAYMENT_SETTINGS);
+  return ngeniusFrom(env, s, storefrontBase);
 }
 
 async function ngeniusFrom(env: Env, s: PaymentSettings, storefrontBase: string) {

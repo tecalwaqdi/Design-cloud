@@ -6,6 +6,12 @@ export const NGENIUS_HOSTS = {
   live: "https://api-gateway.ksa.ngenius-payments.com",
 } as const;
 export type NgeniusEnv = keyof typeof NGENIUS_HOSTS;
+/** Hosted payment page / Web SDK hosts. */
+export const NGENIUS_PAYPAGE = {
+  sandbox: "https://paypage.sandbox.ksa.ngenius-payments.com",
+  live: "https://paypage.ksa.ngenius-payments.com",
+} as const;
+export const ngeniusSdkUrl = (env: NgeniusEnv) => `${NGENIUS_PAYPAGE[env]}/hosted-sessions/sdk.js`;
 
 const IDENTITY = "application/vnd.ni-identity.v1+json";
 const PAYMENT = "application/vnd.ni-payment.v2+json";
@@ -15,7 +21,12 @@ const tokens = new Map<string, { token: string; exp: number }>();
 
 export interface NgeniusConfig { apiKey: string; outlet: string; env: NgeniusEnv }
 
-export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher: typeof fetch = (...a) => fetch(...a)): PaymentProvider {
+export type NgeniusProvider = PaymentProvider & {
+  /** Pays with a one-time Web SDK session id; returns the gateway's full payment response (needed by the SDK for 3-D Secure). */
+  payWithSession(sessionId: string, amountHalalas: number, orderNumber: number): Promise<any>;
+};
+
+export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher: typeof fetch = (...a) => fetch(...a)): NgeniusProvider {
   const base = NGENIUS_HOSTS[cfg.env];
   const realm = cfg.env === "sandbox" ? "ni" : "networkinternational";
 
@@ -51,6 +62,17 @@ export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher
   const outlet = encodeURIComponent(cfg.outlet);
   return {
     name: "ngenius",
+    async payWithSession(sessionId, amountHalalas, orderNumber) {
+      const path = `/transactions/outlets/${outlet}/payment/hosted-session/${encodeURIComponent(sessionId)}`;
+      const base = { action: "PURCHASE", amount: { currencyCode: "SAR", value: amountHalalas } };
+      try {
+        return await call("POST", path, { ...base, merchantOrderReference: String(orderNumber) });
+      } catch (e) {
+        // Older gateways reject unknown fields on this endpoint; retry with the documented minimum.
+        if (e instanceof PaymentProviderError && (e.httpStatus === 400 || e.httpStatus === 422) && /merchantOrderReference|unrecognized|unknown/i.test(e.message)) return call("POST", path, base);
+        throw e;
+      }
+    },
     async createCheckout(i) {
       const back = storefrontBase ? `${storefrontBase.replace(/\/+$/, "")}/account/orders/${i.orderNumber}` : undefined;
       const d = await call("POST", `/transactions/outlets/${outlet}/orders`, {
