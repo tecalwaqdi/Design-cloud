@@ -9,11 +9,14 @@ export function PaymentSettings() {
   const tax = useLoad(() => api("/settings/tax"));
   const [provider, setProvider] = useState("none");
   const [key, setKey] = useState("");
+  const [ngKey, setNgKey] = useState("");
+  const [ngOutlet, setNgOutlet] = useState("");
+  const [ngEnv, setNgEnv] = useState<"sandbox" | "live">("sandbox");
   const [t, setT] = useState<any>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    if (pay.data) setProvider(pay.data.provider);
+    if (pay.data) { setProvider(pay.data.provider); setNgOutlet(pay.data.ngeniusOutlet ?? ""); setNgEnv(pay.data.ngeniusEnv ?? "sandbox"); }
   }, [pay.data]);
   useEffect(() => setT(tax.data), [tax.data]);
 
@@ -21,8 +24,9 @@ export function PaymentSettings() {
     setErr(null);
     setMsg(null);
     try {
-      await api("/settings/payments", { method: "PUT", body: { provider, ...(key ? { zeroApiKey: key } : {}) } });
+      await api("/settings/payments", { method: "PUT", body: { provider, ...(key ? { zeroApiKey: key } : {}), ...(provider === "ngenius" || ngKey ? { ngeniusOutlet: ngOutlet, ngeniusEnv: ngEnv } : {}), ...(ngKey ? { ngeniusApiKey: ngKey } : {}) } });
       setKey("");
+      setNgKey("");
       setMsg("تم حفظ إعدادات الدفع");
       pay.reload();
     } catch (e: any) {
@@ -49,15 +53,37 @@ export function PaymentSettings() {
         <Field label="بوابة الدفع">
           <select className="input" value={provider} onChange={(e) => setProvider(e.target.value)} disabled={!me?.isOwner}>
             <option value="none">غير مفعّل (الطلب عبر واتساب)</option>
+            <option value="ngenius">N-Genius (Network International) — مدى، فيزا، ماستركارد، Apple Pay</option>
             <option value="zero">Zero (00pays) — مدى، Apple Pay، بطاقات، STC Bank</option>
             {pay.data.environment !== "production" && <option value="test">بوابة تجريبية (للاختبار فقط)</option>}
           </select>
         </Field>
+        {provider === "ngenius" ? (
+          <Field label="البيئة" hint="ابدأ بالتجريبي، وبعد نجاح التجربة غيّرها إلى فعلي بمفاتيح الحساب الفعلي">
+            <select className="input" value={ngEnv} onChange={(e) => setNgEnv(e.target.value as "sandbox" | "live")} disabled={!me?.isOwner}>
+              <option value="sandbox">تجريبي (Sandbox)</option>
+              <option value="live">فعلي (Live)</option>
+            </select>
+          </Field>
+        ) : null}
+      </div>
+      {provider === "ngenius" && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="مفتاح API (حساب خدمة)" hint={pay.data.ngeniusKeyConfigured ? `محفوظ ومشفّر (${pay.data.ngeniusKeyPreview}). اكتب مفتاحًا جديدًا لاستبداله` : "بوابة N-Genius ← Settings ← Integrations ← Service Accounts ← New ← انسخ API Key"}>
+            <input className="input" dir="ltr" type="password" autoComplete="off" value={ngKey} onChange={(e) => setNgKey(e.target.value)} placeholder={pay.data.ngeniusKeyConfigured ? "••••••••" : ""} disabled={!me?.isOwner} />
+          </Field>
+          <Field label="معرّف المنفذ (Outlet Reference)" hint="بوابة N-Genius ← Settings ← Organisational hierarchy ← اضغط على المنفذ ← Reference">
+            <input className="input font-mono" dir="ltr" value={ngOutlet} onChange={(e) => setNgOutlet(e.target.value)} disabled={!me?.isOwner} />
+          </Field>
+        </div>
+      )}
+      <div className={provider === "zero" ? "grid gap-4 sm:grid-cols-2" : "hidden"}>
         <Field label="مفتاح Zero API" hint={pay.data.zeroKeyConfigured ? `محفوظ ومشفّر (${pay.data.zeroKeyPreview || "من الأسرار"}). اكتب مفتاحًا جديدًا لاستبداله` : "من لوحة Zero: الإعدادات ← المطورين ← مفاتيح API"}>
           <input className="input" dir="ltr" type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="zk_…" disabled={!me?.isOwner} />
         </Field>
       </div>
-      <p className="text-xs text-slate-500">
+      {provider === "ngenius" && <p className="text-xs leading-6 text-slate-500">آلية N-Genius: يُفتح للعميل صفحة الدفع الآمنة الخاصة بالبنك، وبعد الدفع يرجع لصفحة طلبه ويُعتمد الطلب فورًا بعد التحقق من خادم N-Genius نفسه (ويتحقق النظام تلقائيًا كل دقيقة أيضًا). عند الحفظ نتحقق من المفتاح والمنفذ قبل التفعيل.</p>}
+      <p className={provider === "zero" ? "text-xs text-slate-500" : "hidden"}>
         آلية Zero: يُنشأ رابط دفع لكل طلب ويُفتح للعميل. لا يرسل Zero إشعارًا (Webhook) عند الدفع، لذا يتحقق النظام تلقائيًا كل دقيقة، وفور عودة العميل لصفحة طلبه. الرسوم المعلنة 4% + 1 ريال لكل عملية. الاسترداد يتم من لوحة Zero ثم يُسجَّل في الطلب هنا.
       </p>
       {me?.isOwner && <div className="flex justify-end"><button className="btn-primary" onClick={savePay}>حفظ إعدادات الدفع</button></div>}

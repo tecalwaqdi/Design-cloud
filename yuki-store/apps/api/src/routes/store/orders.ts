@@ -72,7 +72,7 @@ export const storeOrders = new Hono<AppEnv>()
     const pay = await db.select().from(schema.payments).where(eq(schema.payments.orderId, order.id)).orderBy(desc(schema.payments.createdAt)).get();
     if (pay && (order.status === "pending_payment" || order.status === "expired") && (pay.status === "pending" || pay.status === "expired")) {
       // Protect the external gateway: at most one live check per payment every 3 seconds.
-      if (pay.provider !== "zero" || !pay.lastCheckedAt || Date.now() - pay.lastCheckedAt > 3_000) {
+      if (pay.provider === "test" || !pay.lastCheckedAt || Date.now() - pay.lastCheckedAt > 3_000) {
         await checkPayment(c.env, pay.id);
         order = (await db.select().from(schema.orders).where(eq(schema.orders.id, order.id)).get())!;
       }

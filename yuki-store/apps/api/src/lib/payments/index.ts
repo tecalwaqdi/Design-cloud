@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { Env } from "../../env";
 import { decryptField } from "../crypto";
 import { getSetting } from "../settings";
+import { ngeniusProvider } from "./ngenius";
 
 export interface CheckoutInput {
   orderId: string;
@@ -22,16 +23,21 @@ export interface ProviderStatus {
 }
 
 export interface PaymentProvider {
-  name: "zero" | "test";
+  name: "zero" | "test" | "ngenius";
   createCheckout(input: CheckoutInput): Promise<{ ref: string; url: string }>;
   getStatus(ref: string): Promise<ProviderStatus>;
 }
 
 export const paymentSettingsSchema = z.object({
-  provider: z.enum(["none", "zero", "test"]).default("none"),
+  provider: z.enum(["none", "zero", "test", "ngenius"]).default("none"),
   /** Zero (00pays) API key, AES-GCM encrypted with DATA_KEY. Never returned to the browser. */
   zeroApiKeyEnc: z.string().nullable().default(null),
   zeroKeyPreview: z.string().default(""),
+  /** N-Genius (Network International, KSA): service-account API key (encrypted) + outlet reference. */
+  ngeniusKeyEnc: z.string().nullable().default(null),
+  ngeniusKeyPreview: z.string().default(""),
+  ngeniusOutlet: z.string().default(""),
+  ngeniusEnv: z.enum(["sandbox", "live"]).default("sandbox"),
   /** Minutes before an unpaid order expires. */
   expireMinutes: z.number().int().min(15).max(7 * 24 * 60).default(24 * 60),
 });
@@ -113,8 +119,14 @@ export async function resolvePaymentProvider(env: Env, storefrontBase = ""): Pro
     const key = s.zeroApiKeyEnc ? await decryptField(env.DATA_KEY, s.zeroApiKeyEnc) : env.ZERO_API_KEY;
     return key ? zeroProvider(key) : null;
   }
+  if (s.provider === "ngenius") return ngeniusFrom(env, s, storefrontBase);
   if (s.provider === "test" && env.ENVIRONMENT !== "production") return testProvider(env.DB, storefrontBase);
   return null;
+}
+
+async function ngeniusFrom(env: Env, s: PaymentSettings, storefrontBase: string) {
+  if (!s.ngeniusKeyEnc || !s.ngeniusOutlet) return null;
+  return ngeniusProvider({ apiKey: await decryptField(env.DATA_KEY, s.ngeniusKeyEnc), outlet: s.ngeniusOutlet, env: s.ngeniusEnv }, storefrontBase);
 }
 
 /** Look up the provider that created a given payment (the active provider may have changed since). */
@@ -124,6 +136,7 @@ export async function providerFor(env: Env, name: string): Promise<PaymentProvid
     const key = s.zeroApiKeyEnc ? await decryptField(env.DATA_KEY, s.zeroApiKeyEnc) : env.ZERO_API_KEY;
     return key ? zeroProvider(key) : null;
   }
+  if (name === "ngenius") return ngeniusFrom(env, s, "");
   if (name === "test" && env.ENVIRONMENT !== "production") return testProvider(env.DB, "");
   return null;
 }
