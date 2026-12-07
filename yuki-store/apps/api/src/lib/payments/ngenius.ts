@@ -9,6 +9,8 @@ export type NgeniusEnv = keyof typeof NGENIUS_HOSTS;
 
 const IDENTITY = "application/vnd.ni-identity.v1+json";
 const PAYMENT = "application/vnd.ni-payment.v2+json";
+/** The gateway sits behind Akamai, which refuses requests without a client identity. */
+const UA = { "user-agent": "YukiStore/1.0 (+https://yuki-store.com)" };
 
 /** Tokens live ~5 minutes; reuse them within an isolate. */
 const tokens = new Map<string, { token: string; exp: number }>();
@@ -24,12 +26,14 @@ export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher
     const hit = tokens.get(k);
     if (!force && hit && hit.exp > Date.now()) return hit.token;
     const req = (body?: string) =>
-      fetcher(`${base}/identity/auth/access-token`, { method: "POST", headers: { authorization: `Basic ${cfg.apiKey}`, "content-type": IDENTITY, accept: IDENTITY }, body });
+      fetcher(`${base}/identity/auth/access-token`, { method: "POST", headers: { ...UA, authorization: `Basic ${cfg.apiKey}`, "content-type": IDENTITY, accept: IDENTITY }, body });
     let res = await req();
     // Some accounts expect the realm in the body.
     if (res.status === 400 || res.status === 415) res = await req(JSON.stringify({ realmName: realm }));
-    const d = (await res.json().catch(() => null)) as { access_token?: string; expires_in?: number; message?: string } | null;
-    if (!res.ok || !d?.access_token) throw new PaymentProviderError(res.status === 200 ? 502 : res.status, d?.message ?? `N-Genius auth HTTP ${res.status}`);
+    const txt = await res.text();
+    let d: { access_token?: string; expires_in?: number; message?: string } | null = null;
+    try { d = JSON.parse(txt); } catch { /* not JSON */ }
+    if (!res.ok || !d?.access_token) throw new PaymentProviderError(res.status === 200 ? 502 : res.status, d?.message ?? `N-Genius auth HTTP ${res.status}: ${txt.replace(/\s+/g, " ").slice(0, 200)}`);
     tokens.set(k, { token: d.access_token, exp: Date.now() + Math.max(30, (d.expires_in ?? 300) - 30) * 1000 });
     return d.access_token;
   }
@@ -37,7 +41,7 @@ export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher
   async function call(method: string, path: string, body?: unknown, retried = false): Promise<any> {
     const res = await fetcher(`${base}${path}`, {
       method,
-      headers: { authorization: `Bearer ${await token(retried)}`, accept: PAYMENT, ...(body ? { "content-type": PAYMENT } : {}) },
+      headers: { ...UA, authorization: `Bearer ${await token(retried)}`, accept: PAYMENT, ...(body ? { "content-type": PAYMENT } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
     if (res.status === 401 && !retried) return call(method, path, body, true);
@@ -75,7 +79,7 @@ export function ngeniusProvider(cfg: NgeniusConfig, storefrontBase = "", fetcher
         method: ok ? [pm.wallet, pm.name].filter(Boolean).join(":").toLowerCase() || "card" : null,
         feeHalalas: null,
         providerOrderId: d?.reference ?? null,
-        raw: { reference: d?.reference, states: pays.map((p) => p?.state) },
+        raw: { reference: d?.reference, states: pays.map((p) => p?.state), errors: pays.map((p) => p?.authResponse?.resultMessage ?? p?.["3ds"]?.status ?? null).filter(Boolean), links: Object.keys(d?._links ?? {}) },
       };
     },
   };

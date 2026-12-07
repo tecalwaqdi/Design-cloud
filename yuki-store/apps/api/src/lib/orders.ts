@@ -261,11 +261,12 @@ export async function checkPayment(env: Env, paymentId: string): Promise<"paid" 
   try {
     st = await provider.getStatus(pay.providerRef);
   } catch (e) {
-    await db.update(schema.payments).set({ checks: sql`${schema.payments.checks} + 1`, lastCheckedAt: Date.now() }).where(eq(schema.payments.id, pay.id));
+    const why = { error: e instanceof Error ? e.message : String(e), status: e instanceof PaymentProviderError ? e.httpStatus : null };
+    await db.update(schema.payments).set({ checks: sql`${schema.payments.checks} + 1`, lastCheckedAt: Date.now(), raw: why }).where(eq(schema.payments.id, pay.id));
     if (e instanceof PaymentProviderError && e.httpStatus === 401) console.error("payment provider rejected API key");
     return "error";
   }
-  await db.update(schema.payments).set({ checks: sql`${schema.payments.checks} + 1`, lastCheckedAt: Date.now() }).where(eq(schema.payments.id, pay.id));
+  await db.update(schema.payments).set({ checks: sql`${schema.payments.checks} + 1`, lastCheckedAt: Date.now(), ...(st.paid ? {} : { raw: st.raw }) }).where(eq(schema.payments.id, pay.id));
   if (!st.paid) return "pending";
   return settlePaid(env, pay.id, st);
 }
