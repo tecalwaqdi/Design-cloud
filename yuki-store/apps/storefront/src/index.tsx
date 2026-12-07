@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "32";
+const ASSET_VER = "33";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
