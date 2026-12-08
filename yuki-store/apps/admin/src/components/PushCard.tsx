@@ -77,9 +77,9 @@ export function PushCard({ compact = false }: { compact?: boolean }) {
       <div className="flex flex-wrap items-start gap-3">
         <div className="text-2xl">🔔</div>
         <div className="min-w-0 flex-1 text-sm leading-7">
-          <div className="font-semibold text-slate-900">إشعارات الطلبات على جوالك</div>
-          {state === "on" && <p className="text-emerald-800">مفعّلة على هذا الجهاز: يصلك إشعار فوري عند كل طلب مدفوع جديد وكل تذكرة دعم، حتى واللوحة مغلقة.</p>}
-          {state === "off" && <p className="text-slate-700">فعّلها ليصلك إشعار فوري (مجاني) عند كل طلب جديد وتذكرة دعم، مثل إشعارات التطبيقات.</p>}
+          <div className="font-semibold text-slate-900">إشعارات الطلبات والتقييمات على جوالك</div>
+          {state === "on" && <p className="text-emerald-800">مفعّلة على هذا الجهاز: يصلك إشعار فوري عند كل طلب مدفوع جديد وكل تذكرة دعم وكل تقييم، حتى واللوحة مغلقة.</p>}
+          {state === "off" && <p className="text-slate-700">فعّلها ليصلك إشعار فوري (مجاني) عند كل طلب جديد وتذكرة دعم وتقييم، مثل إشعارات التطبيقات.</p>}
           {state === "denied" && <p className="text-red-700">الإشعارات محظورة لهذا الموقع. افتح إعدادات المتصفح ← الإشعارات ← اسمح للوحة، ثم أعد تحميل الصفحة.</p>}
           {state === "unsupported" && <p className="text-slate-700">هذا المتصفح لا يدعم الإشعارات. استخدم Chrome على أندرويد أو الكمبيوتر، أو Safari على آيفون بعد إضافة اللوحة للشاشة الرئيسية.</p>}
           {state === "ios-install" && (
