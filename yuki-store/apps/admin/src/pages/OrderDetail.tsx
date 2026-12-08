@@ -4,6 +4,20 @@ import { api, fmtDate, fmtSar } from "../api";
 import { useAuth } from "../auth";
 import { ErrorBox, Modal, PageHeader, useLoad } from "../components/ui";
 import { ORDER_STATUS } from "./Orders";
+import { storeOrigin } from "../components/ImageUpload";
+
+/** wa.me wants digits with the country code: +9665… / 05… → 9665… */
+const waNumber = (phone: string) => {
+  const d = (phone || "").replace(/\D/g, "");
+  return d.startsWith("05") ? `966${d.slice(1)}` : d.startsWith("5") && d.length === 9 ? `966${d}` : d;
+};
+
+function reviewWhatsappUrl(o: any, store: string) {
+  const link = `${storeOrigin().replace(/\/+$/, "")}/account/orders/${o.number}#review-form`;
+  const hi = o.customer?.name ? `أهلًا ${o.customer.name} 👋\n` : "";
+  const text = `${hi}شكرًا لشرائك من ${store} 🌟\nيسعدنا تقييمك لطلبك رقم #${o.number}، رأيك يهمنا ويساعد غيرك يختار بثقة:\n${link}`;
+  return `https://wa.me/${waNumber(o.customer?.phone)}?text=${encodeURIComponent(text)}`;
+}
 
 const PAY_STATUS: Record<string, string> = { pending: "بانتظار الدفع", paid: "مدفوع", failed: "فشل", expired: "منتهي", mismatch: "مبلغ غير مطابق — راجع", refunded: "مسترد" };
 
@@ -15,6 +29,7 @@ export function OrderDetailPage() {
   const [err, setErr] = useState<string | null>(null);
   const [deliver, setDeliver] = useState<{ unitId: string; name: string; data: string } | null>(null);
   const [revealed, setRevealed] = useState<Record<string, string>>({});
+  const theme = useLoad(() => api("/settings/theme").catch(() => null));
 
   const act = async (fn: () => Promise<unknown>) => {
     setErr(null);
@@ -86,6 +101,9 @@ export function OrderDetailPage() {
             <h2 className="font-semibold">العميل</h2>
             <div>{o.customer?.name || "—"}</div>
             <div dir="ltr" className="text-end">{o.customer?.phone}</div>
+            {o.status === "delivered" && o.customer?.phone && (
+              <a className="btn-ghost w-full justify-center" target="_blank" rel="noopener noreferrer" href={reviewWhatsappUrl(o, theme.data?.storeName?.ar || "متجرنا")}>💬 إرسال رابط التقييم عبر واتساب</a>
+            )}
             {o.customerNote && <div className="rounded bg-amber-50 p-2">ملاحظة العميل: {o.customerNote}</div>}
           </div>
           {pay && (
