@@ -12,11 +12,38 @@ const waNumber = (phone: string) => {
   return d.startsWith("05") ? `966${d.slice(1)}` : d.startsWith("5") && d.length === 9 ? `966${d}` : d;
 };
 
-function reviewWhatsappUrl(o: any, store: string) {
+type Coupon = { id: string; code: string; kind: string; value: number; isActive: boolean };
+
+function reviewWhatsappUrl(o: any, coupon?: Coupon) {
   const link = `${storeOrigin().replace(/\/+$/, "")}/account/orders/${o.number}#review-form`;
-  const hi = o.customer?.name ? `أهلًا ${o.customer.name} 👋\n` : "";
-  const text = `${hi}شكرًا لشرائك من ${store} 🌟\nيسعدنا تقييمك لطلبك رقم #${o.number}، رأيك يهمنا ويساعد غيرك يختار بثقة:\n${link}`;
+  let text = `ممكن تقييم وتعليق على الرابط لاهنت\nالله يعطيك الصحة والعافية 🌟..\n\n${link}`;
+  if (coupon) {
+    const off = coupon.kind === "percent" ? `${coupon.value}%` : `${coupon.value} ريال`;
+    text += `\n\n🎁 وهذا كود خصم ${off} لطلبك الجاي: ${coupon.code}`;
+  }
   return `https://wa.me/${waNumber(o.customer?.phone)}?text=${encodeURIComponent(text)}`;
+}
+
+/** Owner sends the review link from their own WhatsApp; a coupon is optional, chosen per customer. */
+function ReviewWhatsapp({ o, canCoupons }: { o: any; canCoupons: boolean }) {
+  const coupons = useLoad<Coupon[]>(() => (canCoupons ? api("/coupons").catch(() => []) : Promise.resolve([])));
+  const [cid, setCid] = useState("");
+  const active = (coupons.data ?? []).filter((c) => c.isActive);
+  const coupon = active.find((c) => c.id === cid);
+  return (
+    <div className="space-y-2 border-t pt-2">
+      {active.length > 0 && (
+        <label className="block text-xs text-slate-500">
+          كوبون مع الرسالة (اختياري)
+          <select className="input mt-1" value={cid} onChange={(e) => setCid(e.target.value)}>
+            <option value="">بدون كوبون</option>
+            {active.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.kind === "percent" ? `${c.value}%` : `${c.value} ر.س`}</option>)}
+          </select>
+        </label>
+      )}
+      <a className="btn-ghost w-full justify-center" target="_blank" rel="noopener noreferrer" href={reviewWhatsappUrl(o, coupon)}>💬 إرسال رابط التقييم عبر واتساب{coupon ? " + الكوبون" : ""}</a>
+    </div>
+  );
 }
 
 const PAY_STATUS: Record<string, string> = { pending: "بانتظار الدفع", paid: "مدفوع", failed: "فشل", expired: "منتهي", mismatch: "مبلغ غير مطابق — راجع", refunded: "مسترد" };
@@ -29,7 +56,6 @@ export function OrderDetailPage() {
   const [err, setErr] = useState<string | null>(null);
   const [deliver, setDeliver] = useState<{ unitId: string; name: string; data: string } | null>(null);
   const [revealed, setRevealed] = useState<Record<string, string>>({});
-  const theme = useLoad(() => api("/settings/theme").catch(() => null));
 
   const act = async (fn: () => Promise<unknown>) => {
     setErr(null);
@@ -101,9 +127,7 @@ export function OrderDetailPage() {
             <h2 className="font-semibold">العميل</h2>
             <div>{o.customer?.name || "—"}</div>
             <div dir="ltr" className="text-end">{o.customer?.phone}</div>
-            {o.status === "delivered" && o.customer?.phone && (
-              <a className="btn-ghost w-full justify-center" target="_blank" rel="noopener noreferrer" href={reviewWhatsappUrl(o, theme.data?.storeName?.ar || "متجرنا")}>💬 إرسال رابط التقييم عبر واتساب</a>
-            )}
+            {o.status === "delivered" && o.customer?.phone && <ReviewWhatsapp o={o} canCoupons={can("marketing.edit")} />}
             {o.customerNote && <div className="rounded bg-amber-50 p-2">ملاحظة العميل: {o.customerNote}</div>}
           </div>
           {pay && (
