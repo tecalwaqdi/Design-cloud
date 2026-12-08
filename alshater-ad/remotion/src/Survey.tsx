@@ -18,22 +18,25 @@ import { Watermark } from './watermark';
    (MDC service page + the Balady survey-report sample). Example dimensions are the sample's.
    VO: assets/survey/vo_a.mp3. Part 1 at +0.25 s, part 2 («الدقة تبدأ…») at +1.30 s → drop at 25.03 s.
    ============================================================================================ */
-const a1 = (v: number) => +(v + 0.25).toFixed(2);
-const a2 = (v: number) => +(v + 1.3).toFixed(2);
+// VO v2 (assets/survey/vo_v2.mp3, client-approved script: steps removed → problem + our solution), split in 4 parts
+const a1 = (v: number) => +(v + 0.25).toFixed(3);   // hook
+const a2 = (v: number) => +(v + 0.35).toFixed(3);   // definition + deed
+const a3 = (v: number) => +(v + 0.95).toFixed(3);   // problem (beat before «لكن…»)
+const a4 = (v: number) => +(v + 2.2675).toFixed(3); // solution → CTA; «الدقة» on the music drop (22.03)
 export const ST = {
-  nawi: a1(0.08), tooba: a1(1.6), ardak: a1(2.24), arqam: a1(3.6),
-  qarar: a1(4.533), i3timad: a1(6.08), rukhsa: a1(8.16),
-  yuwaddih: a1(9.12), hudood: a1(9.68), atwal: a1(10.4), misaha: a1(11.2), mawqi3: a1(12.16),
-  yutlab: a1(13.68), tahdith: a1(14.64), sakk: a1(15.68),
-  khutuwat: a1(16.72), raf3: a1(17.573), taqreer: a1(18.96), masah: a1(20.48), i3timad2: a1(21.16), balady: a1(23.08),
-  dagga: a2(23.733), matr: a2(25.44), shater: a2(26.04),
-  name: a2(27.817), yujahhiz: a2(29.36), raf3b: a2(30.04), yutabi3: a2(31.12), yasdur: a2(33.36),
-  ibda: a2(34.126), sah: a2(35.0), ittasil: a2(35.48), end: a2(36.64),
-  card: 39.5,
-  finalHit: 45.06, // music_a resolve (48.35) after jump 32.33 → 44.34
+  nawi: a1(0.08), tooba: a1(1.72), ardak: a1(2.24), arqam: a1(3.44),
+  qarar: a2(4.373), i3timad: a2(5.68), rukhsa: a2(7.68),
+  yutlab: a2(8.64), tahdith: a2(9.68), sakk: a2(10.64),
+  lakin: a3(11.68), khata: a3(12.56), hudood: a3(12.987), atwal: a3(13.72), misaha: a3(14.36),
+  mulahazat: a3(15.44), rukhsatak: a3(16.96), murajaat: a3(18.16), problemEnd: a3(19.56),
+  dagga: a4(19.76), matr: a4(21.36), shater: a4(21.92),
+  name: a4(23.813), yutabi3: a4(25.44), bidaya: a4(27.24), yasdur: a4(28.32),
+  ibda: a4(28.96), sah: a4(29.84), ittasil: a4(30.32), end: a4(31.52),
+  card: 35.3,
+  finalHit: 40.05, // music_a resolve (48.35) after jump 28.325 → 44.34
 };
-export const SURVEY_DURATION = s2f(46.0);
-export const SCUTS = { def: s2f(4.6), shows: s2f(9.3), deed: s2f(13.85), steps: s2f(16.9), solution: s2f(24.9), service: s2f(29.0), cta: s2f(35.3) };
+export const SURVEY_DURATION = s2f(41.5);
+export const SCUTS = { def: s2f(4.5), deed: s2f(8.9), problem: s2f(12.2), solution: s2f(21.9), service: s2f(25.75), cta: s2f(31.15) };
 
 const BP = '#0a2263'; // blueprint navy
 const LINE = 'rgba(111,227,174,0.85)';
@@ -65,7 +68,7 @@ const TitleBlock: React.FC<{ sheet: number; title: string }> = ({ sheet, title }
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', padding: '0 24px', borderLeft: '2px solid rgba(111,227,174,0.5)', fontFamily: AR, fontWeight: 800, fontSize: 32, color: '#fff' }}>{title}</div>
     <div style={{ width: 170, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', borderLeft: '2px solid rgba(111,227,174,0.5)' }}>
       <span style={{ fontFamily: EN, fontWeight: 500, fontSize: 18, color: C.mint, letterSpacing: 2 }}>SHEET</span>
-      <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 34, color: '#fff' }}>{String(sheet).padStart(2, '0')}/08</span>
+      <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 34, color: '#fff' }}>{String(sheet).padStart(2, '0')}/06</span>
     </div>
     <div style={{ width: 290, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Lockup scale={0.3} />
@@ -158,7 +161,7 @@ const Hook: React.FC = () => {
       <Plot draw={lerp(f, ard - 4, ard + 18, 0, 1, easeInOut)} dims={lerp(f, arq - 6, arq + 14, 0, 1)} fill={lerp(f, ard + 10, ard + 24, 0, 1)} y={260} scale={0.9} />
       {f >= arq - 3 && (
         <div style={{ position: 'absolute', top: 1440, right: PAD, transform: `scale(${lerp(f, arq - 3, arq + 6, 1.4, 1, back)})`, transformOrigin: 'right center' }}>
-          <Tag bg={C.mint} color={BP} size={78}>أرضك تتكلّم بالأرقام!</Tag>
+          <Tag bg={C.mint} color={BP} size={64}>أرضك لازم تتكلّم بالأرقام</Tag>
         </div>
       )}
       <TitleBlock sheet={1} title="قبل البناء" />
@@ -199,44 +202,6 @@ const Definition: React.FC = () => {
   );
 };
 
-/* ======================= 3. WHAT IT SHOWS ======================= */
-const Shows: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = SCUTS.shows;
-  const hd = s2f(ST.hudood), at = s2f(ST.atwal), ms = s2f(ST.misaha), mw = s2f(ST.mawqi3);
-  const pinP = lerp(f, mw - 2, mw + 10, 0, 1, back);
-  return (
-    <Blueprint>
-      <div style={{ position: 'absolute', top: 160, right: PAD, left: PAD }}>
-        <Line at={a + 2} size={80} color="#fff">يوضّح لك…</Line>
-      </div>
-      <Plot draw={1} dims={lerp(f, at - 4, at + 22, 0, 1)} fill={lerp(f, ms - 2, ms + 10, 0, 1)} labels={lerp(f, hd - 2, hd + 8, 0, 1)} y={60} />
-      {/* legend chips */}
-      <div style={{ position: 'absolute', top: 1290, right: PAD, left: PAD, display: 'flex', flexWrap: 'wrap', gap: 18, direction: 'rtl' }}>
-        {[
-          { t: hd, w: 'الحدود' },
-          { t: at, w: 'الأطوال' },
-          { t: ms, w: 'المساحة: 1224 م²' },
-          { t: mw, w: 'الموقع على الطبيعة' },
-        ].map((c, i) => (f >= c.t - 2 ? (
-          <div key={i} style={{ transform: `scale(${lerp(f, c.t - 2, c.t + 6, 0.5, 1, back)})` }}>
-            <Tag bg={i === 2 ? C.mint : 'rgba(6,21,74,0.9)'} color={i === 2 ? BP : '#fff'} size={46} style={{ border: `2px solid ${C.mint}` }}>{c.w}</Tag>
-          </div>
-        ) : null))}
-      </div>
-      {/* location pin + coordinates */}
-      {f >= mw - 2 && (
-        <div style={{ position: 'absolute', left: 470, top: 640, transform: `translateY(${(1 - pinP) * -120}px) scale(${pinP})` }}>
-          <IcPin size={130} color="#fff" sw={3.6} />
-          <div style={{ marginTop: 6, fontFamily: EN, fontWeight: 700, fontSize: 24, color: C.mint, background: BP, padding: '4px 12px', borderRadius: 8, border: `1.5px solid ${C.mint}` }}>N · E</div>
-        </div>
-      )}
-      <div style={{ position: 'absolute', top: 1470, left: PAD, fontFamily: AR, fontWeight: 700, fontSize: 26, color: 'rgba(255,255,255,0.55)', opacity: lerp(f, at, at + 10, 0, 1) }}>* أبعاد توضيحية من نموذج تقرير مساحي</div>
-      <TitleBlock sheet={3} title="الحدود · الأطوال · المساحة · الموقع" />
-    </Blueprint>
-  );
-};
-
 /* ======================= 4. DEED UPDATE ======================= */
 const Deed: React.FC = () => {
   const f = useCurrentFrame();
@@ -263,46 +228,62 @@ const Deed: React.FC = () => {
           </div>
         </div>
       </div>
-      <TitleBlock sheet={4} title="تحديث بيانات الصك" />
+      <TitleBlock sheet={3} title="تحديث بيانات الصك" />
     </Blueprint>
   );
 };
 
-/* ======================= 5. STEPS ======================= */
-const Steps: React.FC = () => {
+/* ======================= 4. THE PROBLEM — one wrong measure ======================= */
+const RED = '#ff5a5f';
+const Problem: React.FC = () => {
   const f = useCurrentFrame();
-  const a = SCUTS.steps;
-  const steps = [
-    { t: ST.raf3, n: '01', w: 'رفع مساحي دقيق', icon: 'cross' },
-    { t: ST.taqreer, n: '02', w: 'تقرير معتمد من مهندس مساح', icon: 'doc' },
-    { t: ST.i3timad2, n: '03', w: 'اعتماد البيانات عبر منصة بلدي', icon: 'check' },
+  const a = SCUTS.problem, lk = s2f(ST.lakin), kh = s2f(ST.khata);
+  const marks = [
+    { t: ST.hudood, w: 'الحدود' },
+    { t: ST.atwal, w: 'الأطوال' },
+    { t: ST.misaha, w: 'المساحة' },
   ];
+  const err = lerp(f, s2f(ST.hudood) - 2, s2f(ST.misaha) + 8, 0, 1);
+  const cons = [
+    { t: ST.mulahazat, w: 'طلبك يرجع بملاحظات' },
+    { t: ST.rukhsatak, w: 'رخصتك تتأخر' },
+    { t: ST.murajaat, w: 'مراجعات ما تخلص' },
+  ];
+  const hit = marks.map((m) => s2f(m.t)).filter((t) => f >= t - 1).pop();
+  const jitter = hit !== undefined ? shake(f, hit, 8, 10) : undefined;
   return (
     <Blueprint>
-      <div style={{ position: 'absolute', top: 180, right: PAD, left: PAD }}>
-        <Line at={a + 2} size={120} color="#fff">والخطوات؟</Line>
+      <AbsoluteFill style={{ background: `radial-gradient(ellipse at 50% 45%, rgba(255,90,95,${0.18 * err}) 0%, transparent 65%)` }} />
+      <div style={{ position: 'absolute', top: 160, right: PAD, left: PAD }}>
+        <Line at={lk - 2} size={120} color="#fff">لكن…</Line>
+        <Line at={kh - 3} size={56} weight={700} color={C.mint}>أي خطأ في الحدود أو الأطوال أو المساحة…</Line>
       </div>
-      {/* process spine */}
-      <div style={{ position: 'absolute', right: PAD + 58, top: 560, width: 6, height: lerp(f, s2f(ST.raf3), s2f(ST.balady), 0, 1) * 900, background: C.mint, boxShadow: `0 0 20px ${C.mint}` }} />
-      {steps.map((s, i) => {
-        const at = s2f(s.t) - 3;
+      <div style={{ position: 'absolute', inset: 0, transform: jitter, filter: `hue-rotate(${-150 * err}deg) saturate(${1 + err * 1.5})` }}>
+        <Plot draw={lerp(f, a, a + 16, 0, 1, easeInOut)} dims={lerp(f, a + 6, a + 24, 0, 1)} fill={lerp(f, a + 10, a + 22, 0, 1)} scale={0.66} y={-40} />
+      </div>
+      {/* the wrong measures */}
+      <div style={{ position: 'absolute', top: 1010, right: PAD, left: PAD, display: 'flex', justifyContent: 'center', gap: 22, direction: 'rtl' }}>
+        {marks.map((m, i) => (f >= s2f(m.t) - 2 ? (
+          <div key={i} style={{ transform: `scale(${lerp(f, s2f(m.t) - 2, s2f(m.t) + 6, 0.5, 1, back)})` }}>
+            <Tag bg="rgba(6,21,74,0.9)" color="#fff" size={44} style={{ border: `3px solid ${RED}` }}>{m.w} ✕</Tag>
+          </div>
+        ) : null))}
+      </div>
+      {/* consequences */}
+      {cons.map((c, i) => {
+        const at = s2f(c.t) - 3;
         if (f < at) return null;
-        const p = lerp(f, at, at + 12, 0, 1);
+        const p = lerp(f, at, at + 10, 0, 1);
         return (
-          <div key={i} style={{ position: 'absolute', top: 500 + i * 330, right: PAD, left: PAD, display: 'flex', alignItems: 'center', gap: 34, direction: 'rtl', opacity: p, transform: `translateX(${(1 - p) * -200}px)` }}>
-            <div style={{ width: 124, height: 124, flexShrink: 0, borderRadius: 62, background: BP, border: `5px solid ${C.mint}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: EN, fontWeight: 700, fontSize: 48, color: '#fff' }}>{s.n}</div>
-            <div style={{ flex: 1, border: `2px solid ${LINE}`, borderRadius: 24, padding: '26px 34px', background: 'rgba(6,21,74,0.75)', display: 'flex', alignItems: 'center', gap: 24 }}>
-              <svg width={80} height={80} viewBox="0 0 64 64" fill="none" stroke={C.mint} strokeWidth={3.5} strokeLinecap="round">
-                {s.icon === 'cross' && <><circle cx="32" cy="32" r="22" /><path d="M32 4 V20 M32 44 V60 M4 32 H20 M44 32 H60" /><circle cx="32" cy="32" r="4" fill={C.mint} /></>}
-                {s.icon === 'doc' && <><path d="M14 6 h26 l10 10 v42 h-36 z" /><path d="M22 28 h20 M22 36 h20" /><circle cx="40" cy="48" r="7" /></>}
-                {s.icon === 'check' && <><rect x="6" y="10" width="52" height="40" rx="6" /><path d="M20 30 l8 8 l16 -16" /></>}
-              </svg>
-              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 48, color: '#fff', lineHeight: 1.3 }}>{s.w}</span>
+          <div key={i} style={{ position: 'absolute', top: 1170 + i * 140, right: PAD, left: PAD, display: 'flex', alignItems: 'center', gap: 24, direction: 'rtl', opacity: p, transform: `translateX(${(1 - p) * 220}px)`, border: `3px solid ${RED}`, borderRadius: 24, padding: '14px 30px 22px', background: 'rgba(40,8,30,0.72)' }}>
+            <div style={{ width: 70, height: 70, flexShrink: 0, borderRadius: 35, background: RED, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${lerp(f, at + 8, at + 14, 0, 1, back)})` }}>
+              <svg width={36} height={36} viewBox="0 0 36 36"><path d="M8 8 L28 28 M28 8 L8 28" stroke="#fff" strokeWidth={6} strokeLinecap="round" /></svg>
             </div>
+            <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 54, color: '#fff', lineHeight: 1.3 }}>{c.w}</span>
           </div>
         );
       })}
-      <TitleBlock sheet={5} title="خطوات القرار المساحي" />
+      <TitleBlock sheet={4} title="المشكلة" />
     </Blueprint>
   );
 };
@@ -348,7 +329,7 @@ const Solution: React.FC = () => {
           <Tag bg={C.mint} color={BP} size={70}>والشاطر يضبطها لك</Tag>
         </div>
       )}
-      <TitleBlock sheet={6} title="الدقة" />
+      <TitleBlock sheet={5} title="الدقة" />
     </Blueprint>
   );
 };
@@ -358,10 +339,10 @@ const Service: React.FC = () => {
   const f = useCurrentFrame();
   const name = s2f(ST.name), ys = s2f(ST.yasdur);
   const items = [
-    { t: ST.raf3b, w: 'تجهيز الرفع المساحي' },
-    { t: ST.yutabi3, w: 'متابعة طلب القرار المساحي' },
+    { t: ST.yutabi3, w: 'يتابع لك القرار المساحي' },
+    { t: ST.bidaya, w: 'من البداية… لين يصدر' },
   ];
-  const prog = lerp(f, s2f(ST.yutabi3), ys, 0, 1, easeInOut);
+  const prog = lerp(f, s2f(ST.bidaya), ys + 12, 0, 1, easeInOut);
   return (
     <Blueprint>
       <AbsoluteFill style={{ alignItems: 'center', paddingTop: 190 }}>
@@ -384,7 +365,7 @@ const Service: React.FC = () => {
         );
       })}
       {/* issuance progress */}
-      {f >= s2f(ST.yutabi3) && (
+      {f >= s2f(ST.bidaya) && (
         <div style={{ position: 'absolute', top: 1060, right: PAD, left: PAD, direction: 'rtl' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: AR, fontWeight: 700, fontSize: 34, color: C.mint, marginBottom: 14 }}>
             <span>حالة الطلب</span>
@@ -395,7 +376,7 @@ const Service: React.FC = () => {
           </div>
         </div>
       )}
-      <TitleBlock sheet={7} title="الشاطر لخدمات الأعمال" />
+      <TitleBlock sheet={6} title="الشاطر لخدمات الأعمال" />
     </Blueprint>
   );
 };
@@ -434,10 +415,9 @@ const Cta: React.FC = () => {
 export const SurveyAd: React.FC = () => (
   <AbsoluteFill style={{ background: BP }}>
     <Range from={0} to={SCUTS.def}><Hook /></Range>
-    <Range from={SCUTS.def} to={SCUTS.shows}><Definition /></Range>
-    <Range from={SCUTS.shows} to={SCUTS.deed}><Shows /></Range>
-    <Range from={SCUTS.deed} to={SCUTS.steps}><Deed /></Range>
-    <Range from={SCUTS.steps} to={SCUTS.solution}><Steps /></Range>
+    <Range from={SCUTS.def} to={SCUTS.deed}><Definition /></Range>
+    <Range from={SCUTS.deed} to={SCUTS.problem}><Deed /></Range>
+    <Range from={SCUTS.problem} to={SCUTS.solution}><Problem /></Range>
     <Range from={SCUTS.solution} to={SCUTS.service}><Solution /></Range>
     <Range from={SCUTS.service} to={SCUTS.cta}><Service /></Range>
     <Range from={SCUTS.cta} to={SURVEY_DURATION}><Cta /></Range>
