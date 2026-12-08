@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, P, build_all
 VO = os.path.join(ROOT, 'assets', 'trademark', 'vo_a.mp3')
 D = 4.005  # 2-bar hold for the trademark-services list before «احمِ اسمك…»
-VO_PARTS = [(VO, 0.0, 29.0, 0.25), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 39.69 + 1.01 + D)]  # beat before «هويتك التجارية…»
+FIX = os.path.join(ROOT, 'assets', 'trademark', 'vo_fix_hook.mp3')  # «وتحسب علامتك محمية» + «منشأتك» re-recorded (phonetic), 0.70 s longer
+VO_PARTS = [(FIX, 0.0, 11.30, 0.25), (VO, 10.60, 29.0, 11.55), (VO, 29.0, 39.69, 30.01), (VO, 39.69, 43.10, 39.69 + 1.01 + D)]  # beat before «هويتك التجارية…»
 # music_a: 7 bars of intro (2.29→16.31), restart → drop at 30.04; jump 32.33 → 44.34 → resolve at 50.07
 # + bars 24.32→28.325 repeated once (seamless downbeat loop) for the 2-bar hold
 MUSIC_PARTS = [(2.29, 16.31, 0.0), (0.29, 28.325, 14.02), (24.32, 32.33, 42.055), (44.34, 50.0, 46.06 + D)]
@@ -32,6 +33,14 @@ CUES = [
     (S('bass_impact_final.wav'), 50.07 + D, -9, None, 0),
     *[(S('whoosh_big.wav'), c - 0.35, -9, None, 0) for c in (3.9, 25.45, 40.9 + D)],
 ]
+# re-timing after the hook fix: hook cues follow the new word times, cues from «أما» to the warning move 0.70 s later
+_HOOK = {2.57: 2.77, 3.29: 3.61, 3.25: 3.57, 5.13: 5.45, 7.25: 7.69, 8.25: 8.77, 3.9 - 0.35: 4.2 - 0.35}
+def _m(t):
+    for k, v in _HOOK.items():
+        if abs(t - k) < 1e-6:
+            return v
+    return t + 0.70 if 10.5 <= t < 28.5 else t
+CUES[:] = [(p, _m(t), g, tl, ts) for p, t, g, tl, ts in CUES]
 if __name__ == '__main__':
     import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
     from cuefix import tame

@@ -18,16 +18,19 @@ import { Watermark } from './watermark';
    Facts only from the client's infographic. VO: assets/trademark/vo_a.mp3.
    Part 1 at +0.25 s, part 2 («هويتك التجارية…») at +1.01 s → music drop at 30.04 s.
    ============================================================================================ */
-const a1 = (v: number) => +(v + 0.25).toFixed(2);
 const a2 = (v: number) => +(v + 1.01).toFixed(2);
 // part 3 («احمِ اسمك…») is held 2 music bars (4.005 s) later to make room for the trademark-services list
 const a3 = (v: number) => +(v + 1.01 + 4.005).toFixed(3);
+// hook + trade-name sentence re-recorded (vo_fix_hook.mp3: «وتحسب علامتك محمية» and «منشأتك» written phonetically),
+// 0.70 s longer, so the rest of part 1 (from «أما») is held 0.70 s later; the pause before «هويتك…» absorbs it
+const f1 = (v: number) => +(v + 0.25).toFixed(2);  // vo_fix_hook.mp3 word times
+const b1 = (v: number) => +(v + 0.95).toFixed(2);  // vo_a.mp3 from 10.6 s
 export const TT = {
-  hajazt: a1(0.08), tahsib: a1(1.44), mahmiya: a1(2.32), la: a1(3.04),
-  ism: a1(3.8), yusajjal: a1(4.88), wizara: a1(7.0), yumayyiz: a1(8.0),
-  amma: a1(10.8), alama: a1(11.0), shiar: a1(13.28), yumayyiz2: a1(14.08), souq: a1(15.92), tusajjal: a1(16.52), hay2a: a1(18.0),
-  unsurain: a1(20.28), mustaqil: a1(20.96), walikul: a1(22.44), mukhtalif: a1(23.52),
-  yani: a1(25.28), hajz: a1(25.68), yahmi: a1(27.36),
+  hajazt: f1(0.08), tahsib: f1(1.6), mahmiya: f1(2.52), la: f1(3.36),
+  ism: f1(4.0), yusajjal: f1(5.2), wizara: f1(7.44), yumayyiz: f1(8.52),
+  amma: b1(10.8), alama: b1(11.0), shiar: b1(13.28), yumayyiz2: b1(14.08), souq: b1(15.92), tusajjal: b1(16.52), hay2a: b1(18.0),
+  unsurain: b1(20.28), mustaqil: b1(20.96), walikul: b1(22.44), mukhtalif: b1(23.52),
+  yani: b1(25.28), hajz: b1(25.68), yahmi: b1(27.36),
   huwiya: a2(29.027), kamila: a2(31.44), shater: a2(32.12),
   name: a2(34.057), hajz2: a2(36.28), tasjeel: a2(38.08),
   more: 40.75, // services list (from the client's «خدمات العلامات التجارية» flyer)
@@ -36,7 +39,7 @@ export const TT = {
   finalHit: 54.075, // music_a resolve, shifted by the 2-bar hold
 };
 export const TRADEMARK_DURATION = s2f(55.0);
-export const TCUTS = { name: s2f(3.9), mark: s2f(10.95), indep: s2f(20.45), warn: s2f(25.45), solution: s2f(29.6), service: s2f(34.95), cta: s2f(44.905) };
+export const TCUTS = { name: s2f(4.2), mark: s2f(11.65), indep: s2f(21.15), warn: s2f(26.15), solution: s2f(29.7), service: s2f(34.95), cta: s2f(44.905) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
