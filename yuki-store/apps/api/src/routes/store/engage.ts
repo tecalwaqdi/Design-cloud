@@ -9,6 +9,7 @@ import { cartItemsSchema, quoteCart } from "../../lib/orders";
 import { rateLimit } from "../../lib/ratelimit";
 import { refreshProductRating, reviewSettingsSchema, DEFAULT_REVIEW_SETTINGS } from "../../lib/reviews";
 import { requireCustomer } from "../../lib/session";
+import { pushToStaff } from "../../lib/push";
 import { getSetting } from "../../lib/settings";
 
 export const cartToken = async (dataKey: string, customerId: string) => `${customerId}.${(await hmacHex(dataKey, `cart:${customerId}`)).slice(0, 20)}`;
@@ -117,6 +118,21 @@ export const storeEngage = new Hono<AppEnv>()
         await db.insert(schema.reviews).values({ id: crypto.randomUUID(), productId: null, orderId: order.id, customerId: me.id, authorName: author, rating: body.store.rating, body: body.store.body.trim(), isVerified: true, status: status(body.store.rating) });
         added++;
       }
+    }
+    if (added) {
+      const ratings = [...body.items.filter((i) => orderProducts.has(i.productId)).map((i) => i.rating), ...(body.store ? [body.store.rating] : [])];
+      const best = Math.max(...ratings);
+      const worst = Math.min(...ratings);
+      const text = (body.store?.body || body.items.find((i) => i.body.trim())?.body || "").trim();
+      const pending = ratings.some((r) => status(r) === "pending");
+      c.executionCtx.waitUntil(
+        pushToStaff(c.env, {
+          title: `${worst <= 2 ? "⚠️" : "⭐"} تقييم جديد ${"★".repeat(worst === best ? best : worst)}${worst === best ? "" : `–${best}`} — طلب #${order.number}`,
+          body: `${author}${text ? `: ${text}` : " قيّم طلبه"}${pending ? "\n(بانتظار مراجعتك)" : ""}`.slice(0, 300),
+          url: "/reviews",
+          tag: `review-${order.id}`,
+        }, "reviews.edit").catch(() => {}),
+      );
     }
     return c.json({ added, moderated: !cfg.autoPublish });
   })

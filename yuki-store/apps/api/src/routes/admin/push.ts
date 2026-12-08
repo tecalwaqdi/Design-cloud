@@ -25,6 +25,6 @@ export const adminPush = new Hono<AppEnv>()
     return c.json(r.results);
   })
   .post("/push/test", requireStaff(), async (c) => {
-    const r = await pushToStaff(c.env, { title: "🔔 تجربة إشعارات يوكي ستور", body: "الإشعارات تعمل على هذا الجهاز. ستصلك هنا الطلبات الجديدة وتذاكر الدعم.", url: "/", tag: "test" }, "dashboard.view");
+    const r = await pushToStaff(c.env, { title: "🔔 تجربة إشعارات يوكي ستور", body: "الإشعارات تعمل على هذا الجهاز. ستصلك هنا الطلبات الجديدة وتذاكر الدعم والتقييمات.", url: "/", tag: "test" }, "dashboard.view");
     return c.json(r);
   });
