@@ -1,0 +1,208 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Amiri;src:url(../../logo/fonts/amiri-arabic-700-normal.woff2)}
+@font-face{font-family:Plex;src:url(../../assets/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Plex;color:#F4EADA;position:relative}
+.L{position:absolute;inset:0;overflow:hidden}
+/* ---------- act 1 : carved sandstone wall ---------- */
+#wall{background:#1b120b}
+#stone{position:absolute;inset:-40px;width:1160px;height:2000px}
+#carve{position:absolute;left:0;right:0;top:640px;text-align:center;font-family:Amiri;font-size:420px;line-height:1;color:#3a2a1d;
+  text-shadow:-4px -5px 3px rgba(0,0,0,.85),4px 5px 3px rgba(255,214,160,.28)}
+#gold{position:absolute;left:0;right:0;top:640px;text-align:center;font-family:Amiri;font-size:420px;line-height:1;
+  background:linear-gradient(180deg,#FFF0C8,#E2B866 45%,#8E6526);-webkit-background-clip:text;color:transparent;
+  -webkit-mask-image:linear-gradient(0deg,#000 var(--g),transparent calc(var(--g) + 8%));mask-image:linear-gradient(0deg,#000 var(--g),transparent calc(var(--g) + 8%))}
+#tag1{position:absolute;left:0;right:0;top:1180px;text-align:center;font-size:54px;letter-spacing:2px;color:#F2E2C4;text-shadow:0 2px 16px #000}
+/* ---------- mashrabiya light ---------- */
+.lm{position:absolute;left:-360px;top:-285px;width:1800px;height:2475px;background-size:100% 100%;transform-origin:50% 50%}
+#lmM{mix-blend-mode:multiply}#lmS{mix-blend-mode:screen}
+#beam{background:linear-gradient(115deg,transparent 20%,rgba(255,190,120,.10) 45%,rgba(255,200,140,.16) 52%,transparent 75%);mix-blend-mode:screen}
+#dust i{position:absolute;border-radius:50%;background:#ffe2b8;mix-blend-mode:screen}
+/* ---------- act 2 : rings ---------- */
+#shot{background:#000}
+#frame{position:absolute;left:-420px;top:0;width:1920px;height:1920px}
+#frame img{position:absolute;inset:0;width:100%;height:100%;display:none}
+#tint{background:radial-gradient(ellipse at var(--fx) var(--fy),transparent 0%,rgba(20,10,4,.25) 30%,rgba(8,4,2,.92) 72%);}
+#warm{background:linear-gradient(180deg,rgba(90,45,10,.18),rgba(30,12,2,.35));mix-blend-mode:multiply}
+#edge{background:linear-gradient(180deg,#000 0,#000 8%,transparent 24%,transparent 62%,rgba(0,0,0,.9) 84%,#000 100%)}
+#glint{position:absolute;width:700px;height:2600px;top:-300px;background:linear-gradient(90deg,transparent,rgba(255,236,205,.55),transparent);filter:blur(24px);mix-blend-mode:screen;transform:rotate(24deg)}
+#label{position:absolute;left:0;right:0;bottom:150px;text-align:center}
+#lname{font-family:Amiri;font-size:110px;line-height:1.1;background:linear-gradient(180deg,#FFF2D2,#DDB56E 60%,#A07A38);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(0,0,0,.9))}
+#lrule{height:1px;margin:20px auto 18px;background:linear-gradient(90deg,transparent,#D8B26E,transparent)}
+#lprice{font-size:58px;letter-spacing:1px;color:#F4EADA;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+#lprice small{font-size:28px;color:#D8B26E;margin-right:8px}
+#mark{position:absolute;top:120px;left:0;right:0;text-align:center;font-family:Amiri;font-size:46px;color:#CDAA68;opacity:.85}
+/* ---------- act 3 : end card ---------- */
+#end{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#elogo{font-family:Amiri;font-size:240px;line-height:1;background:linear-gradient(180deg,#FFF0C8,#E0B666 50%,#8E6526);-webkit-background-clip:text;color:transparent}
+#elat{font-size:24px;letter-spacing:16px;color:#9b8463;margin-top:4px}
+#eline{font-family:Amiri;font-size:70px;color:#EFE1C6;margin-top:110px;line-height:1.35}
+#ecta{margin-top:70px;font-size:40px;color:#1a120a;background:linear-gradient(180deg,#EED39A,#BB914A);padding:20px 70px;border-radius:99px}
+#eurl{margin-top:34px;font-size:30px;letter-spacing:7px;color:#9b8463}
+#esweep{position:absolute;width:260px;height:2400px;top:-200px;background:linear-gradient(90deg,transparent,rgba(255,240,210,.5),transparent);filter:blur(18px);mix-blend-mode:screen;transform:rotate(20deg)}
+#vig{background:radial-gradient(ellipse at 50% 46%,transparent 50%,rgba(0,0,0,.8) 100%)}
+#grain{opacity:.08;mix-blend-mode:overlay}
+#fade{background:#000}
+</style></head><body>
+<div class="L" id="wall">
+  <svg id="stone" width="1160" height="2000"><filter id="st" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".011 .03" numOctaves="5" seed="4" result="n"/>
+    <feDiffuseLighting in="n" surfaceScale="5" lighting-color="#c99a68" result="d"><feDistantLight id="sun" azimuth="210" elevation="38"/></feDiffuseLighting>
+    <feComposite in="d" in2="SourceGraphic" operator="arithmetic" k1="1" k2="0" k3="0" k4="0"/>
+  </filter><rect width="100%" height="100%" fill="#fff" filter="url(#st)"/></svg>
+  <div id="carve">نقش</div>
+  <div id="gold">نقش</div>
+  <div id="tag1">في كلِّ خاتمٍ حكاية</div>
+</div>
+<div class="L" id="shot">
+  <div id="frame"></div>
+  <div class="L" id="warm"></div>
+  <div class="L" id="tint"></div><div class="L" id="edge"></div>
+  <div id="glint"></div>
+  <div id="mark">نقش</div>
+  <div id="label"><div id="lname"></div><div id="lrule"></div><div id="lprice"></div></div>
+</div>
+<div class="L" id="light"><div class="lm" id="lmM"></div><div class="lm" id="lmS"></div></div>
+<div class="L" id="beam"></div>
+<div class="L" id="dust"></div>
+<div class="L" id="end"><div id="esweep"></div><div id="elogo">نقش</div><div id="elat">NAQSH</div>
+  <div id="eline">قطعةٌ واحدة…<br>إذا راحت ما تتكرر</div><div id="ecta">اطلبه الآن</div><div id="eurl">NAQSHRING.COM</div></div>
+<div class="L" id="vig"></div>
+<svg class="L" id="grain" width="1080" height="1920"><filter id="gn"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+<div class="L" id="fade"></div>
+<script>
+const RINGS = window.RINGS || [];
+const INTRO = 4.2, SCENE = 3.6, MONT = 0.36, OUTRO = 4.4;
+const T_R = INTRO, T_M = INTRO + RINGS.length * SCENE, T_O = T_M + RINGS.length * MONT;
+window.TOTAL = T_O + OUTRO;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => (x = cl(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const ramp = (t, a, b) => ease((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/* lightmap: an arched mashrabiya window projected as a soft patch of light */
+function star(ctx, cx, cy, R) { const r = R * Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8); ctx.beginPath();
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 - Math.PI / 2, rr = i % 2 ? r : R; ctx.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } ctx.closePath(); ctx.fill(); }
+function lightmap(outside, bars, lit) {
+  const W = 1200, H = 1650, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const g = tmp.getContext('2d');
+  g.fillStyle = outside; g.fillRect(0, 0, W, H);
+  const wx = 330, wy = 380, ww = 540, wh = 900;            /* window with pointed arch */
+  g.save(); g.beginPath(); g.moveTo(wx, wy + wh); g.lineTo(wx, wy + 170);
+  g.quadraticCurveTo(wx, wy + 20, wx + ww / 2, wy - 60); g.quadraticCurveTo(wx + ww, wy + 20, wx + ww, wy + 170);
+  g.lineTo(wx + ww, wy + wh); g.closePath(); g.clip();
+  g.fillStyle = bars; g.fillRect(0, 0, W, H); g.fillStyle = lit;
+  for (let yy = wy - 60; yy < wy + wh + 80; yy += 124) for (let xx = wx - 40; xx < wx + ww + 80; xx += 124) {
+    star(g, xx, yy, 54); g.save(); g.translate(xx + 62, yy + 62); g.rotate(Math.PI / 4); g.fillRect(-15, -15, 30, 30); g.restore(); }
+  g.restore();
+  x.filter = 'blur(12px)'; x.drawImage(tmp, 0, 0); return c.toDataURL();
+}
+$('lmM').style.backgroundImage = `url(${lightmap('#2a1d14', '#4a3628', '#fff4e4')})`;
+$('lmS').style.backgroundImage = `url(${lightmap('#000', '#0d0703', '#7a4a1c')})`;
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const dust = []; for (let i = 0; i < 60; i++) { const e = document.createElement('i'); const s = 1.5 + rnd() * 4.5; e.style.width = e.style.height = s + 'px'; $('dust').appendChild(e); dust.push({ e, x: rnd() * 1080, y: rnd() * 1920, v: 6 + rnd() * 22, p: rnd() * 6.28, o: .12 + rnd() * .5 }); }
+
+const imgs = RINGS.map(r => { const im = new Image(); im.src = r.img; $('frame').appendChild(im); return im; });
+window.ready = () => Promise.all([document.fonts.ready, ...imgs.map(im => im.decode().catch(() => {}))]);
+
+/* place the projected window: offset, rotation, perspective tilt, strength */
+function gobo(t, x0, y0, vx, vy, rot, tilt, mul, scr) {
+  const tf = `translate(${x0 + vx * t}px,${y0 + vy * t}px) perspective(1600px) rotateX(${tilt}deg) rotate(${rot}deg) skewX(-14deg)`;
+  $('lmM').style.transform = tf; $('lmS').style.transform = tf; $('lmM').style.opacity = mul; $('lmS').style.opacity = scr;
+}
+let cur = -1;
+function showRing(k) { if (k === cur) return; cur = k; imgs.forEach((im, j) => im.style.display = j === k ? 'block' : 'none');
+  const r = RINGS[k]; $('lname').textContent = r.name; $('lprice').innerHTML = r.price + '<small>ر.س</small>'; }
+/* camera: scale s around focal point (fx,fy fractions), centred on screen point (cx,cy) */
+function cam(r, s, cx, cy, blur, bright) {
+  const fx = r.fx * 1920, fy = r.fy * 1920;
+  $('frame').style.transformOrigin = '0 0'; $('frame').style.left = '0px';
+  $('frame').style.transform = `translate(${cx - fx * s}px,${cy - fy * s}px) scale(${s})`;
+  $('frame').style.filter = `blur(${blur}px) brightness(${bright}) contrast(1.15) saturate(1.1)`;
+}
+
+window.render = (t, frame) => {
+  $('turb').setAttribute('seed', (frame || 0) % 40 + 1);
+  dust.forEach(d => { d.e.style.transform = `translate(${d.x + Math.sin(t * .6 + d.p) * 34}px,${(d.y - t * d.v + 1920) % 1920}px)`; d.e.style.opacity = d.o * (.55 + .45 * Math.sin(t * 1.7 + d.p)); });
+  let fade = 0;
+  const act1 = t < INTRO, act2 = t >= T_R && t < T_O, act3 = t >= T_O;
+  $('wall').style.visibility = act1 ? 'visible' : 'hidden';
+  $('shot').style.visibility = act2 ? 'visible' : 'hidden';
+  $('end').style.visibility = act3 ? 'visible' : 'hidden';
+  $('light').style.visibility = act3 ? 'hidden' : 'visible';
+  $('beam').style.opacity = act3 ? 0 : 1;
+
+  if (act1) {
+    /* light rakes across the carved wall, then gold fills the engraving */
+    const k = t / INTRO;
+    $('sun').setAttribute('azimuth', 200 + 40 * k);
+    $('stone').style.filter = `brightness(${.18 + .5 * ramp(t, .2, 2.2)})`;
+    $('carve').style.opacity = 1;
+    $('gold').style.setProperty('--g', (-10 + 115 * ramp(t, 1.9, 3.3)) + '%');
+    $('gold').style.opacity = 1;
+    $('tag1').style.opacity = ramp(t, 2.9, 3.5) * (1 - ramp(t, 3.9, 4.2));
+    gobo(t, -170, -40, 40, 6, -16, 18, ramp(t, .1, 1.4), .85 * ramp(t, .1, 1.4));
+    fade = 1 - ramp(t, 0, .9);
+    if (t > INTRO - .35) fade = ramp(t, INTRO - .35, INTRO);
+  }
+
+  if (act2 && t < T_M) {
+    const st = t - T_R, k = Math.floor(st / SCENE), u = st - k * SCENE, r = RINGS[k];
+    showRing(k);
+    document.body.style.setProperty('--fx', '50%'); 
+    const CUT = 1.35;
+    if (u < CUT) {
+      /* macro: rack focus onto the stone, light glint passes */
+      const a = u / CUT;
+      cam(r, lerp(2.15, 1.9, eo(a)), 540 + lerp(40, -20, a) * (k % 2 ? -1 : 1), 960, 16 * (1 - ramp(u, 0, .8)), .55 + .55 * ramp(u, 0, .7));
+      $('glint').style.left = lerp(-900, 1300, ramp(u, .35, 1.3)) + 'px';
+      $('label').style.opacity = 0; $('mark').style.opacity = 0;
+      $('tint').style.opacity = 1; $('edge').style.opacity = 0; document.body.style.setProperty('--fy', '50%');
+      gobo(u, 120 * (k % 2 ? -1 : 1), -60, 60 * (k % 2 ? 1 : -1), 0, -14 + k * 3, 16, .7, .25);
+      fade = 1 - ramp(u, 0, .25);
+    } else {
+      /* wide: the ring in its pool of light, lattice shadows drifting */
+      const b = (u - CUT) / (SCENE - CUT);
+      const dir = k % 2 ? 1 : -1;
+      cam(r, lerp(.78, .85, b), 540 + dir * lerp(24, -24, b), 640, 0, 1.12);
+      $('glint').style.left = '-2000px';
+      $('tint').style.opacity = 1; $('edge').style.opacity = 1; document.body.style.setProperty('--fy', '36%');
+      gobo(u, -60 * dir, -240, 30 * dir, 6, -18 + k * 4, 18, .8, .28);
+      $('label').style.opacity = ramp(u, CUT + .45, CUT + 1.0);
+      $('lname').style.transform = `translateY(${(1 - ramp(u, CUT + .45, CUT + 1.1)) * 26}px)`;
+      $('lname').style.letterSpacing = (1 - ramp(u, CUT + .45, CUT + 1.4)) * 8 + 'px';
+      $('lrule').style.width = 360 * ramp(u, CUT + .7, CUT + 1.4) + 'px';
+      $('lprice').style.opacity = ramp(u, CUT + .85, CUT + 1.3);
+      $('mark').style.opacity = .8 * ramp(u, CUT + .3, CUT + .9);
+      fade = Math.max(Math.exp(-Math.pow((u - CUT) / .06, 2)) * .0, ramp(u, SCENE - .3, SCENE));
+    }
+  }
+
+  if (act2 && t >= T_M) {
+    /* fast rhythmic montage of the five stones */
+    const mt = t - T_M, k = Math.min(RINGS.length - 1, Math.floor(mt / MONT)), v = (mt - k * MONT) / MONT, r = RINGS[k];
+    showRing(k);
+    cam(r, lerp(1.7, 2.0, v), 540, 960, 0, 1.15);
+    $('label').style.opacity = 0; $('mark').style.opacity = 0; $('tint').style.opacity = .85; $('edge').style.opacity = 0; document.body.style.setProperty('--fy', '50%');
+    $('glint').style.left = lerp(-900, 1300, v) + 'px';
+    gobo(mt, -120, -80, 140, 0, -16, 16, .6, .25);
+    fade = Math.exp(-Math.pow(v / .12, 2)) * .5;
+    if (k === RINGS.length - 1) fade = Math.max(fade, ramp(v, .5, 1));
+  }
+
+  if (act3) {
+    const e = t - T_O;
+    $('elogo').style.opacity = ramp(e, .2, 1.1);
+    $('elogo').style.transform = `scale(${1.08 - .08 * eo((e - .2) / 1.6)})`;
+    $('elat').style.opacity = ramp(e, .7, 1.3);
+    $('esweep').style.left = lerp(-500, 1400, ramp(e, .6, 1.8)) + 'px';
+    $('eline').style.opacity = ramp(e, 1.5, 2.2); $('eline').style.transform = `translateY(${(1 - ramp(e, 1.5, 2.3)) * 30}px)`;
+    $('ecta').style.opacity = ramp(e, 2.3, 2.8); $('ecta').style.transform = `scale(${.85 + .15 * ramp(e, 2.3, 2.8)})`;
+    $('eurl').style.opacity = ramp(e, 2.7, 3.2);
+    fade = ramp(e, OUTRO - .5, OUTRO) * .0;
+  }
+  $('fade').style.opacity = fade;
+};
+</script></body></html>
