@@ -479,6 +479,23 @@ app.use("*", async (c, next) => {
   if (c.res.headers.get("content-type")?.includes("text/html") && !c.res.headers.has("cache-control")) c.res.headers.set("cache-control", "no-cache");
 });
 
+// ─── Keep customers signed in: refresh the session cookie (180 days) at most once a day while they browse.
+// The API renews the session row itself on use; this keeps the browser cookie in step for page views. ───
+const SESSION_DAYS = 180;
+app.use("*", async (c, next) => {
+  await next();
+  if (c.req.method !== "GET" || c.req.path.startsWith("/api/") || !c.res.headers.get("content-type")?.includes("text/html")) return;
+  const ck = c.req.header("cookie") ?? "";
+  const tok = /(?:^|;\s*)yk_sess=([A-Za-z0-9_-]+)/.exec(ck)?.[1];
+  if (!tok || /(?:^|;\s*)yk_sr=1/.test(ck) || c.res.headers.has("set-cookie")) return;
+  try {
+    c.res.headers.append("set-cookie", `yk_sess=${tok}; Max-Age=${SESSION_DAYS * 86400}; Path=/; HttpOnly; Secure; SameSite=Lax`);
+    c.res.headers.append("set-cookie", "yk_sr=1; Max-Age=86400; Path=/; Secure; SameSite=Lax");
+  } catch {
+    /* immutable (cached) response — try again on the next page */
+  }
+});
+
 // ─── www → main domain (one canonical address for SEO) ───
 app.use("*", async (c, next) => {
   const u = new URL(c.req.url);

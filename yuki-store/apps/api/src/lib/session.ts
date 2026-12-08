@@ -13,7 +13,17 @@ export const CUSTOMER_COOKIE = "yk_sess";
 const STAFF_TTL = 30 * 24 * 3600_000;
 const STAFF_RENEW_AFTER = 24 * 3600_000;
 const STAFF_PENDING_TTL = 10 * 60_000;
-const CUSTOMER_TTL = 60 * 24 * 3600_000;
+/** Customers stay signed in on a device for 180 days, renewed while they keep visiting (sliding), so no new OTP each order. */
+const CUSTOMER_TTL = 180 * 24 * 3600_000;
+const CUSTOMER_RENEW_AFTER = 24 * 3600_000;
+
+/** At most once a day, push the customer session (row + cookie) another CUSTOMER_TTL ahead. */
+async function renewCustomerSession(c: Context<AppEnv>, sid: string, expiresAt: number, token: string) {
+  if (expiresAt - Date.now() >= CUSTOMER_TTL - CUSTOMER_RENEW_AFTER) return;
+  const next = Date.now() + CUSTOMER_TTL;
+  await getDb(c.env.DB).update(schema.customerSessions).set({ expiresAt: next }).where(eq(schema.customerSessions.id, sid));
+  setCookie(c, CUSTOMER_COOKIE, token, { httpOnly: true, secure: secure(c), sameSite: "Lax", path: "/", maxAge: CUSTOMER_TTL / 1000 });
+}
 
 const secure = (c: Context<AppEnv>) => c.env.ENVIRONMENT !== "development";
 
@@ -106,6 +116,7 @@ export function requireCustomer(): MiddlewareHandler<AppEnv> {
       .where(and(eq(schema.customerSessions.id, sid), gt(schema.customerSessions.expiresAt, Date.now())))
       .get();
     if (!row || row.cu.isBlocked) throw new ApiError(401, "unauthenticated", "يجب تسجيل الدخول");
+    await renewCustomerSession(c, sid, row.s.expiresAt, token);
     c.set("customer", { id: row.cu.id, phone: row.cu.phone, sessionId: sid });
     await next();
   };
@@ -117,10 +128,12 @@ export async function optionalCustomer(c: Context<AppEnv>): Promise<{ id: string
   if (!token) return null;
   const sid = await sha256Hex(token);
   const row = await getDb(c.env.DB)
-    .select({ cu: schema.customers })
+    .select({ cu: schema.customers, exp: schema.customerSessions.expiresAt })
     .from(schema.customerSessions)
     .innerJoin(schema.customers, eq(schema.customers.id, schema.customerSessions.customerId))
     .where(and(eq(schema.customerSessions.id, sid), gt(schema.customerSessions.expiresAt, Date.now())))
     .get();
-  return row && !row.cu.isBlocked ? { id: row.cu.id, phone: row.cu.phone } : null;
+  if (!row || row.cu.isBlocked) return null;
+  await renewCustomerSession(c, sid, row.exp, token);
+  return { id: row.cu.id, phone: row.cu.phone };
 }
