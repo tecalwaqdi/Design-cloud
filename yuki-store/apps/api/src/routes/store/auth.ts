@@ -13,6 +13,7 @@ import { DEFAULT_OTP_SETTINGS, getSetting, otpSettingsSchema } from "../../lib/s
 import { DEFAULT_WA, getWaConfig, loginMessage, whatsappSettingsSchema } from "../../lib/whatsapp";
 import { DEFAULT_THEME, themeSettingsSchema } from "@yuki/shared";
 import { referrerFromCookie } from "../../lib/loyalty";
+import { syncReviewAuthor } from "../../lib/reviews";
 
 /** WhatsApp inbound login is offered only when the webhook is fully wired. */
 async function waLoginAvailable(env: AppEnv["Bindings"]) {
@@ -153,7 +154,12 @@ export const storeAuth = new Hono<AppEnv>()
       customer = (await db.select().from(schema.customers).where(eq(schema.customers.id, row.id)).get())!;
     } else {
       if (customer.isBlocked) throw new ApiError(403, "blocked", "الحساب موقوف، تواصل مع الدعم");
-      await db.update(schema.customers).set({ lastLoginAt: Date.now() }).where(eq(schema.customers.id, customer.id));
+      const name = !customer.name?.trim() && body.name?.trim() ? body.name.trim() : null;
+      await db.update(schema.customers).set({ lastLoginAt: Date.now(), ...(name ? { name } : {}) }).where(eq(schema.customers.id, customer.id));
+      if (name) {
+        customer = { ...customer, name };
+        await syncReviewAuthor(c.env.DB, customer.id, name);
+      }
     }
     await createCustomerSession(c, customer.id);
     return c.json({ ok: true, isNew, customer: { id: customer.id, name: customer.name, phone: customer.phone } });
@@ -191,6 +197,7 @@ export const storeAuth = new Hono<AppEnv>()
       if (b[f] !== undefined && b[f] !== me[f]) log.push({ at: Date.now(), field: f, value: b[f]!, ip: clientIp(c) });
     }
     await db.update(schema.customers).set({ ...b, consentLog: log }).where(eq(schema.customers.id, me.id));
+    if (b.name) await syncReviewAuthor(c.env.DB, me.id, b.name);
     return c.json({ ok: true });
   });
 

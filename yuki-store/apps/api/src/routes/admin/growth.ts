@@ -128,7 +128,14 @@ export const adminGrowth = new Hono<AppEnv>()
     const pids = [...new Set(rows.map((r) => r.productId).filter(Boolean) as string[])];
     const names = pids.length ? await db.select({ id: schema.products.id, name: schema.products.nameAr }).from(schema.products).where(inArray(schema.products.id, pids)) : [];
     const counts = await db.select({ status: schema.reviews.status, n: count() }).from(schema.reviews).groupBy(schema.reviews.status);
-    return c.json({ items: rows.map((r) => ({ ...r, productName: names.find((n) => n.id === r.productId)?.name ?? null })), counts: Object.fromEntries(counts.map((x) => [x.status, x.n])) });
+    const cids = [...new Set(rows.map((r) => r.customerId).filter(Boolean) as string[])];
+    const pii = c.get("staff").permissions.has("customers.pii");
+    const custs = cids.length ? await db.select({ id: schema.customers.id, name: schema.customers.name, phone: schema.customers.phone }).from(schema.customers).where(inArray(schema.customers.id, cids)) : [];
+    const cust = (id: string | null) => {
+      const cu = custs.find((x) => x.id === id);
+      return cu ? { id: cu.id, name: cu.name, phone: pii ? cu.phone : null } : null;
+    };
+    return c.json({ items: rows.map((r) => ({ ...r, productName: names.find((n) => n.id === r.productId)?.name ?? null, customer: cust(r.customerId) })), counts: Object.fromEntries(counts.map((x) => [x.status, x.n])) });
   })
   .patch("/reviews/:id", requireStaff("reviews.edit"), async (c) => {
     const b = await parseJson(c, z.object({ status: z.enum(["pending", "published", "hidden"]).optional(), reply: z.string().max(2000).nullable().optional(), isFeatured: z.boolean().optional() }));

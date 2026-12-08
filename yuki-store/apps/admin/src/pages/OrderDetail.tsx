@@ -5,12 +5,8 @@ import { useAuth } from "../auth";
 import { ErrorBox, Modal, PageHeader, useLoad } from "../components/ui";
 import { ORDER_STATUS } from "./Orders";
 import { storeOrigin } from "../components/ImageUpload";
+import { CustomerName, WaButton, waNumber } from "../components/Wa";
 
-/** wa.me wants digits with the country code: +9665… / 05… → 9665… */
-const waNumber = (phone: string) => {
-  const d = (phone || "").replace(/\D/g, "");
-  return d.startsWith("05") ? `966${d.slice(1)}` : d.startsWith("5") && d.length === 9 ? `966${d}` : d;
-};
 
 type Coupon = { id: string; code: string; kind: string; value: number; isActive: boolean };
 
@@ -125,8 +121,8 @@ export function OrderDetailPage() {
         <div className="space-y-6">
           <div className="card space-y-2 text-sm">
             <h2 className="font-semibold">العميل</h2>
-            <div>{o.customer?.name || "—"}</div>
-            <div dir="ltr" className="text-end">{o.customer?.phone}</div>
+            <div><CustomerName id={o.customer?.id} name={o.customer?.name} editable={can("customers.edit")} onSaved={reload} /></div>
+            <div className="flex items-center justify-between gap-2"><WaButton phone={o.customer?.phone} label="مراسلة واتساب" /><span dir="ltr">{o.customer?.phone}</span></div>
             {o.status === "delivered" && o.customer?.phone && <ReviewWhatsapp o={o} canCoupons={can("marketing.edit")} />}
             {o.customerNote && <div className="rounded bg-amber-50 p-2">ملاحظة العميل: {o.customerNote}</div>}
           </div>

@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "34";
+const ASSET_VER = "35";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -984,7 +984,7 @@ app.get("/login", async (c) => {
           {[0, 1, 2, 3, 4, 5].map((i) => <input inputmode="numeric" maxlength={1} autocomplete={i === 0 ? "one-time-code" : "off"} aria-label={`الرقم ${i + 1}`} />)}
         </div>
         <input id="code" class="sr" tabindex={-1} aria-hidden="true" />
-        <input class="field" id="name" placeholder="اسمك (اختياري)" autocomplete="name" />
+        <input class="field" id="name" placeholder="اسمك (يظهر في طلباتك وتقييماتك)" autocomplete="name" />
         <button class="btn" id="verify">تأكيد الدخول</button>
         <div class="resend">
           <span id="resend-t" />

@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { api, fmtDate } from "../api";
+import { useAuth } from "../auth";
 import { Empty, ErrorBox, PageHeader, useLoad } from "../components/ui";
+import { CustomerName, WaButton } from "../components/Wa";
 
 const ST: Record<string, [string, string]> = { pending: ["بانتظار المراجعة", "bg-amber-100 text-amber-700"], published: ["منشور", "bg-green-100 text-green-700"], hidden: ["مخفي", "bg-slate-100 text-slate-500"] };
 
 export function ReviewsPage() {
+  const { can } = useAuth();
   const [status, setStatus] = useState("pending");
   const { data, error, reload } = useLoad(() => api(`/reviews?${new URLSearchParams(status ? { status } : {})}`), [status]);
   const cfg = useLoad(() => api("/settings/reviews"));
@@ -41,7 +44,9 @@ export function ReviewsPage() {
         {data?.items.map((r: any) => (
           <div key={r.id} className="card space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <b>{r.authorName}</b>
+              <b>{r.customer?.name?.trim() || r.authorName}</b>
+              {r.customer && !r.customer.name?.trim() && <CustomerName id={r.customer.id} name={null} editable={can("customers.edit")} onSaved={reload} />}
+              {r.customer?.phone && <WaButton phone={r.customer.phone} text={`أهلًا${r.customer.name ? ` ${r.customer.name}` : ""}، شكرًا على تقييمك 🌟`} />}
               <span className="text-amber-500">{"★".repeat(r.rating)}<span className="text-slate-300">{"★".repeat(5 - r.rating)}</span></span>
               {r.isVerified && <span className="badge bg-blue-50 text-blue-700">مشتري موثّق</span>}
               <span className={`badge ${ST[r.status]?.[1]}`}>{ST[r.status]?.[0]}</span>

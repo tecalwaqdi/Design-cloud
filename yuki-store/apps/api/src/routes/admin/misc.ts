@@ -1,3 +1,4 @@
+import { syncReviewAuthor } from "../../lib/reviews";
 import { and, isNull, count, desc, eq, gte, like, or, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -134,6 +135,7 @@ export const adminMisc = new Hono<AppEnv>()
     const before = await db.select().from(schema.customers).where(eq(schema.customers.id, c.req.param("id"))).get();
     if (!before) throw new ApiError(404, "not_found", "العميل غير موجود");
     await db.update(schema.customers).set(b).where(eq(schema.customers.id, before.id));
+    if (b.name) await syncReviewAuthor(c.env.DB, before.id, b.name);
     if (b.isBlocked) await db.delete(schema.customerSessions).where(eq(schema.customerSessions.customerId, before.id));
     await audit(c, "customer.update", "customer", before.id, { name: before.name, notes: before.notes, isBlocked: before.isBlocked, groupId: before.groupId }, b);
     return c.json({ ok: true });

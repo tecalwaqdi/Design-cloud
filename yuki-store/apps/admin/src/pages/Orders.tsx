@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, fmtDate, fmtSar } from "../api";
 import { Empty, ErrorBox, PageHeader, useLoad } from "../components/ui";
+import { WaButton } from "../components/Wa";
 
 export const ORDER_STATUS: Record<string, [string, string]> = {
   pending_payment: ["بانتظار الدفع", "bg-amber-100 text-amber-700"],
@@ -39,7 +40,7 @@ export function OrdersPage() {
               {data?.items.map((o: any) => (
                 <tr key={o.id} className="hover:bg-slate-50">
                   <td className="td font-semibold"><Link className="text-brand-600" to={`/orders/${o.id}`}>#{o.number}</Link></td>
-                  <td className="td">{o.customer.name || "—"}<div className="text-xs text-slate-400" dir="ltr">{o.customer.phone}</div></td>
+                  <td className="td">{o.customer.name || <span className="text-slate-400">بدون اسم</span>}<div className="mt-0.5 flex items-center gap-2"><span className="text-xs text-slate-400" dir="ltr">{o.customer.phone}</span><WaButton phone={o.customer.phone} text={`أهلًا${o.customer.name ? ` ${o.customer.name}` : ""}، بخصوص طلبك رقم #${o.number}`} /></div></td>
                   <td className="td">{fmtSar(o.total)}</td>
                   <td className="td"><span className={`badge ${ORDER_STATUS[o.status]?.[1]}`}>{ORDER_STATUS[o.status]?.[0]}</span></td>
                   <td className="td text-xs">{fmtDate(o.createdAt)}</td>
