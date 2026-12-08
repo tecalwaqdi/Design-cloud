@@ -1,0 +1,163 @@
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+.nq{--gold:#D9B46C;--gold2:#F3DFAE;--ink:#0B0907;--card:#15110D;--line:rgba(217,180,108,.22);--txt:#EFE5D3;--mut:#A8987F;
+  direction:rtl;background:var(--ink);color:var(--txt);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.7;margin:0 -15px;overflow:hidden}
+.nq *{box-sizing:border-box}
+.nq a{text-decoration:none}
+.nq .w{max-width:1080px;margin:0 auto;padding:0 20px}
+.nq .serif{font-family:Amiri,serif}
+.nq .gold{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,#9C7633);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nq-x{position:fixed;top:14px;left:14px;z-index:99999;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(11,9,7,.85);border:1px solid var(--gold);color:var(--gold);font-size:26px;line-height:1}
+/* ticker */
+.nq-tick{border-bottom:1px solid var(--line);background:#100c09;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--gold)}
+.nq-tick div{display:inline-block;padding:9px 0;animation:nqT 30s linear infinite}
+.nq-tick span{margin:0 22px}
+@keyframes nqT{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+/* hero */
+.nq-hero{position:relative;text-align:center;padding:70px 0 40px;background:radial-gradient(ellipse at 50% 0%,rgba(217,180,108,.18),transparent 60%)}
+.nq-logo{font-size:58px;line-height:1;margin:0}
+.nq-logo+small{display:block;letter-spacing:9px;font-size:12px;color:var(--mut);margin-top:6px}
+.nq-hero h1{font-family:Amiri,serif;font-size:clamp(40px,7vw,72px);line-height:1.2;margin:34px 0 10px;font-weight:700}
+.nq-hero p{font-size:18px;color:var(--mut);max-width:560px;margin:0 auto}
+.nq-badge{display:inline-block;margin-top:24px;padding:8px 20px;border:1px solid var(--line);border-radius:99px;font-size:14px;color:var(--gold2);background:rgba(217,180,108,.06)}
+.nq-btn{display:inline-block;margin-top:28px;padding:15px 44px;border-radius:99px;background:linear-gradient(180deg,#EED39A,#B98F45);color:#1a120a!important;font-weight:600;font-size:18px;box-shadow:0 10px 30px rgba(217,180,108,.25)}
+.nq-btn.ghost{background:transparent;color:var(--gold2)!important;border:1px solid var(--gold);box-shadow:none}
+/* strip of 5 */
+.nq-strip{display:flex;gap:10px;justify-content:center;margin-top:44px}
+.nq-strip img{width:18%;max-width:150px;aspect-ratio:1;object-fit:cover;border-radius:50%;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+/* section titles */
+.nq-sec{padding:60px 0}
+.nq-kick{text-align:center;color:var(--gold);font-size:14px;letter-spacing:2px}
+.nq-h2{text-align:center;font-family:Amiri,serif;font-size:clamp(30px,5vw,44px);margin:6px 0 34px;line-height:1.3}
+/* ring cards */
+.nq-ring{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:22px}
+.nq-ring:nth-child(even) .nq-ph{order:2}
+.nq-ph{position:relative;aspect-ratio:1;overflow:hidden}
+.nq-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s}
+.nq-ring:hover .nq-ph img{transform:scale(1.05)}
+.nq-one{position:absolute;top:14px;right:14px;background:rgba(11,9,7,.85);border:1px solid var(--gold);color:var(--gold2);font-size:12px;padding:4px 12px;border-radius:99px}
+.nq-info{padding:30px 34px}
+.nq-cat{color:var(--gold);font-size:13px;letter-spacing:1px}
+.nq-info h3{font-family:Amiri,serif;font-size:40px;margin:4px 0 8px;line-height:1.2}
+.nq-info p{color:var(--mut);font-size:15px;margin:0 0 18px}
+.nq-price{font-size:30px;font-weight:600;color:#fff}
+.nq-price small{font-size:15px;color:var(--gold);margin-right:6px}
+.nq-info .nq-btn{margin-top:18px;padding:12px 34px;font-size:16px}
+/* features */
+.nq-feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.nq-f{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center}
+.nq-f b{display:block;font-size:28px;color:var(--gold);font-family:Amiri,serif}
+.nq-f strong{display:block;margin:6px 0 2px;font-size:16px}
+.nq-f span{font-size:13px;color:var(--mut)}
+/* quote */
+.nq-quote{text-align:center;padding:70px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 50%,rgba(217,180,108,.1),transparent 70%)}
+.nq-quote .serif{font-size:clamp(30px,5vw,46px);line-height:1.4}
+/* faq */
+.nq-faq{max-width:760px;margin:0 auto}
+.nq-faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:16px 20px}
+.nq-faq summary{cursor:pointer;font-weight:600;list-style:none;color:var(--txt)}
+.nq-faq summary::after{content:"+";float:left;color:var(--gold);font-size:20px;line-height:1}
+.nq-faq details[open] summary::after{content:"–"}
+.nq-faq details div{color:var(--mut);margin-top:8px;font-size:15px}
+/* end */
+.nq-end{text-align:center;padding:60px 20px 90px}
+.nq-wa{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--gold2)!important;font-size:15px}
+.nq-foot{text-align:center;color:#6f6250;font-size:12px;padding:0 0 30px;letter-spacing:1px}
+@media(max-width:760px){
+  .nq-ring{grid-template-columns:1fr}.nq-ring:nth-child(even) .nq-ph{order:0}
+  .nq-info{padding:24px 22px;text-align:center}
+  .nq-feat{grid-template-columns:1fr 1fr}
+  .nq-hero{padding-top:56px}
+}
+</style>
+<a class="nq-x" href="/ar/" aria-label="العودة للمتجر">×</a>
+<div class="nq">
+  <div class="nq-tick"><div>
+    <span>◆ قطعة واحدة فقط من كل تصميم</span><span>◆ فصوص عقيق طبيعية</span><span>◆ الصورة للقطعة نفسها</span><span>◆ شحن داخل المملكة وخارجها</span><span>◆ تغليف جاهز للإهداء</span>
+    <span>◆ قطعة واحدة فقط من كل تصميم</span><span>◆ فصوص عقيق طبيعية</span><span>◆ الصورة للقطعة نفسها</span><span>◆ شحن داخل المملكة وخارجها</span><span>◆ تغليف جاهز للإهداء</span>
+  </div></div>
+
+  <section class="nq-hero"><div class="w">
+    <div class="nq-logo serif gold">نقش</div><small>NAQSH</small>
+    <h1><span class="gold">خمس قطع…</span><br>خمس حكايات</h1>
+    <p>اخترنا لك خمسة خواتم عقيق من كل لون حكاية. كل خاتم قطعة واحدة فقط، إذا راح ما يتكرر.</p>
+    <div class="nq-badge">◆ باقي قطعة واحدة فقط من كل خاتم</div><br>
+    <a class="nq-btn" href="#nq-rings">اختر خاتمك</a>
+    <div class="nq-strip">
+      <img src="https://cdn.salla.sa/nEAdKK/9ce2e0b9-6c0b-4f67-a7ad-b2e28e6eae51-500x500-6DbfdKM9P7dpwQy8GzAC2GrRtXgsnTxryrItQHJf.jpg" alt="خاتم الملك">
+      <img src="https://cdn.salla.sa/nEAdKK/ef93c4eb-033e-4503-afae-6aa11440db1e-500x500-K5B6m1AQakCqCnwXphXU9zd0ehJ50Yh8a34VhKTG.jpg" alt="خاتم الموج">
+      <img src="https://cdn.salla.sa/nEAdKK/f972bf5b-73d3-4d35-b0bd-f5ed0958c7e9-500x500-ib8CIb2QQF6hzTgoysrEXps6qgEKyXRVHODE2zJ0.jpg" alt="خاتم العسل">
+      <img src="https://cdn.salla.sa/nEAdKK/bdeff88d-64e7-47e4-bbec-30e3d92c056f-500x500-NvEp3RGuFoHJ3uOUS5i51nBf3t5zxUqHkMOIIvR3.jpg" alt="خاتم البلّور">
+      <img src="https://cdn.salla.sa/nEAdKK/5150e1b9-142b-4ad4-a154-a042ce3ea9fa-500x500-mNMHVN9jp2mlXtzE0AFAtj7TM4jL4HltqC86TdrN.jpg" alt="خاتم الشبكة">
+    </div>
+  </div></section>
+
+  <section class="nq-sec" id="nq-rings"><div class="w">
+    <div class="nq-kick">مختارات الحملة</div>
+    <h2 class="nq-h2">في كلِّ خاتمٍ <span class="gold">حكاية</span></h2>
+
+    <div class="nq-ring"><div class="nq-ph"><img src="https://cdn.salla.sa/nEAdKK/9cf3b0cb-5b9e-4186-8622-6f133be424c1-1000x1000-6DbfdKM9P7dpwQy8GzAC2GrRtXgsnTxryrItQHJf.jpg" alt="خاتم الملك" loading="lazy"><span class="nq-one">قطعة واحدة</span></div>
+      <div class="nq-info"><div class="nq-cat">عقيق أحمر · خواتم النخبة</div><h3 class="gold">خاتم الملك</h3>
+        <p>عقيق أحمر في تاج ذهبي اللون، على حلق مرصّع بالفصوص. حضور يليق بصاحبه.</p>
+        <div class="nq-price">299<small>ر.س</small></div>
+        <a class="nq-btn" href="https://naqshring.com/ar/خاتم-الملك-خاتم-عقيق-أحمر-بتاج-ذهبي-رجالي-نقش/p2031729246">اطلبه الآن</a></div></div>
+
+    <div class="nq-ring"><div class="nq-ph"><img src="https://cdn.salla.sa/nEAdKK/5ff05196-414b-4243-8acc-d9237a2af133-1000x1000-K5B6m1AQakCqCnwXphXU9zd0ehJ50Yh8a34VhKTG.jpg" alt="خاتم الموج" loading="lazy"><span class="nq-one">قطعة واحدة</span></div>
+      <div class="nq-info"><div class="nq-cat">عقيق أزرق</div><h3 class="gold">خاتم الموج</h3>
+        <p>عقيق أزرق بعروق متموّجة، على حلق منقوش بزخارف الموج.</p>
+        <div class="nq-price">199<small>ر.س</small></div>
+        <a class="nq-btn" href="https://naqshring.com/ar/خاتم-الموج-خاتم-عقيق-أزرق-رجالي-نقش/p1860306038">اطلبه الآن</a></div></div>
+
+    <div class="nq-ring"><div class="nq-ph"><img src="https://cdn.salla.sa/nEAdKK/8f71442a-4d7f-4a10-8be0-85449819c221-1000x1000-ib8CIb2QQF6hzTgoysrEXps6qgEKyXRVHODE2zJ0.jpg" alt="خاتم العسل" loading="lazy"><span class="nq-one">قطعة واحدة</span></div>
+      <div class="nq-info"><div class="nq-cat">عقيق عسلي</div><h3 class="gold">خاتم العسل</h3>
+        <p>عقيق عسلي صافٍ بعروق حمراء، على إطار مضفور وحلق منقوش بالسنابل.</p>
+        <div class="nq-price">199<small>ر.س</small></div>
+        <a class="nq-btn" href="https://naqshring.com/ar/خاتم-العسل-خاتم-عقيق-عسلي-رجالي-نقش/p1035852414">اطلبه الآن</a></div></div>
+
+    <div class="nq-ring"><div class="nq-ph"><img src="https://cdn.salla.sa/nEAdKK/42b1308f-3945-41c3-abec-adf7ea1bb65d-1000x1000-NvEp3RGuFoHJ3uOUS5i51nBf3t5zxUqHkMOIIvR3.jpg" alt="خاتم البلّور" loading="lazy"><span class="nq-one">قطعة واحدة</span></div>
+      <div class="nq-info"><div class="nq-cat">عقيق مشجر</div><h3 class="gold">خاتم البلّور</h3>
+        <p>فصّ شفاف بنقوش شجرية رسمتها الطبيعة، على حلق بنقش اللهب المحفور.</p>
+        <div class="nq-price">199<small>ر.س</small></div>
+        <a class="nq-btn" href="https://naqshring.com/ar/خاتم-البلّور-خاتم-عقيق-شجري-رجالي-نقش/p1375850108">اطلبه الآن</a></div></div>
+
+    <div class="nq-ring"><div class="nq-ph"><img src="https://cdn.salla.sa/nEAdKK/3b613201-bfc8-469b-944b-c80384d3a5c2-1000x1000-mNMHVN9jp2mlXtzE0AFAtj7TM4jL4HltqC86TdrN.jpg" alt="خاتم الشبكة" loading="lazy"><span class="nq-one">قطعة واحدة</span></div>
+      <div class="nq-info"><div class="nq-cat">عقيق أسود</div><h3 class="gold">خاتم الشبكة</h3>
+        <p>عقيق داكن مخطّط، على حلق بنقش شبكي مخرّز. هيبة هادئة.</p>
+        <div class="nq-price">169<small>ر.س</small></div>
+        <a class="nq-btn" href="https://naqshring.com/ar/خاتم-الشبكة-خاتم-عقيق-أسود-رجالي-نقش/p866487372">اطلبه الآن</a></div></div>
+  </div></section>
+
+  <div class="nq-quote"><div class="serif gold">قطعةٌ واحدة…<br>إذا راحت ما تتكرر</div></div>
+
+  <section class="nq-sec"><div class="w">
+    <div class="nq-kick">لماذا نقش</div>
+    <h2 class="nq-h2">خاتم يُقتنى، <span class="gold">لا يتكرر</span></h2>
+    <div class="nq-feat">
+      <div class="nq-f"><b>١</b><strong>قطعة واحدة</strong><span>كل تصميم نسخة واحدة فقط</span></div>
+      <div class="nq-f"><b>◆</b><strong>فصوص طبيعية</strong><span>لكل فص عروقه ودرجاته</span></div>
+      <div class="nq-f"><b>✦</b><strong>الصورة للقطعة نفسها</strong><span>ما تراه هو ما يصلك</span></div>
+      <div class="nq-f"><b>✈</b><strong>شحن للمملكة والخارج</strong><span>مع رقم تتبع وتغليف هدية</span></div>
+    </div>
+  </div></section>
+
+  <section class="nq-sec" style="padding-top:10px"><div class="w">
+    <div class="nq-kick">قبل ما تطلب</div>
+    <h2 class="nq-h2">الأسئلة الشائعة</h2>
+    <div class="nq-faq">
+      <details open><summary>هل الفصوص طبيعية؟</summary><div>نعم، فصوص عقيق طبيعية، ولكل فصٍّ عروقه ودرجاته الخاصة، وقد تختلف الدرجة قليلاً بحسب الإضاءة.</div></details>
+      <details><summary>هل الخاتم الذي يصلني هو نفسه الذي في الصورة؟</summary><div>نعم، كل خاتم قطعة واحدة والصورة للقطعة نفسها.</div></details>
+      <details><summary>إذا بيع الخاتم، هل يتوفر مرة ثانية؟</summary><div>لا، كل تصميم قطعة واحدة فقط، إذا بيع لا يتكرر.</div></details>
+      <details><summary>هل تشحنون خارج السعودية؟</summary><div>نعم، نشحن داخل المملكة ولدول الخليج ودول أخرى، وتظهر رسوم الشحن قبل الدفع.</div></details>
+      <details><summary>كيف أعرف مقاسي؟</summary><div>راسلنا على الواتساب ونساعدك تختار المقاس المناسب قبل الطلب.</div></details>
+    </div>
+  </div></section>
+
+  <div class="nq-end">
+    <div class="serif gold" style="font-size:38px;line-height:1.3">اختر حكايتك قبل غيرك</div>
+    <a class="nq-btn" href="#nq-rings">اختر خاتمك الآن</a><br>
+    <a class="nq-btn ghost" href="https://naqshring.com/ar/خواتم-عقيق/c2013001828" style="margin-top:14px">تصفّح كل الخواتم</a><br>
+    <a class="nq-wa" href="https://wa.me/966577118808" target="_blank" rel="noopener">◉ عندك سؤال؟ كلّمنا على واتساب</a>
+  </div>
+  <div class="nq-foot">© نقش · NAQSHRING.COM</div>
+</div>
