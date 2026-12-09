@@ -7,7 +7,7 @@ import { getDb, schema } from "../../lib/db";
 import { ApiError, parseJson } from "../../lib/http";
 import { cartItemsSchema, quoteCart } from "../../lib/orders";
 import { rateLimit } from "../../lib/ratelimit";
-import { refreshProductRating, reviewSettingsSchema, DEFAULT_REVIEW_SETTINGS } from "../../lib/reviews";
+import { refreshProductRating, reviewSettingsSchema, DEFAULT_REVIEW_SETTINGS, syncReviewAuthor } from "../../lib/reviews";
 import { requireCustomer } from "../../lib/session";
 import { pushToStaff } from "../../lib/push";
 import { getSetting } from "../../lib/settings";
@@ -89,6 +89,7 @@ export const storeEngage = new Hono<AppEnv>()
       z.object({
         items: z.array(z.object({ productId: z.string(), rating: z.number().int().min(1).max(5), body: z.string().max(2000).default("") })).max(30).default([]),
         store: z.object({ rating: z.number().int().min(1).max(5), body: z.string().max(2000).default("") }).nullish(),
+        name: z.string().trim().min(2, "اكتب اسمك").max(80).optional(),
       }),
     );
     await rateLimit(c.env.DB, `review:${c.get("customer").id}`, 20, 3600_000);
@@ -96,7 +97,12 @@ export const storeEngage = new Hono<AppEnv>()
     const order = await db.select().from(schema.orders).where(and(eq(schema.orders.number, Number(c.req.param("number"))), eq(schema.orders.customerId, c.get("customer").id))).get();
     if (!order) throw new ApiError(404, "not_found", "الطلب غير موجود");
     if (order.status !== "delivered") throw new ApiError(409, "not_delivered", "يمكنك التقييم بعد استلام طلبك");
-    const me = (await db.select().from(schema.customers).where(eq(schema.customers.id, order.customerId)).get())!;
+    let me = (await db.select().from(schema.customers).where(eq(schema.customers.id, order.customerId)).get())!;
+    if (!me.name?.trim() && body.name) {
+      await db.update(schema.customers).set({ name: body.name }).where(eq(schema.customers.id, me.id));
+      await syncReviewAuthor(c.env.DB, me.id, body.name);
+      me = { ...me, name: body.name };
+    }
     const cfg = await getSetting(c.env.DB, "reviews", reviewSettingsSchema, DEFAULT_REVIEW_SETTINGS);
     const orderProducts = new Set((await db.select({ id: schema.orderItems.productId }).from(schema.orderItems).where(eq(schema.orderItems.orderId, order.id))).map((r) => r.id));
     const author = me.name?.trim() || `عميل ${me.phone.slice(-3)}`;
@@ -141,6 +147,7 @@ export const storeEngage = new Hono<AppEnv>()
     const order = await db.select().from(schema.orders).where(and(eq(schema.orders.number, Number(c.req.param("number"))), eq(schema.orders.customerId, c.get("customer").id))).get();
     if (!order) throw new ApiError(404, "not_found", "الطلب غير موجود");
     const rows = await db.select().from(schema.reviews).where(eq(schema.reviews.orderId, order.id));
-    return c.json({ reviewed: rows.map((r) => r.productId ?? "store") });
+    const me = await db.select({ name: schema.customers.name }).from(schema.customers).where(eq(schema.customers.id, c.get("customer").id)).get();
+    return c.json({ reviewed: rows.map((r) => r.productId ?? "store"), needsName: !me?.name?.trim() });
   });
 

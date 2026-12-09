@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "35";
+const ASSET_VER = "36";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -175,7 +175,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         {t.faviconUrl || t.logoUrl ? <link rel="icon" href={t.faviconUrl || t.logoUrl} /> : null}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-        <script type="speculationrules">{raw(JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/api/*", "/account*", "/cart", "/login*", "/r/*", "/checkout/*", "/pay/*", "/webhooks/*"] } }] }, eagerness: "moderate" }] }))}</script>
+        <script type="speculationrules">{raw(JSON.stringify({ prerender: [{ where: { and: [{ href_matches: "/*" }, { not: { href_matches: ["/api/*", "/account*", "/cart", "/login*", "/r/*", "/checkout/*", "/pay/*", "/welcome*", "/webhooks/*"] } }] }, eagerness: "moderate" }] }))}</script>
         <link rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${fontParam}:wght@400;500;600;700;800&display=swap`} />
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
@@ -1023,6 +1023,36 @@ app.get("/login", async (c) => {
 });
 
 type Me = { group?: { name: string; color: string; discountPercent: number } | null; name: string | null; phone: string; email: string | null; wallet: number; points: number; referralCode: string; marketingWhatsapp: boolean; marketingSms: boolean; marketingEmail: boolean };
+
+// ─── After login: ask the customer's name once (shown on orders and reviews) ───
+app.get("/welcome", async (c) => {
+  const raw0 = c.req.query("next") ?? "/account";
+  const next = raw0.startsWith("/") && !raw0.startsWith("//") && !raw0.startsWith("/\\") ? raw0 : "/account";
+  const [{ data: b }, meRes] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    c.env.API.fetch(new Request("https://api.internal/v1/store/auth/me", { headers: { cookie: c.req.header("cookie") ?? "" } })),
+  ]);
+  if (meRes.status === 401) return c.redirect(`/login?next=${encodeURIComponent(next)}`);
+  const me = (await meRes.json()) as Me;
+  if (me.name?.trim()) return c.redirect(next);
+  const t = b.theme;
+  return c.html(
+    <Layout boot={b} title={`أهلًا بك | ${t.storeName.ar}`} noindex>
+      <div class="auth">
+        <div class="auth-card">
+          <div class="auth-logo">{t.logoUrl ? <img src={t.logoUrl} alt="" width={64} height={64} /> : <Ic n="user" />}</div>
+          <h1>أهلًا بك 👋</h1>
+          <p class="sub">وش نناديك؟ اسمك يظهر في طلباتك وتقييماتك.</p>
+          <form id="welcome-form" class="stack" data-next={next} novalidate>
+            <input class="field" id="wname" required minlength={2} maxlength={80} autocomplete="name" placeholder="اسمك" autofocus />
+            <button class="btn">متابعة</button>
+            <div class="err" id="werr" role="alert" />
+          </form>
+        </div>
+      </div>
+    </Layout>,
+  );
+});
 
 app.get("/account", async (c) => {
   const [{ data: b }, meRes] = await Promise.all([
