@@ -10,6 +10,7 @@ import { AnnouncementEditor } from "../components/AnnouncementEditor";
 import { PushCard } from "../components/PushCard";
 import { WaButtonEditor } from "../components/WaButtonEditor";
 import { SmsSettings } from "../components/SmsSettings";
+import { PushoverSettings } from "../components/PushoverSettings";
 
 export function SettingsPage() {
   const { can } = useAuth();
@@ -92,6 +93,7 @@ export function SettingsPage() {
       </div>
 
       {can("settings.edit") && <WhatsappSettings />}
+      {can("settings.edit") && <PushoverSettings />}
       {can("settings.edit") && <SmsSettings />}
       {can("settings.edit") && <PaymentSettings />}
 

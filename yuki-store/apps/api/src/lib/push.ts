@@ -1,3 +1,4 @@
+import { sendPushover } from "./pushover";
 import { z } from "zod";
 import type { Env } from "../env";
 import { decryptField, encryptField, newId } from "./crypto";
@@ -71,7 +72,13 @@ export async function encryptPayload(payload: string, p256dh: string, auth: stri
 export type PushMessage = { title: string; body: string; url: string; tag?: string };
 
 /** Sends to every active staff device; removes subscriptions the push service says are gone. */
+/** Web push to staff devices + Pushover (custom sound) for the owner when configured. */
 export async function pushToStaff(env: Env, msg: PushMessage, permission = "orders.view"): Promise<{ sent: number; removed: number }> {
+  const [web] = await Promise.all([webPushToStaff(env, msg, permission), sendPushover(env, msg).catch((e) => console.error("pushover", e))]);
+  return web;
+}
+
+async function webPushToStaff(env: Env, msg: PushMessage, permission: string): Promise<{ sent: number; removed: number }> {
   const subs = await env.DB.prepare(
     `SELECT p.id, p.endpoint, p.p256dh, p.auth, r.permissions, r.is_owner FROM push_subscriptions p
      JOIN staff s ON s.id=p.staff_id JOIN roles r ON r.id=s.role_id WHERE s.is_active=1`,
