@@ -75,3 +75,8 @@
 - JS: removed splash + page-fade delay; faster reveal; fonts trimmed (Amiri 700, Plex 400/700); no infinite slider zoom; no backdrop blur.
 - JS fixLinks: design-API links saved as redirect/manual/<id> (410) are rewritten to redirect/products|categories.
 - motion/naqsh_banners_fast.zip: static JPG banners (~70 KB each, CSS light-sweep motion) + lighter GIFs.
+
+## Update — picks first (2026-12-11)
+- «مختارات نقش» (778590629) shown again as the first product row, right after the trust strip.
+- Its 8 products: الملك، المِشكاة، التاج، المحراب، القرص، الغابة، الجديلة، الشهد.
+- Order: slider → features → مختارات نقش → خواتم نقش → colour rows → النخبة → reviews.
