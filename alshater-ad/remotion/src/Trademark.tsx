@@ -73,10 +73,11 @@ const NamePlate: React.FC<{ size?: number }> = ({ size = 1 }) => (
     <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 56 * size, color: NAVY, marginTop: 6 * size }}>اسمك التجاري</div>
   </div>
 );
-const TmBadge: React.FC<{ size?: number }> = ({ size = 1 }) => (
+/* ™ = trademark before registration, ® = registered trademark */
+const TmBadge: React.FC<{ size?: number; sym?: '™' | '®' }> = ({ size = 1, sym = '™' }) => (
   <div style={{ width: 230 * size, height: 230 * size, borderRadius: 115 * size, background: '#fff', boxShadow: '0 20px 40px rgba(0,0,0,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' }}>
-    <div style={{ position: 'absolute', inset: 14 * size, borderRadius: '50%', border: `${6 * size}px solid ${GREEN}` }} />
-    <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 110 * size, color: GREEN }}>™</span>
+    <div style={{ position: 'absolute', inset: 14 * size, borderRadius: '50%', border: `${6 * size}px solid ${sym === '®' ? NAVY : GREEN}` }} />
+    <span style={{ fontFamily: EN, fontWeight: 700, fontSize: (sym === '®' ? 120 : 110) * size, color: sym === '®' ? NAVY : GREEN, lineHeight: 1 }}>{sym}</span>
   </div>
 );
 const Shield: React.FC<{ size: number; color?: string; broken?: number; ok?: boolean }> = ({ size, color = '#fff', broken = 0, ok }) => (
@@ -175,9 +176,21 @@ const TradeMark: React.FC = () => {
       <div style={{ position: 'absolute', top: 210, left: PAD, width: 1080 * 0.78 - PAD * 1.6, direction: 'rtl' }}>
         <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 28, color: '#fff', letterSpacing: 4, textAlign: 'right' }}>02 · TRADEMARK</div>
         <Line at={a + 6} size={88} color="#fff">العلامة التجارية</Line>
-        <div style={{ marginTop: 40, display: 'flex', alignItems: 'center', gap: 30 }}>
-          <TmBadge size={1.05} />
-          {f >= s2f(TT.tusajjal) - 2 && <div style={{ transform: `scale(${shieldP})` }}><Shield size={200} ok /></div>}
+        {/* ™ → ® exactly on «تُسجَّل وتُحمى» (visual only, VO unchanged) */}
+        <div style={{ marginTop: 40, display: 'flex', alignItems: 'flex-start', gap: 22, direction: 'rtl' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+            <TmBadge size={0.85} />
+            {f >= s2f(TT.tusajjal) - 2 && <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 32, color: '#fff', opacity: shieldP > 1 ? 1 : Math.max(0, shieldP), whiteSpace: 'nowrap' }}>قبل التسجيل</span>}
+          </div>
+          {f >= s2f(TT.tusajjal) - 2 && (
+            <>
+              <svg width={90} height={196} style={{ opacity: Math.min(1, Math.max(0, shieldP)) }}><path d="M80 98 H14 M36 76 L12 98 L36 120" stroke="#fff" strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, transform: `scale(${shieldP})` }}>
+                <TmBadge size={0.85} sym="®" />
+                <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 32, color: '#fff', whiteSpace: 'nowrap' }}>بعد التسجيل</span>
+              </div>
+            </>
+          )}
         </div>
         <div style={{ marginTop: 50, display: 'flex', flexDirection: 'column', gap: 26 }}>
           {rows.map((r, i) => {
@@ -329,7 +342,7 @@ const Service: React.FC = () => {
   const m = lerp(f, more - 4, more + 12, 0, 1, easeInOut); // phase B: cards compact, services list in
   const cards = [
     { t: TT.hajz2, w: 'حجز الاسم التجاري', bg: NAVY, el: <NamePlate size={0.55} /> },
-    { t: TT.tasjeel, w: 'تسجيل العلامة التجارية', bg: GREEN, el: <TmBadge size={0.55} /> },
+    { t: TT.tasjeel, w: 'تسجيل العلامة التجارية', bg: GREEN, el: <TmBadge size={0.55} sym="®" /> },
   ];
   return (
     <AbsoluteFill style={{ background: '#f3f5f9' }}>
