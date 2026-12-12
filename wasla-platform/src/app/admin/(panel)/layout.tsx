@@ -7,7 +7,7 @@ import { db } from "@/server/db";
 import { requireAdmin, can, type Permission } from "@/server/auth";
 import { adminLogout } from "../actions";
 import { Logo } from "@/components/brand/logo";
-import { AdminMobileNav, AdminNav, type NavGroup } from "@/components/admin/client";
+import { AdminMobileNav, AdminNav, Toaster, type NavGroup } from "@/components/admin/client";
 import { adminRoleLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
@@ -87,6 +87,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         </header>
         <main className="mx-auto max-w-[1400px] px-4 py-6 md:px-8 md:py-8">{children}</main>
       </div>
+      <Toaster />
     </div>
   );
 }

@@ -64,7 +64,7 @@ export default async function AdminMessages({ searchParams }: { searchParams: Pr
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="mb-1 text-[11px] font-semibold text-navy-400">{templates[m.template as keyof typeof templates]?.label ?? m.template}</p>
-                  <p className="max-w-2xl whitespace-pre-line rounded-2xl rounded-tr-sm bg-[#e7f6ee] px-3.5 py-2 text-sm text-navy-900">{m.body}{m.link && <span className="mt-1 block truncate text-xs text-sky-700" dir="ltr">{m.link}</span>}</p>
+                  <p className="max-w-2xl whitespace-pre-line rounded-2xl rounded-tr-sm bg-[#e7f6ee] px-3.5 py-2 text-sm text-navy-900">{m.template === "otp" ? m.body.replace(/\d{4,8}/g, "••••••") : m.body}{m.link && <span className="mt-1 block truncate text-xs text-sky-700" dir="ltr">{m.link}</span>}</p>
                   {m.error && <p className="mt-1 text-xs text-red-600">{m.error}</p>}
                 </div>
                 <div className="flex flex-col items-end gap-2">

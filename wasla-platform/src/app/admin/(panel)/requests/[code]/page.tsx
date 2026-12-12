@@ -128,8 +128,8 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
               {r.engine && <Row k="المحرك">{r.engine}</Row>}
               {r.vin && <Row k="VIN"><span dir="ltr" className="font-mono">{r.vin}</span></Row>}
               {r.notes && <Row k="ملاحظات">{r.notes}</Row>}
-              <Row k="تأكيد العميل">{r.customerAnswer ?? "—"}</Row>
-              <Row k="تأكيد المورد">{r.supplierAnswer ?? "—"}</Row>
+              <Row k="إجابة العميل">{answerLabel(r.customerAnswer)}</Row>
+              <Row k="إجابة المورد">{answerLabel(r.supplierAnswer)}</Row>
               {r.rating && <Row k="التقييم">{r.rating}/5</Row>}
             </dl>
             <Link href={`/my/requests/${r.code}`} target="_blank" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-navy-500 hover:text-navy-900"><ExternalLink className="size-3.5" /> صفحة العميل</Link>
@@ -176,6 +176,10 @@ export default async function AdminRequestDetail({ params }: { params: Promise<{
       </div>
     </>
   );
+}
+
+function answerLabel(a: string | null) {
+  return a === "YES" ? "تم البيع" : a === "NO" ? "لم يتم" : "بانتظار الإجابة";
 }
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {

@@ -7,7 +7,9 @@ import { sendWhatsApp } from "./whatsapp";
 const TTL_MS = 5 * 60_000;
 
 function hash(phone: string, code: string) {
-  return createHmac("sha256", process.env.SESSION_SECRET ?? "x").update(`${phone}:${code}`).digest("hex");
+  const key = process.env.SESSION_SECRET;
+  if (!key || key.length < 32) throw new Error("SESSION_SECRET must be set (32+ chars)");
+  return createHmac("sha256", key).update(`${phone}:${code}`).digest("hex");
 }
 
 export type OtpResult = { ok: true; demoCode?: string } | { ok: false; error: string };

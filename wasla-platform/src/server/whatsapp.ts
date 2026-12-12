@@ -117,7 +117,9 @@ export async function deliver(messageId: string) {
     } else if (process.env.NODE_ENV !== "test") {
       console.info(`[whatsapp:log] → ${msg.to} [${msg.template}] ${msg.body.replace(/\n/g, " | ")}${msg.link ? ` ${msg.link}` : ""}`);
     }
-    await db.message.update({ where: { id: msg.id }, data: { status: "SENT", sentAt: new Date(), providerMessageId } });
+    // رموز التحقق لا تُحفظ نصًا بعد الإرسال
+    const body = msg.template === "otp" ? msg.body.replace(/\d{4,8}/g, "••••••") : undefined;
+    await db.message.update({ where: { id: msg.id }, data: { status: "SENT", sentAt: new Date(), providerMessageId, ...(body ? { body } : {}) } });
   } catch (e) {
     await db.message.update({ where: { id: msg.id }, data: { status: "FAILED", error: e instanceof Error ? e.message : String(e) } });
   }

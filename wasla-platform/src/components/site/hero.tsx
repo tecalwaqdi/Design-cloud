@@ -106,12 +106,12 @@ export function Hero({ banners, makes }: { banners: Banner[]; makes: MakeOption[
               <button
                 onClick={go}
                 disabled={!ready}
-                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-gold-500 px-6 font-bold text-navy-950 shadow-gold transition hover:bg-gold-400 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-gold-500 whitespace-nowrap px-5 font-bold text-navy-950 shadow-gold transition hover:bg-gold-400 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:px-6"
               >
-                تصفح القطع لسيارتي <ArrowLeft className="size-5" />
+                تصفح القطع <span className="hidden sm:inline">لسيارتي</span> <ArrowLeft className="size-5" />
               </button>
               {banner.ctaHref && banner.ctaLabel && (
-                <Link href={banner.ctaHref} className="inline-flex h-12 items-center justify-center rounded-2xl border border-white/20 px-6 text-sm font-bold hover:bg-white/10">
+                <Link href={banner.ctaHref} className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-2xl border border-white/20 px-5 text-sm font-bold hover:bg-white/10 sm:px-6">
                   {banner.ctaLabel}
                 </Link>
               )}

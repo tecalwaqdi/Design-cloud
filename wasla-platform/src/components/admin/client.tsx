@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Eye, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { FormMessage, Textarea } from "@/components/ui/form";
+import { Textarea } from "@/components/ui/form";
+import { StatefulForm } from "@/components/ui/stateful-form";
 import { PartArt } from "@/components/illustrations/part-art";
 import { illustrationKeys, illustrationLabels } from "@/components/illustrations/parts";
 import type { Result } from "@/app/admin/actions";
@@ -80,25 +81,55 @@ export function AdminMobileNav({ groups, header }: { groups: NavGroup[]; header:
   );
 }
 
+/* ---------------------------------------------------------------- التنبيهات */
+
+type Toast = { id: number; text: string; error?: boolean };
+
+export function toast(text: string, error?: boolean) {
+  window.dispatchEvent(new CustomEvent<Omit<Toast, "id">>("wasla:toast", { detail: { text, error } }));
+}
+
+export function Toaster() {
+  const [items, setItems] = useState<Toast[]>([]);
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<Omit<Toast, "id">>).detail;
+      const id = Date.now() + Math.random();
+      setItems((x) => [...x, { id, ...d }]);
+      setTimeout(() => setItems((x) => x.filter((t) => t.id !== id)), 4500);
+    };
+    window.addEventListener("wasla:toast", on);
+    return () => window.removeEventListener("wasla:toast", on);
+  }, []);
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[70] flex flex-col items-center gap-2 px-4" role="status" aria-live="polite">
+      <AnimatePresence>
+        {items.map((t) => (
+          <motion.div
+            key={t.id}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8 }}
+            className={cn("rounded-2xl px-5 py-3 text-sm font-semibold shadow-lift", t.error ? "bg-red-600 text-white" : "bg-navy-950 text-white")}
+          >
+            {t.text}
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------------- النماذج */
 
 type FormAction = (prev: unknown, fd: FormData) => Promise<Result>;
 
 export function ActionForm({ action, children, className, resetOnSuccess }: { action: FormAction; children: ReactNode; className?: string; resetOnSuccess?: boolean }) {
-  const [state, formAction] = useActionState(action, null);
-  const ref = useRef<HTMLFormElement>(null);
   const router = useRouter();
-  useEffect(() => {
-    if (state?.ok) {
-      if (resetOnSuccess) ref.current?.reset();
-      router.refresh();
-    }
-  }, [state, resetOnSuccess, router]);
   return (
-    <form ref={ref} action={formAction} className={cn("space-y-4", className)}>
+    <StatefulForm action={action} className={cn("space-y-4", className)} resetOnSuccess={resetOnSuccess} onSuccess={() => router.refresh()}>
       {children}
-      <FormMessage state={state} />
-    </form>
+    </StatefulForm>
   );
 }
 
@@ -124,15 +155,14 @@ export function ActionButton({
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [msg, setMsg] = useState<Result | null>(null);
   const exec = (t: string) =>
     start(async () => {
       const r = await run(t);
-      setMsg(r);
       setOpen(false);
       setText("");
+      const m = r.error ?? r.ok;
+      if (m) toast(m, Boolean(r.error));
       router.refresh();
-      setTimeout(() => setMsg(null), 4000);
     });
   return (
     <span className="relative inline-flex flex-col items-start">
@@ -140,7 +170,6 @@ export function ActionButton({
         {pending && <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
         {children}
       </Button>
-      {msg && <span className={cn("mt-1 text-xs font-semibold", msg.error ? "text-red-600" : "text-emerald-700")}>{msg.error ?? msg.ok}</span>}
       <AnimatePresence>
         {open && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-navy-950/40 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)}>
@@ -252,22 +281,30 @@ export function MultiCheck({ name, options, defaultValues, disabledWhen }: { nam
 
 export function ImageInput({ name, current }: { name: string; current?: string | null }) {
   const [preview, setPreview] = useState<string | null>(current ?? null);
+  const [fileName, setFileName] = useState<string | null>(null);
   return (
     <div className="flex items-center gap-3">
       <span className="grid size-20 place-items-center overflow-hidden rounded-2xl border border-dashed border-navy-200 bg-surface">
         {preview ? <img src={preview} alt="" className="size-full object-contain" /> : <span className="text-xs text-navy-300">لا صورة</span>}
       </span>
       <div className="space-y-2 text-sm">
-        <input
-          type="file"
-          name={name}
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) setPreview(URL.createObjectURL(f));
-          }}
-          className="block text-xs file:ml-3 file:rounded-lg file:border-0 file:bg-navy-900 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white"
-        />
+        <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-navy-900 px-3 py-2 text-xs font-semibold text-white hover:bg-navy-800">
+          {fileName ? "تغيير الصورة" : "اختيار صورة"}
+          <input
+            type="file"
+            name={name}
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) {
+                setPreview(URL.createObjectURL(f));
+                setFileName(f.name);
+              }
+            }}
+            className="sr-only"
+          />
+        </label>
+        {fileName && <p className="max-w-48 truncate text-xs text-navy-500" dir="ltr">{fileName}</p>}
         {current && (
           <label className="flex items-center gap-2 text-xs text-navy-500">
             <input type="checkbox" name="removeImage" className="accent-navy-900" /> إزالة الصورة واستخدام الرسم

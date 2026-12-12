@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { CheckCircle2, CreditCard, Gauge, Handshake, Inbox, LogOut, Send, Store, Wallet, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PhoneOtp } from "@/components/site/phone-otp";
 import { Button } from "@/components/ui/button";
-import { Input, Field, FormMessage } from "@/components/ui/form";
+import { Input, Field } from "@/components/ui/form";
+import { StatefulForm } from "@/components/ui/stateful-form";
 import { SubmitButton } from "@/components/ui/submit";
 import { sendSupplierOtp, verifySupplierOtp, answerSale, payDues, updateSupplierProfile, logoutSupplier } from "@/app/supplier/actions";
 
@@ -131,14 +132,13 @@ export function PayDuesButton({ amount, disabled }: { amount: string; disabled?:
 }
 
 export function ProfileForm({ initial }: { initial: { workingHours: string; mapUrl: string; email: string } }) {
-  const [state, action] = useActionState(updateSupplierProfile, null);
+  const router = useRouter();
   return (
-    <form action={action} className="space-y-4">
+    <StatefulForm action={updateSupplierProfile} className="space-y-4" onSuccess={() => router.refresh()}>
       <Field label="ساعات العمل"><Input name="workingHours" defaultValue={initial.workingHours} placeholder="مثال: 8 ص – 11 م" maxLength={80} /></Field>
       <Field label="رابط الموقع على الخريطة"><Input name="mapUrl" dir="ltr" defaultValue={initial.mapUrl} placeholder="https://maps.google.com/..." /></Field>
       <Field label="البريد الإلكتروني"><Input name="email" dir="ltr" type="email" defaultValue={initial.email} /></Field>
-      <FormMessage state={state} />
       <SubmitButton>حفظ</SubmitButton>
-    </form>
+    </StatefulForm>
   );
 }

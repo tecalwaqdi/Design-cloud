@@ -57,7 +57,7 @@ export function Table({ head, children, className }: { head: ReactNode[]; childr
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-navy-50 [&_td]:px-4 [&_td]:py-3 [&_tr:hover]:bg-navy-50/40">{children}</tbody>
+        <tbody className="divide-y divide-navy-50 [&_td]:px-4 [&_td]:py-3 [&_td:first-child]:whitespace-nowrap [&_td.font-bold]:whitespace-nowrap [&_tr:hover]:bg-navy-50/40">{children}</tbody>
       </table>
     </div>
   );
