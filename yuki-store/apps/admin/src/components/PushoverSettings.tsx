@@ -4,7 +4,7 @@ import { ErrorBox, Field, useLoad } from "./ui";
 
 /** Built-in Pushover sounds (custom ones uploaded on pushover.net appear too). */
 const BUILTIN: Record<string, string> = {
-  pushover: "Pushover (افتراضي)", cashregister: "💰 كاشير", magic: "✨ سحري", siren: "🚨 صفارة", bugle: "📯 بوق", incoming: "📥 وارد", intermission: "🎵 فاصل", classical: "🎻 كلاسيكي", cosmic: "🌌 كوني", falling: "⬇️ سقوط", gamelan: "🔔 جاملان", mechanical: "⚙️ ميكانيكي", pianobar: "🎹 بيانو", spacealarm: "🛸 إنذار فضائي", tugboat: "🚢 سفينة", alien: "👽 فضائي (طويل)", climb: "📈 صعود (طويل)", persistent: "🔁 متواصل (طويل)", echo: "🔊 صدى (طويل)", updown: "↕️ صعود وهبوط (طويل)", vibrate: "📳 اهتزاز فقط", none: "🔕 بدون صوت",
+  pushover: "Pushover (افتراضي)", bike: "🚲 دراجة (Bike)", cashregister: "💰 كاشير", magic: "✨ سحري", siren: "🚨 صفارة", bugle: "📯 بوق", incoming: "📥 وارد", intermission: "🎵 فاصل", classical: "🎻 كلاسيكي", cosmic: "🌌 كوني", falling: "⬇️ سقوط", gamelan: "🔔 جاملان", mechanical: "⚙️ ميكانيكي", pianobar: "🎹 بيانو", spacealarm: "🛸 إنذار فضائي", tugboat: "🚢 سفينة", alien: "👽 فضائي (طويل)", climb: "📈 صعود (طويل)", persistent: "🔁 متواصل (طويل)", echo: "🔊 صدى (طويل)", updown: "↕️ صعود وهبوط (طويل)", vibrate: "📳 اهتزاز فقط", none: "🔕 بدون صوت",
 };
 const KINDS = [["order", "🛒 طلب جديد"], ["review", "⭐ تقييم جديد"], ["reviewBad", "⚠️ تقييم سيئ (نجمتين أو أقل)"], ["support", "💬 تذكرة دعم"]] as const;
 
