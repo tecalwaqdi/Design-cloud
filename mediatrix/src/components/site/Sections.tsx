@@ -24,9 +24,9 @@ export function SectionHeading({ title, sub, eyebrow }: { title: string; sub?: s
 
 const wrap = "relative mx-auto max-w-7xl px-5 md:px-8";
 
-type Ctx = { c: Content; lang: Lang; visitorCountry?: string };
+type Ctx = { c: Content; lang: Lang; visitorCountry?: string; shop?: string[] };
 
-function Countries({ c, lang, visitorCountry }: Ctx) {
+function Countries({ c, lang, visitorCountry, shop = [] }: Ctx) {
   // Dashboard order; CountryGrid moves the visitor's country to the front.
   const ordered = c.countries.filter((x) => x.enabled);
   const cards = ordered.map((x) => ({
@@ -36,7 +36,7 @@ function Countries({ c, lang, visitorCountry }: Ctx) {
       landmark: tr(x.landmark, lang),
       art: x.art,
       mediaUrl: x.mediaUrl,
-      hasStore: /^https?:\/\//i.test(x.storeUrl),
+      hasStore: /^https?:\/\//i.test(x.storeUrl) || shop.includes(x.id),
     }));
   return (
     <section id="countries" className="relative scroll-mt-24 pb-20 pt-2 lg:pt-1">

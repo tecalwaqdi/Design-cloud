@@ -12,6 +12,7 @@ const dict = {
   nav_services: { ar: "خدماتنا", en: "Services" },
   nav_network: { ar: "شبكتنا العالمية", en: "Global Networks" },
   nav_contact: { ar: "تواصل معنا", en: "Contact" },
+  nav_shop: { ar: "المتجر", en: "Shop" },
   go_store: { ar: "اذهب للمتجر", en: "Go to Store" },
   coming_soon: { ar: "قريباً", en: "Coming Soon" },
   your_country: { ar: "دولتك", en: "Your country" },

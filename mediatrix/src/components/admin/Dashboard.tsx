@@ -131,6 +131,11 @@ export function Dashboard({ initial, stats }: { initial: Content; stats: StatsVi
                 {t.k === "messages" && stats.unread > 0 && <span className="ms-auto rounded-full bg-gold px-2 text-[0.65rem] text-white">{stats.unread}</span>}
               </button>
             ))}
+            <a href="/admin/store" className="mt-2 flex w-full items-center gap-3 rounded-xl bg-gradient-to-l from-gold-pale to-white px-3 py-3 text-start text-sm font-bold text-gold-deep ring-1 ring-gold/40 transition hover:ring-gold">
+              <Icon name="star" className="h-4 w-4 text-gold" />
+              المتجر الإلكتروني
+              <span className="ms-auto text-xs">←</span>
+            </a>
           </nav>
         </aside>
 

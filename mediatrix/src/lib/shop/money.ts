@@ -1,0 +1,45 @@
+import type { Lang } from "../types";
+import type { Coupon, Product, ShopCountry } from "./types";
+
+/** Rounds to the country's minor unit (2 or 3 decimals). */
+export const round = (n: number, d = 2) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d;
+
+export function money(n: number, c: Pick<ShopCountry, "symbol" | "decimals">, lang: Lang) {
+  const d = c.decimals ?? 2;
+  const s = new Intl.NumberFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-US", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : d,
+    maximumFractionDigits: d,
+  }).format(n);
+  const sym = c.symbol[lang] || c.symbol.en;
+  return lang === "ar" ? `${s} ${sym}` : `${sym} ${s}`;
+}
+
+export const priceIn = (p: Product, country: string) => {
+  const x = p.prices[country];
+  return x && x.enabled && x.price > 0 ? x : null;
+};
+
+export const inStock = (p: Product, country: string, qty = 1) => {
+  const x = priceIn(p, country);
+  return !!x && (x.stock < 0 || x.stock >= qty);
+};
+
+export function couponDiscount(coupon: Coupon | undefined, subtotal: number, country: string, today = new Date().toISOString().slice(0, 10)) {
+  if (!coupon || !coupon.enabled) return { ok: false as const, reason: "invalid" as const };
+  if (coupon.expiresAt && coupon.expiresAt < today) return { ok: false as const, reason: "expired" as const };
+  if (coupon.maxUses > 0 && coupon.used >= coupon.maxUses) return { ok: false as const, reason: "used" as const };
+  if (coupon.countries.length && !coupon.countries.includes(country)) return { ok: false as const, reason: "country" as const };
+  if (subtotal < coupon.minSubtotal) return { ok: false as const, reason: "min" as const };
+  const amount = coupon.type === "percent" ? (subtotal * Math.min(coupon.value, 100)) / 100 : Math.min(coupon.value, subtotal);
+  return { ok: true as const, amount };
+}
+
+/** Totals for a cart. Prices are VAT-inclusive; the VAT share is reported for the invoice. */
+export function totals(c: ShopCountry, subtotal: number, discount: number) {
+  const d = c.decimals ?? 2;
+  const after = Math.max(0, subtotal - discount);
+  const shipping = subtotal === 0 ? 0 : c.freeShippingOver > 0 && after >= c.freeShippingOver ? 0 : c.shippingFee;
+  const total = round(after + shipping, d);
+  const vat = c.vat > 0 ? round(total - total / (1 + c.vat / 100), d) : 0;
+  return { subtotal: round(subtotal, d), discount: round(discount, d), shipping: round(shipping, d), vat, total };
+}

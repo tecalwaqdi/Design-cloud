@@ -24,6 +24,11 @@ interface Backend {
   deleteMessage(id: string): Promise<void>;
   putUpload(key: string, data: ArrayBuffer, contentType: string): Promise<void>;
   getUpload(key: string, range?: { start: number; end?: number }): Promise<UploadObject | null>;
+  // generic JSON collections (store: products, categories, orders)
+  listDocs(col: string): Promise<string[]>;
+  getDoc(col: string, id: string): Promise<string | null>;
+  putDoc(col: string, id: string, data: string): Promise<void>;
+  delDoc(col: string, id: string): Promise<void>;
 }
 
 /* ----------------------------------------------------- Cloudflare backend */
@@ -34,6 +39,7 @@ interface D1Result { results: unknown[] }
 interface D1Statement {
   bind(...v: unknown[]): D1Statement;
   first<T>(): Promise<T | null>;
+  all<T>(): Promise<{ results: T[] }>;
   run(): Promise<unknown>;
 }
 interface D1Database {
@@ -63,6 +69,7 @@ function ensureSchema(db: D1Database) {
       db.prepare(
         "CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, name TEXT, email TEXT, phone TEXT, message TEXT, at TEXT, read INTEGER NOT NULL DEFAULT 0)",
       ),
+      db.prepare("CREATE TABLE IF NOT EXISTS docs (col TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (col, id))"),
     ])
     .catch((e) => {
       schemaReady = null;
@@ -119,6 +126,23 @@ function cloudflareBackend(db: D1Database, bucket?: R2Bucket, kv?: KVNamespace):
     },
     async deleteMessage(id) {
       await (await q()).prepare("DELETE FROM messages WHERE id = ?").bind(id).run();
+    },
+    async listDocs(col) {
+      const r = await (await q()).prepare("SELECT data FROM docs WHERE col = ? ORDER BY at DESC").bind(col).all<{ data: string }>();
+      return r.results.map((x) => x.data);
+    },
+    async getDoc(col, id) {
+      const row = await (await q()).prepare("SELECT data FROM docs WHERE col = ? AND id = ?").bind(col, id).first<{ data: string }>();
+      return row?.data ?? null;
+    },
+    async putDoc(col, id, data) {
+      await (await q())
+        .prepare("INSERT INTO docs (col, id, data, at) VALUES (?, ?, ?, ?) ON CONFLICT(col, id) DO UPDATE SET data = excluded.data, at = excluded.at")
+        .bind(col, id, data, new Date().toISOString())
+        .run();
+    },
+    async delDoc(col, id) {
+      await (await q()).prepare("DELETE FROM docs WHERE col = ? AND id = ?").bind(col, id).run();
     },
     async putUpload(key, data, contentType) {
       if (!bucket && kv) {
@@ -227,6 +251,28 @@ function fsBackend(): Backend {
     addMessage: (m) => mutate((s) => void (s.messages = [m, ...s.messages].slice(0, 1000))),
     setMessageRead: (id, read) => mutate((s) => void (s.messages = s.messages.map((m) => (m.id === id ? { ...m, read } : m)))),
     deleteMessage: (id) => mutate((s) => void (s.messages = s.messages.filter((m) => m.id !== id))),
+    async listDocs(col) {
+      const all = (await read<Record<string, { at: string; data: string }>>(`docs-${col}.json`)) ?? {};
+      return Object.values(all)
+        .sort((a, b) => (a.at < b.at ? 1 : -1))
+        .map((x) => x.data);
+    },
+    async getDoc(col, id) {
+      const all = (await read<Record<string, { at: string; data: string }>>(`docs-${col}.json`)) ?? {};
+      return all[id]?.data ?? null;
+    },
+    putDoc: (col, id, data) =>
+      serial(async () => {
+        const all = (await read<Record<string, { at: string; data: string }>>(`docs-${col}.json`)) ?? {};
+        all[id] = { at: new Date().toISOString(), data };
+        await write(`docs-${col}.json`, all);
+      }),
+    delDoc: (col, id) =>
+      serial(async () => {
+        const all = (await read<Record<string, { at: string; data: string }>>(`docs-${col}.json`)) ?? {};
+        delete all[id];
+        await write(`docs-${col}.json`, all);
+      }),
     async putUpload(key, data) {
       const { fs, path } = await mod();
       const file = await uploadPath(key);
@@ -356,3 +402,11 @@ export const setMessageRead = async (id: string, read: boolean) => (await backen
 export const deleteMessage = async (id: string) => (await backend()).deleteMessage(id);
 export const putUpload = async (key: string, data: ArrayBuffer, contentType: string) => (await backend()).putUpload(key, data, contentType);
 export const getUpload = async (key: string, range?: { start: number; end?: number }) => (await backend()).getUpload(key, range);
+
+/* ---------------------------------------------- generic docs (online store) */
+export const listDocs = async (col: string) => (await backend()).listDocs(col);
+export const getDoc = async (col: string, id: string) => (await backend()).getDoc(col, id);
+export const putDoc = async (col: string, id: string, data: string) => (await backend()).putDoc(col, id, data);
+export const delDoc = async (col: string, id: string) => (await backend()).delDoc(col, id);
+export const getKV = async (key: string) => (await backend()).getKV(key);
+export const setKV = async (key: string, value: string) => (await backend()).setKV(key, value);
