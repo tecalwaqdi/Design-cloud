@@ -183,7 +183,7 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
             <Images value={p.images} onChange={(images) => up({ images })} />
             <Field label="الرسم البديل (عند عدم وجود صور)">
               <div className="flex flex-wrap items-center gap-2">
-                <ProductArt icon={p.icon} seed={p.id} className="h-16 w-16 rounded-xl [&_svg]:!h-9 [&_svg]:!w-9" />
+                <ProductArt icon={p.icon} seed={p.id} cat={p.categoryId} size="sm" className="h-16 w-16 rounded-xl" />
                 {iconKeys.map((k) => (
                   <button key={k} type="button" onClick={() => up({ icon: k })} className={`flex h-10 w-10 items-center justify-center rounded-xl ring-1 ${p.icon === k ? "bg-gold text-white ring-gold" : "bg-white text-gold-deep ring-ice-300"}`}>
                     <Icon name={k} className="h-5 w-5" />
@@ -311,7 +311,7 @@ export function ProductsTab({ products, setProducts, categories, countries, lowS
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={p.images[0]} alt="" className="h-16 w-16 rounded-xl object-contain ring-1 ring-ice-200" />
                   ) : (
-                    <ProductArt icon={p.icon} seed={p.id} className="h-16 w-16 rounded-xl [&_svg]:!h-9 [&_svg]:!w-9" />
+                    <ProductArt icon={p.icon} seed={p.id} cat={p.categoryId} size="sm" className="h-16 w-16 rounded-xl" />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold text-navy">{p.name.ar || p.name.en}</p>

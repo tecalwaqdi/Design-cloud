@@ -67,7 +67,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
               className="flex gap-3 rounded-2xl bg-white p-2.5 ring-1 ring-ice-200"
             >
               <Link href={`${base}/p/${p.slug}`} onClick={() => setCartOpen(false)} className="shrink-0">
-                <ProductImage images={p.images} icon={p.icon} seed={p.id} alt="" className="h-20 w-20 rounded-xl [&_svg]:!h-10 [&_svg]:!w-10" />
+                <ProductImage images={p.images} icon={p.icon} seed={p.id} cat={p.categoryId} size="sm" alt="" className="h-20 w-20 rounded-xl" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-start gap-2">
@@ -189,7 +189,7 @@ export function MobileTabBar() {
           {x.label}
         </Link>
       ))}
-      <button type="button" onClick={() => setCartOpen(true)} className="relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full btn-gold shadow-lg" aria-label={st("cart", lang)}>
+      <button type="button" data-cart-target onClick={() => setCartOpen(true)} className="relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full btn-gold shadow-lg" aria-label={st("cart", lang)}>
         <I n="bag" className="h-6 w-6" />
         {count > 0 && <span className="count-dot !-end-0.5 !-top-0.5">{count}</span>}
       </button>

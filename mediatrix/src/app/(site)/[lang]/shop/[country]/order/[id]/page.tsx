@@ -104,7 +104,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <ul className="space-y-3">
           {o.items.map((it) => (
             <li key={it.productId} className="flex items-center gap-3">
-              <ProductImage images={it.image ? [it.image] : []} icon={it.icon} seed={it.productId} alt="" className="h-14 w-14 shrink-0 rounded-xl [&_svg]:!h-8 [&_svg]:!w-8" />
+              <ProductImage images={it.image ? [it.image] : []} icon={it.icon} seed={it.productId} size="sm" alt="" className="h-14 w-14 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-navy">{tr(it.name, lang)}</span>
                 <span className="block text-xs text-mist">

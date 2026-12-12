@@ -71,8 +71,11 @@ export function ShopFooter({ c, lang, country, categories, base }: { c: Content;
           </div>
           <div>
             <p className="mb-3 text-sm font-bold text-navy">{st("t_support", lang)}</p>
-            <ul className="space-y-2 text-sm text-mist" dir="ltr">
-              {c.contact.email && <li className="rtl:text-right"><a href={`mailto:${c.contact.email}`} className="hover:text-gold-deep">{c.contact.email}</a></li>}
+            <ul className="space-y-2 text-sm text-mist">
+              <li>
+                <Link href={`/${lang}#contact`} className="hover:text-gold-deep">{st("contact_us", lang)}</Link>
+              </li>
+              {c.contact.email && <li className="rtl:text-right"><a href={`mailto:${c.contact.email}`} dir="ltr" className="hover:text-gold-deep">{c.contact.email}</a></li>}
               {(country.whatsapp || c.contact.whatsapp) && (
                 <li className="rtl:text-right">
                   <a href={`https://wa.me/${(country.whatsapp || c.contact.whatsapp).replace(/\D/g, "")}`} target="_blank" rel="noopener" className="hover:text-gold-deep">

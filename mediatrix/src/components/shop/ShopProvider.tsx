@@ -28,6 +28,33 @@ type Ctx = {
   bump: number; // increments on every add (drives the cart icon animation)
 };
 
+/** Sends a small gold bubble from an element to the visible cart button. */
+export function flyToCart(from: Element | null, color = "#b08d57") {
+  if (!from || typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const target = [...document.querySelectorAll<HTMLElement>("[data-cart-target]")].find((el) => el.getBoundingClientRect().width > 0);
+  if (!target) return;
+  const a = from.getBoundingClientRect();
+  const b = target.getBoundingClientRect();
+  const dot = document.createElement("span");
+  const size = 26;
+  Object.assign(dot.style, {
+    position: "fixed", zIndex: "120", left: `${a.left + a.width / 2 - size / 2}px`, top: `${a.top + a.height / 2 - size / 2}px`,
+    width: `${size}px`, height: `${size}px`, borderRadius: "999px", pointerEvents: "none",
+    background: `radial-gradient(circle at 35% 30%, #fff, ${color})`, boxShadow: `0 6px 18px -4px ${color}`,
+  });
+  document.body.appendChild(dot);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+  const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  dot.animate(
+    [
+      { transform: "translate(0,0) scale(1)", opacity: 1 },
+      { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - 90}px) scale(1.15)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(${dx}px, ${dy}px) scale(.35)`, opacity: 0.4 },
+    ],
+    { duration: 750, easing: "cubic-bezier(.5,0,.3,1)" },
+  ).onfinish = () => dot.remove();
+}
+
 const ShopCtx = createContext<Ctx | null>(null);
 export const useShop = () => {
   const c = useContext(ShopCtx);

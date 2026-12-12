@@ -3,14 +3,14 @@ import { ProductCard } from "./ProductCard";
 import { Rail } from "./Rail";
 import { useShop } from "./ShopProvider";
 
-export function ProductRail({ ids }: { ids: string[] }) {
+export function ProductRail({ ids, narrow = false }: { ids: string[]; narrow?: boolean }) {
   const { byId } = useShop();
   return (
     <Rail>
       {ids.map((id, i) => {
         const p = byId.get(id);
         return p ? (
-          <div key={id} className="w-[64%] shrink-0 sm:w-[40%] md:w-[30%] lg:w-[23.5%]">
+          <div key={id} className={`w-[64%] shrink-0 sm:w-[40%] ${narrow ? "md:w-[45%] lg:w-[31%]" : "md:w-[30%] lg:w-[23.5%]"}`}>
             <ProductCard p={p} i={i} />
           </div>
         ) : null;

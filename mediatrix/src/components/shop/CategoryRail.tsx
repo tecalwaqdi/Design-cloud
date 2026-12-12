@@ -5,6 +5,7 @@ import { Icon } from "../site/Icons";
 import { Rail } from "./Rail";
 import { useShop } from "./ShopProvider";
 import { tr } from "@/lib/i18n";
+import { toneFor } from "@/lib/shop/palette";
 
 export function CategoryRail() {
   const { categories, base, lang, products } = useShop();
@@ -12,6 +13,7 @@ export function CategoryRail() {
     <Rail>
       {categories.map((c, i) => {
         const n = products.filter((p) => p.categoryId === c.id).length;
+        const t = toneFor(c.id);
         return (
           <motion.div
             key={c.id}
@@ -22,19 +24,27 @@ export function CategoryRail() {
             className="w-[34%] shrink-0 sm:w-[22%] md:w-[15%] lg:w-[11.6%]"
           >
             <Link href={`${base}/products?cat=${c.slug}`} className="group flex flex-col items-center gap-2.5 text-center" draggable={false}>
-              <span className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[26px] bg-gradient-to-br from-white via-ice-50 to-gold-pale/70 text-gold-deep ring-1 ring-white shadow-[0_14px_30px_-22px_rgba(125,98,56,.7)] transition duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-22px_rgba(125,98,56,.8)]">
+              <span
+                className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[28px] ring-1 ring-white transition duration-500 group-hover:-translate-y-1.5"
+                style={{ background: `radial-gradient(120% 100% at 30% 15%, #fff 0%, ${t.a} 45%, ${t.b} 100%)`, boxShadow: `0 16px 32px -22px ${t.ink}aa`, color: t.ink }}
+              >
                 {c.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={c.imageUrl} alt="" className="h-full w-full object-cover" draggable={false} />
                 ) : (
-                  <span className="transition duration-500 group-hover:rotate-[-6deg] group-hover:scale-110">
-                    <Icon name={c.icon} className="h-12 w-12 md:h-14 md:w-14" />
-                  </span>
+                  <>
+                    <span className="absolute -bottom-4 -end-4 opacity-[.12] transition duration-700 group-hover:rotate-12">
+                      <Icon name={c.icon} className="h-20 w-20" />
+                    </span>
+                    <span className="relative flex h-[62%] w-[62%] items-center justify-center rounded-full bg-white/85 shadow-[inset_0_0_0_1px_#fff] transition duration-500 group-hover:scale-110 group-hover:rotate-[-6deg]" style={{ boxShadow: `0 0 0 6px ${t.ring}40` }}>
+                      <Icon name={c.icon} className="h-1/2 w-1/2" />
+                    </span>
+                  </>
                 )}
                 <span className="shine" />
               </span>
-              <span className="text-[0.8rem] font-bold leading-tight text-navy">{tr(c.name, lang)}</span>
-              <span className="-mt-1.5 text-[0.65rem] text-mist">{n}</span>
+              <span className="text-[0.85rem] font-bold leading-tight text-navy transition group-hover:text-gold-deep">{tr(c.name, lang)}</span>
+              <span className="-mt-1.5 rounded-full px-2 text-[0.65rem] font-bold" style={{ background: t.soft, color: t.ink }}>{n}</span>
             </Link>
           </motion.div>
         );

@@ -47,7 +47,7 @@ function Gallery({ p }: { p: Product }) {
             className="absolute inset-0"
             style={zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           >
-            <ProductImage images={p.images} index={i} icon={p.icon} seed={p.id} alt={tr(p.name, lang)} big className={`h-full w-full transition-transform duration-300 ${zoom ? "scale-[1.8]" : ""}`} />
+            <ProductImage images={p.images} index={i} icon={p.icon} seed={p.id} cat={p.categoryId} alt={tr(p.name, lang)} size="lg" className={`h-full w-full transition-transform duration-300 ${zoom ? "scale-[1.8]" : ""}`} />
           </motion.div>
         </AnimatePresence>
         <Badges p={p} className="absolute start-4 top-4" />
@@ -142,12 +142,12 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
           <p className="mt-3 text-navy-soft">{tr(p.short, lang)}</p>
 
           <div className="mt-5 flex flex-wrap items-end gap-3">
-            <motion.span key={x.price} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-3xl font-extrabold text-navy">
+            <motion.span key={x.price} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="price text-4xl font-extrabold text-navy">
               {fmt(x.price)}
             </motion.span>
             {off > 0 && (
               <>
-                <span className="pb-1 text-lg text-mist line-through">{fmt(x.compareAt)}</span>
+                <span className="price pb-1 text-lg text-mist line-through">{fmt(x.compareAt)}</span>
                 <span className="mb-1.5 rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-bold text-white">-{off}%</span>
               </>
             )}
@@ -232,7 +232,7 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="glass fixed inset-x-3 bottom-[5.4rem] z-50 flex items-center gap-3 rounded-2xl p-2.5 md:hidden">
         <div className="min-w-0 ps-1">
           <p className="truncate text-xs text-mist">{tr(p.name, lang)}</p>
-          <p className="font-extrabold text-navy">{fmt(x.price)}</p>
+          <p className="price font-extrabold text-navy">{fmt(x.price)}</p>
         </div>
         <div className="flex-1">
           <BuyButtons compact />

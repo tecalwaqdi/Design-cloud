@@ -401,3 +401,13 @@ html.shop-lock { overflow: hidden; }
   body { background: #fff !important; }
   .glass { box-shadow: none !important; border: 1px solid #e1ebed !important; backdrop-filter: none !important; }
 }
+
+/* ── store polish ───────────────────────────── */
+.price { font-family: var(--font-brand); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.deal-panel { background: radial-gradient(110% 90% at 85% 0%, #fff 0%, #fdeff3 40%, #f6d3dc 100%); border: 1px solid #fff; box-shadow: 0 30px 60px -40px rgba(196,90,120,.7); }
+.group:hover .art-disc { transform: translateY(-6px) scale(1.04); }
+.art-disc { transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.shop-section-title { letter-spacing: -0.01em; }
+@media (prefers-reduced-motion: reduce) {
+  .float-y, .art-disc { animation: none !important; transition: none !important; }
+}

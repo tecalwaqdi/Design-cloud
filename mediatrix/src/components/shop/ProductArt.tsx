@@ -1,37 +1,58 @@
 import { Icon } from "../site/Icons";
+import { toneFor } from "@/lib/shop/palette";
 
-const TONES = [
-  ["#fffaf0", "#f3e6c8", "#a8875a"],
-  ["#f4fafc", "#dcecf1", "#4a7a96"],
-  ["#fbf7ef", "#efe2c4", "#8f6f3e"],
-  ["#f2f8f8", "#d8e9ec", "#3f7d91"],
-];
+type Size = "sm" | "md" | "lg";
 
-/** Drawn product picture (gold line icon on a soft tile) until real photos are uploaded. */
-export function ProductArt({ icon, seed = "", className = "", big = false }: { icon: string; seed?: string; className?: string; big?: boolean }) {
-  const h = [...seed].reduce((a, c) => a + c.charCodeAt(0), 0);
-  const [a, b, ink] = TONES[h % TONES.length];
+/**
+ * Drawn product picture until real photos are uploaded: the category colour,
+ * a soft dotted field, a large faded watermark and the icon on a glass disc.
+ */
+export function ProductArt({ icon, seed = "", cat, className = "", size = "md" }: { icon: string; seed?: string; cat?: string; className?: string; size?: Size }) {
+  const t = toneFor(cat || seed);
+  if (size === "sm") {
+    return (
+      <div className={`relative flex items-center justify-center overflow-hidden ${className}`} style={{ background: `linear-gradient(140deg, ${t.a}, ${t.b})`, color: t.ink }}>
+        <Icon name={icon} className="h-1/2 w-1/2" />
+      </div>
+    );
+  }
+  const lg = size === "lg";
+  const id = `pd-${t.key}-${lg ? "l" : "m"}`;
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 30% 15%, #ffffff 0%, ${a} 45%, ${b} 100%)` }}>
-      <svg className="absolute inset-0 h-full w-full opacity-[.35]" aria-hidden="true">
+    <div className={`relative flex items-center justify-center overflow-hidden ${className}`} style={{ background: `radial-gradient(130% 100% at 25% 10%, #ffffff 0%, ${t.a} 42%, ${t.b} 100%)` }}>
+      <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
-          <pattern id={`dots-${h}`} width="18" height="18" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill={ink} opacity=".35" />
+          <pattern id={id} width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill={t.ink} opacity=".18" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill={`url(#dots-${h})`} />
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
       </svg>
-      <span className="absolute -bottom-1/3 left-1/2 h-2/3 w-2/3 -translate-x-1/2 rounded-full bg-white/70 blur-2xl" />
-      <span className="relative" style={{ color: ink }}>
-        <Icon name={icon} className={big ? "h-40 w-40 md:h-56 md:w-56" : "h-20 w-20 md:h-24 md:w-24"} />
+      {/* faded watermark */}
+      <span className="pointer-events-none absolute -bottom-[14%] -end-[12%] rotate-[-14deg] opacity-[.09]" style={{ color: t.ink }}>
+        <Icon name={icon} className={lg ? "h-80 w-80" : "h-40 w-40 md:h-44 md:w-44"} />
+      </span>
+      <span className="pointer-events-none absolute start-[12%] top-[14%] h-2 w-2 rounded-full opacity-60" style={{ background: t.ring }} />
+      <span className="pointer-events-none absolute bottom-[18%] start-[20%] h-3 w-3 rounded-full opacity-40" style={{ background: t.ring }} />
+      {/* glass disc */}
+      <span
+        className={`art-disc relative flex items-center justify-center rounded-full ${lg ? "h-56 w-56 md:h-72 md:w-72" : "h-[58%] w-[58%]"}`}
+        style={{
+          background: `radial-gradient(circle at 35% 28%, #ffffff 0%, rgba(255,255,255,.85) 55%, ${t.soft} 100%)`,
+          boxShadow: `0 18px 40px -18px ${t.ink}66, inset 0 0 0 1px #fff, 0 0 0 8px ${t.ring}33`,
+          color: t.ink,
+        }}
+      >
+        <Icon name={icon} className="h-[52%] w-[52%]" />
       </span>
     </div>
   );
 }
 
-export function ProductImage({ images, icon, seed, alt, className = "", big = false, index = 0 }: { images: string[]; icon: string; seed: string; alt: string; className?: string; big?: boolean; index?: number }) {
+export function ProductImage({ images, icon, seed, cat, alt, className = "", size = "md", index = 0 }: { images: string[]; icon: string; seed: string; cat?: string; alt: string; className?: string; size?: Size; index?: number }) {
   const src = images[index];
-  if (!src) return <ProductArt icon={icon} seed={seed} className={className} big={big} />;
+  if (!src) return <ProductArt icon={icon} seed={seed} cat={cat} className={className} size={size} />;
+  const t = toneFor(cat || seed);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" className={`object-contain ${className}`} style={{ background: "radial-gradient(120% 90% at 30% 15%, #fff, #f2f7f8)" }} />;
+  return <img src={src} alt={alt} loading="lazy" className={`object-contain ${className}`} style={{ background: `radial-gradient(120% 90% at 30% 15%, #fff, ${t.a})` }} />;
 }

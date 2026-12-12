@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DealPanel } from "@/components/shop/DealPanel";
 import { CategoryRail } from "@/components/shop/CategoryRail";
 import { HeroSlider } from "@/components/shop/HeroSlider";
 import { I } from "@/components/shop/Icons";
@@ -12,7 +13,7 @@ import { st } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
-const ICON_BY_TONE = { gold: "shieldplus", ice: "drop", sky: "monitor" } as const;
+const ICON_BY_TONE = { gold: "shieldplus", ice: "drop", sky: "monitor", mint: "flask", rose: "heart" } as const;
 
 export default async function StoreHome({ params }: { params: Promise<{ lang: Lang; country: string }> }) {
   const { lang, country } = await params;
@@ -22,6 +23,10 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
   const ids = (list: typeof products) => list.map((p) => p.id);
   const featured = products.filter((p) => p.featured).slice(0, 8);
   const offers = products.filter((p) => p.badges.includes("offer") || (p.prices[country]?.compareAt ?? 0) > (p.prices[country]?.price ?? 0));
+  const maxOff = offers.reduce((m, p) => {
+    const x = p.prices[country];
+    return x && x.compareAt > x.price ? Math.max(m, Math.round(100 - (x.price / x.compareAt) * 100)) : m;
+  }, 0);
   const best = products.filter((p) => p.badges.includes("best"));
   const latest = [...products].sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : b.sort - a.sort)).slice(0, 8);
   const cold = products.filter((p) => p.badges.includes("cold"));
@@ -40,7 +45,11 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
 
   return (
     <div className="pb-6">
-      <HeroSlider slides={slides} rtl={lang === "ar"} />
+      <HeroSlider
+        slides={slides}
+        rtl={lang === "ar"}
+        stats={{ products: `+${products.length} ${st("hero_products", lang)}`, genuine: st("hero_genuine", lang), delivery: tr(d.country.deliveryDays, lang) }}
+      />
 
       <section className="mx-auto mt-10 max-w-7xl px-4 md:px-8">
         <ShopTitle title={st("shop_by_cat", lang)} href={`${base}/products`} more={st("view_all", lang)} />
@@ -57,7 +66,19 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
       {offers.length > 0 && (
         <section className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <ShopTitle title={st("offers", lang)} href={`${base}/products?badge=offer`} more={st("view_all", lang)} />
-          <ProductRail ids={ids(offers)} />
+          {offers.length <= 3 ? (
+            <div className={`grid gap-5 ${offers.length === 1 ? "md:grid-cols-2" : offers.length === 2 ? "md:grid-cols-[1.1fr_2fr] lg:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-4"}`}>
+              <DealPanel maxOff={maxOff} href={`${base}/products?badge=offer`} />
+              <ProductGrid ids={ids(offers)} className={`grid-cols-2 ${offers.length === 1 ? "md:grid-cols-1 lg:max-w-sm" : offers.length === 2 ? "lg:col-span-2" : "md:col-span-1 lg:col-span-3 lg:grid-cols-3"}`} />
+            </div>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-[300px_1fr] lg:grid-cols-[320px_1fr]">
+              <DealPanel maxOff={maxOff} href={`${base}/products?badge=offer`} />
+              <div className="min-w-0">
+                <ProductRail ids={ids(offers)} narrow />
+              </div>
+            </div>
+          )}
         </section>
       )}
 

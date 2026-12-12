@@ -82,7 +82,7 @@ export interface Banner {
   cta: L;
   href: string; // relative link inside the store, e.g. "products?cat=gloves"
   imageUrl?: string;
-  tone: "gold" | "ice" | "sky";
+  tone: "gold" | "ice" | "sky" | "mint" | "rose";
   enabled: boolean;
 }
 

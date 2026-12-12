@@ -209,10 +209,12 @@ export function AppearanceTab({ s, set }: P) {
                     <option value="gold">ذهبي</option>
                     <option value="ice">ثلجي</option>
                     <option value="sky">سماوي</option>
+                    <option value="mint">نعناعي</option>
+                    <option value="rose">وردي</option>
                   </select>
                 </Field>
               </div>
-              <Field label="صورة البنر (اختياري)" hint="عرضية 1600×700 تقريباً. بدون صورة يظهر رسم ذهبي متحرك.">
+              <Field label="صورة البنر (اختياري)" hint="عرضية 1600×700 تقريباً. بدون صورة يظهر رسم ملوّن متحرك بلون الخلفية.">
                 <Upload value={b.imageUrl} onChange={(imageUrl) => u({ imageUrl })} />
               </Field>
             </>

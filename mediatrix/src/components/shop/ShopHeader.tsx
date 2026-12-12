@@ -121,7 +121,7 @@ function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }
                   return (
                     <motion.li key={p.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
                       <Link href={`${base}/p/${p.slug}`} onClick={onClose} className="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-white/80">
-                        <ProductImage images={p.images} icon={p.icon} seed={p.id} alt="" className="h-14 w-14 shrink-0 rounded-xl [&_svg]:!h-8 [&_svg]:!w-8" />
+                        <ProductImage images={p.images} icon={p.icon} seed={p.id} cat={p.categoryId} size="sm" alt="" className="h-14 w-14 shrink-0 rounded-xl" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-semibold text-navy">{tr(p.name, lang)}</span>
                           <span className="block text-xs text-mist">{tr(p.unit, lang)}</span>
@@ -249,6 +249,7 @@ export function ShopHeader({ countries, announcement, name, logoUrl }: { countri
             <motion.button
               key={bump}
               type="button"
+              data-cart-target
               onClick={() => setCartOpen(true)}
               aria-label={st("cart", lang)}
               className="icon-btn relative !bg-gold-pale/60 !text-gold-deep"
