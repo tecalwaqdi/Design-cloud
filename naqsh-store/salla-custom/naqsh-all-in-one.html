@@ -331,6 +331,22 @@ html.nq-loaded body.index::before,html.nq-loaded body.index::after{opacity:0!imp
 
 /* hide Salla's automatic «تخفيضات» (offers) link in the header menu */
 li#offers,a[href$="/offers"]{display:none!important}
+
+/* ---------- نفدت الكمية: sold-out rings stay visible, clearly marked ---------- */
+/* card: soft grey photo + ribbon */
+.s-product-card-out-of-stock .s-product-card-image img{filter:grayscale(.55) brightness(.82);transition:filter .3s}
+.s-product-card-out-of-stock .s-product-card-image{position:relative}
+.s-product-card-out-of-stock .s-product-card-image::after{content:"نفدت الكمية";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;padding:9px 20px;border-radius:999px;background:rgba(26,18,12,.82);color:#F6F1E7;border:1px solid rgba(200,160,82,.7);font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;letter-spacing:.2px;white-space:nowrap;pointer-events:none;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html[lang="en"] .s-product-card-out-of-stock .s-product-card-image::after{content:"Sold out"}
+/* product page: replace «أعلمني عند التوفر» with a calm sold-out bar */
+.product-form salla-add-product-button[product-status^="out"]{display:block!important;width:100%!important;flex:1 1 100%!important}
+.product-form salla-add-product-button[product-status^="out"]>*{display:none!important}
+.product-form salla-add-product-button[product-status^="out"]::after{content:"نفدت الكمية";display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:8px;border:1px solid #d9cdb8;background:#efe8dc;color:#8a7a66;font:600 15px/1 "IBM Plex Sans Arabic",sans-serif;cursor:not-allowed}
+html[lang="en"] .product-form salla-add-product-button[product-status^="out"]::after{content:"Sold out"}
+/* product page: ribbon on the gallery */
+body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider{position:relative}
+body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider::before{content:"نفدت الكمية";position:absolute;top:18px;left:18px;z-index:20;padding:9px 18px;border-radius:999px;background:rgba(26,18,12,.85);color:#F6F1E7;border:1px solid rgba(200,160,82,.7);font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;pointer-events:none}
+html[lang="en"] body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider::before{content:"Sold out";left:auto;right:18px}
 </style>
 <script>
 /* google search console verification */
