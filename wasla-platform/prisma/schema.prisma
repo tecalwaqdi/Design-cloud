@@ -1,0 +1,564 @@
+// منصة وصلة — نموذج البيانات
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  OPERATIONS
+  FINANCE
+  SUPPORT
+  CONTENT
+  ANALYST
+}
+
+enum SupplierStatus {
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum RequestStatus {
+  OPEN
+  HAS_OFFERS
+  OFFER_SELECTED
+  REVEALED
+  COMPLETED
+  NOT_SOLD
+  DISPUTED
+  EXPIRED
+  CANCELLED
+}
+
+enum RoutingStatus {
+  NOTIFIED
+  VIEWED
+  OFFERED
+  DECLINED
+  EXPIRED
+}
+
+enum OfferStatus {
+  SUBMITTED
+  SELECTED
+  WON
+  LOST
+  EXPIRED
+  WITHDRAWN
+}
+
+enum PartCondition {
+  ORIGINAL
+  AFTERMARKET
+  USED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+  EXPIRED
+}
+
+enum PaymentPurpose {
+  OPENING_FEE
+  COMMISSION_SETTLEMENT
+}
+
+enum CommissionStatus {
+  ACCRUED
+  CONFIRMED
+  CANCELLED
+  PAID
+}
+
+enum Answer {
+  YES
+  NO
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED_SOLD
+  RESOLVED_NOT_SOLD
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum JobStatus {
+  PENDING
+  DONE
+  CANCELLED
+  FAILED
+}
+
+model City {
+  id        String         @id @default(cuid())
+  name      String
+  nameEn    String
+  slug      String         @unique
+  active    Boolean        @default(true)
+  sortOrder Int            @default(0)
+  suppliers SupplierCity[]
+  primaryOf Supplier[]     @relation("SupplierPrimaryCity")
+  requests  Request[]
+  customers Customer[]
+}
+
+model Make {
+  id        String         @id @default(cuid())
+  name      String
+  nameEn    String
+  slug      String         @unique
+  country   String?
+  active    Boolean        @default(true)
+  sortOrder Int            @default(0)
+  models    CarModel[]
+  suppliers SupplierMake[]
+  requests  Request[]
+}
+
+model CarModel {
+  id       String    @id @default(cuid())
+  makeId   String
+  make     Make      @relation(fields: [makeId], references: [id], onDelete: Cascade)
+  name     String
+  nameEn   String
+  slug     String
+  yearFrom Int
+  yearTo   Int
+  engines  String[]
+  active   Boolean   @default(true)
+  requests Request[]
+
+  @@unique([makeId, slug])
+}
+
+model Category {
+  id           String             @id @default(cuid())
+  name         String
+  nameEn       String
+  slug         String             @unique
+  description  String?
+  illustration String
+  sortOrder    Int                @default(0)
+  active       Boolean            @default(true)
+  parts        Part[]
+  suppliers    SupplierCategory[]
+}
+
+model Part {
+  id           String        @id @default(cuid())
+  categoryId   String
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name         String
+  nameEn       String
+  slug         String        @unique
+  synonyms     String[]
+  description  String?
+  illustration String
+  imageUrl     String?
+  position     String?
+  popular      Boolean       @default(false)
+  active       Boolean       @default(true)
+  sortOrder    Int           @default(0)
+  createdAt    DateTime      @default(now())
+  items        RequestItem[]
+
+  @@index([categoryId])
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  phone       String    @unique
+  name        String?
+  cityId      String?
+  city        City?     @relation(fields: [cityId], references: [id])
+  blocked     Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  lastLoginAt DateTime?
+  requests    Request[]
+  payments    Payment[]
+}
+
+model Supplier {
+  id             String             @id @default(cuid())
+  code           String             @unique
+  name           String
+  ownerName      String?
+  phone          String             @unique
+  email          String?
+  address        String
+  cityId         String
+  city           City               @relation("SupplierPrimaryCity", fields: [cityId], references: [id])
+  mapUrl         String?
+  vatRegistered  Boolean            @default(false)
+  vatNumber      String?
+  crNumber       String?
+  workingHours   String?
+  status         SupplierStatus     @default(ACTIVE)
+  allMakes       Boolean            @default(false)
+  allCategories  Boolean            @default(false)
+  creditLimit    Decimal?           @db.Decimal(12, 2)
+  creditCount    Int?
+  commissionRate Decimal?           @db.Decimal(5, 2)
+  creditBalance  Decimal            @default(0) @db.Decimal(12, 2)
+  ratingSum      Int                @default(0)
+  ratingCount    Int                @default(0)
+  notes          String?
+  lastAssignedAt DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  lastLoginAt    DateTime?
+  cities         SupplierCity[]
+  makes          SupplierMake[]
+  categories     SupplierCategory[]
+  routings       RequestRouting[]
+  offers         Offer[]
+  commissions    Commission[]
+  payments       Payment[]
+}
+
+model SupplierCity {
+  supplierId String
+  cityId     String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  city       City     @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  @@id([supplierId, cityId])
+}
+
+model SupplierMake {
+  supplierId String
+  makeId     String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  make       Make     @relation(fields: [makeId], references: [id], onDelete: Cascade)
+
+  @@id([supplierId, makeId])
+}
+
+model SupplierCategory {
+  supplierId String
+  categoryId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([supplierId, categoryId])
+}
+
+model Request {
+  id                 String           @id @default(cuid())
+  code               String           @unique
+  customerId         String
+  customer           Customer         @relation(fields: [customerId], references: [id])
+  cityId             String
+  city               City             @relation(fields: [cityId], references: [id])
+  makeId             String
+  make               Make             @relation(fields: [makeId], references: [id])
+  modelId            String
+  model              CarModel         @relation(fields: [modelId], references: [id])
+  year               Int
+  engine             String?
+  vin                String?
+  notes              String?
+  imageUrls          String[]
+  status             RequestStatus    @default(OPEN)
+  expiresAt          DateTime
+  selectedOfferId    String?          @unique
+  selectedOffer      Offer?           @relation("SelectedOffer", fields: [selectedOfferId], references: [id])
+  revealedAt         DateTime?
+  customerAnswer     Answer?
+  supplierAnswer     Answer?
+  customerAnsweredAt DateTime?
+  supplierAnsweredAt DateTime?
+  closedAt           DateTime?
+  rating             Int?
+  ratingComment      String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  items              RequestItem[]
+  routings           RequestRouting[]
+  offers             Offer[]          @relation("RequestOffers")
+  payments           Payment[]
+  commission         Commission?
+  dispute            Dispute?
+  events             RequestEvent[]
+  messages           Message[]
+
+  @@index([status])
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model RequestItem {
+  id         String      @id @default(cuid())
+  requestId  String
+  request    Request     @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  partId     String?
+  part       Part?       @relation(fields: [partId], references: [id], onDelete: SetNull)
+  name       String
+  quantity   Int
+  partNumber String?
+  note       String?
+  offerItems OfferItem[]
+}
+
+model RequestRouting {
+  id             String        @id @default(cuid())
+  requestId      String
+  request        Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  supplierId     String
+  supplier       Supplier      @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  status         RoutingStatus @default(NOTIFIED)
+  token          String        @unique
+  tokenExpiresAt DateTime
+  notifiedAt     DateTime      @default(now())
+  viewedAt       DateTime?
+  respondedAt    DateTime?
+  declineReason  String?
+
+  @@unique([requestId, supplierId])
+  @@index([supplierId, status])
+}
+
+model Offer {
+  id                String        @id @default(cuid())
+  code              String        @unique
+  requestId         String
+  request           Request       @relation("RequestOffers", fields: [requestId], references: [id], onDelete: Cascade)
+  supplierId        String
+  supplier          Supplier      @relation(fields: [supplierId], references: [id])
+  status            OfferStatus   @default(SUBMITTED)
+  subtotal          Decimal       @db.Decimal(12, 2)
+  deliveryAvailable Boolean       @default(false)
+  deliveryFee       Decimal       @default(0) @db.Decimal(12, 2)
+  deliveryDays      Int?
+  preparationHours  Int?
+  warrantyMonths    Int           @default(0)
+  validUntil        DateTime
+  vatRegistered     Boolean       @default(false)
+  total             Decimal       @db.Decimal(12, 2)
+  notes             String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  items             OfferItem[]
+  selectedFor       Request?      @relation("SelectedOffer")
+  payments          Payment[]
+  commission        Commission?
+
+  @@unique([requestId, supplierId])
+}
+
+model OfferItem {
+  id            String        @id @default(cuid())
+  offerId       String
+  offer         Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  requestItemId String
+  requestItem   RequestItem   @relation(fields: [requestItemId], references: [id], onDelete: Cascade)
+  available     Boolean       @default(true)
+  condition     PartCondition @default(ORIGINAL)
+  quantity      Int
+  unitPrice     Decimal       @db.Decimal(12, 2)
+  lineTotal     Decimal       @db.Decimal(12, 2)
+  note          String?
+}
+
+model Payment {
+  id            String         @id @default(cuid())
+  reference     String         @unique
+  purpose       PaymentPurpose
+  status        PaymentStatus  @default(PENDING)
+  amount        Decimal        @db.Decimal(12, 2)
+  currency      String         @default("SAR")
+  method        String?
+  provider      String
+  providerRef   String?
+  customerId    String?
+  customer      Customer?      @relation(fields: [customerId], references: [id])
+  requestId     String?
+  request       Request?       @relation(fields: [requestId], references: [id])
+  offerId       String?
+  offer         Offer?         @relation(fields: [offerId], references: [id])
+  supplierId    String?
+  supplier      Supplier?      @relation(fields: [supplierId], references: [id])
+  expiresAt     DateTime
+  paidAt        DateTime?
+  failureReason String?
+  refundedAt    DateTime?
+  refundReason  String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  settles       Commission[]   @relation("SettlementPayment")
+  charges       GatewayCharge[]
+
+  @@index([status])
+  @@index([purpose, createdAt])
+}
+
+// سجل المعاملات لدى بوابة الدفع (محاكاة البوابة في بيئة التطوير)
+model GatewayCharge {
+  id        String   @id @default(cuid())
+  paymentId String
+  payment   Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  status    String
+  method    String
+  last4     String?
+  message   String?
+  createdAt DateTime @default(now())
+}
+
+model Commission {
+  id                  String           @id @default(cuid())
+  supplierId          String
+  supplier            Supplier         @relation(fields: [supplierId], references: [id])
+  requestId           String           @unique
+  request             Request          @relation(fields: [requestId], references: [id])
+  offerId             String           @unique
+  offer               Offer            @relation(fields: [offerId], references: [id])
+  amount              Decimal          @db.Decimal(12, 2)
+  baseAmount          Decimal          @db.Decimal(12, 2)
+  rate                Decimal?         @db.Decimal(5, 2)
+  status              CommissionStatus @default(ACCRUED)
+  settlementPaymentId String?
+  settlementPayment   Payment?         @relation("SettlementPayment", fields: [settlementPaymentId], references: [id])
+  createdAt           DateTime         @default(now())
+  confirmedAt         DateTime?
+  paidAt              DateTime?
+  cancelledAt         DateTime?
+
+  @@index([supplierId, status])
+}
+
+model Dispute {
+  id           String        @id @default(cuid())
+  requestId    String        @unique
+  request      Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status       DisputeStatus @default(OPEN)
+  reason       String
+  evidence     String?
+  resolution   String?
+  resolvedById String?
+  createdAt    DateTime      @default(now())
+  resolvedAt   DateTime?
+}
+
+model Admin {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  purpose    String
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, purpose])
+}
+
+model Message {
+  id                String        @id @default(cuid())
+  to                String
+  recipientType     String
+  recipientName     String?
+  template          String
+  body              String
+  link              String?
+  status            MessageStatus @default(QUEUED)
+  provider          String
+  providerMessageId String?
+  error             String?
+  requestId         String?
+  request           Request?      @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  createdAt         DateTime      @default(now())
+  sentAt            DateTime?
+
+  @@index([createdAt])
+  @@index([to, createdAt])
+}
+
+model Job {
+  id        String    @id @default(cuid())
+  type      String
+  payload   Json
+  runAt     DateTime
+  status    JobStatus @default(PENDING)
+  attempts  Int       @default(0)
+  lastError String?
+  dedupeKey String?   @unique
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  @@index([status, runAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorType String
+  actorId   String?
+  actorName String?
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model RequestEvent {
+  id        String   @id @default(cuid())
+  requestId String
+  request   Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  actor     String?
+  createdAt DateTime @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model Banner {
+  id           String  @id @default(cuid())
+  eyebrow      String?
+  title        String
+  subtitle     String?
+  ctaLabel     String?
+  ctaHref      String?
+  illustration String
+  theme        String  @default("navy")
+  active       Boolean @default(true)
+  sortOrder    Int     @default(0)
+}
+
+model Counter {
+  key   String @id
+  value Int
+}
