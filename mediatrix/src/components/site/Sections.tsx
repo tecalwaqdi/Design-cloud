@@ -156,7 +156,7 @@ function Branches({ c, lang }: Ctx) {
                 <img src={`/flags/${b.flag}.svg`} alt="" className="mt-1 h-6 w-9 shrink-0 rounded object-cover shadow ring-1 ring-white" />
                 <div className="min-w-0">
                   <h3 className="font-heading text-xl font-semibold text-navy">{tr(b.city, lang)}</h3>
-                  <p className="mt-1 text-sm leading-6 text-mist">{tr(b.address, lang)}</p>
+                  {!/لوحة التحكم|from the dashboard/i.test(tr(b.address, lang)) && <p className="mt-1 text-sm leading-6 text-mist">{tr(b.address, lang)}</p>}
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                     {b.phone && (
                       <a href={`tel:${b.phone}`} dir="ltr" className="text-gold-deep hover:underline">

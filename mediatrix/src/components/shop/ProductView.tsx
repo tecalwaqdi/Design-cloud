@@ -1,4 +1,5 @@
 "use client";
+import { Bidi } from "@/lib/shop/bidi";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -102,14 +103,14 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
   }, []);
 
   const BuyButtons = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`flex items-center gap-3 ${compact ? "" : "flex-wrap"}`}>
+    <div className={compact ? "flex items-center gap-3" : "grid grid-cols-[auto_1fr] gap-3 sm:flex sm:flex-wrap sm:items-center"}>
       {!compact && <Qty value={qty} min={min} max={max} onChange={(v) => setQty(Math.max(min, Math.min(max, v || min)))} />}
       <motion.button
         whileTap={{ scale: 0.96 }}
         type="button"
         disabled={out}
         onClick={() => add(p.id, qty)}
-        className="btn-gold flex flex-1 items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-bold disabled:opacity-40"
+        className="btn-gold flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-5 py-3.5 text-base font-bold disabled:opacity-40"
       >
         <I n="bag" className="h-5 w-5" />
         {out ? st("out_of_stock", lang) : st("add_to_cart", lang)}
@@ -122,7 +123,7 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
             add(p.id, qty, true);
             router.push(`${base}/checkout`);
           }}
-          className="flex-1 rounded-2xl border border-gold/50 bg-white px-6 py-3.5 text-base font-bold text-gold-deep transition hover:bg-gold-pale/40 disabled:opacity-40"
+          className="col-span-2 flex-1 whitespace-nowrap rounded-2xl border border-gold/50 bg-white px-6 py-3.5 text-base font-bold text-gold-deep transition hover:bg-gold-pale/40 disabled:opacity-40"
         >
           {st("buy_now", lang)}
         </button>
@@ -186,7 +187,7 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
           </button>
 
           <div className="mt-6 flex flex-wrap gap-3 rounded-2xl bg-gradient-to-br from-white to-gold-pale/40 p-4 text-xs text-navy-soft ring-1 ring-gold/20">
-            <span className="flex items-center gap-1.5"><I n="truck" className="h-4 w-4 text-gold-deep" /> {tr(country.deliveryDays, lang)}</span>
+            <span className="flex items-center gap-1.5"><I n="truck" className="h-4 w-4 text-gold-deep" /> <Bidi text={tr(country.deliveryDays, lang)} /></span>
             <span className="flex items-center gap-1.5"><I n="shield" className="h-4 w-4 text-gold-deep" /> {st("t_genuine", lang)}</span>
             {p.badges.includes("cold") && <span className="flex items-center gap-1.5"><I n="snow" className="h-4 w-4 text-sky-600" /> 2–8°C</span>}
           </div>

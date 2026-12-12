@@ -1,4 +1,5 @@
 "use client";
+import { Bidi } from "@/lib/shop/bidi";
 import Link from "next/link";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
@@ -162,7 +163,7 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
                 ))}
               </h1>
               <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + words.length * 0.08 }} className="text-xs text-navy-soft sm:text-sm md:text-lg">
-                {s.sub}
+                <Bidi text={s.sub} />
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + words.length * 0.08 }} className="mt-2 flex flex-wrap items-center gap-3">
                 <Link href={s.href} className="btn-gold pointer-events-auto inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:px-6 sm:py-3 sm:text-sm md:px-7 md:py-3.5 md:text-base" draggable={false}>
@@ -181,7 +182,7 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
                       <span style={{ color: L.ink }}>
                         <Icon name={ic} className="h-4 w-4" />
                       </span>
-                      {label}
+                      <Bidi text={label} />
                     </span>
                   ))}
                 </motion.div>

@@ -104,17 +104,15 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       </button>
 
       <div className="flex flex-1 flex-col gap-1 p-3 md:p-3.5">
-        <div className="flex items-center justify-between gap-2">
-          {cat && (
-            <Link href={`${base}/products?cat=${cat.slug}`} className="truncate rounded-full px-2.5 py-0.5 text-[0.68rem] font-bold" style={{ background: t.soft, color: t.ink }}>
-              {tr(cat.name, lang)}
-            </Link>
-          )}
-          <span className="shrink-0 text-[0.68rem] text-mist">{tr(p.unit, lang)}</span>
-        </div>
+        {cat && (
+          <Link href={`${base}/products?cat=${cat.slug}`} className="w-fit max-w-full rounded-full px-2.5 py-0.5 text-[0.66rem] font-bold leading-5" style={{ background: t.soft, color: t.ink }}>
+            {tr(cat.name, lang)}
+          </Link>
+        )}
         <Link href={`${base}/p/${p.slug}`} className="mt-1 line-clamp-2 min-h-[2.7em] text-[0.88rem] font-bold md:text-[0.92rem] leading-snug text-navy transition group-hover:text-gold-deep">
           {name}
         </Link>
+        <p className="text-[0.68rem] text-mist">{tr(p.unit, lang)}</p>
         {low && <p className="text-[0.7rem] font-semibold text-amber-600">{st("only_left", lang, { n: x.stock })}</p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <div className="leading-tight">

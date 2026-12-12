@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bidi } from "@/lib/shop/bidi";
 import { notFound } from "next/navigation";
 import { DealPanel } from "@/components/shop/DealPanel";
 import { CategoryRail } from "@/components/shop/CategoryRail";
@@ -98,7 +99,7 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
                     2–8°C
                   </p>
                   <h2 className="font-heading text-3xl font-bold text-navy md:text-4xl">{st("t_cold", lang)}</h2>
-                  <p className="mt-3 max-w-md text-navy-soft">{tr(s.banners.find((b) => b.tone === "ice")?.sub ?? { ar: "", en: "" }, lang) || st("t_cold_s", lang)}</p>
+                  <p className="mt-3 max-w-md text-navy-soft"><Bidi text={tr(s.banners.find((b) => b.tone === "ice")?.sub ?? { ar: "", en: "" }, lang) || st("t_cold_s", lang)} /></p>
                   <Link href={`${base}/products?badge=cold`} className="btn-gold mt-6 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold">
                     {st("view_all", lang)}
                     <I n="arrow" className="h-4 w-4 rtl:rotate-180" />

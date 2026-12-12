@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Bidi } from "@/lib/shop/bidi";
 import { Logo } from "../art/Logo";
 import { Social } from "../site/Icons";
 import { I } from "./Icons";
@@ -17,13 +18,13 @@ export function TrustRow({ lang, country }: { lang: Lang; country: ShopCountry }
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {items.map((x) => (
-        <div key={x.n} className="flex items-center gap-3 rounded-2xl bg-white/75 p-3.5 ring-1 ring-white md:p-4">
+        <div key={x.n} className="flex flex-col items-start gap-2 rounded-2xl bg-white/75 p-3.5 ring-1 ring-white sm:flex-row sm:items-center sm:gap-3 md:p-4">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-white to-gold-pale text-gold-deep ring-1 ring-gold/25">
             <I n={x.n} className="h-6 w-6" />
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-bold text-navy">{x.t}</span>
-            <span className="block truncate text-[0.7rem] text-mist">{x.s}</span>
+            <span className="block text-[0.7rem] leading-5 text-mist"><Bidi text={x.s} /></span>
           </span>
         </div>
       ))}
