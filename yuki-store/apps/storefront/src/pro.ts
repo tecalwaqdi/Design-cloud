@@ -542,10 +542,10 @@ $$('.phone-field').forEach(f=>f.addEventListener('click',()=>$('input',f).focus(
 
 // WhatsApp widget: open/close, page-aware message
 (()=>{const w=$('[data-waw]');if(!w)return;const card=$('#waw-card',w),btn=$('[data-waw-toggle]',w);
-const set=o=>{card.hidden=!o;w.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));if(o)setTimeout(()=>{const f=$('.waw-topic,.waw-start',card);f&&f.focus({preventScroll:true})},60)};
-btn.addEventListener('click',e=>{e.stopPropagation();set(card.hidden)});$('[data-waw-close]',w).addEventListener('click',()=>{set(false);btn.focus()});
+const set=o=>{if(!card)return;card.hidden=!o;w.classList.toggle('open',o);btn.setAttribute('aria-expanded',String(o));if(o)setTimeout(()=>{const f=$('.waw-topic,.waw-start',card);f&&f.focus({preventScroll:true})},60)};
+if(card&&btn){btn.addEventListener('click',e=>{e.stopPropagation();set(card.hidden)});$('[data-waw-close]',w).addEventListener('click',()=>{set(false);btn.focus()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!card.hidden){set(false);btn.focus()}});
-document.addEventListener('click',e=>{if(!card.hidden&&!w.contains(e.target))set(false)});
+document.addEventListener('click',e=>{if(!card.hidden&&!w.contains(e.target))set(false)});}
 $$('a[data-topic]',w).forEach(a=>a.addEventListener('click',()=>{const u=new URL(a.href),topic=a.dataset.topic,h1=$('h1');
 let m=topic?'مرحبًا، '+topic:'مرحبًا 👋';if(location.pathname.startsWith('/p/')&&h1)m+='\\nالمنتج: '+h1.textContent.trim()+'\\n'+location.href;
 u.searchParams.set('text',m);a.href=u.href;set(false)}));

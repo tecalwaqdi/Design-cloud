@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "36";
+const ASSET_VER = "37";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -117,6 +117,14 @@ const HowItWorks: FC = () => (
 /** Floating WhatsApp chat: pill button + a chat-style card with quick topics. */
 const WaWidget: FC<{ t: any; name: string }> = ({ t, name }) => {
   const w = t.waButton ?? { label: "تواصل معنا", greeting: "", topics: [], hours: "" };
+  if (w.direct !== false)
+    return (
+      <div class="waw" data-waw>
+        <a class="waw-btn" href={waLink(t.whatsapp)} data-topic="" target="_blank" rel="noopener" aria-label="تواصل معنا على واتساب">
+          <span class="waw-ic">{raw(ICONS.whatsapp)}</span><span class="waw-lb">{w.label}</span>
+        </a>
+      </div>
+    );
   return (
     <div class="waw" data-waw>
       <div class="waw-card" id="waw-card" role="dialog" aria-label="محادثة واتساب" hidden>

@@ -118,6 +118,8 @@ export const themeSettingsSchema = z.object({
   waButton: z
     .object({
       enabled: z.boolean().default(true),
+      /** true: the button opens WhatsApp straight away; false: a chat card with quick topics first. */
+      direct: z.boolean().default(true),
       label: z.string().max(30).default("تواصل معنا"),
       greeting: z.string().max(160).default("أهلًا بك في يوكي ستور 👋 كيف نقدر نساعدك؟"),
       topics: z.array(z.string().max(40)).max(5).default(["استفسار عن منتج", "مشكلة في طلب", "طرق الدفع"]),

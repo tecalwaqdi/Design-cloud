@@ -1,5 +1,5 @@
-type W = { enabled: boolean; label: string; greeting: string; topics: string[]; hours: string };
-const DEF: W = { enabled: true, label: "تواصل معنا", greeting: "أهلًا بك في يوكي ستور 👋 كيف نقدر نساعدك؟", topics: ["استفسار عن منتج", "مشكلة في طلب", "طرق الدفع"], hours: "نرد عادة خلال دقائق" };
+type W = { enabled: boolean; direct: boolean; label: string; greeting: string; topics: string[]; hours: string };
+const DEF: W = { enabled: true, direct: true, label: "تواصل معنا", greeting: "أهلًا بك في يوكي ستور 👋 كيف نقدر نساعدك؟", topics: ["استفسار عن منتج", "مشكلة في طلب", "طرق الدفع"], hours: "نرد عادة خلال دقائق" };
 
 /** Floating WhatsApp chat button: texts + quick topics, with a live preview. */
 export function WaButtonEditor({ value, phone, onChange }: { value: Partial<W> | undefined; phone: string; onChange: (w: W) => void }) {
@@ -9,6 +9,7 @@ export function WaButtonEditor({ value, phone, onChange }: { value: Partial<W> |
     <div className="space-y-3 rounded-lg border p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={w.enabled} onChange={(e) => set("enabled", e.target.checked)} /> زر محادثة واتساب في المتجر</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={w.direct !== false} onChange={(e) => set("direct", e.target.checked)} /> يفتح واتساب مباشرة عند الضغط (بدون نافذة الخيارات)</label>
         {!phone && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">أدخل رقم واتساب أعلاه ليظهر الزر</span>}
       </div>
       <div className="grid gap-4 md:grid-cols-[1fr_260px]">
