@@ -76,15 +76,15 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      className="group relative flex flex-col overflow-hidden rounded-[24px] border border-white bg-white shadow-[0_14px_34px_-24px_rgba(31,95,134,.45)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(31,95,134,.5)]"
+      className="group relative flex flex-col overflow-hidden rounded-[20px] border border-white bg-white shadow-[0_14px_34px_-24px_rgba(31,95,134,.45)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(31,95,134,.5)]"
     >
       <span className="orbit-border orbit-hover" />
-      <Link href={`${base}/p/${p.slug}`} className="relative block aspect-square overflow-hidden" aria-label={name}>
+      <Link href={`${base}/p/${p.slug}`} className="relative block aspect-[6/5] overflow-hidden" aria-label={name}>
         <ProductImage images={p.images} icon={p.icon} seed={p.id} cat={p.categoryId} alt={name} className="card-art h-full w-full transition duration-700 group-hover:scale-[1.05]" />
         {p.images[1] && (
           <ProductImage images={p.images} index={1} icon={p.icon} seed={p.id} cat={p.categoryId} alt="" className="absolute inset-0 h-full w-full opacity-0 transition duration-700 group-hover:opacity-100" />
         )}
-        <Badges p={p} className="absolute start-3 top-3" />
+        <Badges p={p} className="absolute start-2.5 top-2.5" />
         {off > 0 && <span className="absolute bottom-3 start-3 rounded-full bg-rose-500 px-2.5 py-0.5 font-brand text-[0.7rem] font-bold text-white shadow-sm">-{off}%</span>}
         {out && <span className="absolute inset-0 flex items-center justify-center bg-white/60 text-sm font-bold text-mist backdrop-blur-[2px]">{st("out_of_stock", lang)}</span>}
       </Link>
@@ -96,14 +96,14 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
         }}
         aria-label={st("wishlist", lang)}
         aria-pressed={saved}
-        className={`absolute end-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-white backdrop-blur transition hover:scale-110 ${saved ? "text-rose-500" : "text-navy-soft"}`}
+        className={`absolute end-2.5 top-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-white backdrop-blur transition hover:scale-110 ${saved ? "text-rose-500" : "text-navy-soft"}`}
       >
         <motion.span key={String(saved)} initial={{ scale: 0.4 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>
           <Heart on={saved} />
         </motion.span>
       </button>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-4">
+      <div className="flex flex-1 flex-col gap-1 p-3 md:p-3.5">
         <div className="flex items-center justify-between gap-2">
           {cat && (
             <Link href={`${base}/products?cat=${cat.slug}`} className="truncate rounded-full px-2.5 py-0.5 text-[0.68rem] font-bold" style={{ background: t.soft, color: t.ink }}>
@@ -112,13 +112,13 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
           )}
           <span className="shrink-0 text-[0.68rem] text-mist">{tr(p.unit, lang)}</span>
         </div>
-        <Link href={`${base}/p/${p.slug}`} className="mt-1 line-clamp-2 min-h-[2.7em] text-[0.98rem] font-bold leading-snug text-navy transition group-hover:text-gold-deep">
+        <Link href={`${base}/p/${p.slug}`} className="mt-1 line-clamp-2 min-h-[2.7em] text-[0.88rem] font-bold md:text-[0.92rem] leading-snug text-navy transition group-hover:text-gold-deep">
           {name}
         </Link>
         {low && <p className="text-[0.7rem] font-semibold text-amber-600">{st("only_left", lang, { n: x.stock })}</p>}
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <div className="leading-tight">
-            <p className="price text-lg font-extrabold text-navy md:text-xl">{fmt(x.price)}</p>
+            <p className="price text-base font-extrabold text-navy md:text-lg">{fmt(x.price)}</p>
             {x.compareAt > x.price && <p className="price text-xs text-mist line-through">{fmt(x.compareAt)}</p>}
           </div>
           <motion.button
@@ -134,7 +134,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
               setTimeout(() => setAdded(false), 1400);
             }}
             aria-label={st("add_to_cart", lang)}
-            className="btn-gold flex h-11 min-w-11 shrink-0 items-center justify-center overflow-hidden rounded-full px-3 disabled:opacity-40"
+            className="btn-gold flex h-9 min-w-9 shrink-0 md:h-10 md:min-w-10 items-center justify-center overflow-hidden rounded-full px-3 disabled:opacity-40"
           >
             {added ? (
               <motion.svg initial={{ scale: 0 }} animate={{ scale: 1 }} viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4">

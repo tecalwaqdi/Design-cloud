@@ -15,7 +15,7 @@ function weekEnd() {
 }
 
 /** Offers promo panel: biggest discount and a live countdown to the end of the week. */
-export function DealPanel({ maxOff, href }: { maxOff: number; href: string }) {
+export function DealPanel({ maxOff, href, wide = false }: { maxOff: number; href: string; wide?: boolean }) {
   const { lang } = useShop();
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
@@ -34,7 +34,7 @@ export function DealPanel({ maxOff, href }: { maxOff: number; href: string }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="deal-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-6 md:p-7"
+      className={`deal-panel relative flex h-full flex-col justify-between overflow-hidden rounded-[28px] p-6 md:p-7 ${wide ? "lg:flex-row lg:items-center lg:gap-10 lg:p-10" : ""}`}
     >
       <span className="pointer-events-none absolute -end-10 -top-10 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
       <div className="relative">
@@ -50,7 +50,7 @@ export function DealPanel({ maxOff, href }: { maxOff: number; href: string }) {
         )}
         <p className="mt-3 max-w-xs text-sm leading-6 text-navy-soft">{st("deal_sub", lang)}</p>
       </div>
-      <div className="relative mt-6">
+      <div className={`relative mt-6 ${wide ? "lg:mt-0 lg:w-[46%] lg:shrink-0" : ""}`}>
         <p className="mb-2 text-xs font-bold text-navy-soft">{st("ends_in", lang)}</p>
         <div className="grid grid-cols-4 gap-2" dir="ltr">
           {(parts ?? [0, 0, 0, 0]).map((v, k) => (

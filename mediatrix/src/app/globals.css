@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@font-face { font-family: "MtxCurrency"; src: url("/fonts/saudi-riyal.woff2") format("woff2"); unicode-range: U+20C1; font-display: swap; }
+@font-face { font-family: "MtxCurrency"; src: url("/fonts/uae-dirham.woff2") format("woff2"); unicode-range: U+20C3; font-display: swap; }
 
 @theme inline {
   --color-navy: var(--navy);
@@ -16,12 +18,12 @@
   --color-gold-pale: #efe2c4;
   --color-gold-deep: #7d6238;
 
-  --font-display: var(--f-display), "Cormorant Garamond", serif;
+  --font-display: "MtxCurrency", var(--f-display), "Cormorant Garamond", serif;
   --font-logo: var(--f-logo), "Libre Baskerville", serif;
-  --font-brand: var(--f-brand), "Readex Pro", system-ui, sans-serif;
-  --font-sans: var(--f-sans), system-ui, sans-serif;
-  --font-ar-display: var(--f-ar-display), "Almarai", system-ui, sans-serif;
-  --font-ar: var(--f-ar), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-brand: "MtxCurrency", var(--f-brand), "Readex Pro", system-ui, sans-serif;
+  --font-sans: "MtxCurrency", var(--f-sans), system-ui, sans-serif;
+  --font-ar-display: "MtxCurrency", var(--f-ar-display), "Almarai", system-ui, sans-serif;
+  --font-ar: "MtxCurrency", var(--f-ar), "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
 :root {

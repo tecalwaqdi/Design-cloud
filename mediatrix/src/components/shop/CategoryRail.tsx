@@ -21,11 +21,11 @@ export function CategoryRail() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.05, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="w-[34%] shrink-0 sm:w-[22%] md:w-[15%] lg:w-[11.6%]"
+            className="w-[24%] shrink-0 sm:w-[17%] md:w-[13%] lg:w-[10.5%]"
           >
             <Link href={`${base}/products?cat=${c.slug}`} className="group flex flex-col items-center gap-2.5 text-center" draggable={false}>
               <span
-                className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[28px] ring-1 ring-white transition duration-500 group-hover:-translate-y-1.5"
+                className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[22px] ring-1 ring-white transition duration-500 group-hover:-translate-y-1.5"
                 style={{ background: `radial-gradient(120% 100% at 30% 15%, #fff 0%, ${t.a} 45%, ${t.b} 100%)`, boxShadow: `0 16px 32px -22px ${t.ink}aa`, color: t.ink }}
               >
                 {c.imageUrl ? (
@@ -43,7 +43,7 @@ export function CategoryRail() {
                 )}
                 <span className="shine" />
               </span>
-              <span className="text-[0.85rem] font-bold leading-tight text-navy transition group-hover:text-gold-deep">{tr(c.name, lang)}</span>
+              <span className="text-[0.75rem] font-bold leading-tight md:text-[0.82rem] text-navy transition group-hover:text-gold-deep">{tr(c.name, lang)}</span>
               <span className="-mt-1.5 rounded-full px-2 text-[0.65rem] font-bold" style={{ background: t.soft, color: t.ink }}>{n}</span>
             </Link>
           </motion.div>

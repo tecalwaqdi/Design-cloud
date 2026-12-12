@@ -30,13 +30,13 @@ export function ProductArt({ icon, seed = "", cat, className = "", size = "md" }
       </svg>
       {/* faded watermark */}
       <span className="pointer-events-none absolute -bottom-[14%] -end-[12%] rotate-[-14deg] opacity-[.09]" style={{ color: t.ink }}>
-        <Icon name={icon} className={lg ? "h-80 w-80" : "h-40 w-40 md:h-44 md:w-44"} />
+        <Icon name={icon} className={lg ? "h-72 w-72" : "h-32 w-32"} />
       </span>
       <span className="pointer-events-none absolute start-[12%] top-[14%] h-2 w-2 rounded-full opacity-60" style={{ background: t.ring }} />
       <span className="pointer-events-none absolute bottom-[18%] start-[20%] h-3 w-3 rounded-full opacity-40" style={{ background: t.ring }} />
       {/* glass disc */}
       <span
-        className={`art-disc relative flex items-center justify-center rounded-full ${lg ? "h-56 w-56 md:h-72 md:w-72" : "h-[58%] w-[58%]"}`}
+        className={`art-disc relative flex items-center justify-center rounded-full ${lg ? "h-48 w-48 md:h-60 md:w-60" : "aspect-square h-[62%]"}`}
         style={{
           background: `radial-gradient(circle at 35% 28%, #ffffff 0%, rgba(255,255,255,.85) 55%, ${t.soft} 100%)`,
           boxShadow: `0 18px 40px -18px ${t.ink}66, inset 0 0 0 1px #fff, 0 0 0 8px ${t.ring}33`,

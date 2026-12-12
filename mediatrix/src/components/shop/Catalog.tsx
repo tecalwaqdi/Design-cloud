@@ -141,7 +141,7 @@ export function Catalog() {
         <aside className="glass sticky top-24 hidden h-fit rounded-[24px] p-5 lg:block">{Filters}</aside>
         <div>
           <LayoutGroup>
-            <motion.div layout className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
+            <motion.div layout className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
               <AnimatePresence mode="popLayout">
                 {list.map((p, i) => (
                   <motion.div key={p.id} layout initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.35 }}>

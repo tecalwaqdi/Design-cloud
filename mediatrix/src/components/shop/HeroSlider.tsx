@@ -77,7 +77,7 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
         py.set(((e.clientY - r.top) / r.height - 0.5) * 2);
       }}
     >
-      <div className="relative h-[320px] overflow-hidden rounded-[32px] ring-1 ring-white sm:h-[360px] md:h-[440px]" style={{ boxShadow: `0 34px 70px -44px ${L.ink}` }}>
+      <div className="relative h-[240px] overflow-hidden rounded-[26px] ring-1 ring-white sm:h-[340px] sm:rounded-[32px] md:h-[420px]" style={{ boxShadow: `0 34px 70px -44px ${L.ink}` }}>
         <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={s.id}
@@ -132,11 +132,11 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
                     initial={{ scale: 0.6, rotate: -10, opacity: 0 }}
                     animate={{ scale: 1, rotate: 0, opacity: 1 }}
                     transition={{ delay: 0.2, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative flex h-36 w-36 items-center justify-center rounded-full sm:h-48 sm:w-48 md:h-64 md:w-64"
+                    className="relative flex h-28 w-28 items-center justify-center rounded-full sm:h-44 sm:w-44 md:h-60 md:w-60"
                     style={{ background: "radial-gradient(circle at 35% 28%, #fff 0%, rgba(255,255,255,.88) 60%, rgba(255,255,255,.55) 100%)", boxShadow: `0 30px 60px -30px ${L.ink}, 0 0 0 14px ${L.ring}44, 0 0 0 30px ${L.ring}22`, color: L.ink }}
                   >
                     <span className="float-y block">
-                      <Icon name={s.icon} className="h-20 w-20 sm:h-24 sm:w-24 md:h-32 md:w-32" />
+                      <Icon name={s.icon} className="h-14 w-14 sm:h-24 sm:w-24 md:h-28 md:w-28" />
                     </span>
                   </motion.span>
                 </motion.span>
@@ -149,11 +149,11 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
             )}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/80 via-white/30 to-transparent rtl:bg-gradient-to-l" />
 
-            <div className="relative flex h-full max-w-[64%] flex-col justify-center gap-3 px-6 sm:px-10 md:max-w-[54%] md:px-14">
+            <div className="relative flex h-full max-w-[64%] flex-col justify-center gap-2 px-5 sm:gap-3 sm:px-10 md:max-w-[54%] md:px-14">
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-                <Logomark animated={false} className="h-6 w-14 md:h-8 md:w-20" id={`hs-${s.id}`} />
+                <Logomark animated={false} className="h-5 w-12 md:h-8 md:w-20" id={`hs-${s.id}`} />
               </motion.div>
-              <h1 className="font-heading text-[1.65rem] font-bold leading-[1.25] text-navy sm:text-4xl md:text-[3.3rem] md:leading-[1.15]">
+              <h1 className="font-heading text-[1.35rem] font-bold leading-[1.3] text-navy sm:text-4xl md:text-[3.1rem] md:leading-[1.15]">
                 {words.map((w, k) => (
                   <motion.span key={k} className="inline-block" initial={{ opacity: 0, y: 22, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ delay: 0.25 + k * 0.08, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
                     {w}
@@ -161,11 +161,11 @@ export function HeroSlider({ slides, rtl, stats }: { slides: Slide[]; rtl: boole
                   </motion.span>
                 ))}
               </h1>
-              <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + words.length * 0.08 }} className="text-sm text-navy-soft md:text-lg">
+              <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + words.length * 0.08 }} className="text-xs text-navy-soft sm:text-sm md:text-lg">
                 {s.sub}
               </motion.p>
               <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 + words.length * 0.08 }} className="mt-2 flex flex-wrap items-center gap-3">
-                <Link href={s.href} className="btn-gold pointer-events-auto inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-bold md:px-7 md:py-3.5 md:text-base" draggable={false}>
+                <Link href={s.href} className="btn-gold pointer-events-auto inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold sm:px-6 sm:py-3 sm:text-sm md:px-7 md:py-3.5 md:text-base" draggable={false}>
                   {s.cta}
                   <I n="arrow" className="h-4 w-4 rtl:rotate-180" />
                 </Link>

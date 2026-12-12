@@ -23,7 +23,7 @@ function Gallery({ p }: { p: Product }) {
     <div className="space-y-3 lg:sticky lg:top-24">
       <div
         ref={box}
-        className="relative aspect-square overflow-hidden rounded-[30px] bg-white ring-1 ring-white shadow-[0_30px_60px_-40px_rgba(31,95,134,.6)]"
+        className="relative aspect-[5/4] overflow-hidden rounded-[26px] bg-white ring-1 ring-white shadow-[0_30px_60px_-40px_rgba(31,95,134,.6)]"
         onMouseMove={(e) => {
           if (!p.images.length || !box.current) return;
           const r = box.current.getBoundingClientRect();
@@ -132,7 +132,7 @@ export function ProductView({ p, policies }: { p: Product; policies: { shipping:
 
   return (
     <>
-      <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
         <Gallery p={p} />
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-gold-deep rtl:tracking-normal">{p.brand}</p>

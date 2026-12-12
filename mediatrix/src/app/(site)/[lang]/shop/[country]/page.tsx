@@ -21,7 +21,9 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
   if (!d) notFound();
   const { products, base, s } = d;
   const ids = (list: typeof products) => list.map((p) => p.id);
-  const featured = products.filter((p) => p.featured).slice(0, 8);
+  const picked = products.filter((p) => p.featured);
+  // two full rows of five: top up the hand-picked products with the rest of the catalogue
+  const featured = [...picked, ...products.filter((p) => !p.featured)].slice(0, 10);
   const offers = products.filter((p) => p.badges.includes("offer") || (p.prices[country]?.compareAt ?? 0) > (p.prices[country]?.price ?? 0));
   const maxOff = offers.reduce((m, p) => {
     const x = p.prices[country];
@@ -67,9 +69,11 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
         <section className="mx-auto mt-14 max-w-7xl px-4 md:px-8">
           <ShopTitle title={st("offers", lang)} href={`${base}/products?badge=offer`} more={st("view_all", lang)} />
           {offers.length <= 3 ? (
-            <div className={`grid gap-5 ${offers.length === 1 ? "md:grid-cols-2" : offers.length === 2 ? "md:grid-cols-[1.1fr_2fr] lg:grid-cols-3" : "md:grid-cols-2 lg:grid-cols-4"}`}>
-              <DealPanel maxOff={maxOff} href={`${base}/products?badge=offer`} />
-              <ProductGrid ids={ids(offers)} className={`grid-cols-2 ${offers.length === 1 ? "md:grid-cols-1 lg:max-w-sm" : offers.length === 2 ? "lg:col-span-2" : "md:col-span-1 lg:col-span-3 lg:grid-cols-3"}`} />
+            <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-5">
+              <div className={`col-span-2 ${["lg:col-span-5", "lg:col-span-4", "lg:col-span-3", "lg:col-span-2"][offers.length]}`}>
+                <DealPanel maxOff={maxOff} href={`${base}/products?badge=offer`} wide={offers.length <= 2} />
+              </div>
+              <ProductGrid ids={ids(offers)} bare />
             </div>
           ) : (
             <div className="grid gap-5 md:grid-cols-[300px_1fr] lg:grid-cols-[320px_1fr]">
@@ -87,7 +91,7 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
           <Reveal>
             <div className="cold-band relative overflow-hidden rounded-[30px] p-7 md:p-12">
               <Sparkles count={18} bubbles={8} seed={7} />
-              <div className="relative grid items-center gap-6 md:grid-cols-[1.2fr_1fr]">
+              <div className="relative grid items-center gap-6 md:grid-cols-[1fr_1.4fr]">
                 <div>
                   <p className="mb-2 flex items-center gap-2 text-xs font-bold text-sky-700">
                     <I n="snow" className="h-4 w-4 animate-[spin_9s_linear_infinite]" />
@@ -100,7 +104,7 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
                     <I n="arrow" className="h-4 w-4 rtl:rotate-180" />
                   </Link>
                 </div>
-                <ProductGrid ids={ids(cold.slice(0, 2))} className="grid-cols-2" />
+                <ProductGrid ids={ids(cold.slice(0, 3))} className="grid-cols-2 sm:grid-cols-3" />
               </div>
             </div>
           </Reveal>

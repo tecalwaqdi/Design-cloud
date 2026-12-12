@@ -4,14 +4,31 @@ import type { Coupon, Product, ShopCountry } from "./types";
 /** Rounds to the country's minor unit (2 or 3 decimals). */
 export const round = (n: number, d = 2) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d;
 
-export function money(n: number, c: Pick<ShopCountry, "symbol" | "decimals">, lang: Lang) {
+/**
+ * Official currency signs. SAR (U+20C1) and AED (U+20C3) are the new central-bank
+ * symbols, drawn by the "MtxCurrency" web font; the rest use their usual abbreviations.
+ */
+const SIGNS: Record<string, { ar: string; en: string }> = {
+  SAR: { ar: "\u20C1", en: "\u20C1" },
+  AED: { ar: "\u20C3", en: "\u20C3" },
+  KWD: { ar: "د.ك", en: "KD" },
+  QAR: { ar: "ر.ق", en: "QR" },
+  BHD: { ar: "د.ب", en: "BD" },
+  OMR: { ar: "ر.ع", en: "OMR" },
+};
+
+export const currencySign = (c: Pick<ShopCountry, "symbol"> & { currency?: string }, lang: Lang) =>
+  (c.currency && SIGNS[c.currency]?.[lang]) || c.symbol[lang] || c.symbol.en;
+
+export function money(n: number, c: Pick<ShopCountry, "symbol" | "decimals"> & { currency?: string }, lang: Lang) {
   const d = c.decimals ?? 2;
   const s = new Intl.NumberFormat(lang === "ar" ? "ar-SA-u-nu-latn" : "en-US", {
     minimumFractionDigits: Number.isInteger(n) ? 0 : d,
     maximumFractionDigits: d,
   }).format(n);
-  const sym = c.symbol[lang] || c.symbol.en;
-  return lang === "ar" ? `${s} ${sym}` : `${sym} ${s}`;
+  const sym = currencySign(c, lang);
+  // the sign sits to the left of the amount in both languages (SAMA guidance)
+  return lang === "ar" ? `${s}\u00a0${sym}` : `${sym}\u00a0${s}`;
 }
 
 export const priceIn = (p: Product, country: string) => {
