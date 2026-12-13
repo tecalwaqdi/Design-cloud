@@ -162,6 +162,53 @@ section.s-block--features > .grid{display:grid !important;grid-template-columns:
 .s-block--categories .swiper-slide:nth-child(7) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/protection.png")}
 .s-block--categories .swiper-slide:nth-child(8) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/home-care.png")}
 
+/* ===== صفحة المنتج وصفحة القسم ===== */
+main h1, .main-content h1{font-family:"Almarai","IBM Plex Sans Arabic",sans-serif !important;font-weight:800 !important;color:var(--mtx-sky) !important}
+.container--product-details .main-content h1{font-size:clamp(1.5rem,3vw,2.3rem) !important;line-height:1.3 !important;margin-bottom:8px !important}
+.container--product-details .main-content h1::before{content:"MEDIATRIX";display:block;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:.7rem;letter-spacing:.18em;color:var(--mtx-gold);font-weight:700;margin-bottom:6px}
+.product-entry__sub-title{color:var(--mtx-mist) !important;font-size:.95rem !important}
+.container--product-details .text-red-800, .container--product-details .total-price{color:var(--mtx-sky) !important;font-weight:800 !important}
+.container--product-details .main-content > .flex .text-red-800, .container--product-details .main-content > .flex p.font-bold{font-size:2rem !important;font-family:"Almarai",sans-serif}
+.container--product-details .line-through{color:#9fb0ba !important}
+.s-breadcrumb-wrapper, .s-breadcrumb-item, .s-breadcrumb-item a{color:var(--mtx-mist) !important;font-size:.82rem}
+.s-breadcrumb-item:last-child{color:var(--mtx-ink) !important;font-weight:700}
+
+/* صورة المنتج: إطار دائري بظل ناعم */
+.details-slider .swiper{border-radius:30px !important;overflow:hidden;box-shadow:0 0 0 1px var(--mtx-ring),0 34px 60px -40px rgba(31,95,134,.55) !important;background:linear-gradient(160deg,#f3f9fc,var(--mtx-ice))}
+.details-slider .promotion-title{top:16px !important;inset-inline-start:16px !important;inset-inline-end:auto !important;border-radius:999px !important;background:linear-gradient(90deg,var(--mtx-gold),#b8925a) !important;padding:5px 14px !important;font-size:.75rem !important;box-shadow:0 6px 14px -6px rgba(160,124,69,.6)}
+.details-slider .btn--wishlist{border-radius:999px !important;background:#fff !important;box-shadow:0 4px 12px -4px rgba(31,95,134,.25)}
+
+/* الوصف */
+.product__description{color:#4d6b7c !important;padding-inline:0 !important}
+.product__description li::marker{color:var(--mtx-gold)}
+.product__description strong, .product__description b{color:var(--mtx-ink)}
+
+/* رمز المنتج والسعر والكمية: بطاقات دائرية */
+.product-sku-wrapper > div{border-radius:16px !important;box-shadow:0 0 0 1px var(--mtx-ring);padding:12px 16px !important}
+.product-sku-wrapper .product-sku{color:var(--mtx-ink);font-weight:800}
+.product-form > section{border-radius:20px !important;box-shadow:0 0 0 1px var(--mtx-ring);margin-bottom:10px}
+.product-form .sticky-product-bar{border-radius:20px !important}
+.s-quantity-input-container{border-radius:999px !important;border:1px solid var(--mtx-ring) !important;overflow:hidden;background:#fff}
+.s-quantity-input-button{color:var(--mtx-sky) !important}
+.s-quantity-input-input{font-weight:800;color:var(--mtx-ink)}
+
+/* زر الإضافة ذهبي مثل المتجر العالمي، و"اشترِ الآن" بإطار */
+.sticky-product-bar__btn .s-button-primary, .s-add-product-button-main .s-button-solid{background:linear-gradient(90deg,#b08a52,var(--mtx-gold)) !important;border:0 !important;color:#fff !important;border-radius:999px !important;height:50px !important;font-size:1rem !important;font-weight:800 !important;box-shadow:0 14px 28px -14px rgba(160,124,69,.8) !important;transition:transform .25s,box-shadow .25s}
+.sticky-product-bar__btn .s-button-primary:hover{transform:translateY(-2px)}
+.s-fast-checkout-button{border-radius:999px !important;border:1.5px solid var(--mtx-gold-l) !important;color:#6b5a3e !important;height:50px !important;font-weight:700 !important;background:#fff !important}
+
+/* شريط الثقة تحت أزرار الشراء */
+form.product-form::after{content:"✓ منتجات أصلية ومعتمدة   ·   🚚 توصيل 2–4 أيام عمل   ·   🔒 دفع آمن";display:block;margin-top:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,#fbf6ec,#fff);box-shadow:0 0 0 1px rgba(160,124,69,.18);color:#6b5a3e;font-size:.8rem;font-weight:600;text-align:center;white-space:pre-wrap}
+@media(max-width:480px){form.product-form::after{content:"✓ أصلية ومعتمدة  ·  🚚 2–4 أيام  ·  🔒 دفع آمن";font-size:.74rem}}
+
+/* التقييمات: خلفية خفيفة بدل الرمادي الكبير */
+.s-comments-product, salla-comments{background:transparent !important}
+.s-comments-placeholder{padding:28px 0 !important;opacity:.75}
+
+/* صفحة القسم */
+.s-products-list-wrapper, salla-products-list{gap:16px}
+select, .form-input, .s-form-control{border-radius:999px !important;border-color:var(--mtx-ring) !important}
+
 /* ظهور الأقسام بحركة ناعمة عند التمرير */
 @media (prefers-reduced-motion:no-preference){
   .s-block{animation:mtxIn .7s cubic-bezier(.2,.8,.2,1) both}
