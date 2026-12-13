@@ -80,6 +80,46 @@ salla-products-slider .swiper{padding:6px 2px 18px !important}
 footer, .store-footer{background:#fff !important;border-top:1px solid var(--mtx-ring)}
 .store-footer__inner{background:var(--mtx-ice) !important}
 
+/* ===== تحسينات الجولة الثانية ===== */
+/* صورة المنتج تملأ الإطار بدون حواف بيضاء */
+.s-product-card-image > a{display:block;width:100%;height:100%}
+.s-product-card-image img{width:100% !important;height:100% !important;object-fit:cover !important}
+
+/* زر السلة: النص كامل بدون "..." */
+.s-product-card-content-footer .s-button-element{padding-inline:10px !important}
+.s-product-card-content-footer .s-button-text{white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;gap:6px;font-size:.85rem}
+.s-product-card-content-footer .s-button-text span{overflow:visible !important;text-overflow:clip !important;white-space:nowrap !important}
+@media(max-width:480px){.s-product-card-content-footer .s-button-text{font-size:.78rem}.s-product-card-content-footer .s-button-text i{display:none}}
+
+/* عنوان البطاقة بارتفاع ثابت (سطرين) عشان الأسعار والأزرار تتساوى */
+.s-product-card-content-title{min-height:3em}
+.s-product-card-content-title a, .s-product-card-content-title h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.s-product-card-content-subtitle{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+
+/* أسهم البنر تختفي في الجوال (تسحب بإصبعك) وتصير زجاجية في الكمبيوتر */
+@media(max-width:767px){.s-block--hero-slider .s-slider--nav-arrow,.s-block--hero-slider .swiper-button-next,.s-block--hero-slider .swiper-button-prev,.s-block--hero-slider [class*="nav-arrow"]{display:none !important}
+  .home-slider__content > div{width:88% !important}}
+.s-block--hero-slider [class*="nav-arrow"]{background:rgba(255,255,255,.25) !important;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.45) !important;color:#fff !important}
+.s-block--hero-slider [class*="nav-arrow"] *{color:#fff !important}
+
+/* عدّاد السلة ذهبي بدل الأحمر */
+.s-cart-summary-count{background:var(--mtx-gold) !important;color:#fff !important}
+
+/* الشعار أكبر في الكمبيوتر */
+@media(min-width:1024px){.navbar-brand img, .header-logo img, a.navbar-brand img{height:60px !important;max-height:60px !important}}
+
+/* المميزات: 3 في صف دائماً */
+section.s-block--features > .grid{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important}
+.s-block--features__item{grid-column:auto !important}
+@media(max-width:480px){.s-block--features__item{padding:12px 6px !important}.s-block--features__item p{display:none}}
+
+/* أزرار أسهم أشرطة المنتجات */
+.s-slider-block__title-nav button, .s-slider-block__title .s-slider-prev, .s-slider-block__title .s-slider-next{border-radius:999px !important;border-color:var(--mtx-ring) !important;color:var(--mtx-sky) !important;background:#fff !important}
+
+/* الفوتر */
+.store-footer__inner h3{color:var(--mtx-ink) !important;font-weight:800}
+.store-footer a:hover{color:var(--mtx-sky) !important}
+
 /* ظهور الأقسام بحركة ناعمة عند التمرير */
 @media (prefers-reduced-motion:no-preference){
   .s-block{animation:mtxIn .7s cubic-bezier(.2,.8,.2,1) both}
