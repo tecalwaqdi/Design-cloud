@@ -1,0 +1,87 @@
+/* Mediatrix — تنسيق متجر سلة (ثيم رائد) ليشبه متجر mediatrixglobal.com */
+@import url('https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+:root{
+  --mtx-sky:#1f5f86; --mtx-sky-2:#2a7fae; --mtx-ice:#eaf4f8; --mtx-bg:#f6f9fb;
+  --mtx-gold:#a07c45; --mtx-gold-l:#d8bf8a; --mtx-ink:#2c4a5c; --mtx-mist:#6e8796;
+  --mtx-ring:rgba(31,95,134,.10); --mtx-shadow:0 10px 30px -12px rgba(31,95,134,.22);
+}
+
+/* الخطوط والخلفية */
+body, button, input, select, textarea{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif !important}
+h1,h2,h3,.s-slider-block__title h2,.s-block__title h2{font-family:"Almarai","IBM Plex Sans Arabic",sans-serif !important}
+body{background:var(--mtx-bg) !important;color:var(--mtx-ink)}
+
+/* الهيدر */
+.main-nav-container, .store-header, header .inner{background:rgba(255,255,255,.92) !important;backdrop-filter:blur(12px)}
+.main-nav-container{box-shadow:0 1px 0 var(--mtx-ring)}
+.navbar-brand img{content:url("https://mediatrixglobal.com/salla/logo-wide.png");object-fit:contain}
+.navbar-brand img, .header-logo img, a.navbar-brand img{max-height:52px !important;height:52px !important;width:auto !important}
+.top-navbar{background:var(--mtx-ice) !important;color:var(--mtx-sky) !important}
+.top-navbar *{color:var(--mtx-sky)}
+
+/* البنر الرئيسي: داخل الإطار وبحواف دائرية مثل المتجر */
+.s-block--hero-slider{padding:14px 14px 0 !important}
+.s-block--hero-slider .swiper, .s-block--hero-slider salla-slider{border-radius:28px;overflow:hidden;box-shadow:var(--mtx-shadow)}
+.s-block--hero-slider .swiper-slide{min-height:240px !important}
+@media(min-width:768px){.s-block--hero-slider .swiper-slide{min-height:420px !important}}
+.s-block--hero-slider .bg-dark{background:var(--mtx-sky) !important}
+.home-slider__content h2{font-size:clamp(1.5rem,4.6vw,3rem) !important;font-weight:800 !important;letter-spacing:-.01em;text-shadow:0 2px 18px rgba(20,60,90,.25)}
+.home-slider__content .description{font-size:clamp(.9rem,2.2vw,1.15rem);opacity:.92}
+.home-slider__content h2::after{content:"";display:block;width:64px;height:3px;margin:14px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--mtx-gold-l),var(--mtx-gold))}
+
+/* عناوين الأقسام */
+.s-slider-block__title h2, .s-block__title h2{font-size:clamp(1.35rem,3.4vw,2rem) !important;font-weight:800 !important;color:var(--mtx-ink) !important;position:relative;padding-bottom:10px}
+.s-slider-block__title h2::after, .s-block__title h2::after{content:"";position:absolute;bottom:0;inset-inline-start:0;width:44px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--mtx-gold),var(--mtx-gold-l))}
+.s-slider-block__display-all, .s-block__display-all{border:1px solid var(--mtx-ring);border-radius:999px;padding:6px 14px !important;color:var(--mtx-sky) !important;background:#fff;font-weight:600}
+
+/* بطاقات المنتجات */
+.s-product-card-entry{border-radius:22px !important;background:#fff !important;box-shadow:0 0 0 1px var(--mtx-ring) !important;overflow:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s !important}
+.s-product-card-entry:hover{transform:translateY(-4px);box-shadow:0 0 0 1px var(--mtx-ring),var(--mtx-shadow) !important}
+.s-product-card-image{background:linear-gradient(160deg,#f3f9fc,var(--mtx-ice)) !important;border-radius:18px !important;margin:10px 10px 0 !important;overflow:hidden;aspect-ratio:6/5}
+.s-product-card-image img{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.s-product-card-entry:hover .s-product-card-image img{transform:scale(1.05)}
+.s-product-card-content{padding:12px 14px 14px !important}
+.s-product-card-content-title a, .s-product-card-content-title h3{font-size:.95rem !important;font-weight:700 !important;color:var(--mtx-ink) !important;line-height:1.5}
+.s-product-card-content-subtitle{font-size:.78rem !important;color:var(--mtx-mist) !important}
+.s-product-card-price, .s-product-card-sale-price h4{color:var(--mtx-sky) !important;font-weight:800 !important;font-size:1.05rem !important;font-variant-numeric:tabular-nums}
+.s-product-card-sale-price span{color:#9fb0ba !important}
+.s-product-card-promotion-title{top:16px !important;border-radius:999px !important;inset-inline-start:16px !important;inset-inline-end:auto !important;background:linear-gradient(90deg,var(--mtx-gold),#b8925a) !important;font-size:.7rem !important;padding:5px 11px !important;box-shadow:0 6px 14px -6px rgba(160,124,69,.6)}
+.s-product-card-quantity{background:#e8f3f9 !important;color:var(--mtx-sky) !important;border-radius:999px !important}
+.s-product-card-wishlist-btn button{background:#fff !important;box-shadow:0 4px 12px -4px rgba(31,95,134,.25);border-radius:999px !important}
+.s-product-card-content-footer salla-add-product-button .s-button-btn, .s-product-card-content-footer .s-button-element{border-radius:999px !important;background:var(--mtx-sky) !important;border-color:var(--mtx-sky) !important;color:#fff !important;font-weight:700;height:40px;transition:background .25s,transform .25s}
+.s-product-card-content-footer .s-button-element:hover{background:var(--mtx-sky-2) !important;transform:translateY(-1px)}
+.s-product-card-content-footer .s-button-element *{color:#fff !important;fill:#fff !important}
+
+/* البطاقات الأفقية (إن ظهرت) تتحول لعمودية */
+.s-product-card-horizontal, .s-product-card-minimal{flex-direction:column !important}
+.s-product-card-horizontal .s-product-card-image, .s-product-card-minimal .s-product-card-image{width:auto !important}
+
+/* شريط المنتجات: سحب ناعم وبطاقات أصغر في الجوال */
+.s-products-slider-card, salla-products-slider .swiper-slide{width:46% !important}
+@media(min-width:640px){salla-products-slider .swiper-slide{width:31% !important}}
+@media(min-width:1024px){salla-products-slider .swiper-slide{width:19% !important}}
+salla-products-slider .swiper{padding:6px 2px 18px !important}
+
+/* المميزات: شرائح صغيرة أفقية بدل بطاقات كبيرة */
+.s-block--features .grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important}
+.s-block--features__item{background:#fff !important;border-radius:18px !important;box-shadow:0 0 0 1px var(--mtx-ring) !important;padding:14px 10px !important;text-align:center}
+.s-block--features__item .feature-icon{width:44px !important;height:44px !important;margin:0 auto 8px !important;border-radius:14px !important;background:var(--mtx-ice) !important;color:var(--mtx-sky) !important;display:flex;align-items:center;justify-content:center}
+.s-block--features__item .feature-icon i{font-size:22px !important;color:var(--mtx-sky) !important}
+.s-block--features__item h2{font-size:.82rem !important;font-weight:700 !important;margin:0 0 2px !important;color:var(--mtx-ink)}
+.s-block--features__item p{font-size:.7rem !important;color:var(--mtx-mist) !important;line-height:1.5}
+@media(min-width:768px){.s-block--features__item h2{font-size:1rem !important}.s-block--features__item p{font-size:.85rem !important}}
+
+/* الأزرار العامة */
+.btn--primary, .s-button-primary, salla-button[color="primary"] button{background:var(--mtx-sky) !important;border-color:var(--mtx-sky) !important;border-radius:999px !important}
+.s-button-btn{border-radius:999px !important}
+
+/* الفوتر فاتح */
+footer, .store-footer{background:#fff !important;border-top:1px solid var(--mtx-ring)}
+.store-footer__inner{background:var(--mtx-ice) !important}
+
+/* ظهور الأقسام بحركة ناعمة عند التمرير */
+@media (prefers-reduced-motion:no-preference){
+  .s-block{animation:mtxIn .7s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes mtxIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+}
