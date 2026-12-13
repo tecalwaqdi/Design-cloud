@@ -99,8 +99,6 @@ footer, .store-footer{background:#fff !important;border-top:1px solid var(--mtx-
 /* أسهم البنر تختفي في الجوال (تسحب بإصبعك) وتصير زجاجية في الكمبيوتر */
 @media(max-width:767px){.s-block--hero-slider .s-slider--nav-arrow,.s-block--hero-slider .swiper-button-next,.s-block--hero-slider .swiper-button-prev,.s-block--hero-slider [class*="nav-arrow"]{display:none !important}
   .home-slider__content > div{width:88% !important}}
-.s-block--hero-slider [class*="nav-arrow"]{background:rgba(255,255,255,.25) !important;backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.45) !important;color:#fff !important}
-.s-block--hero-slider [class*="nav-arrow"] *{color:#fff !important}
 
 /* عدّاد السلة ذهبي بدل الأحمر */
 .s-cart-summary-count{background:var(--mtx-gold) !important;color:#fff !important}
@@ -119,6 +117,50 @@ section.s-block--features > .grid{display:grid !important;grid-template-columns:
 /* الفوتر */
 .store-footer__inner h3{color:var(--mtx-ink) !important;font-weight:800}
 .store-footer a:hover{color:var(--mtx-sky) !important}
+
+/* ===== البنر بنفس شكل المتجر العالمي: خلفية فاتحة، الكلام يمين، الدائرة يسار ===== */
+.s-block--hero-slider .swiper-slide{background:#fbf6ec !important}
+@media(min-width:768px){.s-block--hero-slider .swiper-slide{min-height:0 !important;height:440px !important}}
+.s-block--hero-slider .swiper-slide > div[style*="background-image"]{background-position:left center !important}
+.s-block--hero-slider .swiper, .s-block--hero-slider salla-slider{box-shadow:0 34px 70px -44px rgba(160,124,69,.9) !important;outline:1px solid #fff}
+.home-slider__content{justify-content:flex-start !important;padding-bottom:0 !important;padding-inline:6% !important}
+.home-slider__content > div{width:50% !important;text-align:start !important;color:var(--mtx-sky) !important}
+.home-slider__content h2{color:var(--mtx-sky) !important;text-shadow:none !important;font-size:clamp(1.25rem,4.2vw,3.1rem) !important;line-height:1.25 !important;margin-bottom:10px !important}
+.home-slider__content h2::before{content:"";display:block;width:46px;height:20px;margin-bottom:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 20' fill='none' stroke='%23a07c45' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 11h14l3-7 5 13 4-10 2 4h18'/%3E%3C/svg%3E") no-repeat}
+.home-slider__content h2::after{margin:12px 0 0 !important}
+.home-slider__content .description{color:#4d6b7c !important;opacity:1 !important;font-size:clamp(.8rem,1.6vw,1.1rem) !important}
+.home-slider__content .description::after{content:"✓ أصلي ومعتمد   ·   🚚 توصيل 2–4 أيام   ·   ✦ +20 منتج";display:inline-block;margin-top:16px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(160,124,69,.18),0 8px 20px -12px rgba(160,124,69,.6);color:#6b5a3e;font-size:.82rem;font-weight:600;white-space:pre}
+@media(max-width:767px){
+  .s-block--hero-slider .swiper-slide{min-height:0 !important;height:230px !important}
+  .s-block--hero-slider .swiper-slide > div[style*="background-image"]{background-position:0 center !important}
+  .home-slider__content{padding-inline:5% !important}
+  .home-slider__content > div{width:56% !important}
+  .home-slider__content .description{display:block !important;-webkit-line-clamp:3 !important}
+  .home-slider__content .description::after{display:none}
+}
+.s-block--hero-slider .swiper-pagination-bullet{background:#c9b48a !important;opacity:.6}
+.s-block--hero-slider .swiper-pagination-bullet-active{width:34px !important;border-radius:6px !important;background:var(--mtx-gold) !important;opacity:1}
+.s-block--hero-slider [class*="nav-arrow"]{background:rgba(255,255,255,.9) !important;color:var(--mtx-sky) !important;border:0 !important;box-shadow:0 8px 20px -10px rgba(31,95,134,.5)}
+.s-block--hero-slider [class*="nav-arrow"] *{color:var(--mtx-sky) !important}
+
+/* ===== تسوّق حسب القسم: مربعات ملوّنة مثل المتجر العالمي ===== */
+.s-block--categories .slide--one-sixth{width:30% !important}
+@media(min-width:640px){.s-block--categories .slide--one-sixth{width:18% !important}}
+@media(min-width:1024px){.s-block--categories .slide--one-sixth{width:11.6% !important}}
+.s-block--categories .slide--cat-entry{background:none !important;box-shadow:none !important;border:0 !important;padding:0 !important;height:auto !important;display:flex !important;flex-direction:column;align-items:center;gap:10px}
+.s-block--categories .slide--cat-entry i{display:block !important;width:100% !important;aspect-ratio:1/1;height:auto !important;font-size:0 !important;border-radius:24px;background-size:cover !important;background-position:center !important;box-shadow:0 18px 34px -22px rgba(31,95,134,.45);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.s-block--categories .slide--cat-entry i::before{content:none !important}
+.s-block--categories .slide--cat-entry:hover i{transform:translateY(-5px) scale(1.03)}
+.s-block--categories .slide--cat-entry h2{font-size:.82rem !important;font-weight:700 !important;color:var(--mtx-ink) !important;text-align:center;line-height:1.4;margin:0 !important}
+@media(min-width:768px){.s-block--categories .slide--cat-entry h2{font-size:.95rem !important}}
+.s-block--categories .swiper-slide:nth-child(1) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/syringes.png")}
+.s-block--categories .swiper-slide:nth-child(2) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/gloves.png")}
+.s-block--categories .swiper-slide:nth-child(3) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/disinfectants.png")}
+.s-block--categories .swiper-slide:nth-child(4) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/monitoring.png")}
+.s-block--categories .swiper-slide:nth-child(5) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/oxygen.png")}
+.s-block--categories .swiper-slide:nth-child(6) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/first-aid.png")}
+.s-block--categories .swiper-slide:nth-child(7) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/protection.png")}
+.s-block--categories .swiper-slide:nth-child(8) .slide--cat-entry i{background-image:url("https://mediatrixglobal.com/salla/cats/home-care.png")}
 
 /* ظهور الأقسام بحركة ناعمة عند التمرير */
 @media (prefers-reduced-motion:no-preference){

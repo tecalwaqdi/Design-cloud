@@ -35,3 +35,4 @@
 | 2026-12-13 | 2dcf1f52-a6dc-4830-ac15-67faf37b7efe | بنرات سلة v2 + شعار عريض | ارجع لـ dbfddad4 |
 | 2026-12-13 | 1cea6f88 | تحويل mediatrixglobal.com/store إلى متجر سلة | ارجع لـ 2dcf1f52 |
 | 2026-12-13 | 320b1a96-e249-4e85-9105-022efa87969a | /store يحوّل إلى store.mediatrixglobal.com | ارجع لـ 1cea6f88 |
+| 2026-12-13 | 1c39858d | بنرات سلة v3 فاتحة + مربعات الأقسام (public/salla) | ارجع لـ 320b1a96 |
