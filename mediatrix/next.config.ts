@@ -1,8 +1,18 @@
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
+// متجر سلة — غيّر هذا الرابط عند ربط دومين المتجر (مثل store.mediatrix.sa)
+const SALLA_STORE = "https://salla.sa/mediatrix";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/store", destination: SALLA_STORE, permanent: false },
+      { source: "/store/:path*", destination: SALLA_STORE, permanent: false },
+      { source: "/:lang(ar|en)/store", destination: SALLA_STORE, permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;
