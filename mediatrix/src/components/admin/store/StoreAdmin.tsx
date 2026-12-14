@@ -7,6 +7,8 @@ import { Empty, Flag, Pill, fmtDate, moneyAr } from "./common";
 import { OrdersTab } from "./Orders";
 import { CategoriesTab, ProductsTab } from "./Products";
 import { AppearanceTab, CountriesTab, CouponsTab, PaymentTab, PoliciesTab, SaveBar } from "./Settings";
+import { PasswordBox, UsersTab, type UserView } from "./Users";
+import { allCountries, has, type MeView, type Perm } from "@/lib/perms";
 import type { Category, Order, Product, ShopSettings } from "@/lib/shop/types";
 
 const TABS = [
@@ -18,13 +20,37 @@ const TABS = [
   { k: "countries", label: "الدول والشحن", icon: "globe" },
   { k: "coupons", label: "أكواد الخصم", icon: "star" },
   { k: "appearance", label: "الواجهة والبنرات", icon: "sparkle" },
-  { k: "payment", label: "بوابة الدفع", icon: "shield" },
+  { k: "payment", label: "بوابات الدفع", icon: "shield" },
   { k: "policies", label: "السياسات", icon: "shieldplus" },
+  { k: "users", label: "المستخدمون والصلاحيات", icon: "heart" },
+  { k: "account", label: "حسابي", icon: "shieldplus" },
 ] as const;
 type Tab = (typeof TABS)[number]["k"];
 const SETTINGS_TABS: Tab[] = ["countries", "coupons", "appearance", "payment", "policies"];
 
-export function StoreAdmin(props: { settings: ShopSettings; products: Product[]; categories: Category[]; orders: Order[] }) {
+/** Which tabs a person sees. */
+const NEED: Partial<Record<Tab, Perm[]>> = {
+  orders: ["orders.view"],
+  products: ["products.manage", "stock.manage"],
+  categories: ["categories.manage"],
+  customers: ["customers.view"],
+  countries: ["countries.manage", "shipping.manage"],
+  coupons: ["coupons.manage"],
+  appearance: ["appearance.manage"],
+  payment: ["payments.manage"],
+  policies: ["policies.manage"],
+  users: ["users.manage"],
+};
+
+export function StoreAdmin(props: { me: MeView; users: UserView[] | null; settings: ShopSettings; products: Product[]; categories: Category[]; orders: Order[] }) {
+  const { me } = props;
+  const tabs = TABS.filter((t) => {
+    const need = NEED[t.k];
+    if (t.k === "users") return !!props.users;
+    if (t.k === "account") return !me.owner;
+    return !need || need.some((p) => has(me, p));
+  });
+  const [users, setUsers] = useState<UserView[]>(props.users ?? []);
   const [tab, setTab] = useState<Tab>("overview");
   const [s, setS] = useState(props.settings);
   const [savedS, setSavedS] = useState(JSON.stringify(props.settings));
@@ -38,7 +64,8 @@ export function StoreAdmin(props: { settings: ShopSettings; products: Product[];
 
   useEffect(() => {
     const h = location.hash.slice(1) as Tab;
-    if (TABS.some((t) => t.k === h)) setTab(h);
+    if (tabs.some((t) => t.k === h)) setTab(h);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => dirty && e.preventDefault();
@@ -83,9 +110,20 @@ export function StoreAdmin(props: { settings: ShopSettings; products: Product[];
             <span className="hidden rounded-full bg-gold-pale px-2.5 py-0.5 text-[0.65rem] font-bold text-gold-deep sm:inline">لوحة تحكم المتجر</span>
           </div>
           <div className="flex items-center gap-2">
-            <a href="/admin" className="hidden rounded-xl border border-ice-300 bg-white px-3 py-2 text-sm text-navy-soft hover:border-gold md:inline-block">
-              → لوحة الموقع
-            </a>
+            <span className="hidden text-xs text-mist lg:inline">
+              {me.owner ? "المالك · كل الصلاحيات" : `${me.name}${allCountries(me) ? " · كل الدول" : ` · ${s.countries.map((c) => c.name.ar).join("، ")}`}`}
+            </span>
+            {has(me, "site.manage") && (
+              <a href="/admin" className="hidden rounded-xl border border-ice-300 bg-white px-3 py-2 text-sm text-navy-soft hover:border-gold md:inline-block">
+                → لوحة الموقع
+              </a>
+            )}
+            <button
+              onClick={() => fetch("/api/admin/logout", { method: "POST" }).then(() => (location.href = "/admin/login"))}
+              className="rounded-xl border border-ice-300 bg-white px-3 py-2 text-sm text-navy-soft hover:border-gold"
+            >
+              خروج
+            </button>
             <a href="/ar/shop" target="_blank" className="hidden rounded-xl border border-ice-300 bg-white px-3 py-2 text-sm text-navy-soft hover:border-gold sm:inline-block">
               معاينة المتجر ↗
             </a>
@@ -97,7 +135,7 @@ export function StoreAdmin(props: { settings: ShopSettings; products: Product[];
       <div className="mx-auto flex max-w-[1400px] gap-6 px-4 py-6 md:px-6">
         <aside className={`${menu ? "fixed inset-x-4 top-20 z-30 block" : "hidden"} lg:sticky lg:top-24 lg:block lg:h-fit lg:w-60 lg:shrink-0`}>
           <nav className="glass rounded-2xl p-2">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <button
                 key={t.k}
                 onClick={() => go(t.k)}
@@ -113,16 +151,20 @@ export function StoreAdmin(props: { settings: ShopSettings; products: Product[];
         </aside>
 
         <main className="min-w-0 flex-1 space-y-6">
-          {tab === "overview" && <Overview s={s} orders={orders} products={products} go={go} />}
-          {tab === "orders" && <OrdersTab orders={orders} setOrders={setOrders} countries={s.countries} notify={notify} />}
-          {tab === "products" && <ProductsTab products={products} setProducts={setProducts} categories={categories} countries={s.countries} lowStock={s.lowStock} notify={notify} />}
+          {tab === "overview" && <Overview s={s} orders={orders} products={products} go={go} me={me} />}
+          {tab === "orders" && <OrdersTab orders={orders} setOrders={setOrders} countries={s.countries} notify={notify} canManage={has(me, "orders.manage")} canDelete={has(me, "orders.delete")} />}
+          {tab === "products" && (
+            <ProductsTab products={products} setProducts={setProducts} categories={categories} countries={s.countries} lowStock={s.lowStock} notify={notify} content={has(me, "products.manage")} canDelete={has(me, "products.manage") && allCountries(me)} />
+          )}
           {tab === "categories" && <CategoriesTab categories={categories} setCategories={setCategories} products={products} notify={notify} />}
           {tab === "customers" && <Customers orders={orders} s={s} />}
-          {tab === "countries" && <CountriesTab s={s} set={setS} />}
-          {tab === "coupons" && <CouponsTab s={s} set={setS} />}
-          {tab === "appearance" && <AppearanceTab s={s} set={setS} />}
-          {tab === "payment" && <PaymentTab s={s} set={setS} />}
-          {tab === "policies" && <PoliciesTab s={s} set={setS} />}
+          {tab === "countries" && <CountriesTab s={s} set={setS} me={me} />}
+          {tab === "coupons" && <CouponsTab s={s} set={setS} me={me} />}
+          {tab === "appearance" && <AppearanceTab s={s} set={setS} me={me} />}
+          {tab === "payment" && <PaymentTab s={s} set={setS} me={me} />}
+          {tab === "policies" && <PoliciesTab s={s} set={setS} me={me} />}
+          {tab === "users" && <UsersTab me={me} users={users} setUsers={setUsers} countries={s.countries} notify={notify} />}
+          {tab === "account" && <PasswordBox notify={notify} />}
         </main>
       </div>
 
@@ -133,7 +175,7 @@ export function StoreAdmin(props: { settings: ShopSettings; products: Product[];
   );
 }
 
-function Overview({ s, orders, products, go }: { s: ShopSettings; orders: Order[]; products: Product[]; go: (t: Tab) => void }) {
+function Overview({ s, orders, products, go, me }: { s: ShopSettings; orders: Order[]; products: Product[]; go: (t: Tab) => void; me: MeView }) {
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const today = day(new Date());
   const since30 = day(new Date(Date.now() - 29 * 864e5));
@@ -143,7 +185,7 @@ function Overview({ s, orders, products, go }: { s: ShopSettings; orders: Order[
     return { d, n: live.filter((o) => o.createdAt.slice(0, 10) === d).length };
   });
   const max = Math.max(1, ...days.map((x) => x.n));
-  const perCountry = s.countries.map((c) => {
+  const perCountry = s.countries.filter((c) => c.enabled || orders.some((o) => o.country === c.id)).map((c) => {
     const os = live.filter((o) => o.country === c.id && o.createdAt.slice(0, 10) >= since30);
     return { c, n: os.length, sum: os.reduce((a, o) => a + o.total, 0) };
   });
@@ -165,7 +207,7 @@ function Overview({ s, orders, products, go }: { s: ShopSettings; orders: Order[
     { label: "طلبات آخر ٣٠ يوماً", v: live.filter((o) => o.createdAt.slice(0, 10) >= since30).length },
     { label: "منتجات ظاهرة", v: products.filter((p) => p.status === "active").length, go: "products" as Tab },
   ];
-  const onlineReady = s.payment.provider !== "none" && !!s.payment.secretKey;
+  const onlineReady = !has(me, "payments.manage") || Object.values(s.gateways).some((g) => g.enabled && !!g.secretKey);
 
   return (
     <>
@@ -180,7 +222,7 @@ function Overview({ s, orders, products, go }: { s: ShopSettings; orders: Order[
 
       {!onlineReady && (
         <button onClick={() => go("payment")} className="w-full rounded-2xl border border-gold/40 bg-gold-pale/40 p-4 text-start text-sm text-gold-deep">
-          ⓘ الدفع الإلكتروني غير مربوط بعد — المتجر يستقبل الطلبات بالدفع عند الاستلام والتحويل البنكي. اضغط هنا لربط ميسّر أو تاب عندما تكون جاهزاً.
+          ⓘ الدفع الإلكتروني غير مربوط بعد — المتجر يستقبل الطلبات بالدفع عند الاستلام والتحويل البنكي. اضغط هنا لربط Stripe أو PayPal أو تاب أو ميسّر عندما تكون جاهزاً.
         </button>
       )}
 

@@ -38,7 +38,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm ring-1 ring-gold/30">
           {st("order_number", lang)}: <b className="font-sans text-gold-deep" dir="ltr">{o.number}</b>
         </p>
-        {failed && onlineReady(d.s) && (
+        {failed && onlineReady(d.s, d.country) && (
           <div className="mt-5">
             <a href={`/api/shop/pay/start?order=${o.id}`} className="btn-gold inline-flex items-center gap-2 rounded-full px-7 py-3 font-bold">
               <I n="card" className="h-5 w-5" />
@@ -119,19 +119,24 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <dl className="space-y-2 text-sm text-navy-soft">
           <div className="flex justify-between"><dt>{st("subtotal", lang)}</dt><dd>{fmt(o.subtotal)}</dd></div>
           {o.discount > 0 && <div className="flex justify-between text-emerald-700"><dt>{st("discount", lang)} ({o.coupon})</dt><dd>- {fmt(o.discount)}</dd></div>}
-          <div className="flex justify-between"><dt>{st("shipping", lang)}</dt><dd>{o.shipping ? fmt(o.shipping) : st("free", lang)}</dd></div>
+          <div className="flex justify-between"><dt>{o.ship ? tr(o.ship.name, lang) : st("shipping", lang)}</dt><dd>{o.shipping ? fmt(o.shipping) : st("free", lang)}</dd></div>
           <div className="flex justify-between text-lg font-extrabold text-navy"><dt>{st("total", lang)}</dt><dd>{fmt(o.total)}</dd></div>
           {o.vat > 0 && <p className="text-xs text-mist">{st("vat_note", lang, { v: d.country.vat })} {fmt(o.vat)}</p>}
         </dl>
         <div className="mt-4 rounded-2xl bg-white p-3 text-xs leading-6 text-navy-soft ring-1 ring-ice-200">
           <p className="font-bold text-navy">{o.customer.name}</p>
           <p dir="ltr" className="rtl:text-right">{o.customer.phone}</p>
-          <p>
-            {o.customer.city}
-            {o.customer.district ? ` · ${o.customer.district}` : ""} · {o.customer.address}
-          </p>
+          {o.ship?.pickup ? (
+            <p>{tr(d.country.shipping.methods.find((m) => m.id === o.ship?.method)?.address ?? o.ship.name, lang)}</p>
+          ) : (
+            <p>
+              {o.customer.city}
+              {o.customer.district ? ` · ${o.customer.district}` : ""} · {o.customer.address}
+              {o.ship?.zoneName && tr(o.ship.zoneName, lang) ? ` · ${tr(o.ship.zoneName, lang)}` : ""}
+            </p>
+          )}
           <p className="mt-1 font-semibold text-gold-deep">
-            {st("payment", lang)}: {o.method === "online" ? tr(d.s.payment.label, lang) : st(o.method, lang)}
+            {st("payment", lang)}: {o.method === "online" ? tr(d.s.gateways[o.gateway ?? "tap"]?.label ?? { ar: "دفع إلكتروني", en: "Online payment" }, lang) : st(o.method, lang)}
             {o.payStatus === "paid" ? ` · ${st("paid", lang)} ✓` : ""}
           </p>
         </div>

@@ -36,3 +36,4 @@
 | 2026-12-13 | 1cea6f88 | تحويل mediatrixglobal.com/store إلى متجر سلة | ارجع لـ 2dcf1f52 |
 | 2026-12-13 | 320b1a96-e249-4e85-9105-022efa87969a | /store يحوّل إلى store.mediatrixglobal.com | ارجع لـ 1cea6f88 |
 | 2026-12-13 | 1c39858d | بنرات سلة v3 فاتحة + مربعات الأقسام (public/salla) | ارجع لـ 320b1a96 |
+| 2026-12-14 | a5fa2ede-bdfc-44ce-ac3c-fd0fed55d3c1 | بريطانيا وعُمان، طرق الشحن والمناطق، Stripe وPayPal، المستخدمون والصلاحيات | ارجع لـ 1c39858d |

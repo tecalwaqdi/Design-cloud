@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/auth";
+import { requireAny } from "@/lib/auth";
 import { MIME, putUpload } from "@/lib/store";
 
 const VID = [".mp4", ".webm", ".mov"];
 
 export async function POST(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireAny(["products.manage", "appearance.manage", "site.manage"]))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return NextResponse.json({ error: "no file" }, { status: 400 });

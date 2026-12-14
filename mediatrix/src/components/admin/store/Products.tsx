@@ -32,6 +32,7 @@ export function newProduct(countries: ShopCountry[], categoryId = ""): Product {
     badges: [],
     unit: emptyL(),
     minQty: 1,
+    weightKg: 0.5,
     featured: false,
     status: "draft",
     prices,
@@ -100,7 +101,7 @@ function Images({ value, onChange }: { value: string[]; onChange: (v: string[]) 
   );
 }
 
-function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: Product; countries: ShopCountry[]; categories: Category[]; onClose: () => void; onSaved: (p: Product) => void; notify: (ok: boolean, m: string) => void }) {
+function Editor({ p0, countries, categories, onClose, onSaved, notify, content = true }: { p0: Product; countries: ShopCountry[]; categories: Category[]; onClose: () => void; onSaved: (p: Product) => void; notify: (ok: boolean, m: string) => void; content?: boolean }) {
   const [p, setP] = useState<Product>(() => {
     const prices = { ...p0.prices };
     for (const c of countries) prices[c.id] ??= { price: 0, compareAt: 0, stock: -1, enabled: true };
@@ -133,6 +134,8 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
           </div>
         </div>
         <div className="space-y-5">
+          {content && (
+          <>
           <Card title="الأساسيات">
             <div className="flex flex-wrap items-center gap-6">
               <Toggle checked={p.status === "active"} onChange={(v) => up({ status: v ? "active" : "draft" })} label={p.status === "active" ? "ظاهر في المتجر" : "مسودة (مخفي)"} />
@@ -160,9 +163,12 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
               </Field>
             </div>
             <LField label="الوحدة / العبوة" value={p.unit} onChange={(unit) => up({ unit })} />
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-4">
               <Field label="أقل كمية للطلب">
                 <Num value={p.minQty} onChange={(minQty) => up({ minQty })} step="1" min={1} />
+              </Field>
+              <Field label="الوزن للشحن (كجم)" hint="للقطعة الواحدة مع التغليف">
+                <Num value={p.weightKg ?? 0} onChange={(weightKg) => up({ weightKg })} />
               </Field>
               <Field label="رابط المنتج (slug)" hint="يُولَّد تلقائياً من الاسم الإنجليزي">
                 <Text ltr value={p.slug} onChange={(slug) => up({ slug })} />
@@ -193,6 +199,8 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
             </Field>
           </Card>
 
+          </>
+          )}
           <Card title="الأسعار والمخزون حسب الدولة" desc="الأسعار شاملة الضريبة. المخزون: اكتب -1 لكمية غير محدودة. «السعر قبل الخصم» يُظهر شطب السعر ونسبة الخصم.">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
@@ -227,6 +235,7 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
             </div>
           </Card>
 
+          {content && (
           <Card title="المواصفات">
             <ListEditor
               items={p.specs.map((s, i) => ({ ...s, id: String(i) }))}
@@ -242,13 +251,14 @@ function Editor({ p0, countries, categories, onClose, onSaved, notify }: { p0: P
               )}
             />
           </Card>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export function ProductsTab({ products, setProducts, categories, countries, lowStock, notify }: { products: Product[]; setProducts: (p: Product[]) => void; categories: Category[]; countries: ShopCountry[]; lowStock: number; notify: (ok: boolean, m: string) => void }) {
+export function ProductsTab({ products, setProducts, categories, countries, lowStock, notify, content = true, canDelete = true }: { products: Product[]; setProducts: (p: Product[]) => void; categories: Category[]; countries: ShopCountry[]; lowStock: number; notify: (ok: boolean, m: string) => void; content?: boolean; canDelete?: boolean }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
   const [edit, setEdit] = useState<Product | null>(null);
@@ -279,9 +289,11 @@ export function ProductsTab({ products, setProducts, categories, countries, lowS
         title="المنتجات"
         desc={`${products.length} منتج · ${products.filter((p) => p.status === "active").length} ظاهر`}
         actions={
-          <Btn variant="gold" onClick={() => setEdit(newProduct(countries, cat || categories[0]?.id))}>
-            + منتج جديد
-          </Btn>
+          content ? (
+            <Btn variant="gold" onClick={() => setEdit(newProduct(countries, cat || categories[0]?.id))}>
+              + منتج جديد
+            </Btn>
+          ) : undefined
         }
       >
         <div className="grid gap-2 md:grid-cols-[1fr_220px]">
@@ -321,8 +333,9 @@ export function ProductsTab({ products, setProducts, categories, countries, lowS
                     </p>
                     {low.length > 0 && <p className="mt-0.5 text-[0.7rem] font-semibold text-amber-700">⚠ مخزون منخفض في: {low.map((c) => c.name.ar).join("، ")}</p>}
                   </div>
-                  <Toggle checked={p.status === "active"} onChange={(v) => quick(p, { status: v ? "active" : "draft" })} label={p.status === "active" ? "ظاهر" : "مسودة"} />
-                  <Btn onClick={() => setEdit(p)}>تعديل</Btn>
+                  {content && <Toggle checked={p.status === "active"} onChange={(v) => quick(p, { status: v ? "active" : "draft" })} label={p.status === "active" ? "ظاهر" : "مسودة"} />}
+                  <Btn onClick={() => setEdit(p)}>{content ? "تعديل" : "الأسعار والمخزون"}</Btn>
+                  {content && (
                   <Btn
                     onClick={() =>
                       setEdit({ ...structuredClone(p), id: `p-${uid()}${uid()}`, slug: "", sku: `${p.sku}-C`, status: "draft", name: { ar: `${p.name.ar} (نسخة)`, en: `${p.name.en} (copy)` }, createdAt: "" })
@@ -330,9 +343,12 @@ export function ProductsTab({ products, setProducts, categories, countries, lowS
                   >
                     نسخ
                   </Btn>
+                  )}
+                  {canDelete && (
                   <Btn variant="danger" onClick={() => remove(p)}>
                     حذف
                   </Btn>
+                  )}
                 </div>
               );
             })}
@@ -342,6 +358,7 @@ export function ProductsTab({ products, setProducts, categories, countries, lowS
       {edit && (
         <Editor
           p0={edit}
+          content={content}
           countries={countries}
           categories={categories}
           onClose={() => setEdit(null)}

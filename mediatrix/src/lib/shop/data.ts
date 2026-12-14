@@ -1,7 +1,7 @@
 import "server-only";
 import { delDoc, getDoc, getKV, listDocs, putDoc, setKV } from "../store";
-import { defaultCategories, defaultProducts, defaultSettings } from "./defaults";
-import type { Category, Order, Product, ShopSettings } from "./types";
+import { convertFromSar, DEFAULT_WEIGHTS, defaultCategories, defaultCountries, defaultGateways, defaultProducts, defaultSettings, stdShipping } from "./defaults";
+import { GATEWAY_IDS, type Category, type Gateway, type GatewayId, type Order, type Product, type ShopCountry, type ShopSettings } from "./types";
 
 /*
  * Online-store data. Settings live in the kv table; products, categories and orders
@@ -25,16 +25,38 @@ async function ensureSeed() {
 
 /* ------------------------------------------------------------ settings */
 
+type Legacy = Partial<ShopSettings> & { payment?: { provider?: string; testMode?: boolean; publishableKey?: string; secretKey?: string; label?: Gateway["label"] } };
+
+/** Brings settings saved by older versions up to the current shape. */
+function migrate(saved: Legacy): ShopSettings {
+  const base = structuredClone(defaultSettings);
+  const gateways = structuredClone(defaultGateways) as Record<GatewayId, Gateway>;
+  for (const id of GATEWAY_IDS) if (saved.gateways?.[id]) gateways[id] = { ...gateways[id], ...saved.gateways[id] };
+  // the single-provider setting from before multi-gateway support
+  const legacy = saved.payment;
+  if (!saved.gateways && legacy?.provider && legacy.provider !== "none" && (GATEWAY_IDS as string[]).includes(legacy.provider)) {
+    const id = legacy.provider as GatewayId;
+    gateways[id] = { ...gateways[id], enabled: true, testMode: !!legacy.testMode, publishableKey: legacy.publishableKey ?? "", secretKey: legacy.secretKey ?? "", label: legacy.label ?? gateways[id].label };
+  }
+  const countries: ShopCountry[] = (saved.countries ?? base.countries).map((c) => {
+    const def = defaultCountries.find((d) => d.id === c.id);
+    return {
+      ...c,
+      gateways: c.gateways ?? def?.gateways ?? ["tap", "moyasar"],
+      shipping: c.shipping ?? (def && def.shippingFee === c.shippingFee && def.freeShippingOver === c.freeShippingOver ? structuredClone(def.shipping) : stdShipping(c.shippingFee, c.freeShippingOver, c.deliveryDays)),
+    };
+  });
+  // new launch countries ship disabled; add them once
+  for (const d of defaultCountries) if (!countries.some((c) => c.id === d.id)) countries.push(structuredClone(d));
+  const { payment: _drop, ...rest } = saved;
+  void _drop;
+  return { ...base, ...rest, countries, gateways, policies: { ...base.policies, ...(saved.policies ?? {}) } };
+}
+
 export async function getSettings(): Promise<ShopSettings> {
   const raw = await getKV("shop_settings");
   if (!raw) return structuredClone(defaultSettings);
-  const saved = JSON.parse(raw) as Partial<ShopSettings>;
-  return {
-    ...structuredClone(defaultSettings),
-    ...saved,
-    payment: { ...defaultSettings.payment, ...(saved.payment ?? {}) },
-    policies: { ...defaultSettings.policies, ...(saved.policies ?? {}) },
-  };
+  return migrate(JSON.parse(raw) as Legacy);
 }
 
 export async function saveSettings(s: ShopSettings, note = "حفظ إعدادات المتجر") {
@@ -48,16 +70,26 @@ export async function saveSettings(s: ShopSettings, note = "حفظ إعدادا�
   return next;
 }
 
-/** Settings without anything secret, safe to send to the browser. */
-export function publicSettings(s: ShopSettings) {
-  return {
-    ...s,
-    payment: { provider: s.payment.provider, testMode: s.payment.testMode, label: s.payment.label, publishableKey: s.payment.publishableKey, secretKey: "" },
-    coupons: [],
-  };
+/** A gateway can take payments once it is switched on and has its secret key. */
+export const gatewayReady = (s: ShopSettings, id: GatewayId) => {
+  const g = s.gateways[id];
+  return !!g && g.enabled && !!g.secretKey && (id !== "paypal" || !!g.publishableKey);
+};
+
+/** Online gateways a shopper in this country can use, in display order. */
+export function countryGateways(s: ShopSettings, c: ShopCountry): GatewayId[] {
+  if (!c.payments.online) return [];
+  return GATEWAY_IDS.filter((id) => c.gateways.includes(id) && gatewayReady(s, id));
 }
 
-export const onlineReady = (s: ShopSettings) => s.payment.provider !== "none" && !!s.payment.secretKey;
+export const onlineReady = (s: ShopSettings, c?: ShopCountry) =>
+  c ? countryGateways(s, c).length > 0 : GATEWAY_IDS.some((id) => gatewayReady(s, id));
+
+/** Settings without anything secret, safe to send to the browser. */
+export function publicSettings(s: ShopSettings) {
+  const gateways = Object.fromEntries(GATEWAY_IDS.map((id) => [id, { ...s.gateways[id], secretKey: "" }])) as Record<GatewayId, Gateway>;
+  return { ...s, gateways, coupons: [] };
+}
 
 /* ------------------------------------------------------------ catalogue */
 
@@ -78,8 +110,20 @@ export async function deleteCategory(id: string) {
 
 export async function getProducts(all = false): Promise<Product[]> {
   await ensureSeed();
-  const list = parse<Product>(await listDocs("product")).sort((a, b) => a.sort - b.sort);
+  const list = parse<Product>(await listDocs("product")).map(normalize).sort((a, b) => a.sort - b.sort);
   return all ? list : list.filter((p) => p.status === "active");
+}
+
+/** Fills fields added after a product was saved: weight, and prices for new countries (converted from the Saudi price, stock 0, hidden until reviewed). */
+function normalize(p: Product): Product {
+  const weightKg = typeof p.weightKg === "number" ? p.weightKg : (DEFAULT_WEIGHTS[p.slug] ?? 0.5);
+  const sa = p.prices.sa;
+  const prices = { ...p.prices };
+  for (const c of defaultCountries) {
+    if (prices[c.id] || !sa) continue;
+    prices[c.id] = { price: convertFromSar(sa.price, c.id) ?? 0, compareAt: convertFromSar(sa.compareAt, c.id) ?? 0, stock: 0, enabled: true };
+  }
+  return { ...p, weightKg, prices };
 }
 
 export async function getProductBySlug(slug: string) {

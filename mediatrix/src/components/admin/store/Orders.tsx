@@ -4,7 +4,7 @@ import { Btn, Card, Field, inputCls } from "../ui";
 import { Empty, Flag, METHOD, PAY, Pill, STATUS, fmtDate, moneyAr } from "./common";
 import type { Order, OrderStatus, PaymentStatus, ShopCountry } from "@/lib/shop/types";
 
-export function OrdersTab({ orders, setOrders, countries, notify }: { orders: Order[]; setOrders: (o: Order[]) => void; countries: ShopCountry[]; notify: (ok: boolean, msg: string) => void }) {
+export function OrdersTab({ orders, setOrders, countries, notify, canManage = true, canDelete = true }: { orders: Order[]; setOrders: (o: Order[]) => void; countries: ShopCountry[]; notify: (ok: boolean, msg: string) => void; canManage?: boolean; canDelete?: boolean }) {
   const [q, setQ] = useState("");
   const [cc, setCc] = useState("");
   const [stt, setStt] = useState<"" | OrderStatus>("");
@@ -121,7 +121,7 @@ export function OrdersTab({ orders, setOrders, countries, notify }: { orders: Or
         )}
       </Card>
 
-      {o && <OrderDrawer o={o} country={byC(o.country)} onClose={() => setOpen(null)} patch={patch} onDelete={async () => {
+      {o && <OrderDrawer o={o} country={byC(o.country)} canManage={canManage} canDelete={canDelete} onClose={() => setOpen(null)} patch={patch} onDelete={async () => {
         if (!confirm(`حذف الطلب ${o.number} نهائياً؟`)) return;
         await fetch(`/api/admin/shop/orders?id=${o.id}`, { method: "DELETE" });
         setOrders(orders.filter((x) => x.id !== o.id));
@@ -132,7 +132,7 @@ export function OrdersTab({ orders, setOrders, countries, notify }: { orders: Or
   );
 }
 
-function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; country?: ShopCountry; onClose: () => void; patch: (id: string, b: Record<string, unknown>) => Promise<void>; onDelete: () => void }) {
+function OrderDrawer({ o, country, onClose, patch, onDelete, canManage, canDelete }: { o: Order; country?: ShopCountry; onClose: () => void; patch: (id: string, b: Record<string, unknown>) => Promise<void>; onDelete: () => void; canManage: boolean; canDelete: boolean }) {
   const [note, setNote] = useState("");
   const [tr, setTr] = useState(o.tracking);
   const m = (n: number) => moneyAr(n, country);
@@ -157,7 +157,7 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
           <Card title="الحالة والدفع">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="حالة الطلب">
-                <select className={inputCls} value={o.status} onChange={(e) => patch(o.id, { status: e.target.value as OrderStatus })}>
+                <select disabled={!canManage} className={inputCls} value={o.status} onChange={(e) => patch(o.id, { status: e.target.value as OrderStatus })}>
                   {Object.entries(STATUS).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v.label}
@@ -166,7 +166,7 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
                 </select>
               </Field>
               <Field label={`حالة الدفع (${METHOD[o.method]})`}>
-                <select className={inputCls} value={o.payStatus} onChange={(e) => patch(o.id, { payStatus: e.target.value as PaymentStatus })}>
+                <select disabled={!canManage} className={inputCls} value={o.payStatus} onChange={(e) => patch(o.id, { payStatus: e.target.value as PaymentStatus })}>
                   {Object.entries(PAY).map(([k, v]) => (
                     <option key={k} value={k}>
                       {v.label}
@@ -176,6 +176,7 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
               </Field>
             </div>
             <p className="text-[0.7rem] text-mist">عند الإلغاء أو الإرجاع تعود الكميات للمخزون تلقائياً.</p>
+            {o.gateway && <p className="text-xs text-navy-soft">البوابة: {o.gateway === "stripe" ? "Stripe" : o.gateway === "paypal" ? "PayPal" : o.gateway === "tap" ? "تاب" : "ميسّر"}{o.payRef ? ` · ${o.payRef}` : ""}</p>}
           </Card>
 
           <Card title="العميل">
@@ -185,9 +186,20 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
                 {o.customer.phone}
               </p>
               {o.customer.email && <p dir="ltr" className="text-end">{o.customer.email}</p>}
-              <p>
-                <Flag code={country?.flag || ""} className="me-1 inline h-3 w-4" /> {o.customer.city} {o.customer.district && `· ${o.customer.district}`} · {o.customer.address}
-              </p>
+              {o.ship && (
+                <p className="font-semibold text-gold-deep">
+                  🚚 {o.ship.name.ar}
+                  {o.ship.zoneName?.ar ? ` · ${o.ship.zoneName.ar}` : ""}
+                  {o.ship.weightKg ? ` · ${o.ship.weightKg} كجم` : ""}
+                </p>
+              )}
+              {o.ship?.pickup ? (
+                <p>استلام من المكتب</p>
+              ) : (
+                <p>
+                  <Flag code={country?.flag || ""} className="me-1 inline h-3 w-4" /> {o.customer.city} {o.customer.district && `· ${o.customer.district}`} · {o.customer.address}
+                </p>
+              )}
               {o.customer.company && (
                 <p>
                   المنشأة: {o.customer.company} {o.customer.vatNo && `· الرقم الضريبي ${o.customer.vatNo}`}
@@ -233,6 +245,7 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
             </dl>
           </Card>
 
+          {canManage && (
           <Card title="الشحن والتتبّع">
             <div className="grid gap-2 sm:grid-cols-3">
               <input className={inputCls} placeholder="شركة الشحن" value={tr.carrier} onChange={(e) => setTr({ ...tr, carrier: e.target.value })} />
@@ -243,8 +256,10 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
               حفظ بيانات الشحن
             </Btn>
           </Card>
+          )}
 
           <Card title="السجل والملاحظات الداخلية">
+            {canManage && (
             <div className="flex gap-2">
               <input className={inputCls} placeholder="أضف ملاحظة داخلية…" value={note} onChange={(e) => setNote(e.target.value)} />
               <Btn
@@ -257,6 +272,7 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
                 إضافة
               </Btn>
             </div>
+            )}
             <ol className="space-y-2 text-xs">
               {[...o.history].reverse().map((h, i) => (
                 <li key={i} className="flex gap-2 rounded-xl bg-white p-2.5">
@@ -264,15 +280,18 @@ function OrderDrawer({ o, country, onClose, patch, onDelete }: { o: Order; count
                   <span className="text-navy">
                     {h.status === "note" ? "📝 " : h.status === "payment" ? "💳 " : "● "}
                     {h.status in STATUS ? STATUS[h.status as OrderStatus].label : ""} {h.note}
+                    {h.by && <span className="text-mist"> — {h.by}</span>}
                   </span>
                 </li>
               ))}
             </ol>
           </Card>
 
-          <Btn variant="danger" onClick={onDelete} className="w-full">
-            حذف الطلب نهائياً
-          </Btn>
+          {canDelete && (
+            <Btn variant="danger" onClick={onDelete} className="w-full">
+              حذف الطلب نهائياً
+            </Btn>
+          )}
         </div>
       </aside>
     </div>

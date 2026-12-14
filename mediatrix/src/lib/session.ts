@@ -12,8 +12,9 @@ function secret() {
   return new TextEncoder().encode(s || "dev-only-secret-do-not-use-in-production");
 }
 
-export async function createSession(): Promise<string> {
-  return new SignJWT({ role: "admin" })
+/** sub = "owner" or a staff user id; ver changes when the user's access changes (old sessions stop working). */
+export async function createSession(sub = "owner", ver = 0): Promise<string> {
+  return new SignJWT({ role: "admin", sub, ver })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${MAX_AGE}s`)
@@ -27,6 +28,16 @@ export async function verifySession(token?: string): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function readSession(token?: string): Promise<{ sub: string; ver: number } | null> {
+  if (!token) return null;
+  try {
+    const { payload } = await jwtVerify(token, secret());
+    return { sub: typeof payload.sub === "string" ? payload.sub : "owner", ver: Number(payload.ver) || 0 };
+  } catch {
+    return null;
   }
 }
 

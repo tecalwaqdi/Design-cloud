@@ -1,41 +1,89 @@
 import type { L } from "../types";
-import type { Category, CountryPrice, Product, ShopCountry, ShopSettings } from "./types";
+import type { Category, CountryPrice, CountryShipping, Gateway, GatewayId, Product, ShopCountry, ShopSettings } from "./types";
 
 const l = (ar: string, en: string): L => ({ ar, en });
 
 const bank = { name: "", holder: "", iban: "" };
 const pay = { cod: true, bank: true, online: false };
 
+/** One standard delivery method built from the old flat-fee fields. */
+export function stdShipping(fee: number, freeOver: number, days: L): CountryShipping {
+  return {
+    methods: [{ id: "std", name: l("توصيل عادي", "Standard delivery"), days, fee, freeOver, enabled: true, pickup: false, address: l("", "") }],
+    zones: [],
+    heavyOverKg: 0,
+    heavyFee: 0,
+  };
+}
+const gcc = (fee: number, freeOver: number, days: L) => ({ shippingFee: fee, freeShippingOver: freeOver, deliveryDays: days, shipping: stdShipping(fee, freeOver, days), gateways: ["tap", "moyasar"] as GatewayId[] });
+
 export const defaultCountries: ShopCountry[] = [
   {
     id: "sa", flag: "SA", name: l("السعودية", "Saudi Arabia"), enabled: true, currency: "SAR", symbol: l("ر.س", "SAR"), decimals: 2, vat: 15,
-    shippingFee: 25, freeShippingOver: 300, deliveryDays: l("2–4 أيام عمل", "2–4 business days"),
+    ...gcc(25, 300, l("2–4 أيام عمل", "2–4 business days")),
     cities: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "القصيم", "أبها", "تبوك", "حائل", "جازان", "نجران"],
     phoneCode: "+966", whatsapp: "", payments: { ...pay }, bank: { ...bank },
   },
   {
     id: "ae", flag: "AE", name: l("الإمارات", "United Arab Emirates"), enabled: true, currency: "AED", symbol: l("د.إ", "AED"), decimals: 2, vat: 5,
-    shippingFee: 20, freeShippingOver: 250, deliveryDays: l("1–3 أيام عمل", "1–3 business days"),
+    ...gcc(20, 250, l("1–3 أيام عمل", "1–3 business days")),
     cities: ["دبي", "أبوظبي", "الشارقة", "عجمان", "رأس الخيمة", "الفجيرة", "أم القيوين", "العين"],
     phoneCode: "+971", whatsapp: "", payments: { ...pay }, bank: { ...bank },
   },
   {
     id: "kw", flag: "KW", name: l("الكويت", "Kuwait"), enabled: true, currency: "KWD", symbol: l("د.ك", "KWD"), decimals: 3, vat: 0,
-    shippingFee: 2, freeShippingOver: 25, deliveryDays: l("1–3 أيام عمل", "1–3 business days"),
+    ...gcc(2, 25, l("1–3 أيام عمل", "1–3 business days")),
     cities: ["العاصمة", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"],
     phoneCode: "+965", whatsapp: "", payments: { ...pay }, bank: { ...bank },
   },
   {
     id: "qa", flag: "QA", name: l("قطر", "Qatar"), enabled: true, currency: "QAR", symbol: l("ر.ق", "QAR"), decimals: 2, vat: 0,
-    shippingFee: 20, freeShippingOver: 250, deliveryDays: l("1–3 أيام عمل", "1–3 business days"),
+    ...gcc(20, 250, l("1–3 أيام عمل", "1–3 business days")),
     cities: ["الدوحة", "الريان", "الوكرة", "الخور", "أم صلال", "الشمال"],
     phoneCode: "+974", whatsapp: "", payments: { ...pay }, bank: { ...bank },
   },
   {
     id: "bh", flag: "BH", name: l("البحرين", "Bahrain"), enabled: true, currency: "BHD", symbol: l("د.ب", "BHD"), decimals: 3, vat: 10,
-    shippingFee: 2, freeShippingOver: 25, deliveryDays: l("1–3 أيام عمل", "1–3 business days"),
+    ...gcc(2, 25, l("1–3 أيام عمل", "1–3 business days")),
     cities: ["المنامة", "المحرق", "الرفاع", "مدينة حمد", "مدينة عيسى", "سترة"],
     phoneCode: "+973", whatsapp: "", payments: { ...pay }, bank: { ...bank },
+  },
+  {
+    id: "om", flag: "OM", name: l("عُمان", "Oman"), enabled: false, currency: "OMR", symbol: l("ر.ع", "OMR"), decimals: 3, vat: 5,
+    shippingFee: 2, freeShippingOver: 25, deliveryDays: l("2–4 أيام عمل", "2–4 business days"),
+    shipping: {
+      methods: [
+        { id: "std", name: l("توصيل عادي", "Standard delivery"), days: l("2–4 أيام عمل", "2–4 business days"), fee: 2, freeOver: 25, enabled: true, pickup: false, address: l("", "") },
+        { id: "pickup", name: l("استلام من مكتب مسقط", "Collect from our Muscat office"), days: l("جاهز خلال يوم عمل", "Ready within 1 business day"), fee: 0, freeOver: 0, enabled: true, pickup: true, address: l("مكتب ميدياتركس، مسقط", "Mediatrix office, Muscat") },
+      ],
+      zones: [
+        { id: "muscat", name: l("محافظة مسقط", "Muscat Governorate"), extra: 0 },
+        { id: "other", name: l("باقي المحافظات", "Other governorates"), extra: 1 },
+      ],
+      heavyOverKg: 10,
+      heavyFee: 3,
+    },
+    cities: ["مسقط", "السيب", "بوشر", "مطرح", "صلالة", "صحار", "نزوى", "صور", "البريمي", "عبري", "الرستاق", "بركاء"],
+    phoneCode: "+968", whatsapp: "", payments: { cod: true, bank: true, online: true }, gateways: ["tap"], bank: { ...bank },
+  },
+  {
+    id: "gb", flag: "GB", name: l("بريطانيا", "United Kingdom"), enabled: false, currency: "GBP", symbol: l("£", "£"), decimals: 2, vat: 20,
+    shippingFee: 3.99, freeShippingOver: 50, deliveryDays: l("2–3 أيام عمل", "2–3 working days"),
+    shipping: {
+      methods: [
+        { id: "std", name: l("توصيل عادي", "Standard (Royal Mail Tracked 48)"), days: l("2–3 أيام عمل عبر رويال ميل", "2–3 working days"), fee: 3.99, freeOver: 50, enabled: true, pickup: false, address: l("", "") },
+        { id: "next", name: l("توصيل اليوم التالي", "Next day (Royal Mail Tracked 24)"), days: l("يوم العمل التالي عبر رويال ميل", "Next working day"), fee: 6.99, freeOver: 0, enabled: true, pickup: false, address: l("", "") },
+        { id: "pickup", name: l("استلام من مكتب لندن", "Collect from our London office"), days: l("جاهز خلال يوم عمل", "Ready within 1 working day"), fee: 0, freeOver: 0, enabled: true, pickup: true, address: l("مكتب ميدياتركس، لندن", "Mediatrix office, London") },
+      ],
+      zones: [
+        { id: "mainland", name: l("إنجلترا وويلز وجنوب اسكتلندا", "England, Wales & southern Scotland"), extra: 0 },
+        { id: "remote", name: l("المرتفعات والجزر وأيرلندا الشمالية", "Highlands, Islands & Northern Ireland"), extra: 4.99 },
+      ],
+      heavyOverKg: 10,
+      heavyFee: 9,
+    },
+    cities: ["London", "Manchester", "Birmingham", "Leeds", "Liverpool", "Bristol", "Sheffield", "Newcastle", "Nottingham", "Leicester", "Glasgow", "Edinburgh", "Cardiff", "Belfast"],
+    phoneCode: "+44", whatsapp: "", payments: { cod: false, bank: false, online: true }, gateways: ["stripe", "paypal"], bank: { ...bank },
   },
 ];
 
@@ -57,6 +105,30 @@ const FX: Record<string, { r: number; d: number; step: number }> = {
   kw: { r: 0.082, d: 3, step: 0.05 },
   qa: { r: 0.97, d: 2, step: 1 },
   bh: { r: 0.1, d: 3, step: 0.05 },
+  om: { r: 0.1026, d: 3, step: 0.1 },
+  gb: { r: 0.21, d: 2, step: 0.5 },
+};
+
+/** Approximate price in another store, converted from the Saudi price. */
+export function convertFromSar(sar: number, country: string): number | null {
+  const f = FX[country];
+  if (!f || !sar) return f ? 0 : null;
+  return +Math.max(f.step, Math.round((sar * f.r) / f.step) * f.step).toFixed(f.d);
+}
+
+/** Shipping weight (kg) per unit for the starter catalogue. */
+export const DEFAULT_WEIGHTS: Record<string, number> = {
+  "syringe-5ml": 0.6, "syringe-10ml": 0.6, "insulin-syringe": 0.3, "nitrile-gloves": 0.6, "latex-gloves": 0.6, "sterile-surgical-gloves": 1.2,
+  "hand-sanitizer": 0.6, "surface-disinfectant": 1.1, "bp-monitor": 0.8, "glucose-meter": 0.4, "pulse-oximeter": 0.2, thermometer: 0.3,
+  "oxygen-concentrator": 18, nebulizer: 2, "first-aid-kit": 1.5, "gauze-pads": 0.5, "face-masks": 0.3, "isolation-gown": 1.5, "insulin-cooler": 0.4, wheelchair: 14,
+};
+
+const gw = (label: L): Gateway => ({ enabled: false, testMode: true, publishableKey: "", secretKey: "", label });
+export const defaultGateways: Record<GatewayId, Gateway> = {
+  stripe: gw(l("الدفع بالبطاقة أو Apple Pay", "Card · Apple Pay · Google Pay")),
+  paypal: gw(l("الدفع عبر PayPal", "PayPal")),
+  tap: gw(l("الدفع بالبطاقة · مدى · Apple Pay", "Card · mada · Apple Pay")),
+  moyasar: gw(l("الدفع بالبطاقة · مدى · Apple Pay", "Card · mada · Apple Pay")),
 };
 function prices(sar: number, was = 0, stock = 250): Record<string, CountryPrice> {
   const out: Record<string, CountryPrice> = {};
@@ -95,6 +167,7 @@ function p(
     badges: opts.badges ?? [],
     unit,
     minQty: opts.minQty ?? 1,
+    weightKg: DEFAULT_WEIGHTS[slug] ?? 0.5,
     featured: !!opts.featured,
     status: "active",
     prices: prices(sar, opts.was ?? 0, opts.stock ?? 250),
@@ -154,13 +227,7 @@ export const defaultSettings: ShopSettings = {
   coupons: [
     { id: "cp1", code: "WELCOME10", type: "percent", value: 10, minSubtotal: 0, countries: [], expiresAt: "", maxUses: 0, used: 0, enabled: true },
   ],
-  payment: {
-    provider: "none",
-    testMode: true,
-    publishableKey: "",
-    secretKey: "",
-    label: l("الدفع بالبطاقة · مدى · Apple Pay", "Card · mada · Apple Pay"),
-  },
+  gateways: defaultGateways,
   orderEmail: "",
   policies: {
     shipping: l(

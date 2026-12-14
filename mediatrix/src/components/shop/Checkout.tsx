@@ -6,10 +6,10 @@ import { useEffect, useState } from "react";
 import { CartLines, FreeShipBar } from "./CartDrawer";
 import { I } from "./Icons";
 import { useShop } from "./ShopProvider";
-import { totals } from "@/lib/shop/money";
+import { shipMethods, totals, type ShipChoice } from "@/lib/shop/money";
 import { st, type ShopKey } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
-import type { PaymentMethod } from "@/lib/shop/types";
+import type { GatewayId, PaymentMethod } from "@/lib/shop/types";
 
 const field = "w-full rounded-2xl border border-ice-300 bg-white px-4 py-3 text-[0.95rem] text-navy outline-none transition placeholder:text-mist/50 focus:border-gold focus:ring-4 focus:ring-gold/10";
 
@@ -65,9 +65,9 @@ export function CouponBox({ subtotal, onApply, applied }: { subtotal: number; on
   );
 }
 
-export function Summary({ discount, coupon }: { discount: number; coupon?: string }) {
-  const { subtotal, country, lang, fmt } = useShop();
-  const t = totals(country, subtotal, discount);
+export function Summary({ discount, coupon, ship }: { discount: number; coupon?: string; ship?: ShipChoice }) {
+  const { subtotal, country, lang, fmt, weight } = useShop();
+  const t = totals(country, subtotal, discount, { ...ship, weight });
   const Row = ({ k, v, strong = false, tone = "" }: { k: string; v: string; strong?: boolean; tone?: string }) => (
     <div className={`flex justify-between ${strong ? "text-lg font-extrabold text-navy" : "text-sm text-navy-soft"} ${tone}`}>
       <span>{k}</span>
@@ -80,7 +80,9 @@ export function Summary({ discount, coupon }: { discount: number; coupon?: strin
     <div className="space-y-2.5">
       <Row k={st("subtotal", lang)} v={fmt(t.subtotal)} />
       {t.discount > 0 && <Row k={`${st("discount", lang)}${coupon ? ` (${coupon})` : ""}`} v={`- ${fmt(t.discount)}`} tone="!text-emerald-700" />}
-      <Row k={st("shipping", lang)} v={t.shipping ? fmt(t.shipping) : st("free", lang)} />
+      <Row k={ship ? tr(t.ship.method.name, lang) : st("shipping", lang)} v={t.shipping ? fmt(t.shipping) : st("free", lang)} />
+      {ship && t.ship.heavy > 0 && <p className="-mt-1.5 text-[0.7rem] text-mist">{lang === "ar" ? `يشمل رسوم الشحنات الثقيلة ${fmt(t.ship.heavy)}` : `Includes heavy-parcel fee ${fmt(t.ship.heavy)}`}</p>}
+      {ship && t.ship.zoneExtra > 0 && <p className="-mt-1.5 text-[0.7rem] text-mist">{lang === "ar" ? `يشمل رسوم المنطقة ${fmt(t.ship.zoneExtra)}` : `Includes area surcharge ${fmt(t.ship.zoneExtra)}`}</p>}
       <div className="gold-hairline !my-3" />
       <Row k={st("total", lang)} v={fmt(t.total)} strong />
       {t.vat > 0 && (
@@ -132,17 +134,25 @@ export function CartPage() {
   );
 }
 
-export function Checkout({ online, onlineLabel, initialCoupon }: { online: boolean; onlineLabel: string; initialCoupon?: string }) {
-  const { lines, lang, base, country, subtotal, clear } = useShop();
+export type GatewayOption = { id: GatewayId; label: string };
+
+export function Checkout({ gateways, initialCoupon }: { gateways: GatewayOption[]; initialCoupon?: string }) {
+  const { lines, lang, base, country, subtotal, clear, fmt } = useShop();
   const router = useRouter();
-  const methods = (
-    [
-      { k: "online" as const, on: online && country.payments.online, icon: "card", t: onlineLabel, s: st("online_sub", lang) },
-      { k: "cod" as const, on: country.payments.cod, icon: "cash", t: st("cod", lang), s: st("cod_sub", lang) },
-      { k: "bank" as const, on: country.payments.bank, icon: "bank", t: st("bank", lang), s: st("bank_sub", lang) },
-    ] satisfies { k: PaymentMethod; on: boolean; icon: string; t: string; s: string }[]
-  ).filter((m) => m.on);
-  const [method, setMethod] = useState<PaymentMethod>(methods[0]?.k ?? "cod");
+  const methods = [
+    ...gateways.map((g) => ({ k: `online:${g.id}`, pay: "online" as PaymentMethod, gw: g.id as GatewayId | undefined, icon: "card", t: g.label, s: st("online_sub", lang) })),
+    ...(country.payments.cod ? [{ k: "cod", pay: "cod" as PaymentMethod, gw: undefined, icon: "cash", t: st("cod", lang), s: st("cod_sub", lang) }] : []),
+    ...(country.payments.bank ? [{ k: "bank", pay: "bank" as PaymentMethod, gw: undefined, icon: "bank", t: st("bank", lang), s: st("bank_sub", lang) }] : []),
+  ];
+  const [choice, setChoice] = useState<string>(methods[0]?.k ?? "cod");
+  const picked = methods.find((m) => m.k === choice) ?? methods[0];
+  const method: PaymentMethod = picked?.pay ?? "cod";
+  const ships = shipMethods(country);
+  const zones = country.shipping?.zones ?? [];
+  const [ship, setShip] = useState(ships[0]?.id ?? "std");
+  const [zone, setZone] = useState(zones[0]?.id ?? "");
+  const shipM = ships.find((m) => m.id === ship) ?? ships[0];
+  const pickup = !!shipM?.pickup;
   const [coupon, setCoupon] = useState<{ code: string; amount: number } | null>(null);
   const [f, setF] = useState({ name: "", phone: "", email: "", city: "", district: "", address: "", notes: "", company: "", vatNo: "", website: "" });
   const [b2b, setB2b] = useState(false);
@@ -170,8 +180,8 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
     const er: Record<string, string> = {};
     if (f.name.trim().length < 2) er.name = st("required", lang);
     if (f.phone.replace(/\D/g, "").length < 7) er.phone = st("bad_phone", lang);
-    if (!f.city.trim()) er.city = st("required", lang);
-    if (f.address.trim().length < 3) er.address = st("required", lang);
+    if (!pickup && !f.city.trim()) er.city = st("required", lang);
+    if (!pickup && f.address.trim().length < 3) er.address = st("required", lang);
     setErr(er);
     if (Object.keys(er).length) {
       document.querySelector(`[name="${Object.keys(er)[0]}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -183,7 +193,7 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
     const res = await fetch("/api/shop/order", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ country: country.id, lang, method, coupon: coupon?.code, lines, website: f.website, customer: { ...f, phone, company: b2b ? f.company : "", vatNo: b2b ? f.vatNo : "" } }),
+      body: JSON.stringify({ country: country.id, lang, method, gateway: picked?.gw, ship, zone, coupon: coupon?.code, lines, website: f.website, customer: { ...f, phone, company: b2b ? f.company : "", vatNo: b2b ? f.vatNo : "" } }),
     }).catch(() => null);
     const j = await res?.json().catch(() => null);
     if (res?.ok && j?.redirect) {
@@ -257,6 +267,37 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
                 {tr(country.name, lang)}
               </span>
             </h2>
+            {(ships.length > 1 || zones.length > 0) && (
+              <div className="mb-4 space-y-3">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {ships.map((m) => (
+                    <label key={m.id} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white p-3.5 transition ${ship === m.id ? "border-gold shadow-[0_10px_30px_-18px_rgba(125,98,56,.7)]" : "border-ice-200 hover:border-gold/40"}`}>
+                      <input type="radio" name="ship" className="sr-only" checked={ship === m.id} onChange={() => setShip(m.id)} />
+                      <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${ship === m.id ? "bg-gold text-white" : "bg-ice-100 text-gold-deep"}`}>
+                        <I n={m.pickup ? "pin" : "truck"} className="h-5 w-5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-navy">{tr(m.name, lang)}</span>
+                        <span className="block text-xs text-mist">{tr(m.days, lang)}</span>
+                        {m.pickup && tr(m.address, lang) && <span className="block text-xs text-mist">{tr(m.address, lang)}</span>}
+                      </span>
+                      <span className="shrink-0 text-sm font-extrabold text-navy">{m.fee ? fmt(m.fee) : st("free", lang)}</span>
+                    </label>
+                  ))}
+                </div>
+                {!pickup && zones.length > 0 && (
+                  <select value={zone} onChange={(e) => setZone(e.target.value)} className={field} aria-label={lang === "ar" ? "المنطقة" : "Area"}>
+                    {zones.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {tr(z.name, lang)}
+                        {z.extra ? ` (+${fmt(z.extra)})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+            {!pickup && (
             <div className="grid gap-3 md:grid-cols-2">
               <label>
                 <input name="city" list="cities" value={f.city} onChange={up("city")} placeholder={st("city", lang)} className={field} />
@@ -274,6 +315,7 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
               </label>
               <textarea value={f.notes} onChange={up("notes")} rows={2} placeholder={`${st("notes", lang)} (${st("optional", lang)})`} className={`${field} md:col-span-2`} />
             </div>
+            )}
           </motion.section>
 
           <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.16 }} className="glass rounded-[26px] p-5 md:p-6">
@@ -283,17 +325,17 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
             </h2>
             <div className="grid gap-3">
               {methods.map((m) => (
-                <label key={m.k} className={`relative flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white p-4 transition ${method === m.k ? "border-gold shadow-[0_10px_30px_-18px_rgba(125,98,56,.7)]" : "border-ice-200 hover:border-gold/40"}`}>
-                  <input type="radio" name="method" className="sr-only" checked={method === m.k} onChange={() => setMethod(m.k)} />
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${method === m.k ? "bg-gold text-white" : "bg-ice-100 text-gold-deep"} transition`}>
+                <label key={m.k} className={`relative flex cursor-pointer items-center gap-4 rounded-2xl border-2 bg-white p-4 transition ${choice === m.k ? "border-gold shadow-[0_10px_30px_-18px_rgba(125,98,56,.7)]" : "border-ice-200 hover:border-gold/40"}`}>
+                  <input type="radio" name="method" className="sr-only" checked={choice === m.k} onChange={() => setChoice(m.k)} />
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-xl ${choice === m.k ? "bg-gold text-white" : "bg-ice-100 text-gold-deep"} transition`}>
                     <I n={m.icon} className="h-6 w-6" />
                   </span>
                   <span className="flex-1">
                     <span className="block font-bold text-navy">{m.t}</span>
                     <span className="block text-xs text-mist">{m.s}</span>
                   </span>
-                  <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${method === m.k ? "border-gold bg-gold text-white" : "border-ice-300"}`}>
-                    {method === m.k && (
+                  <span className={`flex h-6 w-6 items-center justify-center rounded-full border-2 ${choice === m.k ? "border-gold bg-gold text-white" : "border-ice-300"}`}>
+                    {choice === m.k && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>
                         <I n="check" className="h-3.5 w-3.5" />
                       </motion.span>
@@ -311,7 +353,7 @@ export function Checkout({ online, onlineLabel, initialCoupon }: { online: boole
             <CartLines />
           </div>
           <CouponBox subtotal={subtotal} applied={coupon} onApply={setCoupon} />
-          <Summary discount={coupon?.amount ?? 0} coupon={coupon?.code} />
+          <Summary discount={coupon?.amount ?? 0} coupon={coupon?.code} ship={{ method: ship, zone }} />
           <motion.button whileTap={{ scale: 0.97 }} type="submit" disabled={busy} className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-base font-bold disabled:opacity-60">
             {busy ? (
               <>

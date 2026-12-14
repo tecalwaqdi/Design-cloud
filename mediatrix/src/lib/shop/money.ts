@@ -1,5 +1,5 @@
 import type { Lang } from "../types";
-import type { Coupon, Product, ShopCountry } from "./types";
+import type { Coupon, Product, ShipMethod, ShopCountry } from "./types";
 
 /** Rounds to the country's minor unit (2 or 3 decimals). */
 export const round = (n: number, d = 2) => Math.round((n + Number.EPSILON) * 10 ** d) / 10 ** d;
@@ -15,6 +15,7 @@ const SIGNS: Record<string, { ar: string; en: string }> = {
   QAR: { ar: "ر.ق", en: "QR" },
   BHD: { ar: "د.ب", en: "BD" },
   OMR: { ar: "ر.ع", en: "OMR" },
+  GBP: { ar: "£", en: "£" },
 };
 
 export const currencySign = (c: Pick<ShopCountry, "symbol"> & { currency?: string }, lang: Lang) =>
@@ -51,12 +52,40 @@ export function couponDiscount(coupon: Coupon | undefined, subtotal: number, cou
   return { ok: true as const, amount };
 }
 
+export interface ShipChoice {
+  method?: string;
+  zone?: string;
+  /** Total cart weight in kg. */
+  weight?: number;
+}
+
+/** The delivery methods a country offers right now (falls back to its flat fee). */
+export function shipMethods(c: ShopCountry): ShipMethod[] {
+  const list = (c.shipping?.methods ?? []).filter((m) => m.enabled);
+  return list.length
+    ? list
+    : [{ id: "std", name: { ar: "توصيل عادي", en: "Standard delivery" }, days: c.deliveryDays, fee: c.shippingFee, freeOver: c.freeShippingOver, enabled: true, pickup: false, address: { ar: "", en: "" } }];
+}
+
+/** Works out the delivery fee for a cart, method, zone and weight. Free-delivery thresholds cover the base fee only. */
+export function shippingFor(c: ShopCountry, after: number, ch: ShipChoice = {}) {
+  const methods = shipMethods(c);
+  const m = methods.find((x) => x.id === ch.method) ?? methods[0];
+  const zones = c.shipping?.zones ?? [];
+  const z = m.pickup ? undefined : (zones.find((x) => x.id === ch.zone) ?? zones[0]);
+  const base = m.freeOver > 0 && after >= m.freeOver ? 0 : m.fee;
+  const zoneExtra = z?.extra ?? 0;
+  const heavy = !m.pickup && (c.shipping?.heavyOverKg ?? 0) > 0 && (ch.weight ?? 0) > c.shipping.heavyOverKg ? c.shipping.heavyFee : 0;
+  return { method: m, zone: z, base, zoneExtra, heavy, fee: base + zoneExtra + heavy };
+}
+
 /** Totals for a cart. Prices are VAT-inclusive; the VAT share is reported for the invoice. */
-export function totals(c: ShopCountry, subtotal: number, discount: number) {
+export function totals(c: ShopCountry, subtotal: number, discount: number, ch: ShipChoice = {}) {
   const d = c.decimals ?? 2;
   const after = Math.max(0, subtotal - discount);
-  const shipping = subtotal === 0 ? 0 : c.freeShippingOver > 0 && after >= c.freeShippingOver ? 0 : c.shippingFee;
+  const ship = shippingFor(c, after, ch);
+  const shipping = subtotal === 0 ? 0 : ship.fee;
   const total = round(after + shipping, d);
   const vat = c.vat > 0 ? round(total - total / (1 + c.vat / 100), d) : 0;
-  return { subtotal: round(subtotal, d), discount: round(discount, d), shipping: round(shipping, d), vat, total };
+  return { subtotal: round(subtotal, d), discount: round(discount, d), shipping: round(shipping, d), vat, total, ship };
 }

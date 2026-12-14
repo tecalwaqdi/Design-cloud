@@ -150,6 +150,7 @@ export function ListEditor<T extends { id: string }>({
   make,
   addLabel = "إضافة",
   title,
+  fixed = false,
 }: {
   items: T[];
   onChange: (items: T[]) => void;
@@ -157,6 +158,8 @@ export function ListEditor<T extends { id: string }>({
   make: () => T;
   addLabel?: string;
   title: (item: T, i: number) => React.ReactNode;
+  /** Edit only: no adding, removing or reordering. */
+  fixed?: boolean;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const move = (i: number, d: number) => {
@@ -175,6 +178,8 @@ export function ListEditor<T extends { id: string }>({
               <span className={`text-gold transition ${open === it.id ? "rotate-90" : ""}`}>‹</span>
               <span className="min-w-0 truncate font-semibold text-navy">{title(it, i)}</span>
             </button>
+            {!fixed && (
+            <>
             <Btn onClick={() => move(i, -1)} disabled={i === 0} aria-label="أعلى" className="!px-2 !py-1">
               ↑
             </Btn>
@@ -190,6 +195,8 @@ export function ListEditor<T extends { id: string }>({
             >
               حذف
             </Btn>
+            </>
+            )}
           </div>
           {open === it.id && (
             <div className="space-y-4 border-t border-ice-200 p-4">
@@ -198,6 +205,7 @@ export function ListEditor<T extends { id: string }>({
           )}
         </div>
       ))}
+      {!fixed && (
       <Btn
         variant="ghost"
         className="w-full border-dashed py-3"
@@ -209,6 +217,7 @@ export function ListEditor<T extends { id: string }>({
       >
         + {addLabel}
       </Btn>
+      )}
     </div>
   );
 }

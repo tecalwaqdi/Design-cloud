@@ -18,7 +18,36 @@ export interface ShopCountry {
   phoneCode: string; // "+966"
   whatsapp: string; // country customer-service number (digits)
   payments: { cod: boolean; bank: boolean; online: boolean };
+  /** Online gateways offered in this country, in display order. */
+  gateways: GatewayId[];
   bank: { name: string; holder: string; iban: string };
+  shipping: CountryShipping;
+}
+
+/* ------------------------------------------------------------ shipping */
+
+export interface ShipMethod {
+  id: string;
+  name: L; // "توصيل عادي" / "Standard delivery"
+  days: L; // "2–3 أيام عمل"
+  fee: number;
+  freeOver: number; // 0 = never free
+  enabled: boolean;
+  pickup: boolean; // collect from the office: no zone / weight fees
+  address: L; // shown for pickup methods
+}
+
+export interface ShipZone {
+  id: string;
+  name: L; // "مسقط" / "Scotland & Highlands"
+  extra: number; // added to the method fee (not for pickup)
+}
+
+export interface CountryShipping {
+  methods: ShipMethod[];
+  zones: ShipZone[]; // empty = one zone for the whole country
+  heavyOverKg: number; // 0 = off
+  heavyFee: number; // added once when the cart weight is above heavyOverKg
 }
 
 export interface Category {
@@ -54,6 +83,7 @@ export interface Product {
   badges: ("new" | "best" | "cold" | "offer")[];
   unit: L; // "علبة 100 قطعة"
   minQty: number;
+  weightKg: number; // shipping weight of one unit (0 = not counted)
   featured: boolean;
   status: "active" | "draft";
   prices: Record<string, CountryPrice>; // by ShopCountry.id
@@ -86,7 +116,16 @@ export interface Banner {
   enabled: boolean;
 }
 
-export type PaymentProvider = "none" | "moyasar" | "tap";
+export type GatewayId = "moyasar" | "tap" | "stripe" | "paypal";
+export const GATEWAY_IDS: GatewayId[] = ["stripe", "paypal", "tap", "moyasar"];
+
+export interface Gateway {
+  enabled: boolean;
+  testMode: boolean;
+  publishableKey: string; // Stripe pk_… · PayPal Client ID · Tap/Moyasar pk_…
+  secretKey: string; // never sent to the browser
+  label: L; // what the customer sees, e.g. "Card · Apple Pay"
+}
 
 export interface ShopSettings {
   enabled: boolean;
@@ -95,13 +134,7 @@ export interface ShopSettings {
   countries: ShopCountry[];
   banners: Banner[];
   coupons: Coupon[];
-  payment: {
-    provider: PaymentProvider;
-    testMode: boolean;
-    publishableKey: string;
-    secretKey: string; // never sent to the browser
-    label: L; // "ادفع بالبطاقة / مدى / Apple Pay"
-  };
+  gateways: Record<GatewayId, Gateway>;
   orderEmail: string; // where staff want order notices (shown in dashboard)
   policies: { shipping: L; returns: L; terms: L };
   lowStock: number; // dashboard alert threshold
@@ -140,11 +173,13 @@ export interface Order {
   vat: number; // VAT included in the total (for the invoice)
   total: number;
   method: PaymentMethod;
+  gateway?: GatewayId; // which online gateway, when method = online
+  ship?: { method: string; name: L; zone: string; zoneName: L; pickup: boolean; weightKg: number };
   payStatus: PaymentStatus;
   payRef: string;
   status: OrderStatus;
   tracking: { carrier: string; number: string; url: string };
-  history: { at: string; status: OrderStatus | "note" | "payment"; note: string }[];
+  history: { at: string; status: OrderStatus | "note" | "payment"; note: string; by?: string }[];
   createdAt: string;
   updatedAt: string;
 }

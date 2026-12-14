@@ -15,6 +15,8 @@ type Ctx = {
   lines: CartLine[];
   count: number;
   subtotal: number;
+  /** Cart weight in kg (for heavy-parcel delivery fees). */
+  weight: number;
   add: (id: string, qty?: number, silent?: boolean) => void;
   setQty: (id: string, qty: number) => void;
   remove: (id: string) => void;
@@ -158,6 +160,7 @@ export function ShopProvider({
     const x = p && priceIn(p, country.id);
     return a + (x ? x.price * l.qty : 0);
   }, 0);
+  const weight = lines.reduce((a, l) => a + (byId.get(l.id)?.weightKg ?? 0) * l.qty, 0);
   const fmt = useCallback((n: number) => money(n, country, lang), [country, lang]);
 
   const value: Ctx = {
@@ -170,6 +173,7 @@ export function ShopProvider({
     lines,
     count,
     subtotal,
+    weight,
     add,
     setQty,
     remove,

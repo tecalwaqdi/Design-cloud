@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getProducts, getSettings, nextOrderNumber, onlineReady, saveOrder, saveProduct, saveSettings } from "@/lib/shop/data";
+import { countryGateways, getProducts, getSettings, nextOrderNumber, saveOrder, saveProduct, saveSettings } from "@/lib/shop/data";
 import { couponDiscount, priceIn, totals } from "@/lib/shop/money";
-import type { Order, OrderItem, PaymentMethod } from "@/lib/shop/types";
+import type { GatewayId, Order, OrderItem, PaymentMethod } from "@/lib/shop/types";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,9 @@ export async function POST(req: Request) {
   if (!s.enabled || !country) return NextResponse.json({ error: "country" }, { status: 400 });
 
   const method = b.method as PaymentMethod;
-  const allowed = (method === "cod" && country.payments.cod) || (method === "bank" && country.payments.bank) || (method === "online" && country.payments.online && onlineReady(s));
+  const gateways = countryGateways(s, country);
+  const gateway = method === "online" ? (gateways.includes(b.gateway as GatewayId) ? (b.gateway as GatewayId) : gateways[0]) : undefined;
+  const allowed = (method === "cod" && country.payments.cod) || (method === "bank" && country.payments.bank) || (method === "online" && !!gateway);
   if (!allowed) return NextResponse.json({ error: "payment method" }, { status: 400 });
 
   const c = (b.customer ?? {}) as Record<string, unknown>;
@@ -30,7 +32,8 @@ export async function POST(req: Request) {
     company: clean(c.company, 120),
     vatNo: clean(c.vatNo, 30),
   };
-  if (customer.name.length < 2 || customer.phone.replace(/\D/g, "").length < 7 || !customer.city || customer.address.length < 3) {
+  const pickup = !!country.shipping?.methods.find((m) => m.id === clean(b.ship, 40) && m.enabled && m.pickup);
+  if (customer.name.length < 2 || customer.phone.replace(/\D/g, "").length < 7 || (!pickup && (!customer.city || customer.address.length < 3))) {
     return NextResponse.json({ error: "details" }, { status: 400 });
   }
   if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) customer.email = "";
@@ -54,7 +57,9 @@ export async function POST(req: Request) {
   const code = clean(b.coupon, 40).toUpperCase();
   const coupon = code ? s.coupons.find((x) => x.code === code) : undefined;
   const cd = coupon ? couponDiscount(coupon, subtotal, country.id) : null;
-  const t = totals(country, subtotal, cd?.ok ? cd.amount : 0);
+  const weight = items.reduce((a, i) => a + (products.find((x) => x.id === i.productId)?.weightKg ?? 0) * i.qty, 0);
+  const { ship, ...t } = totals(country, subtotal, cd?.ok ? cd.amount : 0, { method: clean(b.ship, 40), zone: clean(b.zone, 40), weight });
+  if (ship.method.pickup) customer.address = customer.address || "—";
 
   const now = new Date().toISOString();
   const order: Order = {
@@ -68,6 +73,8 @@ export async function POST(req: Request) {
     ...t,
     coupon: cd?.ok ? code : "",
     method,
+    gateway,
+    ship: { method: ship.method.id, name: ship.method.name, zone: ship.zone?.id ?? "", zoneName: ship.zone?.name ?? { ar: "", en: "" }, pickup: ship.method.pickup, weightKg: Math.round(weight * 100) / 100 },
     payStatus: "pending",
     payRef: "",
     status: "new",

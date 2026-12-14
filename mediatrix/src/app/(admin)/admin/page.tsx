@@ -1,9 +1,14 @@
 import { Dashboard, type StatsView } from "@/components/admin/Dashboard";
+import { redirect } from "next/navigation";
+import { getMe } from "@/lib/auth";
 import { getContent, getStats } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
+  const me = await getMe();
+  if (!me) redirect("/admin/login");
+  if (!me.perms.includes("site.manage")) redirect("/admin/store");
   const [content, stats] = await Promise.all([getContent(), getStats()]);
   const days = Array.from({ length: 30 }, (_, i) => {
     const d = new Date(Date.now() - (29 - i) * 86400000).toISOString().slice(0, 10);

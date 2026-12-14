@@ -1,18 +1,18 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { isAdmin } from "@/lib/auth";
+import { requireMe } from "@/lib/auth";
 import { getContent, saveContent } from "@/lib/store";
 import type { Content } from "@/lib/types";
 
 export async function GET() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireMe("site.manage"))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return NextResponse.json(await getContent());
 }
 
 const safeUrl = (u: unknown) => (typeof u === "string" && (u === "" || /^(https?:\/\/|\/media\/|\/)/i.test(u)) ? u : "");
 
 export async function PUT(req: Request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!(await requireMe("site.manage"))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const body = (await req.json().catch(() => null)) as Content | null;
   if (!body || !Array.isArray(body.countries) || !body.identity || !Array.isArray(body.sections)) {
     return NextResponse.json({ error: "invalid content" }, { status: 400 });
