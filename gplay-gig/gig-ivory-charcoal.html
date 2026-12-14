@@ -1,0 +1,83 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:IS;src:url(fonts/instrument-serif.woff2)}
+@font-face{font-family:IS;src:url(fonts/instrument-serif-italic.woff2);font-style:italic}
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--g:#f7f4ee;--g2:#2f2f36;--iv:#1f1f24;--gold:#2a2a30;--mint:#8a6d3b}
+body{width:1280px;height:769px;overflow:hidden;position:relative;font-family:Inter,sans-serif;color:var(--iv);
+ background:radial-gradient(circle at 78% 45%,#ffffff 0%,#f7f4ee 45%,#ebe6dc 100%)}
+.frame{position:absolute;inset:22px;border:1px solid rgba(42,42,48,.45)}
+.frame:after{content:"";position:absolute;inset:6px;border:1px solid rgba(42,42,48,.15)}
+.corner{position:absolute;width:14px;height:14px;border:2px solid var(--gold);transform:rotate(45deg);background:#f7f4ee}
+.pat{position:absolute;right:0;top:0;width:640px;height:769px;opacity:.12;filter:invert(1);background-image:radial-gradient(var(--iv) 1.2px,transparent 1.2px);background-size:22px 22px}
+.left{position:absolute;left:92px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center}
+.k{font-size:13px;letter-spacing:5px;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:14px}
+.k:before,.k:after{content:"";height:1px;width:36px;background:var(--gold)}
+h1{font-family:IS;font-weight:400;font-size:82px;line-height:.98;margin-top:24px;letter-spacing:-1px}
+h1 i{color:var(--mint)}
+.rule{width:90px;height:2px;background:var(--gold);margin:30px 0 28px}
+ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}
+li{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:500;color:#34343b}
+li b{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex:none}
+li svg{width:13px;height:13px;stroke:var(--gold);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* phone */
+.ph{position:absolute;left:810px;top:92px;width:290px;height:590px;background:#1f1f24;border-radius:42px;padding:11px;box-shadow:0 40px 80px rgba(30,30,40,.25),0 0 0 1.5px rgba(42,42,48,.35)}
+.sc{height:100%;border-radius:32px;background:#ffffff;overflow:hidden;color:#1b1f1d;position:relative;padding:40px 20px 0}
+.cam{position:absolute;top:12px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#1f1f24;z-index:3}
+.top{display:flex;gap:14px;align-items:center}
+.ic{width:72px;height:72px;border-radius:18px;background:linear-gradient(135deg,#2f2f36,#f7f4ee);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(31,31,36,.25)}
+.ic svg{width:38px;height:38px}
+.nm{font-weight:700;font-size:18px}
+.dv{font-size:12px;color:#26262c;font-weight:600;margin-top:3px}
+.meta{display:flex;justify-content:space-between;margin:18px 0 16px;padding:12px 0;border-top:1px solid #ebe7dc;border-bottom:1px solid #ebe7dc;text-align:center}
+.meta div{flex:1;font-size:13px;font-weight:700}
+.meta div span{display:block;font-size:10px;color:#8b8a84;font-weight:500;margin-top:3px}
+.meta div+div{border-left:1px solid #ebe7dc}
+.btn{height:42px;border-radius:21px;background:#26262c;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.shots{display:flex;gap:9px;margin-top:18px}
+.shots div{width:78px;height:150px;border-radius:12px;background:linear-gradient(170deg,#f0eeea,#dedad2);position:relative;overflow:hidden}
+.shots div:after{content:"";position:absolute;left:10px;right:10px;top:14px;height:40px;border-radius:8px;background:rgba(31,31,36,.15)}
+.shots div:nth-child(2){background:linear-gradient(170deg,#f3efe7,#e2dbcc)}
+.ab{font-size:13px;font-weight:700;margin-top:16px}
+.ln{height:6px;border-radius:3px;background:#e4e0d4;margin-top:8px}
+/* badges */
+.pub{position:absolute;left:705px;top:470px;background:var(--iv);color:var(--g);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 20px 40px rgba(0,0,0,.4);z-index:5}
+.pub i{width:34px;height:34px;border-radius:50%;background:#26262c;display:flex;align-items:center;justify-content:center}
+.pub i svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pub b{display:block;font-size:15px}.pub span{font-size:12px;color:#5f6b65}
+.seal{position:absolute;left:1065px;top:62px;width:120px;height:120px;z-index:6}
+</style></head><body>
+<div class="pat"></div><div class="frame"></div>
+<div class="corner" style="left:15px;top:15px"></div><div class="corner" style="right:15px;top:15px"></div>
+<div class="corner" style="left:15px;bottom:15px"></div><div class="corner" style="right:15px;bottom:15px"></div>
+
+<div class="left">
+  <div class="k">ANDROID APP PUBLISHING</div>
+  <h1>Your app,<br><i>live on</i><br>Google Play.</h1>
+  <div class="rule"></div>
+  <ul>
+    <li><b><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></b>Developer account setup</li>
+    <li><b><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></b>Store listing &amp; assets</li>
+    <li><b><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></b>AAB signing &amp; upload</li>
+    <li><b><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></b>Policy review &amp; approval</li>
+  </ul>
+</div>
+
+<div class="ph"><div class="sc"><div class="cam"></div>
+  <div class="top"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1f1f24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div>
+    <div><div class="nm">Your App</div><div class="dv">Your Company</div></div></div>
+  <div class="meta"><div>4.8 ★<span>Rating</span></div><div>10K+<span>Downloads</span></div><div>E<span>Everyone</span></div></div>
+  <div class="btn">Install</div>
+  <div class="shots"><div></div><div></div><div></div></div>
+  <div class="ab">About this app</div><div class="ln"></div><div class="ln" style="width:75%"></div>
+  <div class="ab" style="margin-top:18px">Ratings and reviews</div>
+  <div style="display:flex;gap:14px;align-items:center;margin-top:10px"><div style="font-size:34px;font-weight:700;line-height:1">4.8</div>
+  <div style="flex:1"><div style="height:5px;border-radius:3px;background:#e4e0d4;margin:4px 0"><div style="height:5px;border-radius:3px;background:#26262c;width:88%"></div></div><div style="height:5px;border-radius:3px;background:#e4e0d4;margin:4px 0"><div style="height:5px;border-radius:3px;background:#26262c;width:62%"></div></div><div style="height:5px;border-radius:3px;background:#e4e0d4;margin:4px 0"><div style="height:5px;border-radius:3px;background:#26262c;width:24%"></div></div><div style="height:5px;border-radius:3px;background:#e4e0d4;margin:4px 0"><div style="height:5px;border-radius:3px;background:#26262c;width:10%"></div></div><div style="height:5px;border-radius:3px;background:#e4e0d4;margin:4px 0"><div style="height:5px;border-radius:3px;background:#26262c;width:5%"></div></div></div></div>
+</div></div>
+
+<div class="pub"><i><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></i><div><b>App published</b><span>Live on Google Play</span></div></div>
+
+<svg class="seal" viewBox="0 0 120 120"><defs><path id="c" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+ <circle cx="60" cy="60" r="58" fill="#1f1f24" stroke="#2a2a30" stroke-width="2"/><circle cx="60" cy="60" r="52" fill="none" stroke="#f7f4ee" stroke-width=".8"/>
+ <text x="60" y="27" text-anchor="middle" font-family="Inter" font-weight="700" font-size="9" letter-spacing="2" fill="#f7f4ee">APPROVED</text><text x="60" y="101" text-anchor="middle" font-family="Inter" font-weight="700" font-size="9" letter-spacing="2" fill="#f7f4ee">PUBLISHED</text>
+ <circle cx="60" cy="60" r="24" fill="#f7f4ee"/><path d="M49 60l8 8 15-16" fill="none" stroke="#1f1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</body></html>
