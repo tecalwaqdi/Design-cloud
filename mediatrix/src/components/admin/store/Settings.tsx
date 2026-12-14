@@ -146,6 +146,9 @@ export function CountriesTab({ s, set, me }: P) {
             <Field label="المدن (اقتراحات في صفحة الدفع)" hint="مدينة في كل سطر">
               <textarea rows={4} className={inputCls} value={c.cities.join("\n")} onChange={(e) => u({ cities: e.target.value.split("\n") })} />
             </Field>
+            <Field label="رابط متجر خارجي (اختياري)" hint="مثل متجر سلة. إذا كتبته، يُحوَّل عملاء هذه الدولة إليه بدل المتجر هنا. فارغ = المتجر هنا">
+              <Text ltr value={c.externalUrl ?? ""} onChange={(externalUrl) => u({ externalUrl })} />
+            </Field>
             <Field label="واتساب خدمة العملاء لهذه الدولة" hint="أرقام فقط مع مفتاح الدولة، مثال 9665xxxxxxxx. فارغ = رقم الموقع الرئيسي">
               <Text ltr value={c.whatsapp} onChange={(whatsapp) => u({ whatsapp })} />
             </Field>

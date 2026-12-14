@@ -43,6 +43,7 @@ function migrate(saved: Legacy): ShopSettings {
     return {
       ...c,
       gateways: c.gateways ?? def?.gateways ?? ["tap", "moyasar"],
+      externalUrl: c.externalUrl ?? def?.externalUrl ?? "",
       shipping: c.shipping ?? (def && def.shippingFee === c.shippingFee && def.freeShippingOver === c.freeShippingOver ? structuredClone(def.shipping) : stdShipping(c.shippingFee, c.freeShippingOver, c.deliveryDays)),
     };
   });

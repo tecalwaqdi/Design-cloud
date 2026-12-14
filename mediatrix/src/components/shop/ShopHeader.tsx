@@ -14,7 +14,7 @@ import { st } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
-export type CountryLink = { id: string; flag: string; name: string; currency: string };
+export type CountryLink = { id: string; flag: string; name: string; currency: string; href?: string };
 
 function CountryMenu({ countries }: { countries: CountryLink[] }) {
   const { country, lang } = useShop();
@@ -54,7 +54,7 @@ function CountryMenu({ countries }: { countries: CountryLink[] }) {
             {countries.map((c) => (
               <Link
                 key={c.id}
-                href={swap(c.id)}
+                href={c.href ?? swap(c.id)}
                 onClick={() => setOpen(false)}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition hover:bg-gold-pale/50 ${c.id === country.id ? "bg-gold-pale/60 font-bold text-navy" : "text-navy-soft"}`}
               >

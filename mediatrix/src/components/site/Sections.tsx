@@ -36,7 +36,7 @@ function Countries({ c, lang, visitorCountry, shop = [] }: Ctx) {
       landmark: tr(x.landmark, lang),
       art: x.art,
       mediaUrl: x.mediaUrl,
-      hasStore: /^https?:\/\//i.test(x.storeUrl) || shop.includes(x.id),
+      hasStore: /^https?:\/\//i.test(x.storeUrl) || shop.includes(x.id) || shop.includes(`flag:${x.flag}`),
     }));
   return (
     <section id="countries" className="relative scroll-mt-24 pb-20 pt-2 lg:pt-1">

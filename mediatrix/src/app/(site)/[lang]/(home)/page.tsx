@@ -22,7 +22,7 @@ async function detectCountry(): Promise<string | undefined> {
 export default async function Home({ params, searchParams }: { params: Promise<{ lang: Lang }>; searchParams: Promise<{ country?: string }> }) {
   const { lang } = await params;
   const [c, shop] = await Promise.all([getContent(), getSettings()]);
-  const shopIds = shop.enabled ? shop.countries.filter((x) => x.enabled).map((x) => x.id) : [];
+  const shopIds = shop.enabled ? shop.countries.filter((x) => x.enabled).flatMap((x) => [x.id, `flag:${x.flag}`]) : [];
   // ?country=SA lets you preview the order a visitor from another country sees.
   const forced = (await searchParams).country;
   const visitorCountry = forced && /^[A-Za-z]{2}$/.test(forced) ? forced.toUpperCase() : await detectCountry();

@@ -5,7 +5,7 @@ import { ShopFooter } from "@/components/shop/ShopFooter";
 import { ShopHeader } from "@/components/shop/ShopHeader";
 import { ShopProvider } from "@/components/shop/ShopProvider";
 import { WhatsApp } from "@/components/site/WhatsApp";
-import { loadShop } from "@/lib/shop/load";
+import { externalStore, loadShop } from "@/lib/shop/load";
 import { st } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
@@ -31,7 +31,7 @@ export default async function ShopLayout({ children, params }: { children: React
   if (!d) notFound();
   const countries = d.s.countries
     .filter((x) => x.enabled)
-    .map((x) => ({ id: x.id, flag: x.flag, name: tr(x.name, lang), currency: x.currency }));
+    .map((x) => ({ id: x.id, flag: x.flag, name: tr(x.name, lang), currency: x.currency, href: externalStore(x) || undefined }));
 
   return (
     <ShopProvider lang={lang} country={d.country} products={d.products} categories={d.categories}>

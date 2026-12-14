@@ -8,6 +8,7 @@ import { Sparkles } from "@/components/site/Sparkles";
 import { getSettings } from "@/lib/shop/data";
 import { st } from "@/lib/shop/i18n";
 import { getContent } from "@/lib/store";
+import { externalStore } from "@/lib/shop/load";
 import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
@@ -31,7 +32,7 @@ export default async function ShopEntry({ params }: { params: Promise<{ lang: La
   const [s, c, cc] = await Promise.all([getSettings(), getContent(), geo()]);
   const countries = s.countries
     .filter((x) => x.enabled)
-    .map((x) => ({ id: x.id, flag: x.flag, name: tr(x.name, lang), currency: x.currency, delivery: tr(x.deliveryDays, lang) }));
+    .map((x) => ({ id: x.id, flag: x.flag, name: tr(x.name, lang), currency: x.currency, delivery: tr(x.deliveryDays, lang), href: externalStore(x) || undefined }));
   const suggested = countries.find((x) => x.flag === cc)?.id;
 
   return (

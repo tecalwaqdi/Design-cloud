@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { I } from "./Icons";
 
-export type PickCountry = { id: string; flag: string; name: string; currency: string; delivery: string };
+export type PickCountry = { id: string; flag: string; name: string; currency: string; delivery: string; href?: string };
 
 export function CountryPicker({ countries, lang, suggested, labels }: { countries: PickCountry[]; lang: string; suggested?: string; labels: { enter: string; suggested: string } }) {
   const [sel, setSel] = useState(suggested);
@@ -18,7 +18,7 @@ export function CountryPicker({ countries, lang, suggested, labels }: { countrie
       {list.map((c, i) => (
         <motion.div key={c.id} layout initial={{ opacity: 0, y: 30, rotateX: -12 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: 0.15 + i * 0.08, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
           <Link
-            href={`/${lang}/shop/${c.id}`}
+            href={c.href ?? `/${lang}/shop/${c.id}`}
             onClick={() => (document.cookie = `mtx_country=${c.id}; path=/; max-age=31536000; samesite=lax`)}
             className="group relative flex h-full flex-col items-center gap-4 overflow-hidden rounded-[28px] border border-white bg-white/80 p-6 text-center shadow-[0_20px_50px_-30px_rgba(31,95,134,.55)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_30px_60px_-30px_rgba(125,98,56,.6)]"
           >

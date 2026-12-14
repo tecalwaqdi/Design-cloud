@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Crumbs, ShopTitle } from "@/components/shop/Blocks";
 import { ProductRail } from "@/components/shop/ProductRail";
 import { ProductView } from "@/components/shop/ProductView";
-import { loadShop } from "@/lib/shop/load";
+import { externalStore, loadShop } from "@/lib/shop/load";
 import { priceIn } from "@/lib/shop/money";
 import { st } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function ProductPage({ params }: P) {
   const { lang, country, slug } = await params;
   const d = await loadShop(lang, country);
+  if (d && externalStore(d.country)) redirect(externalStore(d.country));
   const p = d?.products.find((x) => x.slug === decodeURIComponent(slug));
   if (!d || !p) notFound();
   const cat = d.categories.find((c) => c.id === p.categoryId);

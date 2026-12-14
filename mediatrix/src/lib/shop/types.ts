@@ -22,6 +22,8 @@ export interface ShopCountry {
   gateways: GatewayId[];
   bank: { name: string; holder: string; iban: string };
   shipping: CountryShipping;
+  /** When set, this country's store lives elsewhere (e.g. Salla); shoppers are sent there. */
+  externalUrl?: string;
 }
 
 /* ------------------------------------------------------------ shipping */

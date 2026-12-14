@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Bidi } from "@/lib/shop/bidi";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { DealPanel } from "@/components/shop/DealPanel";
 import { CategoryRail } from "@/components/shop/CategoryRail";
 import { HeroSlider } from "@/components/shop/HeroSlider";
@@ -9,7 +9,7 @@ import { ProductGrid, ProductRail } from "@/components/shop/ProductRail";
 import { ShopTitle } from "@/components/shop/Blocks";
 import { Reveal } from "@/components/site/Reveal";
 import { Sparkles } from "@/components/site/Sparkles";
-import { loadShop } from "@/lib/shop/load";
+import { externalStore, loadShop } from "@/lib/shop/load";
 import { st } from "@/lib/shop/i18n";
 import { tr } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
@@ -20,6 +20,7 @@ export default async function StoreHome({ params }: { params: Promise<{ lang: La
   const { lang, country } = await params;
   const d = await loadShop(lang, country);
   if (!d) notFound();
+  if (externalStore(d.country)) redirect(externalStore(d.country));
   const { products, base, s } = d;
   const ids = (list: typeof products) => list.map((p) => p.id);
   const picked = products.filter((p) => p.featured);

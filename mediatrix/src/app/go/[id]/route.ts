@@ -13,21 +13,23 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!country) return NextResponse.redirect(back);
 
   // An external store link wins; otherwise the country's page in our own online store.
-  if (!/^https?:\/\//i.test(country.storeUrl)) {
-    const own = shop.enabled && shop.countries.some((c) => c.id === id && c.enabled);
-    if (!own) return NextResponse.redirect(back);
+  // the portal's own ids (e.g. "uk") may differ from the store's ("gb"): match by flag too
+  const sc = shop.enabled ? shop.countries.find((c) => c.enabled && (c.id === id || c.flag === country.flag)) : undefined;
+  const ext = sc && /^https?:\/\//i.test(sc.externalUrl ?? "") ? sc.externalUrl! : "";
+  if (!/^https?:\/\//i.test(country.storeUrl) && !ext) {
+    if (!sc) return NextResponse.redirect(back);
     await addClick(id);
     const fromPath = referer ? new URL(referer).pathname : "";
     const cookieLang = /(?:^|;\s*)mtx_lang=(ar|en)/.exec(req.headers.get("cookie") || "")?.[1];
     const lang = /^\/(ar|en)(\/|$)/.exec(fromPath)?.[1] || cookieLang || "en";
-    const res = NextResponse.redirect(new URL(`/${lang}/shop/${id}`, req.url), 302);
-    res.cookies.set("mtx_country", id, { path: "/", maxAge: 31536000, sameSite: "lax" });
+    const res = NextResponse.redirect(new URL(`/${lang}/shop/${sc.id}`, req.url), 302);
+    res.cookies.set("mtx_country", sc.id, { path: "/", maxAge: 31536000, sameSite: "lax" });
     return res;
   }
 
   await addClick(id);
 
-  const target = new URL(country.storeUrl);
+  const target = new URL(/^https?:\/\//i.test(country.storeUrl) ? country.storeUrl : ext);
   if (!target.searchParams.has("utm_source")) {
     target.searchParams.set("utm_source", "mediatrix");
     target.searchParams.set("utm_medium", "portal");

@@ -16,6 +16,8 @@ const SIGNS: Record<string, { ar: string; en: string }> = {
   BHD: { ar: "د.ب", en: "BD" },
   OMR: { ar: "ر.ع", en: "OMR" },
   GBP: { ar: "£", en: "£" },
+  EUR: { ar: "€", en: "€" },
+  USD: { ar: "$", en: "$" },
 };
 
 export const currencySign = (c: Pick<ShopCountry, "symbol"> & { currency?: string }, lang: Lang) =>

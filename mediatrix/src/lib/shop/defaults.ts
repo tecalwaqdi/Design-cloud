@@ -22,7 +22,7 @@ export const defaultCountries: ShopCountry[] = [
     id: "sa", flag: "SA", name: l("السعودية", "Saudi Arabia"), enabled: true, currency: "SAR", symbol: l("ر.س", "SAR"), decimals: 2, vat: 15,
     ...gcc(25, 300, l("2–4 أيام عمل", "2–4 business days")),
     cities: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "القصيم", "أبها", "تبوك", "حائل", "جازان", "نجران"],
-    phoneCode: "+966", whatsapp: "", payments: { ...pay }, bank: { ...bank },
+    phoneCode: "+966", whatsapp: "", payments: { ...pay }, bank: { ...bank }, externalUrl: "https://store.mediatrixglobal.com",
   },
   {
     id: "ae", flag: "AE", name: l("الإمارات", "United Arab Emirates"), enabled: true, currency: "AED", symbol: l("د.إ", "AED"), decimals: 2, vat: 5,
@@ -85,6 +85,39 @@ export const defaultCountries: ShopCountry[] = [
     cities: ["London", "Manchester", "Birmingham", "Leeds", "Liverpool", "Bristol", "Sheffield", "Newcastle", "Nottingham", "Leicester", "Glasgow", "Edinburgh", "Cardiff", "Belfast"],
     phoneCode: "+44", whatsapp: "", payments: { cod: false, bank: false, online: true }, gateways: ["stripe", "paypal"], bank: { ...bank },
   },
+  {
+    id: "de", flag: "DE", name: l("ألمانيا", "Germany"), enabled: false, currency: "EUR", symbol: l("€", "€"), decimals: 2, vat: 19,
+    shippingFee: 4.99, freeShippingOver: 60, deliveryDays: l("2–4 أيام عمل", "2–4 working days"),
+    shipping: {
+      methods: [
+        { id: "std", name: l("توصيل عادي", "Standard (DHL Paket)"), days: l("2–4 أيام عمل عبر DHL", "2–4 working days"), fee: 4.99, freeOver: 60, enabled: true, pickup: false, address: l("", "") },
+        { id: "express", name: l("توصيل سريع", "Express (DHL Express)"), days: l("يوم إلى يومي عمل", "1–2 working days"), fee: 9.99, freeOver: 0, enabled: true, pickup: false, address: l("", "") },
+      ],
+      zones: [{ id: "de", name: l("كل ألمانيا", "All of Germany"), extra: 0 }],
+      heavyOverKg: 10,
+      heavyFee: 12,
+    },
+    cities: ["Berlin", "Hamburg", "München", "Köln", "Frankfurt am Main", "Stuttgart", "Düsseldorf", "Leipzig", "Dortmund", "Essen", "Bremen", "Dresden", "Hannover", "Nürnberg"],
+    phoneCode: "+49", whatsapp: "", payments: { cod: false, bank: false, online: true }, gateways: ["stripe", "paypal"], bank: { ...bank },
+  },
+  {
+    id: "us", flag: "US", name: l("أمريكا", "United States"), enabled: false, currency: "USD", symbol: l("$", "$"), decimals: 2, vat: 0,
+    shippingFee: 6.99, freeShippingOver: 75, deliveryDays: l("3–5 أيام عمل", "3–5 business days"),
+    shipping: {
+      methods: [
+        { id: "std", name: l("توصيل عادي", "Standard (USPS Ground Advantage)"), days: l("3–5 أيام عمل عبر USPS", "3–5 business days"), fee: 6.99, freeOver: 75, enabled: true, pickup: false, address: l("", "") },
+        { id: "express", name: l("توصيل سريع", "Express (USPS Priority Mail)"), days: l("يوم إلى 3 أيام عمل", "1–3 business days"), fee: 14.99, freeOver: 0, enabled: true, pickup: false, address: l("", "") },
+      ],
+      zones: [
+        { id: "contiguous", name: l("الولايات الـ48", "Contiguous US (48 states)"), extra: 0 },
+        { id: "ak-hi", name: l("ألاسكا وهاواي والأقاليم", "Alaska, Hawaii & territories"), extra: 12 },
+      ],
+      heavyOverKg: 10,
+      heavyFee: 15,
+    },
+    cities: ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "Miami", "Seattle", "Boston", "Atlanta", "Washington DC"],
+    phoneCode: "+1", whatsapp: "", payments: { cod: false, bank: false, online: true }, gateways: ["stripe", "paypal"], bank: { ...bank },
+  },
 ];
 
 export const defaultCategories: Category[] = [
@@ -107,6 +140,8 @@ const FX: Record<string, { r: number; d: number; step: number }> = {
   bh: { r: 0.1, d: 3, step: 0.05 },
   om: { r: 0.1026, d: 3, step: 0.1 },
   gb: { r: 0.21, d: 2, step: 0.5 },
+  de: { r: 0.245, d: 2, step: 0.5 },
+  us: { r: 0.2667, d: 2, step: 0.5 },
 };
 
 /** Approximate price in another store, converted from the Saudi price. */

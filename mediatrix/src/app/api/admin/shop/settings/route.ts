@@ -51,6 +51,10 @@ function mergeCountry(prev: ShopCountry, c: ShopCountry, me: MeView): ShopCountr
       out.flag = String(c.flag).toUpperCase().slice(0, 2);
       out.currency = String(c.currency).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
     }
+    if (allCountries(me)) {
+      const u = String(c.externalUrl ?? "").trim().slice(0, 300);
+      out.externalUrl = /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+    }
   }
   if (has(me, "shipping.manage")) {
     out.shipping = cleanShipping(c.shipping, prev.shipping);
