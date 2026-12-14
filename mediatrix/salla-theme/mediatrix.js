@@ -3,7 +3,7 @@
   if (window.__mtx) return;
   window.__mtx = true;
 
-  var WHATSAPP = "966577118808"; // رقم واتساب المتجر بدون + أو أصفار في البداية
+  var WHATSAPP = "966558738485"; // رقم واتساب المتجر بدون + أو أصفار في البداية
   var BAR_TEXT = "منتجات طبية أصلية ومعتمدة  ·  توصيل لجميع مدن المملكة  ·  أسعار خاصة للمنشآت الصحية";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
