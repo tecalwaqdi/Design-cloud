@@ -643,7 +643,7 @@ async function feedResponse(c: C, format: "csv" | "xml") {
       const sale = p.compareAtPrice && p.compareAtPrice > p.price;
       return [p.id, p.name.slice(0, 150), (p.shortDescription || p.name).slice(0, 5000), "in stock", "new", money(sale ? p.compareAtPrice! : p.price), sale ? money(p.price) : "", `${o}/p/${encodeURIComponent(p.slug)}`, abs(p.image!), brand, "Software"].map(q).join(",");
     });
-    return c.body("\ufeff" + [head.join(","), ...rows].join("\n") + "\n", 200, { "content-type": "text/csv; charset=utf-8", "cache-control": "public, max-age=1800" });
+    return c.body([head.join(","), ...rows].join("\n") + "\n", 200, { "content-type": "text/csv; charset=utf-8", "cache-control": "public, max-age=1800" });
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${x(brand)}</title><link>${o}/</link><description>${x(brand)} products</description>${items.join("")}</channel></rss>`;
   return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=1800" });
