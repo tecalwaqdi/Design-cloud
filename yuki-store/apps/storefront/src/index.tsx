@@ -16,7 +16,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "37";
+const ASSET_VER = "38";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -611,6 +611,31 @@ app.get("/sitemap.xml", async (c) => {
   const urls = [`${o}/`, ...b.categories.map((x) => `${o}/c/${encodeURIComponent(x.slug)}`), ...b.footerPages.map((x) => `${o}/pages/${encodeURIComponent(x.slug)}`), ...products.map((p) => `${o}/p/${encodeURIComponent(p.slug)}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${u}</loc></url>`).join("")}</urlset>`;
   return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" });
+});
+
+/**
+ * Product catalogue feed (Google Merchant RSS format) — accepted by TikTok, Meta, Snapchat and Google catalogues.
+ * `g:id` is the product id, the same content_id the pixels send, so ad events match catalogue items.
+ */
+app.get("/feeds/products.xml", async (c) => {
+  const { data: b } = await call<Boot>(c, "/bootstrap");
+  const products: Card[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data } = await call<{ items: Card[]; hasMore: boolean }>(c, `/products?perPage=60&page=${page}`);
+    products.push(...data.items);
+    if (!data.hasMore) break;
+  }
+  const o = origin(c);
+  const x = (s: string) => s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[ch]!);
+  const abs = (u: string) => (/^https?:/.test(u) ? u : o + (u.startsWith("/") ? u : "/" + u));
+  const money = (n: number) => `${n.toFixed(2)} SAR`;
+  const brand = b.theme.storeName.en || b.theme.storeName.ar || "YUKI STORE";
+  const items = products.filter((p) => p.image && p.price > 0).map((p) => {
+    const sale = p.compareAtPrice && p.compareAtPrice > p.price;
+    return `<item><g:id>${x(p.id)}</g:id><g:title>${x(p.name.slice(0, 150))}</g:title><g:description>${x((p.shortDescription || p.name).slice(0, 5000))}</g:description><g:link>${x(`${o}/p/${encodeURIComponent(p.slug)}`)}</g:link><g:image_link>${x(abs(p.image!))}</g:image_link><g:availability>in stock</g:availability><g:condition>new</g:condition><g:price>${money(sale ? p.compareAtPrice! : p.price)}</g:price>${sale ? `<g:sale_price>${money(p.price)}</g:sale_price>` : ""}<g:brand>${x(brand)}</g:brand><g:google_product_category>Software</g:google_product_category></item>`;
+  });
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${x(brand)}</title><link>${o}/</link><description>${x(brand)} products</description>${items.join("")}</channel></rss>`;
+  return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=1800" });
 });
 
 // ─── Pages ───────────────────────────────────────────────────────────────────

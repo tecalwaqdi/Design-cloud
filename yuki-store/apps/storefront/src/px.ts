@@ -26,7 +26,7 @@ if(P.type==='product')ev('view',{value:P.value,items:[{id:P.id,qty:1,price:P.val
 if(P.type==='purchase'&&!ls('yk_px_'+P.id)){ev('purchase',{value:P.value,items:P.items,tx:String(P.number)},P.id);ls('yk_px_'+P.id,'1')}
 };
 addEventListener('yk:added',e=>{const d=e.detail||{};let price;if(P.type==='product'&&d.productId===P.id){const o=document.querySelector('#buybox input[name=opt]:checked');price=Number(o?o.dataset.price:P.value)}ev('add',{value:price!=null?price*(d.qty||1):undefined,items:[{id:d.productId,qty:d.qty||1,price:price}]})});
-let co=false;document.addEventListener('click',e=>{if(!co&&e.target.closest&&e.target.closest('#checkout,#checkout2')){co=true;ev('checkout',{})}},true);
+let co=false;document.addEventListener('click',e=>{if(!co&&e.target.closest&&e.target.closest('#checkout,#checkout2')){co=true;ev('checkout',window.YK_CART||{})}},true);
 if(document.prerendering)document.addEventListener('prerenderingchange',start,{once:true});else start();
 })();
 `;
