@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmtDate } from "../api";
 import { ErrorBox, Notice, PageHeader, useLoad } from "../components/ui";
+import { FeedCatalog } from "../components/FeedCatalog";
 
 type P = "meta" | "tiktok" | "snap";
 type Row = { enabled: boolean; pixelId: string; hasToken: boolean; testCode: string };
@@ -120,6 +121,8 @@ export function MarketingPage() {
           })}
         </div>
       )}
+
+      <FeedCatalog />
 
       <div className="card mt-4">
         <div className="mb-3 font-semibold">آخر أحداث الشراء المرسلة من السيرفر</div>

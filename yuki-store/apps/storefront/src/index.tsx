@@ -623,7 +623,7 @@ async function feedResponse(c: C, format: "csv" | "xml") {
   const { data: b } = await call<Boot>(c, "/bootstrap");
   const products: Card[] = [];
   for (let page = 1; page <= 20; page++) {
-    const { data } = await call<{ items: Card[]; hasMore: boolean }>(c, `/products?perPage=60&page=${page}`);
+    const { data } = await call<{ items: Card[]; hasMore: boolean }>(c, `/products?feed=1&perPage=60&page=${page}`);
     products.push(...data.items);
     if (!data.hasMore) break;
   }

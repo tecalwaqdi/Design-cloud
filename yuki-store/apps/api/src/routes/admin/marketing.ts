@@ -7,6 +7,9 @@ import { parseJson } from "../../lib/http";
 import { getMarketing, PLATFORMS, type MarketingSettings } from "../../lib/pixels";
 import { requireStaff } from "../../lib/session";
 import { getSetting, putSetting } from "../../lib/settings";
+import { getFeedExclusions, feedExclusionsSchema } from "../../lib/feed";
+import { getDb, schema } from "../../lib/db";
+import { isNull } from "drizzle-orm";
 
 const platformInput = z.object({
   enabled: z.boolean(),
@@ -20,6 +23,28 @@ const view = (m: MarketingSettings) =>
   Object.fromEntries(PLATFORMS.map((p) => [p, { enabled: m[p].enabled, pixelId: m[p].pixelId, hasToken: !!m[p].tokenEnc, testCode: m[p].testCode }]));
 
 export const adminMarketing = new Hono<AppEnv>()
+  .get("/marketing/feed", requireStaff("marketing.edit"), async (c) => {
+    const db = getDb(c.env.DB);
+    const [ex, products, categories, links] = await Promise.all([
+      getFeedExclusions(c.env.DB),
+      db.select({ id: schema.products.id, name: schema.products.nameAr, status: schema.products.status, images: schema.products.images, sortOrder: schema.products.sortOrder }).from(schema.products).where(isNull(schema.products.deletedAt)),
+      db.select({ id: schema.categories.id, name: schema.categories.nameAr, isActive: schema.categories.isActive, sortOrder: schema.categories.sortOrder }).from(schema.categories),
+      db.select().from(schema.productCategories),
+    ]);
+    const catsOf = new Map<string, string[]>();
+    for (const l of links) catsOf.set(l.productId, [...(catsOf.get(l.productId) ?? []), l.categoryId]);
+    return c.json({
+      ...ex,
+      categories: categories.sort((a, b) => a.sortOrder - b.sortOrder),
+      products: products.filter((p) => p.status === "active").sort((a, b) => a.sortOrder - b.sortOrder).map((p) => ({ id: p.id, name: p.name, image: p.images[0]?.url ?? null, categoryIds: catsOf.get(p.id) ?? [] })),
+    });
+  })
+  .put("/marketing/feed", requireStaff("marketing.edit"), async (c) => {
+    const body = await parseJson(c, feedExclusionsSchema);
+    await putSetting(c.env.DB, "feed_exclusions", { hiddenProducts: [...new Set(body.hiddenProducts)], hiddenCategories: [...new Set(body.hiddenCategories)] });
+    await audit(c, "marketing.feed_update", "settings", "feed_exclusions", { products: body.hiddenProducts.length, categories: body.hiddenCategories.length });
+    return c.json({ ok: true });
+  })
   .get("/marketing", requireStaff("marketing.edit"), async (c) => {
     const [m, log] = await Promise.all([getMarketing(c.env), getSetting(c.env.DB, "capi_log", z.array(z.any()), [])]);
     return c.json({ settings: view(m), log });

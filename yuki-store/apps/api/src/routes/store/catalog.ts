@@ -8,6 +8,7 @@ import { getSetting } from "../../lib/settings";
 import { getMarketing, publicPixels } from "../../lib/pixels";
 import { withOfferBadges } from "../../lib/offers";
 import { getLoyalty } from "../../lib/loyalty";
+import { getFeedExclusions } from "../../lib/feed";
 
 type P = typeof schema.products.$inferSelect;
 const card = (p: P) => ({
@@ -99,6 +100,15 @@ export const storeCatalog = new Hono<AppEnv>()
       if (!cat) throw new ApiError(404, "not_found", "القسم غير موجود");
       const ids = (await db.select({ id: schema.productCategories.productId }).from(schema.productCategories).where(eq(schema.productCategories.categoryId, cat.id))).map((r) => r.id);
       where.push(inArray(schema.products.id, ids.length ? ids : ["-"]));
+    }
+    if (q.feed === "1") {
+      // ad catalogue feed: drop products the merchant excluded (directly or via a category)
+      const ex = await getFeedExclusions(c.env.DB);
+      const hidden = new Set(ex.hiddenProducts);
+      if (ex.hiddenCategories.length) {
+        for (const r of await db.select({ id: schema.productCategories.productId }).from(schema.productCategories).where(inArray(schema.productCategories.categoryId, ex.hiddenCategories))) hidden.add(r.id);
+      }
+      if (hidden.size) where.push(sql`${schema.products.id} NOT IN (${sql.join([...hidden].map((id) => sql`${id}`), sql`, `)})`);
     }
     if (q.min) where.push(sql`${schema.products.priceHalalas} >= ${Math.round(Number(q.min) * 100)}`);
     if (q.max) where.push(sql`${schema.products.priceHalalas} <= ${Math.round(Number(q.max) * 100)}`);
