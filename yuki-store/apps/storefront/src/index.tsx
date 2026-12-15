@@ -617,7 +617,9 @@ app.get("/sitemap.xml", async (c) => {
  * Product catalogue feed (Google Merchant RSS format) — accepted by TikTok, Meta, Snapchat and Google catalogues.
  * `g:id` is the product id, the same content_id the pixels send, so ad events match catalogue items.
  */
-app.get("/feeds/products.xml", async (c) => {
+app.get("/feeds/products.csv", async (c) => feedResponse(c, "csv"));
+app.get("/feeds/products.xml", async (c) => feedResponse(c, "xml"));
+async function feedResponse(c: C, format: "csv" | "xml") {
   const { data: b } = await call<Boot>(c, "/bootstrap");
   const products: Card[] = [];
   for (let page = 1; page <= 20; page++) {
@@ -634,9 +636,18 @@ app.get("/feeds/products.xml", async (c) => {
     const sale = p.compareAtPrice && p.compareAtPrice > p.price;
     return `<item><g:id>${x(p.id)}</g:id><g:title>${x(p.name.slice(0, 150))}</g:title><g:description>${x((p.shortDescription || p.name).slice(0, 5000))}</g:description><g:link>${x(`${o}/p/${encodeURIComponent(p.slug)}`)}</g:link><g:image_link>${x(abs(p.image!))}</g:image_link><g:availability>in stock</g:availability><g:condition>new</g:condition><g:price>${money(sale ? p.compareAtPrice! : p.price)}</g:price>${sale ? `<g:sale_price>${money(p.price)}</g:sale_price>` : ""}<g:brand>${x(brand)}</g:brand><g:google_product_category>Software</g:google_product_category></item>`;
   });
+  if (format === "csv") {
+    const q = (v: string) => `"${v.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+    const head = ["sku_id", "title", "description", "availability", "condition", "price", "sale_price", "link", "image_link", "brand", "google_product_category"];
+    const rows = products.filter((p) => p.image && p.price > 0).map((p) => {
+      const sale = p.compareAtPrice && p.compareAtPrice > p.price;
+      return [p.id, p.name.slice(0, 150), (p.shortDescription || p.name).slice(0, 5000), "in stock", "new", money(sale ? p.compareAtPrice! : p.price), sale ? money(p.price) : "", `${o}/p/${encodeURIComponent(p.slug)}`, abs(p.image!), brand, "Software"].map(q).join(",");
+    });
+    return c.body("\ufeff" + [head.join(","), ...rows].join("\n") + "\n", 200, { "content-type": "text/csv; charset=utf-8", "cache-control": "public, max-age=1800" });
+  }
   const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${x(brand)}</title><link>${o}/</link><description>${x(brand)} products</description>${items.join("")}</channel></rss>`;
   return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=1800" });
-});
+}
 
 // ─── Pages ───────────────────────────────────────────────────────────────────
 
