@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فول مبخر — سلسلة مطاعم العربي (v2)</title>
+<style>
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-arabic-900-normal.woff2); font-weight: 900; }
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-arabic-800-normal.woff2); font-weight: 800; }
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-latin-900-normal.woff2); font-weight: 900; unicode-range: U+0000-00FF; }
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-latin-800-normal.woff2); font-weight: 800; unicode-range: U+0000-00FF; }
+  @font-face { font-family: Ruqaa; src: url(assets/fonts/aref-ruqaa-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Hand; src: url(assets/fonts/marhey-arabic-600-normal.woff2); font-weight: 600; }
+  @font-face { font-family: Hand; src: url(assets/fonts/marhey-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Cairo; src: url(assets/fonts/cairo-arabic-800-normal.woff2); font-weight: 800; }
+
+  :root {
+    --sky: #6EC3E8;
+    --sky-light: #A9DDF3;
+    --sky-deep: #1F87B8;
+    --char: #1E2429;
+    --char-2: #2B333A;
+    --grey: #8A959D;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #000; }
+  .poster { position: relative; overflow: hidden; width: 1080px; height: 1350px; background: var(--char); color: #fff; font-family: Alex, Cairo, sans-serif; }
+  .poster.story { height: 1920px; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .abs { position: absolute; }
+
+  /* headline */
+  .tagline { font-family: Ruqaa; font-weight: 700; font-size: 46px; color: #fff; text-align: center; left: 0; right: 0; z-index: 6; }
+  .tagline span { color: var(--sky-light); }
+  .headline { left: 0; right: 0; text-align: center; z-index: 6; font-weight: 900; line-height: 1.12; }
+  .headline .l { display: block; color: var(--sky);
+    text-shadow: 0 2px 0 #4FB2DD, 0 4px 0 #3AA2D2, 0 6px 0 #2B93C5, 0 8px 0 var(--sky-deep), 0 10px 0 #18709A,
+                 0 26px 40px rgba(0,0,0,.55); }
+  .headline .l.w { color: #fff; text-shadow: 0 2px 0 #E4EEF3, 0 4px 0 #CBD8DF, 0 6px 0 #B5C4CC, 0 8px 0 #9EAEB7, 0 10px 0 #84949E, 0 26px 40px rgba(0,0,0,.55); }
+
+  /* logo */
+  .logo { z-index: 8; width: 128px; height: 128px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 0 0 6px rgba(255,255,255,.35), 0 16px 30px rgba(0,0,0,.35); }
+  .logo img { width: 108px; }
+
+  /* 3D sticker */
+  .sticker { z-index: 7; width: 150px; height: 150px; border-radius: 50%; transform: rotate(-14deg);
+    background: radial-gradient(circle at 34% 28%, #fff 0 6%, #CDEFFC 14%, var(--sky) 46%, var(--sky-deep) 100%);
+    box-shadow: inset -10px -14px 22px rgba(10,60,90,.45), inset 6px 8px 14px rgba(255,255,255,.6), 0 22px 34px rgba(0,0,0,.5);
+    display: grid; place-items: center; text-align: center; }
+  .sticker b { display: block; font-weight: 900; font-size: 38px; color: #fff; line-height: 1; text-shadow: 0 3px 0 var(--sky-deep), 0 6px 12px rgba(0,0,0,.25); }
+  .sticker i { display: block; font-style: normal; font-weight: 800; font-size: 19px; letter-spacing: 4px; color: var(--char); margin-top: 6px; direction: ltr; }
+
+  /* callouts */
+  .note { z-index: 7; font-family: Hand; font-weight: 600; font-size: 36px; line-height: 1.25; color: #fff; text-align: center; }
+  .note small { display: block; font-size: 26px; color: var(--sky-light); font-weight: 600; }
+  .arrow { z-index: 7; overflow: visible; }
+  .arrow path { fill: none; stroke: var(--sky); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* plate */
+  .plate { z-index: 5; }
+  .plate img { width: 100%; display: block; position: relative; filter: drop-shadow(0 50px 40px rgba(0,0,0,.6)) drop-shadow(0 10px 10px rgba(0,0,0,.35)); }
+  .plate::before { content: ""; position: absolute; inset: -9%; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(110,195,232,.38), rgba(110,195,232,.12) 60%, transparent 100%); }
+
+  .steam { z-index: 5; pointer-events: none; }
+  .steam path { fill: none; stroke: url(#steamGrad); stroke-linecap: round; filter: url(#soft); }
+
+  /* bottom */
+  .bottom { z-index: 9; left: 56px; right: 56px; display: flex; align-items: center; justify-content: space-between; color: var(--char); }
+  .order { display: flex; align-items: center; gap: 16px; font-weight: 900; font-size: 36px; }
+  .order .ic { width: 62px; height: 62px; border-radius: 50%; background: var(--char); display: grid; place-items: center; }
+  .sep { width: 4px; height: 42px; background: var(--char); border-radius: 4px; opacity: .8; }
+  .branches { display: block; font-family: Cairo; font-weight: 800; font-size: 22px; margin-top: 2px; opacity: .85; }
+  .order > div { line-height: 1.15; }
+  .bottom .row { display: flex; align-items: center; gap: 24px; }
+  .brandline { height: 62px; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+
+  <!-- background: texture, glow, colour blocks -->
+  <svg class="layer" id="bg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="tiles" width="150" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+        <rect x="4" y="4" width="142" height="68" rx="26" fill="none" stroke="#fff" stroke-opacity=".045" stroke-width="3"/>
+        <circle cx="75" cy="38" r="9" fill="none" stroke="#fff" stroke-opacity=".035" stroke-width="3"/>
+      </pattern>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0"/></filter>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3E4B55"/><stop offset="1" stop-color="#3E4B55" stop-opacity="0"/></radialGradient>
+      <linearGradient id="skyA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AD8F2"/><stop offset="1" stop-color="#3AA7D8"/></linearGradient>
+      <linearGradient id="skyB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#58B8E2"/><stop offset="1" stop-color="#9AD8F2"/></linearGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#tiles)"/>
+    <ellipse id="glowEl" fill="url(#glow)"/>
+    <polygon id="topBack" fill="#1F87B8" opacity=".45"/>
+    <polygon id="topFront" fill="url(#skyA)"/>
+    <polyline id="topLine" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+    <polygon id="botBack" fill="#1F87B8" opacity=".5"/>
+    <polygon id="botFront" fill="url(#skyB)"/>
+    <rect width="100%" height="100%" filter="url(#grain)"/>
+  </svg>
+
+  <div class="abs logo" id="logo"><img src="assets/logo_emblem.png" alt="العربي"></div>
+
+  <p class="abs tagline" id="tagline">صنف جديد.. <span>والطعم يحكي!</span></p>
+  <h1 class="abs headline" id="headline"><span class="l w">فول</span><span class="l">مبخر</span></h1>
+
+  <div class="abs sticker" id="sticker"><div><b>جديد</b><i>NEW</i></div></div>
+
+  <!-- steam -->
+  <svg class="abs steam" id="steam" viewBox="0 0 520 300">
+    <defs>
+      <linearGradient id="steamGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".65" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    </defs>
+    <path stroke-width="16" d="M150 300 C 110 250, 190 210, 150 160 S 120 70, 165 20"/>
+    <path stroke-width="22" d="M260 300 C 215 240, 305 200, 258 140 S 225 60, 268 0"/>
+    <path stroke-width="16" d="M370 300 C 330 250, 410 210, 370 160 S 340 80, 380 30"/>
+  </svg>
+
+  <div class="abs plate" id="plate"><img src="assets/plate_grey.png" alt="فول مبخر"></div>
+
+  <!-- floating garnish (filled by script) -->
+  <div id="garnish"></div>
+
+  <!-- callouts -->
+  <div class="abs note" id="noteR">مطهو على<br>البخار<small>طازج كل يوم</small></div>
+  <svg class="abs arrow" id="arrowR" width="150" height="130" viewBox="0 0 150 130"><path d="M130 8 C 150 70, 90 110, 22 112"/><path d="M42 96 L 20 112 L 44 126"/></svg>
+  <div class="abs note" id="noteL">جبن مبشور<br>وفير<small>وبيض وبقدونس</small></div>
+  <svg class="abs arrow" id="arrowL" width="150" height="130" viewBox="0 0 150 130"><path d="M20 8 C 0 70, 60 110, 128 112"/><path d="M108 96 L 130 112 L 106 126"/></svg>
+
+  <div class="abs bottom" id="bottom">
+    <div class="order"><span class="ic">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#6EC3E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+    </span><div>اطلبه الآن<small class="branches">متوفر في جميع الفروع</small></div></div>
+    <img class="brandline" src="assets/logo_wordmark_dark.png" alt="سلسلة مطاعم العربي">
+  </div>
+</div>
+
+<script>
+const fmt = new URLSearchParams(location.search).get('format') || 'feed';
+const P = document.getElementById('poster'); P.classList.add(fmt);
+const H = fmt === 'story' ? 1920 : 1350, W = 1080;
+
+// all coordinates per format
+const L = {
+  feed: {
+    glow: [540, 900, 560, 470],
+    topBack: [[520,0],[1080,0],[1080,600]], topFront: [[600,0],[1080,0],[1080,520]], topLine: [[470,0],[1080,650]],
+    botBack: [[0,990],[1080,1150],[1080,1350],[0,1350]], botFront: [[0,1035],[1080,1205],[1080,1350],[0,1350]],
+    logo: [916, 40], tagline: 64, tagSize: 44, headline: [128, 160], sticker: [56, 236],
+    steam: [310, 470, 460], plate: [205, 575, 670],
+    noteR: [806, 585], arrowR: [790, 715], noteL: [62, 640], arrowL: [150, 770, 'flip'],
+    bottom: 1262,
+    garnish: [ // type, x, y, size, rotate, blur
+      ['leaf', 965, 860, 84, 40, 0], ['leaf', 40, 480, 64, -30, 2.5], ['leaf', 905, 1110, 56, 120, 0],
+      ['bean', 120, 990, 62, 25, 0], ['bean', 985, 440, 52, -40, 3], ['bean', 950, 990, 44, 70, 0], ['leaf', 70, 1120, 52, 200, 0],
+    ],
+  },
+  story: {
+    glow: [540, 1240, 640, 560],
+    topBack: [[460,0],[1080,0],[1080,760]], topFront: [[560,0],[1080,0],[1080,660]], topLine: [[400,0],[1080,820]],
+    botBack: [[0,1420],[1080,1610],[1080,1920],[0,1920]], botFront: [[0,1470],[1080,1670],[1080,1920],[0,1920]],
+    logo: [900, 110], tagline: 270, tagSize: 52, headline: [350, 196], sticker: [56, 440],
+    steam: [260, 740, 560], plate: [110, 860, 860],
+    noteR: [810, 810], arrowR: [800, 950], noteL: [60, 880], arrowL: [130, 1010, 'flip'],
+    bottom: 1730,
+    garnish: [
+      ['leaf', 960, 1150, 100, 40, 0], ['leaf', 40, 660, 80, -30, 2.5], ['leaf', 900, 1530, 70, 120, 0],
+      ['bean', 90, 1360, 72, 25, 0], ['bean', 980, 600, 60, -40, 3], ['bean', 960, 1420, 50, 70, 0], ['leaf', 60, 1560, 64, 200, 0],
+      ['bean', 520, 1700, 44, -10, 2], ['leaf', 520, 250, 50, 160, 4],
+    ],
+  },
+}[fmt];
+
+const svg = document.getElementById('bg');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+const pts = a => a.map(p => p.join(',')).join(' ');
+for (const id of ['topBack','topFront','botBack','botFront']) document.getElementById(id).setAttribute('points', pts(L[id]));
+document.getElementById('topLine').setAttribute('points', pts(L.topLine));
+const g = document.getElementById('glowEl'); [g.cx, g.cy, g.rx, g.ry].forEach((a, i) => a.baseVal.value = L.glow[i]);
+
+const at = (id, x, y, w) => { const e = document.getElementById(id); e.style.left = x + 'px'; e.style.top = y + 'px'; if (w) e.style.width = w + 'px'; return e; };
+at('logo', ...L.logo);
+const t = document.getElementById('tagline'); t.style.top = L.tagline + 'px'; t.style.fontSize = L.tagSize + 'px';
+const h = document.getElementById('headline'); h.style.top = L.headline[0] + 'px'; h.style.fontSize = L.headline[1] + 'px';
+at('sticker', ...L.sticker);
+at('steam', L.steam[0], L.steam[1], L.steam[2]);
+at('plate', L.plate[0], L.plate[1], L.plate[2]);
+at('noteR', ...L.noteR); at('arrowR', ...L.arrowR);
+at('noteL', ...L.noteL); at('arrowL', L.arrowL[0], L.arrowL[1]);
+document.getElementById('bottom').style.top = L.bottom + 'px';
+
+// garnish: parsley leaves and fava beans drawn as SVG
+const leaf = `<svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8BD36B"/><stop offset=".55" stop-color="#3F9B3A"/><stop offset="1" stop-color="#1F6B26"/></linearGradient></defs>
+  <path d="M50 96 C 18 80, 6 46, 22 20 C 30 32, 38 24, 44 6 C 52 20, 60 16, 66 8 C 70 26, 82 26, 92 30 C 96 62, 78 86, 50 96 Z" fill="url(#lg)"/>
+  <path d="M50 94 C 50 70, 52 46, 46 14 M50 66 C 36 56, 28 44, 24 30 M51 58 C 64 48, 74 42, 86 36" stroke="#C9EEB2" stroke-opacity=".7" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`;
+const bean = `<svg viewBox="0 0 100 70"><defs><radialGradient id="bg2" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#E9C796"/><stop offset=".55" stop-color="#B5824A"/><stop offset="1" stop-color="#6E4523"/></radialGradient></defs>
+  <path d="M10 38 C 6 14, 36 4, 56 8 C 82 12, 98 28, 90 46 C 82 64, 52 68, 30 62 C 18 58, 12 50, 10 38 Z" fill="url(#bg2)"/>
+  <path d="M74 20 C 82 26, 84 34, 80 40" stroke="#4A2C14" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="36" cy="24" rx="12" ry="5" fill="#fff" opacity=".35" transform="rotate(-12 36 24)"/></svg>`;
+const G = document.getElementById('garnish');
+for (const [type, x, y, s, r, blur] of L.garnish) {
+  const d = document.createElement('div');
+  d.className = 'abs';
+  Object.assign(d.style, { left: x - s/2 + 'px', top: y - s/2 + 'px', width: s + 'px', zIndex: blur ? 4 : 8,
+    transform: `rotate(${r}deg)`, filter: `drop-shadow(0 12px 12px rgba(0,0,0,.45))${blur ? ` blur(${blur}px)` : ''}` });
+  d.innerHTML = type === 'leaf' ? leaf : bean;
+  G.appendChild(d);
+}
+</script>
+</body>
+</html>
