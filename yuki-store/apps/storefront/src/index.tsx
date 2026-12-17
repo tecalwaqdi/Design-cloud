@@ -6,6 +6,7 @@ import { CSS, ICONS, JS, PAY_BADGES, SW } from "./assets";
 import { UX_CSS, UX_JS } from "./ux";
 import { PRO_CSS, PRO_JS } from "./pro";
 import { PX_JS } from "./px";
+import { LANDINGS, LandingPage } from "./landing";
 
 interface Env {
   API: Fetcher;
@@ -648,6 +649,40 @@ async function feedResponse(c: C, format: "csv" | "xml") {
   const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>${x(brand)}</title><link>${o}/</link><description>${x(brand)} products</description>${items.join("")}</channel></rss>`;
   return c.body(xml, 200, { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=1800" });
 }
+
+// ─── Ad landing pages (/l/tiger, /l/hulk, /l/alqadi) ────────────────────────────
+
+app.get("/l/:key", async (c) => {
+  const cfg = LANDINGS[c.req.param("key").toLowerCase()];
+  if (!cfg) return c.notFound();
+  const [{ data: b }, prods, { data: rv }] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    call<{ items: Card[] }>(c, `/products?category=${encodeURIComponent(cfg.categorySlug)}&perPage=60`).catch(() => ({ data: { items: [] as Card[] } })),
+    call<ReviewList>(c, "/reviews?limit=24&scope=store").catch(() => ({ data: { items: [], count: 0, average: 0 } as ReviewList })),
+  ]);
+  const o = origin(c);
+  const abs = (u: string) => (!u ? "" : /^https?:/.test(u) ? u : o + u);
+  const catImg = (slug: string) => b.categories.find((x) => x.slug === slug)?.imageUrl ?? "";
+  const plans = prods.data.items.map((p) => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, compareAtPrice: p.compareAtPrice, needsChoice: p.needsChoice }));
+  if (!plans.length) return c.notFound();
+  const t = b.theme;
+  const reviews = rv.items.filter((r) => r.rating >= 4 && r.body.trim().length >= 12).slice(0, 14).map((r) => ({ author: r.author, rating: r.rating, body: r.body }));
+  return c.html(
+    <LandingPage
+      cfg={cfg}
+      origin={o}
+      store={{ name: t.storeName.ar, logo: t.logoUrl, whatsapp: t.whatsapp || "", font: t.fontFamily }}
+      heroImage={abs(cfg.heroImage || catImg(cfg.categorySlug))}
+      plans={plans}
+      reviews={reviews}
+      rating={{ average: rv.average || 0, count: rv.count || 0 }}
+      others={Object.values(LANDINGS).filter((x) => x.key !== cfg.key).map((x) => ({ key: x.key, brand: x.brand, image: catImg(x.categorySlug) }))}
+      pays={(t.paymentBadges || []).map((k) => PAY_BADGES[k]).filter((x): x is string => !!x)}
+      pixels={b.pixels as Record<string, string> | undefined}
+      assetVer={ASSET_VER}
+    />,
+  );
+});
 
 // ─── Pages ───────────────────────────────────────────────────────────────────
 
