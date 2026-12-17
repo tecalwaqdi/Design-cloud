@@ -182,8 +182,8 @@ h1 span{display:block;background:linear-gradient(180deg,var(--gold2),var(--gold)
 .sel small{color:var(--mut);font-size:11.5px}
 .sel div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .sel b{font-size:16px}.sel .p{font-size:22px;font-family:system-ui,-apple-system,sans-serif;direction:ltr}.sel .p small{font-size:11px}
-.pays{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px;opacity:.8}
-.pays span{display:inline-flex;height:22px;padding:0 5px;align-items:center;background:#fff;border-radius:5px}
+.pays{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:2px}
+.pays>span{display:inline-flex;height:22px;padding:0 5px;align-items:center;background:#fff;border-radius:5px}
 .pays svg{height:13px;width:auto}
 .note{font-size:11.5px;color:var(--mut);text-align:center}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
