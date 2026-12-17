@@ -228,7 +228,59 @@ footer a{color:var(--gold)}
 @media (min-width:860px){.bar{display:none}.pl-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:start}.buy{position:sticky;top:78px;margin-top:62px}.hero{padding-top:56px}}
 @media (max-width:859px){.buy{margin-top:14px}}
 @media (max-width:640px){.feat{grid-template-columns:1fr 1fr}.feat div{padding:14px}.steps{grid-template-columns:1fr}.steps div{display:grid;grid-template-columns:26px 1fr;gap:0 12px;align-items:start}.steps div::before{grid-row:span 2;margin:0}.top .tb{display:none}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js .rvl{opacity:1;transform:none}}
+
+/* ===== splash ===== */
+.splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--ac) 14%,#0b0a08),#060504 70%);animation:spOut .55s cubic-bezier(.7,0,.3,1) 1.75s forwards}
+.ss .splash{display:none}
+.splash .si{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.splash .lw{position:relative;width:118px;height:118px}
+.splash .lw::before,.splash .lw::after{content:"";position:absolute;inset:-18px;border-radius:50%;border:1px solid color-mix(in srgb,var(--ac) 60%,transparent);opacity:0;animation:ring 1.6s ease-out .25s infinite}
+.splash .lw::after{animation-delay:.75s}
+.splash img{position:relative;width:100%;height:100%;object-fit:cover;border-radius:30%;box-shadow:0 0 60px -6px color-mix(in srgb,var(--ac) 70%,transparent);opacity:0;transform:scale(.55) rotate(-8deg);filter:blur(6px);animation:logoIn .8s cubic-bezier(.2,1.3,.4,1) .1s forwards}
+.splash b{display:flex;gap:.18em;font-size:20px;letter-spacing:.32em;color:var(--gold2);font-weight:800;direction:ltr}
+.splash b span{opacity:0;transform:translateY(10px);animation:chIn .45s ease-out forwards}
+.splash small{font-size:9.5px;letter-spacing:.5em;color:var(--mut);opacity:0;animation:fadeIn .5s ease 1s forwards;direction:ltr}
+.splash .pb{width:120px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.splash .pb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,transparent,var(--gold2),var(--ac));transform:translateX(100%);animation:pbar 1.5s cubic-bezier(.6,0,.2,1) .2s forwards}
+@keyframes spOut{to{opacity:0;visibility:hidden;transform:scale(1.06);filter:blur(4px)}}
+@keyframes logoIn{to{opacity:1;transform:none;filter:none}}
+@keyframes ring{0%{opacity:.8;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes chIn{to{opacity:1;transform:none}}
+@keyframes fadeIn{to{opacity:1}}
+@keyframes pbar{to{transform:translateX(0)}}
+/* ===== hero entrance ===== */
+:root{--d0:1.85s}.ss{--d0:.05s}
+.hero .wrap>*{opacity:0;animation:upIn .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d0) + var(--i,0)*.09s)}
+.hero .hv{animation-name:heroLogo;animation-duration:1s}
+.hero h1 span{display:block;background:linear-gradient(100deg,var(--gold2) 20%,#fff6dc 40%,var(--gold) 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes upIn{from{opacity:0;transform:translateY(22px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes heroLogo{from{opacity:0;transform:scale(.7) translateY(20px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}
+.hero .hv img{animation:float 6s ease-in-out infinite;transition:transform .2s}
+@keyframes float{50%{translate:0 -8px}}
+/* ===== gold dust ===== */
+.dust{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dust i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.7}100%{opacity:0;transform:translateY(-105vh) translateX(var(--x,20px))}}
+/* ===== buttons & cards ===== */
+.btn.gold{position:relative;overflow:hidden}
+.btn.gold::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(120%);animation:sweep 3.2s ease-in-out 2.4s infinite}
+@keyframes sweep{0%{transform:translateX(120%)}35%,100%{transform:translateX(-120%)}}
+.hero .btn.gold{animation:pulse 2.6s ease-in-out calc(var(--d0) + 1.2s) infinite}
+@keyframes pulse{0%,100%{box-shadow:0 10px 30px -12px rgba(229,192,106,.65),0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent)}50%{box-shadow:0 10px 30px -12px rgba(229,192,106,.65),0 0 0 10px transparent}}
+.plan{transition:border-color .2s,background .2s,transform .25s,box-shadow .25s}
+.plan:hover{transform:translateY(-2px)}
+.plan:has(input:checked){box-shadow:0 12px 34px -18px color-mix(in srgb,var(--ac) 80%,transparent)}
+.feat>div{transition:transform .3s,border-color .3s,opacity .6s}
+.feat>div:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ac) 45%,transparent)}
+.feat>div:hover i{transform:rotate(-8deg) scale(1.08)}
+.feat i{transition:transform .3s}
+.js .feat>.rvl,.js .steps>.rvl{transition-delay:calc(var(--i,0)*.08s)}
+.js .rvl{filter:blur(3px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1),filter .7s}
+.js .rvl.in{filter:none}
+.tick{animation:tick .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes tick{from{transform:scale(1.25);color:var(--gold2)}}
+@media (prefers-reduced-motion:reduce){.splash,.dust{display:none!important}.hero .wrap>*{opacity:1!important}*{animation:none!important;transition:none!important}.js .rvl{opacity:1;transform:none}}
 `;
 
 const JS = /* js */ `
@@ -251,6 +303,11 @@ if(bar&&'IntersectionObserver'in window){let a=true,b=false;const upd=()=>bar.cl
 new IntersectionObserver(([e])=>{a=e.isIntersecting;upd()}).observe(hero);new IntersectionObserver(([e])=>{b=e.isIntersecting;upd()}).observe(buyBox)}
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'}):null;
 $$('.rvl').forEach(el=>io?io.observe(el):el.classList.add('in'));
+$$('.hero .wrap>*').forEach((e,i)=>e.style.setProperty('--i',i));
+$$('.feat,.steps').forEach(g=>[...g.children].forEach((e,i)=>e.style.setProperty('--i',i%3)));
+plans.forEach(p=>p.addEventListener('change',()=>$$('[data-sel-price]').forEach(e=>{e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick')})));
+const hv=$('.hero .hv img');if(hv&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const h=$('.hero');h.addEventListener('mousemove',e=>{const r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hv.style.transform='perspective(700px) rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg)'});h.addEventListener('mouseleave',()=>hv.style.transform='')}
+const sp=$('.splash');if(sp)sp.addEventListener('animationend',e=>{if(e.animationName==='spOut')sp.remove()});
 })();`;
 
 const WA_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2c2.6 0 5.1 1 6.9 2.9 1.8 1.8 2.9 4.3 2.9 6.9 0 5.4-4.4 9.8-9.8 9.8zM20.5 3.5C18.2 1.2 15.2 0 12 0 5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.4z"/></svg>`;
@@ -288,6 +345,7 @@ export const LandingPage: FC<{
   return (
     <html lang="ar" dir="rtl">
       <head>
+        <script>{raw(`try{if(sessionStorage.yk_sp)document.documentElement.classList.add('ss');sessionStorage.yk_sp=1}catch(e){}`)}</script>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
         <title>{title}</title>
@@ -309,7 +367,16 @@ export const LandingPage: FC<{
         <script type="application/ld+json">{raw(JSON.stringify(jsonLd).replace(/</g, "\\u003c"))}</script>
       </head>
       <body data-brand={cfg.brand}>
+        <div class="splash" aria-hidden="true">
+          <div class="si">
+            <div class="lw"><img src={cfg.heroStyle === "poster" && store.logo ? store.logo : heroImage} alt="" width={118} height={118} /></div>
+            <b>{[...cfg.brandEn].map((ch, i) => <span style={`animation-delay:${(0.45 + i * 0.06).toFixed(2)}s`}>{ch === " " ? raw("&nbsp;") : ch}</span>)}</b>
+            <small>YUKI STORE</small>
+            <div class="pb"><i /></div>
+          </div>
+        </div>
         <div class="glow" />
+        <div class="dust" aria-hidden="true">{DUST.map(([l, d, t, x, z]) => <i style={`left:${l}%;animation-duration:${d}s;animation-delay:${t}s;--x:${x}px;width:${(3*z).toFixed(1)}px;height:${(3*z).toFixed(1)}px`} />)}</div>
         <header class="top">
           <div class="wrap">
             <a href="/" style="display:flex;align-items:center;gap:10px">
@@ -470,5 +537,10 @@ export const LandingPage: FC<{
     </html>
   );
 };
+
+const DUST: [number, number, number, number, number][] = Array.from({ length: 18 }, (_, i) => {
+  const r = (n: number) => ((Math.sin((i + 1) * n) * 10000) % 1 + 1) % 1;
+  return [Math.round(r(12.9) * 100), +(9 + r(78.2) * 10).toFixed(1), +(r(37.7) * 10).toFixed(1), Math.round(r(4.1) * 60 - 30), +(0.5 + r(9.3)).toFixed(2)];
+});
 
 const JSON_SAFE = (s: string) => s.replace(/<\/script/gi, "<\\/script");
