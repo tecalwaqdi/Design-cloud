@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تصميم 3 — الأحمر الجريء</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .poster { background: radial-gradient(1000px 900px at 50% 50%, #DA3E46 0%, var(--red) 45%, #9F2229 100%); color: #fff; }
+  .bgfx { z-index: 0; }
+  .ghost { z-index: 1; left: -60px; right: -60px; text-align: center; font-weight: 900; color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,.09); transform: rotate(-8deg); line-height: 1; }
+
+  .logo { z-index: 8; width: 128px; height: 128px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 7px var(--navy), 8px 10px 0 7px var(--navy-ink); }
+  .logo img { width: 104px; }
+  .burst { z-index: 8; width: 170px; height: 170px; display: grid; place-items: center; transform: rotate(12deg); }
+  .burst svg { position: absolute; inset: 0; filter: drop-shadow(7px 8px 0 var(--navy-ink)); }
+  .burst span { position: relative; text-align: center; color: var(--navy-deep); font-weight: 900; line-height: 1; }
+  .burst b { display: block; font-size: 40px; }
+  .burst i { display: block; font-style: normal; font-size: 18px; letter-spacing: 4px; margin-top: 6px; direction: ltr; color: var(--red); }
+
+  .headline { z-index: 7; left: 0; right: 0; text-align: center; font-weight: 900; line-height: 1.05; transform: rotate(-4deg); }
+  .headline .a { display: block; color: #fff; text-shadow: 7px 8px 0 var(--navy-ink); }
+  .headline .b { display: inline-block; color: var(--navy-deep); background: var(--cream); padding: 0 .3em .12em; border-radius: 16px; box-shadow: 8px 9px 0 var(--navy-ink); margin-top: 10px; }
+
+  .dish { z-index: 5; }
+  .dish img { width: 100%; display: block;
+    filter: drop-shadow(9px 0 0 #fff) drop-shadow(-9px 0 0 #fff) drop-shadow(0 9px 0 #fff) drop-shadow(0 -9px 0 #fff) drop-shadow(16px 18px 0 rgba(14,40,67,.92)); }
+  #bowl { transform: rotate(6deg); } #plate { transform: rotate(-6deg); }
+
+  .tape { z-index: 7; background: var(--navy-deep); color: #fff; font-weight: 900; padding: 6px 34px 16px; box-shadow: 7px 8px 0 var(--navy-ink); }
+  .tape::before, .tape::after { content: ""; position: absolute; top: -14px; width: 70px; height: 34px; background: rgba(251,243,230,.75); }
+  .tape::before { right: -26px; transform: rotate(28deg); } .tape::after { left: -26px; transform: rotate(-28deg); }
+  #tapeBowl { transform: rotate(-4deg); } #tapePlate { transform: rotate(3deg); }
+
+  .bottom { z-index: 9; left: 0; right: 0; bottom: 0; background: var(--navy-deep); }
+  .bottom .zig { position: absolute; left: 0; right: 0; top: -22px; height: 24px; display: block; }
+  .bottom .inner { position: absolute; left: 56px; right: 56px; display: flex; justify-content: space-between; align-items: center; }
+  .bottom img { height: 64px; display: block; }
+  .order { background: var(--cream); color: var(--red); font-weight: 900; font-size: 34px; padding: 6px 34px 14px; border-radius: 999px; box-shadow: 6px 7px 0 var(--navy-ink), 0 0 0 4px var(--red) inset; }
+
+  /* feed */
+  .feed #ghost { top: 370px; font-size: 430px; }
+  .feed #logo { right: 52px; top: 44px; }
+  .feed #burst { left: 46px; top: 36px; }
+  .feed #headline { top: 150px; } .feed #headline .a { font-size: 132px; } .feed #headline .b { font-size: 112px; }
+  .feed #bowl { right: 40px; top: 500px; width: 520px; }
+  .feed #plate { left: 40px; top: 712px; width: 470px; }
+  .feed #tapeBowl { right: 96px; top: 935px; font-size: 48px; }
+  .feed #tapePlate { left: 70px; top: 632px; font-size: 48px; }
+  .feed #bottom { height: 116px; } .feed .bottom .inner { top: 22px; }
+
+  /* story */
+  .story #ghost { top: 640px; font-size: 520px; }
+  .story #logo { right: 52px; top: 120px; }
+  .story #burst { left: 46px; top: 110px; }
+  .story #headline { top: 320px; } .story #headline .a { font-size: 150px; } .story #headline .b { font-size: 126px; }
+  .story #bowl { right: 34px; top: 760px; width: 600px; }
+  .story #plate { left: 36px; top: 1090px; width: 560px; }
+  .story #tapeBowl { right: 80px; top: 1270px; font-size: 54px; }
+  .story #tapePlate { left: 70px; top: 1000px; font-size: 54px; }
+  .story #bottom { height: 200px; } .story .bottom .inner { top: 40px; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <svg class="layer bgfx" id="bgfx" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="half" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="4.2" fill="#0E2843"/></pattern>
+      <radialGradient id="fadeR" cx="0" cy="1" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="fadeL" cx="1" cy="0" r="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="m1"><rect width="100%" height="100%" fill="url(#fadeR)"/></mask>
+      <mask id="m2"><rect width="100%" height="100%" fill="url(#fadeL)"/></mask>
+    </defs>
+    <g id="rays"></g>
+    <rect width="100%" height="100%" fill="url(#half)" mask="url(#m1)" opacity=".28"/>
+    <rect width="100%" height="100%" fill="url(#half)" mask="url(#m2)" opacity=".22"/>
+  </svg>
+  <div class="abs ghost" id="ghost">جديد</div>
+
+  <div class="abs logo" id="logo"><img src="../assets/logo_emblem.png" alt="العربي"></div>
+  <div class="abs burst" id="burst">
+    <svg viewBox="0 0 100 100"><polygon id="burstPoly" fill="#FBF3E6" stroke="#173E66" stroke-width="2.5"/></svg>
+    <span><b>جديد!</b><i>NEW</i></span>
+  </div>
+
+  <h1 class="abs headline" id="headline"><span class="a">أصناف</span><span class="b">جديدة!</span></h1>
+
+  <div class="abs dish" id="bowl"><img src="../assets/sahawiq.png" alt="سحاوق فحسة"></div>
+  <div class="abs dish" id="plate"><img src="../assets/plate_grey.png" alt="فول مبخر"></div>
+  <div class="abs tape" id="tapeBowl">سحاوق فحسة</div>
+  <div class="abs tape" id="tapePlate">فول مبخر</div>
+
+  <div id="garnish"></div>
+
+  <div class="abs bottom" id="bottom">
+    <svg class="zig" viewBox="0 0 1080 24" preserveAspectRatio="none" id="zig"></svg>
+    <div class="inner">
+      <img src="../assets/logo_wordmark_white.png" alt="سلسلة مطاعم العربي">
+      <div class="order">اطلبها الآن!</div>
+    </div>
+  </div>
+</div>
+<script src="fmt.js"></script>
+<script>
+  const story = document.getElementById('poster').classList.contains('story');
+  const W = 1080, H = story ? 1920 : 1350, NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  document.getElementById('bgfx').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  // sun rays from behind the dishes
+  const cx = 540, cy = story ? 1150 : 860, R = 1600, rays = document.getElementById('rays');
+  for (let i = 0; i < 24; i += 2) {
+    const a0 = i * Math.PI / 12, a1 = (i + 1) * Math.PI / 12;
+    el('path', { d: `M${cx} ${cy} L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)} L${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)} Z`, fill: '#fff', 'fill-opacity': .05 }, rays);
+  }
+  // starburst
+  const pts = []; for (let i = 0; i < 32; i++) { const r = i % 2 ? 40 : 49, a = i * Math.PI / 16; pts.push(`${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`); }
+  document.getElementById('burstPoly').setAttribute('points', pts.join(' '));
+  // zigzag top edge of the bottom band
+  const z = document.getElementById('zig'); let d = 'M0 24'; for (let x = 0; x <= 1080; x += 30) d += ` L${x + 15} 2 L${x + 30} 24`; el('path', { d: d + ' Z', fill: '#173E66' }, z);
+  // garnish
+  const chili = c => `<svg viewBox="0 0 120 50"><path d="M18 24 C 40 10, 80 12, 112 34 C 84 30, 46 34, 20 32 Z" fill="${c}" stroke="#0E2843" stroke-width="3"/><path d="M30 21 C 50 16, 72 18, 92 26" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 28 C 12 26, 8 20, 4 10" stroke="#2E6B1E" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+  const bean = `<svg viewBox="0 0 100 70"><path d="M10 38 C 6 14, 36 4, 56 8 C 82 12, 98 28, 90 46 C 82 64, 52 68, 30 62 C 18 58, 12 50, 10 38 Z" fill="#C8955A" stroke="#0E2843" stroke-width="3"/><path d="M74 20 C 82 26, 84 34, 80 40" stroke="#4A2C14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="24" rx="12" ry="5" fill="#fff" opacity=".45" transform="rotate(-12 36 24)"/></svg>`;
+  const G = story
+    ? [[chili('#5DBB3A'), 960, 700, 130, -30], [chili('#5DBB3A'), 70, 1720 - 60, 110, 20], [bean, 980, 1650, 64, 30], [bean, 560, 720, 54, -20], [chili('#FBF3E6'), 140, 690, 90, 160]]
+    : [[chili('#5DBB3A'), 990, 1140, 110, -30], [chili('#5DBB3A'), 600, 1200, 100, 20], [bean, 230, 570, 54, 30], [bean, 860, 455, 48, -20], [chili('#FBF3E6'), 110, 560, 84, 160]];
+  for (const [svg, x, y, s, r] of G) {
+    const e = document.createElement('div'); e.className = 'abs';
+    Object.assign(e.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', zIndex: 6, transform: `rotate(${r}deg)`, filter: 'drop-shadow(6px 7px 0 rgba(14,40,67,.9))' });
+    e.innerHTML = svg; document.getElementById('garnish').appendChild(e);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تصميم 2 — بطاقة المنيو</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .poster { background: radial-gradient(1200px 900px at 50% 40%, #FFFAF2 0%, var(--cream) 55%, var(--cream-2) 100%); color: var(--navy-deep); }
+  .frame { z-index: 1; }
+  .logo { z-index: 5; width: 128px; height: 128px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 0 0 3px var(--navy), 0 0 0 9px var(--cream), 0 0 0 11px var(--red), 0 12px 24px rgba(14,40,67,.15); left: 50%; transform: translateX(-50%); }
+  .logo img { width: 104px; }
+  .title { z-index: 5; left: 0; right: 0; text-align: center; }
+  .title h1 { font-family: Ruqaa; font-weight: 700; color: var(--red); line-height: 1.2; }
+  .title .orn { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 22px; }
+  .title .orn i { display: block; width: 150px; height: 2px; background: var(--navy); }
+  .title .orn b { display: block; width: 14px; height: 14px; background: var(--red); transform: rotate(45deg); }
+  .title .orn s { display: block; width: 8px; height: 8px; background: var(--navy); transform: rotate(45deg); }
+  .title p { font-family: Cairo; font-weight: 700; color: var(--navy); margin-top: 8px; letter-spacing: .5px; }
+
+  .disc { z-index: 2; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #2C67A0, var(--navy-deep) 70%); }
+  .disc::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; border: 2px dashed var(--red); opacity: .7; }
+  .dish { z-index: 3; }
+  .dish img { width: 100%; display: block; filter: drop-shadow(0 26px 24px rgba(14,40,67,.4)); }
+
+  .item { z-index: 4; }
+  .item .no { display: flex; align-items: center; gap: 14px; font-weight: 900; color: var(--red); font-size: 30px; }
+  .item .no::after { content: ""; flex: 0 0 70px; height: 3px; background: var(--red); }
+  .item h2 { font-family: Messiri; font-weight: 700; line-height: 1.15; color: var(--navy-deep); margin-top: 6px; }
+  .item p { font-family: Cairo; font-weight: 600; color: #4A5B6C; line-height: 1.55; margin-top: 10px; }
+  .item .new { display: inline-block; margin-top: 16px; background: var(--red); color: #fff; font-family: Cairo; font-weight: 800; font-size: 22px; padding: 2px 18px 6px; border-radius: 999px; }
+
+  .divider { z-index: 2; left: 120px; right: 120px; height: 2px; background-image: radial-gradient(circle, var(--navy) 1.6px, transparent 2px); background-size: 14px 2px; opacity: .5; }
+
+  .bottom { z-index: 5; left: 80px; right: 80px; display: flex; justify-content: space-between; align-items: center; }
+  .bottom img { height: 62px; display: block; }
+  .order { background: var(--navy); color: #fff; font-weight: 900; font-size: 30px; padding: 8px 34px 14px; border-radius: 999px; box-shadow: 0 5px 0 var(--red); }
+
+  /* feed */
+  .feed #logo { top: 62px; }
+  .feed #title { top: 186px; } .feed #title h1 { font-size: 62px; } .feed #title p { font-size: 22px; }
+  .feed #disc1 { right: 110px; top: 400px; width: 380px; height: 380px; }
+  .feed #bowl { right: 70px; top: 430px; width: 460px; }
+  .feed #item1 { left: 96px; top: 430px; width: 430px; }
+  .feed #divider { top: 800px; }
+  .feed #disc2 { left: 96px; top: 834px; width: 380px; height: 380px; }
+  .feed #plate { left: 120px; top: 846px; width: 370px; }
+  .feed #item2 { right: 96px; top: 856px; width: 430px; }
+  .feed .item h2 { font-size: 70px; } .feed .item p { font-size: 25px; }
+  .feed #bottom { top: 1236px; }
+
+  /* story */
+  .story #logo { top: 150px; }
+  .story #title { top: 300px; } .story #title h1 { font-size: 72px; } .story #title p { font-size: 26px; }
+  .story #disc1 { right: 80px; top: 600px; width: 440px; height: 440px; }
+  .story #bowl { right: 36px; top: 630px; width: 540px; }
+  .story #item1 { left: 90px; top: 640px; width: 420px; }
+  .story #divider { top: 1130px; }
+  .story #disc2 { left: 80px; top: 1180px; width: 440px; height: 440px; }
+  .story #plate { left: 108px; top: 1196px; width: 420px; }
+  .story #item2 { right: 90px; top: 1230px; width: 420px; }
+  .story .item h2 { font-size: 74px; } .story .item p { font-size: 26px; }
+  .story #bottom { top: 1712px; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <svg class="layer frame" id="frame" xmlns="http://www.w3.org/2000/svg">
+    <defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .07 0"/></filter></defs>
+    <rect width="100%" height="100%" filter="url(#grain)"/>
+    <g id="fr"></g>
+  </svg>
+
+  <div class="abs logo" id="logo"><img src="../assets/logo_emblem.png" alt="العربي"></div>
+  <div class="abs title" id="title">
+    <h1>جديد قائمتنا</h1>
+    <div class="orn"><i></i><s></s><b></b><s></s><i></i></div>
+    <p>نكهات يمنية أصيلة من مطبخ العربي</p>
+  </div>
+
+  <div class="abs disc" id="disc1"></div>
+  <div class="abs dish" id="bowl"><img src="../assets/sahawiq.png" alt="سحاوق فحسة"></div>
+  <div class="abs item" id="item1"><div class="no">01</div><h2>سحاوق فحسة</h2><p>سحاوق يمني طازج يُحضّر يومياً<br>بنكهة أصيلة على طريقة العربي</p><span class="new">صنف جديد</span></div>
+
+  <div class="abs divider" id="divider"></div>
+
+  <div class="abs disc" id="disc2"></div>
+  <div class="abs dish" id="plate"><img src="../assets/plate_grey.png" alt="فول مبخر"></div>
+  <div class="abs item" id="item2"><div class="no">02</div><h2>فول مبخر</h2><p>فول على البخار، مزيّن بالجبن<br>والبيض المسلوق والبقدونس</p><span class="new">صنف جديد</span></div>
+
+  <div class="abs bottom" id="bottom">
+    <img src="../assets/logo_wordmark.png" alt="سلسلة مطاعم العربي">
+    <div class="order">اطلبها الآن</div>
+  </div>
+</div>
+<script src="fmt.js"></script>
+<script>
+  const story = document.getElementById('poster').classList.contains('story');
+  const W = 1080, H = story ? 1920 : 1350, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('frame'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const g = document.getElementById('fr');
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); g.appendChild(e); };
+  const m = story ? 40 : 30;
+  el('rect', { x: m, y: m, width: W - 2 * m, height: H - 2 * m, fill: 'none', stroke: '#23578A', 'stroke-width': 3 });
+  el('rect', { x: m + 12, y: m + 12, width: W - 2 * m - 24, height: H - 2 * m - 24, fill: 'none', stroke: '#23578A', 'stroke-width': 1.2 });
+  for (const [x, y] of [[m, m], [W - m, m], [m, H - m], [W - m, H - m]]) {
+    el('rect', { x: x - 16, y: y - 16, width: 32, height: 32, fill: '#FBF3E6', stroke: '#23578A', 'stroke-width': 2, transform: `rotate(45 ${x} ${y})` });
+    el('rect', { x: x - 8, y: y - 8, width: 16, height: 16, fill: '#C8323A', transform: `rotate(45 ${x} ${y})` });
+  }
+</script>
+</body>
+</html>
