@@ -16,51 +16,67 @@
   .logo img { width: 98px; }
   .tag { z-index: 6; background: var(--red); color: #fff; font-weight: 900; font-size: 34px; padding: 8px 26px 14px; border-radius: 12px; transform: rotate(-3deg); box-shadow: 0 6px 0 var(--red-deep); }
 
-  .name { z-index: 5; text-align: right; line-height: 1; }
-  .name .k { font-family: Ruqaa; font-weight: 700; font-size: 44px; color: var(--red); display: block; margin-bottom: 10px; }
-  .name .t1 { display: block; font-weight: 900; }
-  .name .t2 { display: inline-block; font-weight: 900; margin-top: 12px; }
-  .name p { font-family: Cairo; font-weight: 700; font-size: 25px; line-height: 1.5; margin-top: 18px; white-space: nowrap; }
+  /* one type system for both dishes */
+  .name { z-index: 5; text-align: right; }
+  .name .k { display: block; font-family: Ruqaa; font-weight: 700; line-height: 1.3; }
+  .name .t1 { display: block; font-weight: 900; line-height: 1.05; }
+  .name .t2 { display: inline-block; font-weight: 900; line-height: 1; color: #fff; background: var(--red);
+    padding: .04em .28em .18em; border-radius: 16px; box-shadow: 0 7px 0 var(--red-deep); transform: rotate(-2deg); }
+  .name .bar { display: block; width: 56px; height: 4px; border-radius: 4px; background: var(--red); }
+  .name p { font-family: Cairo; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+  #nameA .k { color: var(--red); }
   #nameA .t1 { color: var(--navy-deep); }
-  #nameA .t2 { color: var(--red); margin-top: 36px; }
+  #nameA .bar { margin-right: 0; margin-left: auto; }
   #nameA p { color: var(--navy); }
-  #nameB { text-align: left; direction: rtl; }
-  #nameB .k { color: #FFB9BD; text-align: left; }
+  #nameB { text-align: left; }
+  #nameB .k { color: rgba(251,243,230,.85); }
   #nameB .t1 { color: #fff; }
-  #nameB .t2 { color: #fff; background: var(--red); padding: 4px 22px 16px; border-radius: 14px; box-shadow: 0 6px 0 var(--red-deep); }
+  #nameB .t2 { box-shadow: 0 7px 0 var(--navy-ink); }
+  #nameB .bar { background: var(--cream); opacity: .6; margin-left: 0; margin-right: auto; }
   #nameB p { color: var(--cream-2); }
+
+  .feed .name .k { font-size: 34px; margin-bottom: 2px; }
+  .feed .name .t1 { font-size: 112px; }
+  .feed .name .t2 { font-size: 90px; margin-top: 16px; }
+  .feed .name .bar { margin-top: 30px; }
+  .feed .name p { font-size: 25px; margin-top: 10px; }
+  .story .name .k { font-size: 40px; margin-bottom: 4px; }
+  .story .name .t1 { font-size: 122px; }
+  .story .name .t2 { font-size: 100px; margin-top: 18px; }
+  .story .name .bar { margin-top: 34px; }
+  .story .name p { font-size: 29px; margin-top: 12px; }
 
   .steam { z-index: 5; }
   .steam path { fill: none; stroke: url(#sg); stroke-linecap: round; filter: url(#sb); }
 
   .bottom { z-index: 6; left: 56px; right: 56px; display: flex; justify-content: space-between; align-items: center; }
-  .bottom img { height: 66px; display: block; }
-  .order { display: flex; align-items: center; gap: 14px; background: var(--cream); color: var(--navy-deep); font-weight: 900; font-size: 32px; padding: 8px 30px 12px 10px; border-radius: 999px; }
-  .order .ic { width: 54px; height: 54px; border-radius: 50%; background: var(--red); display: grid; place-items: center; }
+  .bottom img { height: 60px; display: block; }
+  .order { display: flex; align-items: center; gap: 16px; background: var(--cream); color: var(--navy-deep); border-radius: 999px; padding: 8px 10px 8px 30px; box-shadow: 0 6px 0 var(--navy-ink); }
+  .order .ic { width: 54px; height: 54px; border-radius: 50%; background: var(--red); display: grid; place-items: center; flex: none; }
+  .order b { font-weight: 900; font-size: 28px; padding-bottom: 4px; }
+  .order .sep { width: 2px; height: 32px; background: var(--navy); opacity: .3; }
+  .order .num { font-weight: 800; font-size: 30px; direction: ltr; letter-spacing: .5px; color: var(--red); }
+  .story .order b { font-size: 32px; } .story .order .num { font-size: 34px; } .story .order .ic { width: 62px; height: 62px; }
 
   /* feed */
   .feed #logo { right: 48px; top: 40px; }
-  .feed #tag { left: 56px; top: 54px; }
-  .feed #plate { left: 24px; top: 150px; width: 580px; }
-  .feed #nameA { right: 60px; top: 170px; width: 460px; }
-  .feed #nameA .t1 { font-size: 150px; } .feed #nameA .t2 { font-size: 112px; }
-  .feed #bowl { right: 26px; top: 770px; width: 550px; }
-  .feed #steam { right: 140px; top: 650px; width: 260px; }
-  .feed #nameB { left: 60px; top: 845px; width: 440px; }
-  .feed #nameB .t1 { font-size: 112px; } .feed #nameB .t2 { font-size: 94px; }
-  .feed #bottom { top: 1228px; }
+  .feed #tag { left: 56px; top: 56px; }
+  .feed #plate { left: 22px; top: 150px; width: 570px; }
+  .feed #nameA { right: 60px; top: 190px; width: 420px; }
+  .feed #bowl { right: 26px; top: 770px; width: 540px; }
+  .feed #steam { right: 150px; top: 650px; width: 250px; }
+  .feed #nameB { left: 60px; top: 818px; width: 420px; }
+  .feed #bottom { top: 1240px; }
 
   /* story */
   .story #logo { right: 48px; top: 110px; }
-  .story #tag { left: 56px; top: 130px; }
-  .story #plate { left: 10px; top: 340px; width: 660px; }
-  .story #nameA { right: 56px; top: 420px; width: 430px; }
-  .story #nameA .t1 { font-size: 170px; } .story #nameA .t2 { font-size: 124px; }
-  .story #bowl { right: 16px; top: 1150px; width: 640px; }
-  .story #steam { right: 160px; top: 1010px; width: 300px; }
-  .story #nameB { left: 56px; top: 1230px; width: 420px; }
-  .story #nameB .t1 { font-size: 118px; } .story #nameB .t2 { font-size: 100px; }
-  .story #bottom { top: 1690px; }
+  .story #tag { left: 56px; top: 132px; }
+  .story #plate { left: 10px; top: 330px; width: 640px; }
+  .story #nameA { right: 56px; top: 420px; width: 440px; }
+  .story #bowl { right: 16px; top: 1160px; width: 630px; }
+  .story #steam { right: 160px; top: 1020px; width: 300px; }
+  .story #nameB { left: 56px; top: 1250px; width: 460px; }
+  .story #bottom { top: 1730px; }
 </style>
 </head>
 <body>
@@ -81,24 +97,24 @@
   <div class="abs tag" id="tag">أصناف جديدة</div>
 
   <div class="abs dish" id="plate"><img src="../assets/plate_grey.png" alt="فول مبخر"></div>
-  <div class="abs name" id="nameA"><span class="k">جديدنا..</span><span class="t1">فول</span><span class="t2">مبخر</span><p>على البخار.. بالجبن والبيض والبقدونس</p></div>
+  <div class="abs name" id="nameA"><span class="k">جديدنا..</span><span class="t1">فول</span><span class="t2">مبخر</span><span class="bar"></span><p>بالجبن والبيض والبقدونس</p></div>
 
   <svg class="abs steam" id="steam" viewBox="0 0 300 220"><defs>
     <linearGradient id="sg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
     <path stroke-width="13" d="M90 220 C 60 180, 120 150, 90 110 S 70 50, 100 10"/><path stroke-width="17" d="M160 220 C 125 170, 195 140, 158 95 S 135 40, 165 0"/><path stroke-width="13" d="M225 220 C 195 180, 255 150, 225 110 S 205 55, 232 20"/></svg>
   <div class="abs dish" id="bowl"><img src="../assets/sahawiq.png" alt="سحاوق فحسة"></div>
-  <div class="abs name" id="nameB"><span class="k">ومعه..</span><span class="t1">سحاوق</span><span class="t2">فحسة</span><p>سحاوق يمني بنكهة أصيلة</p></div>
+  <div class="abs name" id="nameB"><span class="k">ومعه..</span><span class="t1">سحاوق</span><span class="t2">فحسة</span><span class="bar"></span><p>سحاوق يمني بنكهة أصيلة</p></div>
 
   <div class="abs bottom" id="bottom">
     <img src="../assets/logo_wordmark_white.png" alt="سلسلة مطاعم العربي">
-    <div class="order">اطلبها الآن<span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span></div>
+    <div class="order"><span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><b>اطلب الآن</b><span class="sep"></span><span class="num">0557234514</span></div>
   </div>
 </div>
 <script src="fmt.js"></script>
 <script>
   const story = document.getElementById('poster').classList.contains('story');
-  const H = story ? 1920 : 1350, yL = story ? 1160 : 810, yR = story ? 980 : 650;
+  const H = story ? 1920 : 1350, yL = story ? 1170 : 795, yR = story ? 990 : 640;
   document.getElementById('split').setAttribute('viewBox', `0 0 1080 ${H}`);
   const set = (id, p) => document.getElementById(id).setAttribute('points', p.map(q => q.join(',')).join(' '));
   set('pRed', [[0, yL - 26], [1080, yR - 26], [1080, H], [0, H]]);

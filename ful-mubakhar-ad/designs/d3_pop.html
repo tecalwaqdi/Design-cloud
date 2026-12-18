@@ -26,7 +26,7 @@
     filter: drop-shadow(9px 0 0 #fff) drop-shadow(-9px 0 0 #fff) drop-shadow(0 9px 0 #fff) drop-shadow(0 -9px 0 #fff) drop-shadow(16px 18px 0 rgba(14,40,67,.92)); }
   #bowl { transform: rotate(6deg); } #plate { transform: rotate(-6deg); }
 
-  .tape { z-index: 7; background: var(--navy-deep); color: #fff; font-weight: 900; padding: 6px 34px 16px; box-shadow: 7px 8px 0 var(--navy-ink); }
+  .tape { z-index: 7; background: var(--navy-deep); color: #fff; font-weight: 900; line-height: 1.1; padding: 8px 34px 18px; box-shadow: 7px 8px 0 var(--navy-ink); }
   .tape::before, .tape::after { content: ""; position: absolute; top: -14px; width: 70px; height: 34px; background: rgba(251,243,230,.75); }
   .tape::before { right: -26px; transform: rotate(28deg); } .tape::after { left: -26px; transform: rotate(-28deg); }
   #tapeBowl { transform: rotate(-4deg); } #tapePlate { transform: rotate(3deg); }
@@ -35,28 +35,34 @@
   .bottom .zig { position: absolute; left: 0; right: 0; top: -22px; height: 24px; display: block; }
   .bottom .inner { position: absolute; left: 56px; right: 56px; display: flex; justify-content: space-between; align-items: center; }
   .bottom img { height: 64px; display: block; }
-  .order { background: var(--cream); color: var(--red); font-weight: 900; font-size: 34px; padding: 6px 34px 14px; border-radius: 999px; box-shadow: 6px 7px 0 var(--navy-ink), 0 0 0 4px var(--red) inset; }
+  .order { display: flex; align-items: center; gap: 16px; background: var(--cream); color: var(--navy-deep); border-radius: 999px; padding: 8px 10px 8px 30px; box-shadow: 6px 7px 0 var(--navy-ink); }
+  .order .ic { width: 52px; height: 52px; border-radius: 50%; background: var(--red); display: grid; place-items: center; flex: none; }
+  .order b { font-weight: 900; font-size: 28px; padding-bottom: 4px; }
+  .order .sep { width: 2px; height: 30px; background: var(--navy); opacity: .3; }
+  .order .num { font-weight: 800; font-size: 30px; direction: ltr; letter-spacing: .5px; color: var(--red); }
+  .bottom img { height: 58px !important; }
+  .story .order b { font-size: 32px; } .story .order .num { font-size: 34px; } .story .order .ic { width: 60px; height: 60px; }
 
   /* feed */
   .feed #ghost { top: 370px; font-size: 430px; }
   .feed #logo { right: 52px; top: 44px; }
   .feed #burst { left: 46px; top: 36px; }
-  .feed #headline { top: 150px; } .feed #headline .a { font-size: 132px; } .feed #headline .b { font-size: 112px; }
-  .feed #bowl { right: 40px; top: 500px; width: 520px; }
+  .feed #headline { top: 140px; } .feed #headline .a { font-size: 124px; } .feed #headline .b { font-size: 104px; margin-top: 18px; }
+  .feed #bowl { right: 44px; top: 510px; width: 510px; }
   .feed #plate { left: 40px; top: 712px; width: 470px; }
-  .feed #tapeBowl { right: 96px; top: 935px; font-size: 48px; }
-  .feed #tapePlate { left: 70px; top: 632px; font-size: 48px; }
-  .feed #bottom { height: 116px; } .feed .bottom .inner { top: 22px; }
+  .feed #tapeBowl { right: 70px; top: 930px; font-size: 46px; }
+  .feed #tapePlate { left: 64px; top: 622px; font-size: 46px; }
+  .feed #bottom { height: 118px; } .feed .bottom .inner { top: 26px; }
 
   /* story */
   .story #ghost { top: 640px; font-size: 520px; }
   .story #logo { right: 52px; top: 120px; }
   .story #burst { left: 46px; top: 110px; }
-  .story #headline { top: 320px; } .story #headline .a { font-size: 150px; } .story #headline .b { font-size: 126px; }
+  .story #headline { top: 310px; } .story #headline .a { font-size: 144px; } .story #headline .b { font-size: 120px; margin-top: 22px; }
   .story #bowl { right: 34px; top: 760px; width: 600px; }
-  .story #plate { left: 36px; top: 1090px; width: 560px; }
-  .story #tapeBowl { right: 80px; top: 1270px; font-size: 54px; }
-  .story #tapePlate { left: 70px; top: 1000px; font-size: 54px; }
+  .story #plate { left: 36px; top: 1100px; width: 540px; }
+  .story #tapeBowl { right: 46px; top: 1238px; font-size: 48px; }
+  .story #tapePlate { left: 64px; top: 990px; font-size: 52px; }
   .story #bottom { height: 200px; } .story .bottom .inner { top: 40px; }
 </style>
 </head>
@@ -74,7 +80,6 @@
     <rect width="100%" height="100%" fill="url(#half)" mask="url(#m1)" opacity=".28"/>
     <rect width="100%" height="100%" fill="url(#half)" mask="url(#m2)" opacity=".22"/>
   </svg>
-  <div class="abs ghost" id="ghost">جديد</div>
 
   <div class="abs logo" id="logo"><img src="../assets/logo_emblem.png" alt="العربي"></div>
   <div class="abs burst" id="burst">
@@ -95,7 +100,7 @@
     <svg class="zig" viewBox="0 0 1080 24" preserveAspectRatio="none" id="zig"></svg>
     <div class="inner">
       <img src="../assets/logo_wordmark_white.png" alt="سلسلة مطاعم العربي">
-      <div class="order">اطلبها الآن!</div>
+      <div class="order"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><b>اطلب الآن</b><span class="sep"></span><span class="num">0557234514</span></div>
     </div>
   </div>
 </div>
@@ -120,8 +125,8 @@
   const chili = c => `<svg viewBox="0 0 120 50"><path d="M18 24 C 40 10, 80 12, 112 34 C 84 30, 46 34, 20 32 Z" fill="${c}" stroke="#0E2843" stroke-width="3"/><path d="M30 21 C 50 16, 72 18, 92 26" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M20 28 C 12 26, 8 20, 4 10" stroke="#2E6B1E" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
   const bean = `<svg viewBox="0 0 100 70"><path d="M10 38 C 6 14, 36 4, 56 8 C 82 12, 98 28, 90 46 C 82 64, 52 68, 30 62 C 18 58, 12 50, 10 38 Z" fill="#C8955A" stroke="#0E2843" stroke-width="3"/><path d="M74 20 C 82 26, 84 34, 80 40" stroke="#4A2C14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="24" rx="12" ry="5" fill="#fff" opacity=".45" transform="rotate(-12 36 24)"/></svg>`;
   const G = story
-    ? [[chili('#5DBB3A'), 960, 700, 130, -30], [chili('#5DBB3A'), 70, 1720 - 60, 110, 20], [bean, 980, 1650, 64, 30], [bean, 560, 720, 54, -20], [chili('#FBF3E6'), 140, 690, 90, 160]]
-    : [[chili('#5DBB3A'), 990, 1140, 110, -30], [chili('#5DBB3A'), 600, 1200, 100, 20], [bean, 230, 570, 54, 30], [bean, 860, 455, 48, -20], [chili('#FBF3E6'), 110, 560, 84, 160]];
+    ? [[chili('#5DBB3A'), 960, 700, 130, -30], [chili('#5DBB3A'), 70, 1720 - 60, 110, 20], [bean, 980, 1650, 64, 30], [bean, 560, 720, 54, -20]]
+    : [[chili('#5DBB3A'), 990, 1140, 110, -30], [chili('#5DBB3A'), 600, 1200, 100, 20], [bean, 230, 570, 54, 30], [bean, 860, 455, 48, -20]];
   for (const [svg, x, y, s, r] of G) {
     const e = document.createElement('div'); e.className = 'abs';
     Object.assign(e.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', zIndex: 6, transform: `rotate(${r}deg)`, filter: 'drop-shadow(6px 7px 0 rgba(14,40,67,.9))' });
