@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أصناف جديدة — سلسلة مطاعم العربي (v4)</title>
+<style>
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-arabic-900-normal.woff2); font-weight: 900; }
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-arabic-800-normal.woff2); font-weight: 800; }
+  @font-face { font-family: Alex; src: url(assets/fonts/alexandria-latin-900-normal.woff2); font-weight: 900; unicode-range: U+0000-00FF; }
+  @font-face { font-family: Ruqaa; src: url(assets/fonts/aref-ruqaa-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Cairo; src: url(assets/fonts/cairo-arabic-700-normal.woff2); font-weight: 700; }
+  @font-face { font-family: Cairo; src: url(assets/fonts/cairo-arabic-800-normal.woff2); font-weight: 800; }
+
+  /* colours taken from the logo */
+  :root {
+    --navy: #23578A;
+    --navy-deep: #173E66;
+    --navy-ink: #0E2843;
+    --red: #C8323A;
+    --red-deep: #9A2128;
+    --cream: #FBF3E6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #000; }
+  .poster { position: relative; overflow: hidden; width: 1080px; height: 1350px; color: #fff; font-family: Alex, Cairo, sans-serif;
+    background: radial-gradient(900px 800px at 50% 48%, #2C67A0 0%, var(--navy) 38%, var(--navy-deep) 75%, var(--navy-ink) 100%); }
+  .poster.story { height: 1920px; }
+  .abs { position: absolute; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* ribbon "new" */
+  .ribbon { z-index: 9; width: 132px; padding: 34px 0 46px; text-align: center; background: linear-gradient(180deg, var(--red-deep), var(--red) 30%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%); filter: drop-shadow(0 10px 14px rgba(0,0,0,.35)); }
+  .ribbon b { display: block; font-weight: 900; font-size: 38px; line-height: 1; }
+  .ribbon i { display: block; font-style: normal; font-weight: 900; font-size: 18px; letter-spacing: 5px; margin-top: 10px; direction: ltr; opacity: .9; }
+  .ribbon::before { content: ""; position: absolute; inset: 0 10px; border-left: 2px dashed rgba(255,255,255,.45); border-right: 2px dashed rgba(255,255,255,.45); }
+
+  .logo { z-index: 9; width: 124px; height: 124px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 0 0 6px var(--red), 0 0 0 12px rgba(255,255,255,.18), 0 18px 30px rgba(0,0,0,.35); }
+  .logo img { width: 102px; }
+
+  /* headline */
+  .kicker { z-index: 8; left: 0; right: 0; text-align: center; font-family: Ruqaa; font-weight: 700; color: var(--cream); }
+  .kicker span { color: #fff; border-bottom: 4px solid var(--red); padding-bottom: 2px; }
+  .headline { z-index: 8; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 22px; font-weight: 900; line-height: 1; }
+  .headline .a { color: #fff; text-shadow: 0 6px 0 var(--navy-ink), 0 18px 30px rgba(0,0,0,.35); }
+  .headline .b { position: relative; color: #fff; padding: .06em .32em .2em; }
+  .headline .b::before { content: ""; position: absolute; inset: 0; background: var(--red); border-radius: 18px; transform: rotate(-3deg) skewX(-6deg);
+    box-shadow: 0 8px 0 var(--red-deep), 0 20px 30px rgba(0,0,0,.35); z-index: -1; }
+  .headline .b span { position: relative; }
+
+  /* dishes */
+  .dish { z-index: 6; }
+  .dish img { width: 100%; display: block; position: relative; filter: drop-shadow(0 40px 34px rgba(5,20,40,.6)) drop-shadow(0 8px 8px rgba(5,20,40,.35)); }
+  .dish.round img { border-radius: 50%; }
+
+  .label { z-index: 8; text-align: center; }
+  .label .name { display: inline-block; background: #fff; color: var(--navy-deep); font-weight: 900; border-radius: 16px; padding: 4px 30px 14px;
+    box-shadow: 0 8px 0 var(--red), 0 22px 30px rgba(0,0,0,.35); transform: rotate(-2deg); }
+  .label .sub { display: block; margin-top: 18px; font-family: Cairo; font-weight: 800; color: var(--cream); }
+
+  .steam { z-index: 7; pointer-events: none; }
+  .steam path { fill: none; stroke: url(#steamGrad); stroke-linecap: round; filter: url(#soft); }
+
+  /* bottom */
+  .bottom { z-index: 9; left: 0; right: 0; bottom: 0; background: var(--cream); }
+  .bottom .inner { position: absolute; left: 56px; right: 56px; display: flex; align-items: center; justify-content: space-between; }
+  .wordmark { height: 74px; display: block; }
+  .order { display: flex; align-items: center; gap: 16px; background: var(--navy); color: #fff; border-radius: 999px; padding: 10px 34px 10px 12px;
+    box-shadow: 0 6px 0 var(--navy-ink); }
+  .order .ic { width: 60px; height: 60px; border-radius: 50%; background: var(--red); display: grid; place-items: center; }
+  .order b { display: block; font-weight: 900; font-size: 34px; line-height: 1.1; }
+  .order small { display: block; font-family: Cairo; font-weight: 700; font-size: 19px; opacity: .85; }
+</style>
+</head>
+<body>
+<div class="poster" id="poster">
+  <svg class="layer" id="bg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="lattice" width="64" height="64" patternUnits="userSpaceOnUse">
+        <path d="M32 4 L60 32 L32 60 L4 32 Z" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="2"/>
+        <circle cx="32" cy="32" r="3" fill="#fff" fill-opacity=".06"/>
+      </pattern>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0"/></filter>
+      <radialGradient id="archGlow" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#lattice)"/>
+    <g id="arch"></g>
+    <g id="friezeTop"></g>
+    <rect width="100%" height="100%" filter="url(#grain)"/>
+  </svg>
+
+  <div class="abs ribbon" id="ribbon"><b>جديد</b><i>NEW</i></div>
+  <div class="abs logo" id="logo"><img src="assets/logo_emblem.png" alt="العربي"></div>
+
+  <p class="abs kicker" id="kicker">من مطبخ العربي.. <span>بنكهة يمنية أصيلة</span></p>
+  <h1 class="abs headline" id="headline"><span class="a">أصناف</span><span class="b"><span>جديدة</span></span></h1>
+
+  <svg class="abs steam" id="steamA" viewBox="0 0 300 220"><defs>
+      <linearGradient id="steamGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
+    <path stroke-width="13" d="M90 220 C 60 180, 120 150, 90 110 S 70 50, 100 10"/>
+    <path stroke-width="17" d="M160 220 C 125 170, 195 140, 158 95 S 135 40, 165 0"/>
+    <path stroke-width="13" d="M225 220 C 195 180, 255 150, 225 110 S 205 55, 232 20"/>
+  </svg>
+
+  <div class="abs dish" id="bowl"><img src="assets/sahawiq.png" alt="سحاوق فحسة"></div>
+  <div class="abs dish" id="plate"><img src="assets/plate_grey.png" alt="فول مبخر"></div>
+
+  <div id="garnish"></div>
+
+  <div class="abs label" id="labelBowl"><span class="name">سحاوق فحسة</span></div>
+  <div class="abs label" id="labelPlate"><span class="name">فول مبخّر</span></div>
+
+  <div class="abs bottom" id="bottom">
+    <svg class="layer" id="friezeBottom" style="height:auto; overflow:visible"></svg>
+    <div class="inner" id="bottomInner">
+      <img class="wordmark" src="assets/logo_wordmark.png" alt="سلسلة مطاعم العربي للفول والتميس اليماني">
+      <div class="order"><div><b>اطلبها الآن</b><small>متوفرة في جميع الفروع</small></div><span class="ic">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      </span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const fmt = new URLSearchParams(location.search).get('format') || 'feed';
+document.getElementById('poster').classList.add(fmt);
+const H = fmt === 'story' ? 1920 : 1350, W = 1080;
+const NS = 'http://www.w3.org/2000/svg';
+
+const L = {
+  feed: {
+    ribbon: [64, 0], logo: [904, 30],
+    kicker: [362, 38], headline: [196, 114],
+    arch: { cx: 540, top: 474, w: 900, bottom: 1215 },
+    bowl: [478, 520, 550], plate: [36, 672, 540],
+    steamA: [640, 410, 260],
+    labelBowl: [640, 935, 46], labelPlate: [70, 1100, 46],
+    bottomH: 150, innerTop: 46,
+    garnish: [ ['chili', 990, 900, 120, -20, 0], ['chili', 80, 560, 96, 150, 2.5], ['bean', 560, 1150, 50, 20, 0], ['bean', 1010, 470, 46, -30, 3],
+               ['leaf', 70, 700, 62, -20, 0], ['leaf', 1010, 1120, 60, 140, 0], ['chiliR', 470, 640, 80, 200, 2] ],
+  },
+  story: {
+    ribbon: [64, 0], logo: [890, 110],
+    kicker: [500, 44], headline: [330, 118],
+    arch: { cx: 540, top: 630, w: 960, bottom: 1700 },
+    bowl: [430, 720, 610], plate: [40, 1110, 560],
+    steamA: [630, 610, 290],
+    labelBowl: [600, 1150, 54], labelPlate: [90, 1560, 54],
+    bottomH: 230, innerTop: 60,
+    garnish: [ ['chili', 980, 1330, 130, -20, 0], ['chili', 80, 780, 110, 150, 2.5], ['bean', 650, 1600, 56, 20, 0], ['bean', 1010, 660, 50, -30, 3],
+               ['leaf', 70, 1040, 70, -20, 0], ['leaf', 1000, 1560, 66, 140, 0], ['chiliR', 800, 1460, 100, 60, 0], ['bean', 560, 700, 44, -40, 2.5] ],
+  },
+}[fmt];
+
+const $ = id => document.getElementById(id);
+const at = (id, x, y, w) => { const e = $(id); e.style.left = x + 'px'; e.style.top = y + 'px'; if (w) e.style.width = w + 'px'; return e; };
+$('bg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+at('ribbon', ...L.ribbon); at('logo', ...L.logo);
+Object.assign($('kicker').style, { top: L.kicker[0] + 'px', fontSize: L.kicker[1] + 'px' });
+Object.assign($('headline').style, { top: L.headline[0] + 'px', fontSize: L.headline[1] + 'px' });
+at('bowl', ...L.bowl); at('plate', ...L.plate); at('steamA', ...L.steamA);
+for (const k of ['labelBowl', 'labelPlate']) {
+  const [x, y, f, s] = L[k], e = at(k, x, y);
+  e.querySelector('.name').style.fontSize = f + 'px';
+}
+
+// helpers
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+
+// Yemeni qamariya window arch
+(function arch() {
+  const { cx, top, w, bottom } = L.arch, g = $('arch'), r = w / 2, sy = top + r;
+  const archPath = (rr, inset) => `M${cx - rr} ${bottom} L${cx - rr} ${sy} A${rr} ${rr} 0 0 1 ${cx + rr} ${sy} L${cx + rr} ${bottom} Z`;
+  el('path', { d: archPath(r + 18), fill: 'none', stroke: '#fff', 'stroke-opacity': .12, 'stroke-width': 2 }, g);
+  el('path', { d: archPath(r), fill: 'url(#archGlow)', stroke: '#fff', 'stroke-opacity': .55, 'stroke-width': 5 }, g);
+  el('path', { d: archPath(r - 34), fill: 'none', stroke: '#fff', 'stroke-opacity': .22, 'stroke-width': 2 }, g);
+  el('path', { d: `M${cx - 16} ${top - 6} L${cx} ${top - 26} L${cx + 16} ${top - 6} L${cx} ${top + 14} Z`, fill: '#C8323A', stroke: '#fff', 'stroke-width': 3 }, g);
+  // pearl ring along the dome
+  for (let i = 0; i <= 36; i++) { const a = Math.PI + i * Math.PI / 36; el('circle', { cx: cx + (r - 14) * Math.cos(a), cy: sy + (r - 14) * Math.sin(a), r: 4, fill: '#fff', 'fill-opacity': .5 }, g); }
+  // spring line + window panel
+  el('line', { x1: cx - r, y1: sy, x2: cx + r, y2: sy, stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': 5 }, g);
+  el('rect', { x: cx - r + 30, y: sy + 30, width: w - 60, height: bottom - sy - 30, fill: '#fff', 'fill-opacity': .05, stroke: '#fff', 'stroke-opacity': .18, 'stroke-width': 2 }, g);
+})();
+
+// Sana'a style triangle frieze
+function frieze(g, y, h, down, fill, dots) {
+  const step = h * 1.3;
+  for (let x = -step; x < W + step; x += step) {
+    el('path', { d: down ? `M${x} ${y} L${x + step} ${y} L${x + step / 2} ${y + h} Z` : `M${x} ${y + h} L${x + step} ${y + h} L${x + step / 2} ${y} Z`, fill }, g);
+    if (dots) el('circle', { cx: x + step, cy: down ? y + h * .75 : y + h * .25, r: h * .12, fill }, g);
+  }
+}
+frieze($('friezeTop'), 0, 22, true, 'rgba(255,255,255,.16)', true);
+
+// bottom band with frieze edge
+const bottom = $('bottom'); bottom.style.height = L.bottomH + 'px';
+$('bottomInner').style.top = L.innerTop + 'px';
+const fb = $('friezeBottom'); fb.setAttribute('viewBox', `0 0 ${W} 40`); fb.setAttribute('width', W); fb.setAttribute('height', 40);
+fb.style.top = '-30px'; fb.style.position = 'absolute';
+frieze(fb, 8, 22, false, '#FBF3E6', false);
+el('rect', { x: 0, y: 29, width: W, height: 11, fill: '#FBF3E6' }, fb);
+const redLine = document.createElement('div');
+Object.assign(redLine.style, { position: 'absolute', left: 0, right: 0, top: '14px', height: '6px', background: 'linear-gradient(90deg, #C8323A, #9A2128, #C8323A)' });
+bottom.appendChild(redLine);
+
+// garnish: chilies (sahawiq), fava beans, leaves
+const SV = {
+  chili: `<svg viewBox="0 0 120 50"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FCB4F"/><stop offset=".5" stop-color="#3E9A2E"/><stop offset="1" stop-color="#22661A"/></linearGradient></defs>
+    <path d="M18 24 C 40 10, 80 12, 112 34 C 84 30, 46 34, 20 32 Z" fill="url(#cg)"/><path d="M28 21 C 50 15, 74 17, 96 26" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M20 28 C 12 26, 8 20, 4 10" stroke="#3B6B23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 22 C 18 30, 24 32, 26 28 Z" fill="#2E6B1E"/></svg>`,
+  chiliR: `<svg viewBox="0 0 120 50"><defs><linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6A5C"/><stop offset=".5" stop-color="#D3242A"/><stop offset="1" stop-color="#8E1418"/></linearGradient></defs>
+    <path d="M18 24 C 40 10, 80 12, 112 34 C 84 30, 46 34, 20 32 Z" fill="url(#cr)"/><path d="M28 21 C 50 15, 74 17, 96 26" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M20 28 C 12 26, 8 20, 4 10" stroke="#3B6B23" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 22 C 18 30, 24 32, 26 28 Z" fill="#2E6B1E"/></svg>`,
+  bean: `<svg viewBox="0 0 100 70"><defs><radialGradient id="bg2" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#E9C796"/><stop offset=".55" stop-color="#B5824A"/><stop offset="1" stop-color="#6E4523"/></radialGradient></defs>
+    <path d="M10 38 C 6 14, 36 4, 56 8 C 82 12, 98 28, 90 46 C 82 64, 52 68, 30 62 C 18 58, 12 50, 10 38 Z" fill="url(#bg2)"/>
+    <path d="M74 20 C 82 26, 84 34, 80 40" stroke="#4A2C14" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="24" rx="12" ry="5" fill="#fff" opacity=".35" transform="rotate(-12 36 24)"/></svg>`,
+  leaf: `<svg viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8BD36B"/><stop offset=".6" stop-color="#3F9B3A"/><stop offset="1" stop-color="#1F6B26"/></linearGradient></defs>
+    <path d="M50 92 C 30 90, 14 78, 12 60 C 4 56, 4 42, 14 38 C 10 26, 20 16, 32 20 C 34 8, 50 4, 56 14 C 66 6, 82 12, 80 26 C 94 28, 98 44, 88 52 C 96 64, 86 80, 72 78 C 68 88, 58 92, 50 92 Z" fill="url(#lg)"/>
+    <path d="M50 92 C 50 70, 50 50, 48 22 M49 60 C 36 52, 26 44, 18 40 M50 52 C 62 44, 72 36, 80 28" stroke="#D7F2C4" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
+};
+for (const [type, x, y, s, r, blur] of L.garnish) {
+  const d = document.createElement('div'); d.className = 'abs';
+  Object.assign(d.style, { left: x - s / 2 + 'px', top: y - s / 2 + 'px', width: s + 'px', zIndex: blur ? 5 : 8, transform: `rotate(${r}deg)`,
+    filter: `drop-shadow(0 12px 12px rgba(5,20,40,.5))${blur ? ` blur(${blur}px)` : ''}` });
+  d.innerHTML = SV[type]; $('garnish').appendChild(d);
+}
+</script>
+</body>
+</html>
