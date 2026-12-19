@@ -80,8 +80,9 @@ export const LANDINGS: Record<string, LandingConfig> = {
     categorySlug: "اشتراك-فالكون-falcon",
     brand: "فالكون",
     brandEn: "FALCON",
-    accent: "#4ea8ff",
+    accent: "#ffc21a",
     heroStyle: "logo",
+    heroImage: "/media/d4da072059e34832",
     eyebrow: "FALCON · YUKI STORE",
     title: ["سرعة الصقر،", "وثبات المشاهدة."],
     lead: "اشتراك فالكون من يوكي — قنوات ومباريات وأفلام ومسلسلات بتشغيل سريع وثابت، وبسعر يناسبك.",
@@ -468,14 +469,7 @@ export const LandingPage: FC<{
               </div>
             </div>
             <div class="buy rvl">
-              <div class="sel">
-                <small>باقتك المختارة</small>
-                <div>
-                  <b data-sel-name>{best ? label(best.name, cfg.brand) : ""}</b>
-                  <b class="p"><span data-sel-price>{best ? sar(best.price) : ""}</span> <small>SAR</small></b>
-                </div>
-              </div>
-              <button class="btn gold" type="button" data-buy-now>اشترِ الآن وادفع بأمان</button>
+              <button class="btn gold" type="button" data-buy-now>اشترِ الآن · <span data-sel-price>{best ? sar(best.price) : ""}</span> ريال</button>
               {waBase && <a class="btn wa" id="wa-order" data-base={waBase} href={waBase} target="_blank" rel="noopener">{raw(WA_SVG)}اطلب عبر واتساب</a>}
               {pays.length > 0 && <div class="pays">{pays.map((s) => <span>{raw(s)}</span>)}</div>}
               <p class="note">الدفع عبر مدى، فيزا، ماستركارد وApple Pay. بعد الدفع نتواصل معك لتفعيل اشتراكك.</p>
