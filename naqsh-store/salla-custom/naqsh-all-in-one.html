@@ -385,9 +385,6 @@ html[lang="en"] .s-block--slider-with-bg .slider-bg p::after{background:linear-g
 .s-block--slider-with-bg .s-product-card-content-title a{font-family:'Amiri',serif!important;font-weight:700;font-size:19px!important;line-height:1.5!important;color:#F4EBDC!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .s-block--slider-with-bg .s-product-card-content-sub{justify-content:center!important;margin-bottom:12px!important}
 .s-block--slider-with-bg .s-product-card-price{color:var(--nq-gold-lt)!important;font-weight:700!important;font-size:16px!important;margin:0!important}
-.s-block--slider-with-bg .s-product-card-content-footer .s-button-element{height:44px!important;border:0!important;border-radius:999px!important;background:linear-gradient(180deg,#DDBA6E,#B88E44)!important;color:#1A120C!important;font-weight:700!important;box-shadow:0 8px 18px -10px rgba(200,160,82,.8)}
-.s-block--slider-with-bg .s-product-card-content-footer .s-button-element:hover{filter:brightness(1.06)}
-.s-block--slider-with-bg .s-product-card-content-footer .s-button-element *{color:#1A120C!important}
 
 @media (max-width:767px){
   .s-block--slider-with-bg{padding:44px 0 32px!important;margin-top:36px!important}
@@ -397,6 +394,26 @@ html[lang="en"] .s-block--slider-with-bg .slider-bg p::after{background:linear-g
   .s-block--slider-with-bg .swiper-slide{width:66vw!important;padding:0 6px}
   .s-block--slider-with-bg .s-product-card-content-title a{font-size:17px!important}
 }
+
+/* ---------- product cards everywhere: «أضف إلى السلة» as a gold pill with a soft shine ---------- */
+.s-product-card-content-footer .s-button-element{position:relative;overflow:hidden;height:44px!important;padding:0 18px!important;border:0!important;border-radius:999px!important;
+  background:linear-gradient(180deg,#E8C982 0%,#CBA459 52%,#B0853F 100%)!important;color:#1A120C!important;font-weight:700!important;font-size:14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(122,85,32,.35),0 10px 20px -12px rgba(176,133,64,.95)!important;
+  transition:transform .25s var(--nq-ease),box-shadow .25s ease,filter .25s ease}
+.s-product-card-content-footer .s-button-element *{color:#1A120C!important}
+.s-product-card-content-footer .s-button-element .s-button-text{gap:8px;align-items:center}
+.s-product-card-content-footer .s-button-element i{font-size:16px!important}
+.s-product-card-content-footer .s-button-element::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);transition:left .75s var(--nq-ease);pointer-events:none}
+.s-product-card-content-footer .s-button-element:hover{transform:translateY(-2px);filter:brightness(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(122,85,32,.35),0 16px 26px -12px rgba(176,133,64,1)!important}
+.s-product-card-content-footer .s-button-element:hover::before{left:125%}
+.s-product-card-content-footer .s-button-element:active{transform:scale(.97)}
+/* sold-out cards: quiet outline, not gold */
+.s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element{background:transparent!important;border:1px solid rgba(26,18,12,.22)!important;box-shadow:none!important;transform:none!important;filter:none!important}
+.s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element *{color:rgba(26,18,12,.55)!important}
+.s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element::before{display:none}
+.s-block--slider-with-bg .s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element{border-color:rgba(226,194,126,.35)!important}
+.s-block--slider-with-bg .s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element *{color:rgba(233,223,204,.6)!important}
+@media (prefers-reduced-motion:reduce){.s-product-card-content-footer .s-button-element::before{display:none}}
 </style>
 <script>
 /* google search console verification */
