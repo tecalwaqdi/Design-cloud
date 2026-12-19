@@ -64,10 +64,13 @@
     var seen = new WeakSet();
     var scan = function () {
       $$('.s-block, .store-footer, .product-single .product-details, .product-details').forEach(function (el) {
-        if (seen.has(el)) return; seen.add(el); el.classList.add('nq-reveal'); io.observe(el);
+        if (seen.has(el)) return; seen.add(el);
+        if (el.getBoundingClientRect().top < window.innerHeight) return; // already on screen: show at once, no fade
+        el.classList.add('nq-reveal'); io.observe(el);
       });
       $$('.s-products-list-wrapper, salla-products-list .s-products-list-wrapper, .s-block .swiper-wrapper, .s-block--features .container > div, .s-block .grid').forEach(function (el) {
         if (seen.has(el) || el.children.length < 2) return; seen.add(el);
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
         Array.prototype.forEach.call(el.children, function (c, i) { c.style.transitionDelay = Math.min(i, 8) * 70 + 'ms'; });
         el.classList.add('nq-stagger'); io.observe(el);
       });
@@ -493,14 +496,6 @@
     };
     put(); var n = 0, t = setInterval(function () { put(); if (++n > 8) clearInterval(t); }, 400);
   });
-
-
-  /* lift the CSS splash as soon as the page has loaded (never earlier than the logo draw, ~1.1s) */
-  (function () {
-    var t0 = (window.performance && performance.now) ? performance.now() : 0;
-    var lift = function () { var wait = Math.max(0, 1100 - ((window.performance && performance.now) ? performance.now() - t0 : 0)); setTimeout(function () { root.classList.add('nq-loaded'); }, wait); };
-    if (doc.readyState === 'complete') lift(); else window.addEventListener('load', lift);
-  })();
 
 
   /* ---------- 15. sort list: add price / best-seller options (store settings only expose «مقترحاتنا») ---------- */
