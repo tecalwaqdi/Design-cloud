@@ -254,6 +254,40 @@ footer a{color:var(--gold)}
 .lite .rv p{color:#4a4337}
 .lite .rvsum{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid rgba(168,122,30,.2);font-size:12.5px;color:#4a4337}
 .lite .rvsum b{font-size:15px;color:#1c1810}.lite .rvsum i{font-style:normal;color:#e0a521;letter-spacing:1px}
+
+/* ===== coupon ticket ===== */
+.cpn{--n:10px;position:relative;display:flex;align-items:center;gap:12px;margin:16px 0 4px;padding:14px 14px 14px 12px;border-radius:14px;isolation:isolate;overflow:hidden;
+background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--ac) 20%,transparent),transparent 60%),linear-gradient(135deg,#1b170e,#0f0e0b);
+-webkit-mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+mask:radial-gradient(circle var(--n) at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+animation:cpIn .9s cubic-bezier(.2,1.2,.3,1) both;animation-timeline:view();animation-range:entry 0% entry 60%}
+@supports not (animation-timeline:view()){.cpn{animation:cpIn .9s cubic-bezier(.2,1.2,.3,1) calc(var(--d0) + .3s) both}}
+.cpn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--gold2) 80%,var(--ac) 88%,transparent 96%),linear-gradient(rgba(229,192,106,.28),rgba(229,192,106,.28));
+-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:cpSpin 4s linear infinite;z-index:-1}
+.cpn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,240,200,.16) 50%,transparent 60%);transform:translateX(110%);animation:sweep 4.5s ease-in-out 1s infinite;pointer-events:none}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes cpSpin{to{--a:360deg}}
+@keyframes cpIn{from{opacity:0;transform:translateY(16px) scale(.96) rotate(-1.5deg)}to{opacity:1;transform:none}}
+.cp-l{flex:1;min-width:0;padding-inline-start:6px;border-inline-end:1.5px dashed rgba(229,192,106,.35);padding-inline-end:12px}
+.cp-l small{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--gold);font-weight:700;letter-spacing:.04em}
+.cp-dot{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 0 var(--ac);animation:cpDot 1.8s ease-out infinite}
+@keyframes cpDot{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.cp-l b{display:block;font-size:15px;margin-top:2px}
+.cp-pct{display:inline-block;color:var(--gold2);animation:cpPop 2.8s ease-in-out 2.2s infinite}
+@keyframes cpPop{0%,86%,100%{transform:none}90%{transform:scale(1.22) rotate(-4deg)}94%{transform:scale(.96)}}
+.cp-h{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.cp-code{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border:0;border-radius:11px;background:rgba(229,192,106,.08);cursor:pointer;font:inherit;color:inherit;transition:transform .2s,background .2s}
+.cp-code:hover{background:rgba(229,192,106,.14)}.cp-code:active{transform:scale(.95)}
+.cp-txt{display:flex;direction:ltr;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;font-size:20px;letter-spacing:.12em;color:var(--gold2);text-shadow:0 0 14px color-mix(in srgb,var(--ac) 55%,transparent)}
+.cp-txt em{font-style:normal;display:inline-block;animation:cpCh .6s cubic-bezier(.2,1.5,.4,1) both,cpWave 3.4s ease-in-out infinite;animation-delay:calc(var(--d0) + .6s + var(--k)*.09s),calc(3s + var(--k)*.12s)}
+@keyframes cpCh{from{opacity:0;transform:translateY(-14px) rotateX(90deg)}to{opacity:1;transform:none}}
+@keyframes cpWave{0%,80%,100%{transform:none}88%{transform:translateY(-3px)}}
+.cp-act{font-style:normal;font-size:10.5px;font-weight:800;color:#1a1306;background:var(--gold);padding:1px 10px;border-radius:99px;transition:background .25s}
+.cpn.ok .cp-act{background:#4ade80}
+.cpn.ok .cp-code{animation:cpOk .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes cpOk{40%{transform:scale(1.08)}}
+.cpn .spark{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--gold2);pointer-events:none;animation:spark .8s ease-out forwards}
+@keyframes spark{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 /* ===== splash ===== */
 .splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--ac) 14%,#0b0a08),#060504 70%);animation:spOut .55s cubic-bezier(.7,0,.3,1) 1.75s forwards}
 .ss .splash{display:none}
@@ -318,7 +352,7 @@ plans.forEach(p=>p.addEventListener('change',sync));sync();
 const buy=e=>{e.preventDefault();const d=cur();if(!d.id)return;if(d.choice==='1'){location.href='/p/'+encodeURIComponent(d.slug);return}
 let c=[];try{c=JSON.parse(localStorage.getItem('yk_cart'))||[]}catch(_){}
 const f=c.find(i=>i.productId===d.id&&!i.optionId&&!Object.keys(i.fields||{}).length);if(f)f.qty=Math.min(20,f.qty+1);else c.push({productId:d.id,qty:1,optionId:null,fields:{}});
-localStorage.setItem('yk_cart',JSON.stringify(c));
+localStorage.setItem('yk_cart',JSON.stringify(c));try{const k=document.querySelector('.cpn');if(k&&!localStorage.getItem('yk_coupon'))localStorage.setItem('yk_coupon',k.dataset.code)}catch(_){}
 try{window.dispatchEvent(new CustomEvent('yk:added',{detail:{productId:d.id,qty:1,buy:true}}))}catch(_){}
 setTimeout(()=>location.href='/cart',250)};
 $$('[data-buy-now]').forEach(b=>b.addEventListener('click',buy));
@@ -332,6 +366,11 @@ $$('.hero .wrap>*').forEach((e,i)=>e.style.setProperty('--i',i));
 $$('.feat,.steps').forEach(g=>[...g.children].forEach((e,i)=>e.style.setProperty('--i',i%3)));
 plans.forEach(p=>p.addEventListener('change',()=>$$('[data-sel-price]').forEach(e=>{e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick')})));
 const hv=$('.hero .hv img');if(hv&&matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const h=$('.hero');h.addEventListener('mousemove',e=>{const r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;hv.style.transform='perspective(700px) rotateY('+(x*14)+'deg) rotateX('+(-y*14)+'deg)'});h.addEventListener('mouseleave',()=>hv.style.transform='')}
+const cp=$('.cpn');if(cp){const b=cp.querySelector('[data-copy]'),act=cp.querySelector('.cp-act'),code=cp.dataset.code;
+b.addEventListener('click',()=>{const done=()=>{try{localStorage.setItem('yk_coupon',code)}catch(_){}cp.classList.remove('ok');void cp.offsetWidth;cp.classList.add('ok');act.textContent='تم النسخ ✓';
+const r=cp.getBoundingClientRect(),br=b.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spark';const a=Math.PI*2*i/14,d=28+Math.random()*26;s.style.left=(br.left-r.left+br.width/2)+'px';s.style.top=(br.top-r.top+br.height/2)+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');cp.appendChild(s);setTimeout(()=>s.remove(),850)}
+clearTimeout(cp._t);cp._t=setTimeout(()=>{cp.classList.remove('ok');act.textContent=act.dataset.label},2400)};
+(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(done,()=>{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove();done()})})}
 const sp=$('.splash');if(sp)sp.addEventListener('animationend',e=>{if(e.animationName==='spOut')sp.remove()});
 })();`;
 
@@ -447,6 +486,17 @@ export const LandingPage: FC<{
               <div class="eye" style="letter-spacing:.12em">اختر باقتك</div>
               <h2>ترفيه <em>يليق بوقتك.</em></h2>
               <p class="sub">الأسعار بالريال السعودي شاملة — اختر المدة اللي تناسبك.</p>
+              <div class="cpn" data-code={COUPON.code}>
+                <div class="cp-l">
+                  <small><i class="cp-dot" />كود خصم للجميع</small>
+                  <b>خصم <span class="cp-pct">{COUPON.pct}%</span> على اشتراكك</b>
+                  <span class="cp-h">انسخه — ويُطبَّق تلقائيًا عند الدفع</span>
+                </div>
+                <button class="cp-code" type="button" data-copy aria-label={`نسخ كود الخصم ${COUPON.code}`}>
+                  <span class="cp-txt">{[...COUPON.code].map((ch, i) => <em style={`--k:${i}`}>{ch}</em>)}</span>
+                  <i class="cp-act" data-label="نسخ">نسخ</i>
+                </button>
+              </div>
               <div class="plans" role="radiogroup" aria-label="الباقات">
                 {sorted.map((p) => {
                   const m = months(p.name);
@@ -560,5 +610,7 @@ const DUST: [number, number, number, number, number][] = Array.from({ length: 18
   const r = (n: number) => ((Math.sin((i + 1) * n) * 10000) % 1 + 1) % 1;
   return [Math.round(r(12.9) * 100), +(9 + r(78.2) * 10).toFixed(1), +(r(37.7) * 10).toFixed(1), Math.round(r(4.1) * 60 - 30), +(0.5 + r(9.3)).toFixed(2)];
 });
+
+const COUPON = { code: "MM11", pct: 10 };
 
 const JSON_SAFE = (s: string) => s.replace(/<\/script/gi, "<\\/script");
