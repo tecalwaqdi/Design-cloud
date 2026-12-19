@@ -609,7 +609,60 @@
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 600);
   });
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); };
+
+  /* ---------- 19. one piece per ring: never more than 1 in the cart ---------- */
+  var onePiece = safe(function () {
+    var en = doc.documentElement.lang === 'en';
+    var cartUrl = '/' + (en ? 'en' : 'ar') + '/cart';
+    /* product page: once the ring is in the cart, the button opens the cart instead of adding it again */
+    var added = false;
+    var markAdded = function () {
+      if (added) return;
+      added = true;
+      $$('.product-form salla-add-product-button').forEach(function (b) {
+        var s = b.getAttribute('product-status') || '';
+        if (s.indexOf('out') === 0) return;
+        var t = b.querySelector('.s-button-text');
+        if (t) t.textContent = en ? 'In your cart · Checkout' : 'في السلة ✓ إتمام الطلب';
+      });
+    };
+    doc.addEventListener('click', function (e) {
+      var btn = e.target.closest && e.target.closest('.product-form salla-add-product-button');
+      if (!btn || !added) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      location.href = cartUrl;
+    }, true);
+    try {
+      if (window.salla && salla.cart && salla.cart.event && salla.cart.event.onItemAdded) {
+        salla.cart.event.onItemAdded(function () { if (doc.body.classList.contains('product-single')) markAdded(); });
+      }
+    } catch (err) {}
+    /* fallback: Salla's «added to cart» toast */
+    if (doc.body.classList.contains('product-single')) {
+      var mo = new MutationObserver(function () {
+        if (!added && /تمت الإضافة إلى سلة التسوق|added to (the )?cart/i.test(doc.body.innerText.slice(-6000))) markAdded();
+      });
+      mo.observe(doc.body, { childList: true, subtree: true });
+    }
+    /* cart page: bring any ring that sits at 2 or more back to 1 */
+    var fixCart = function () {
+      $$('salla-quantity-input').forEach(function (q) {
+        var inp = q.querySelector('input');
+        var dec = q.querySelector('.s-quantity-input-decrease-button');
+        var v = inp ? parseInt(inp.value, 10) : 1;
+        if (v > 1 && dec && !q.__nqBusy) {
+          q.__nqBusy = true; dec.click();
+          setTimeout(function () { q.__nqBusy = false; fixCart(); }, 1200);
+        }
+      });
+    };
+    if (/\/cart/.test(location.pathname)) {
+      fixCart();
+      var n = 0, iv = setInterval(function () { fixCart(); if (++n > 12) clearInterval(iv); }, 800);
+    }
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); onePiece(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
