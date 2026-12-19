@@ -345,6 +345,32 @@ html[lang="en"] body.product-single:has(.product-form salla-add-product-button[p
 .s-block--photos-slider salla-slider:not(.hydrated){display:block;height:calc(100vw * .3863 + 30px);overflow:hidden}
 @media (min-width:1280px){.s-block--photos-slider salla-slider:not(.hydrated){height:calc((100vw - 20px) * .3863 + 30px)}}
 
+/* ---------- product cards: framed ivory card, two-line name, gold details ---------- */
+.s-product-card-entry.s-product-card-vertical{position:relative;display:flex!important;flex-direction:column;height:100%;padding:8px!important;background:#FFFDF8!important;border:1px solid #E9DFCC!important;border-radius:20px!important;
+  box-shadow:0 14px 30px -22px rgba(61,47,34,.45)!important;overflow:hidden!important;transition:transform .35s var(--nq-ease),box-shadow .35s ease,border-color .35s ease}
+.s-product-card-entry.s-product-card-vertical:hover{transform:translateY(-4px);border-color:rgba(200,160,82,.75)!important;box-shadow:0 24px 42px -24px rgba(61,47,34,.6)!important}
+.s-product-card-vertical .s-product-card-image{position:relative;aspect-ratio:1/1!important;height:auto!important;max-height:none!important;flex:0 0 auto!important;min-height:0;border-radius:14px!important;background:#1A120C!important}
+.s-product-card-vertical .s-product-card-image>a{display:block;width:100%;height:100%}
+.s-product-card-vertical .s-product-card-image::before{content:"";position:absolute;inset:6px!important;width:auto!important;height:auto!important;transform:none!important;margin:0!important;background:none!important;opacity:1!important;z-index:2;border:1px solid rgba(226,194,126,.38);border-radius:10px;pointer-events:none;transition:border-color .35s ease}
+.s-product-card-entry.s-product-card-vertical:hover .s-product-card-image::before{border-color:rgba(226,194,126,.75)}
+.s-product-card-vertical .s-product-card-content{display:flex!important;flex-direction:column;flex:1;padding:14px 6px 6px!important;text-align:center}
+.s-product-card-vertical .s-product-card-content-main{align-items:center!important;justify-content:center!important}
+.s-product-card-vertical .s-product-card-content-title,.s-product-card-vertical .s-product-card-content-title a{display:block!important;-webkit-line-clamp:unset!important;text-align:center}
+.nq-t1{display:block;font-family:'Amiri',serif;font-weight:700;font-size:19px;line-height:1.35;color:var(--nq-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nq-t2{display:block;margin-top:3px;font:500 12px/1.4 'IBM Plex Sans Arabic',sans-serif;letter-spacing:.3px;color:var(--nq-gold-dk)}
+.s-product-card-vertical .s-product-card-content-sub{display:flex!important;align-items:center;justify-content:center!important;gap:10px;margin:10px 0 14px!important}
+.s-product-card-vertical .s-product-card-content-sub::before,.s-product-card-vertical .s-product-card-content-sub::after{content:"";flex:none;width:22px;height:1px;background:linear-gradient(90deg,transparent,var(--nq-gold))}
+.s-product-card-vertical .s-product-card-content-sub::after{background:linear-gradient(270deg,transparent,var(--nq-gold))}
+.s-product-card-vertical .s-product-card-price{margin:0!important;font-size:17px!important;font-weight:700!important;color:var(--nq-ink)!important;letter-spacing:.2px}
+.s-product-card-vertical .s-product-card-content-footer{margin-top:auto!important}
+@media (max-width:640px){
+  .s-product-card-entry.s-product-card-vertical{padding:6px!important;border-radius:16px!important}
+  .s-product-card-vertical .s-product-card-image{border-radius:11px!important}
+  .s-product-card-vertical .s-product-card-image::before{inset:5px!important;border-radius:8px}
+  .nq-t1{font-size:17px}.nq-t2{font-size:11px}
+  .s-product-card-vertical .s-product-card-content{padding:12px 4px 4px!important}
+}
+
 /* ---------- «مختارات نقش» (slider-with-bg): dark gold showcase, no stretched photo ---------- */
 .s-block--slider-with-bg{position:relative;margin-top:48px!important;padding:56px 0 40px!important;overflow:hidden;
   background:radial-gradient(110% 60% at 50% 0%,rgba(200,160,82,.18),transparent 62%),linear-gradient(180deg,#1E150E 0%,#120C08 100%)!important}
@@ -414,6 +440,16 @@ html[lang="en"] .s-block--slider-with-bg .slider-bg p::after{background:linear-g
 .s-block--slider-with-bg .s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element{border-color:rgba(226,194,126,.35)!important}
 .s-block--slider-with-bg .s-product-card-content-footer salla-add-product-button[product-status^="out"] .s-button-element *{color:rgba(233,223,204,.6)!important}
 @media (prefers-reduced-motion:reduce){.s-product-card-content-footer .s-button-element::before{display:none}}
+
+/* «مختارات نقش» keeps its own dark card: undo the ivory frame there */
+.s-block--slider-with-bg .s-product-card-entry.s-product-card-vertical{padding:0!important}
+.s-block--slider-with-bg .s-product-card-vertical .s-product-card-image{border-radius:0!important}
+.s-block--slider-with-bg .s-product-card-vertical .s-product-card-image::before{display:none}
+.s-block--slider-with-bg .s-product-card-vertical .s-product-card-content{padding:14px 14px 16px!important}
+.s-block--slider-with-bg .nq-t1{color:#F4EBDC}
+.s-block--slider-with-bg .nq-t2{color:rgba(226,194,126,.8)}
+.s-block--slider-with-bg .s-product-card-vertical .s-product-card-price{color:var(--nq-gold-lt)!important}
+
 </style>
 <script>
 /* google search console verification */
@@ -1086,8 +1122,28 @@ html[lang="en"] .s-block--slider-with-bg .slider-bg p::after{background:linear-g
     }
   });
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); onePiece(); };
+  /* ---------- 20. card names: «خاتم الملك | عقيق يماني» -> name on top, stone type below ---------- */
+  var cardTitles = safe(function () {
+    var run = function () {
+      $$('.s-product-card-content-title a').forEach(function (a) {
+        if (a.__nqT) return;
+        var t = (a.textContent || '').trim(), i = t.indexOf('|');
+        if (i < 0) return;
+        a.__nqT = true;
+        var s1 = doc.createElement('span'); s1.className = 'nq-t1'; s1.textContent = t.slice(0, i).trim();
+        var s2 = doc.createElement('span'); s2.className = 'nq-t2'; s2.textContent = t.slice(i + 1).trim();
+        a.textContent = ''; a.appendChild(s1); a.appendChild(s2);
+        if (!a.getAttribute('title')) a.setAttribute('title', t);
+      });
+    };
+    run();
+    var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(run, 120); });
+    mo.observe(doc.body, { childList: true, subtree: true });
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); onePiece(); cardTitles(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
+
 </script>

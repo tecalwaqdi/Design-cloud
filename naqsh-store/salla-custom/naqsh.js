@@ -668,7 +668,26 @@
     }
   });
 
-  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); onePiece(); };
+  /* ---------- 20. card names: «خاتم الملك | عقيق يماني» -> name on top, stone type below ---------- */
+  var cardTitles = safe(function () {
+    var run = function () {
+      $$('.s-product-card-content-title a').forEach(function (a) {
+        if (a.__nqT) return;
+        var t = (a.textContent || '').trim(), i = t.indexOf('|');
+        if (i < 0) return;
+        a.__nqT = true;
+        var s1 = doc.createElement('span'); s1.className = 'nq-t1'; s1.textContent = t.slice(0, i).trim();
+        var s2 = doc.createElement('span'); s2.className = 'nq-t2'; s2.textContent = t.slice(i + 1).trim();
+        a.textContent = ''; a.appendChild(s1); a.appendChild(s2);
+        if (!a.getAttribute('title')) a.setAttribute('title', t);
+      });
+    };
+    run();
+    var mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(run, 120); });
+    mo.observe(doc.body, { childList: true, subtree: true });
+  });
+
+  var start = function () { brandLogo(); header(); reveal(); feedback(); glide(); tidy(); /* sizeGuide(); sizePicker(); paused until the merchant sends the ring sizes */ whatsapp(); dedupeGallery(); fixLinks(); sortOptions(); moreButtons(); lastPiece(); onePiece(); cardTitles(); };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start); else start();
   /* limited-edition bar removed at the merchant's request */
 })();
