@@ -352,15 +352,20 @@ html[lang="en"] body.product-single:has(.product-form salla-add-product-button[p
 .s-block--slider-with-bg::before{top:0}.s-block--slider-with-bg::after{bottom:0}
 .s-block--slider-with-bg .slider-bg{background:none!important;height:auto!important;min-height:0!important;padding:0!important}
 .s-block--slider-with-bg .slider-bg::before,.s-block--slider-with-bg .slider-bg::after{display:none!important}
-.s-block--slider-with-bg .slider-bg .container{padding-top:0!important;text-align:center}
+.s-block--slider-with-bg .slider-bg .container{padding-top:0!important;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;text-align:start}
+.s-block--slider-with-bg .nq-head-side{display:flex;align-items:center;gap:14px;flex:none;margin-bottom:30px}
+.s-block--slider-with-bg .nq-head-side .s-slider-block__title-left{position:static!important}
+.s-block--slider-with-bg .nq-all{color:var(--nq-gold-lt)!important;border-color:rgba(226,194,126,.55)}
+.s-block--slider-with-bg .nq-all:hover{color:#fff!important}
 .s-block--slider-with-bg .slider-bg h3{font-family:'Amiri',serif!important;font-size:34px!important;line-height:1.25!important;color:var(--nq-gold-lt)!important;margin:0!important}
-.s-block--slider-with-bg .slider-bg h3::before{content:"✦";display:block;font:400 14px/1 serif;color:var(--nq-gold);margin-bottom:14px;opacity:.9}
-.s-block--slider-with-bg .slider-bg p{color:var(--nq-sand)!important;opacity:.78;font-size:14px!important;line-height:1.8!important;margin:10px auto 0!important;max-width:30rem}
-.s-block--slider-with-bg .slider-bg p::after{content:"";display:block;width:64px;height:2px;margin:20px auto 30px;background:linear-gradient(90deg,transparent,var(--nq-gold),transparent)}
+.s-block--slider-with-bg .slider-bg h3::before{content:"✦";display:block;font:400 14px/1 serif;color:var(--nq-gold);margin-bottom:12px;opacity:.9}
+.s-block--slider-with-bg .slider-bg p{color:var(--nq-sand)!important;opacity:.78;font-size:14px!important;line-height:1.8!important;margin:8px 0 0!important;max-width:30rem}
+.s-block--slider-with-bg .slider-bg p::after{content:"";display:block;width:64px;height:2px;margin:18px 0 30px;background:linear-gradient(90deg,var(--nq-gold),transparent)}
+html[lang="en"] .s-block--slider-with-bg .slider-bg p::after{background:linear-gradient(270deg,var(--nq-gold),transparent)}
 .s-block--slider-with-bg > .container{margin-top:0!important;overflow:visible!important}
 .s-block--slider-with-bg .s-slider-block__title{margin:0!important;min-height:0!important}
 .s-block--slider-with-bg .s-slider-block__title-right{display:none!important}
-.s-block--slider-with-bg .s-slider-block__title-left{position:absolute;top:-64px;left:8px!important;right:auto!important;z-index:2}
+
 .s-block--slider-with-bg .s-slider-nav-arrow{width:40px!important;height:40px!important;background:transparent!important;border:1px solid rgba(226,194,126,.5)!important;color:var(--nq-gold-lt)!important;border-radius:50%!important}
 .s-block--slider-with-bg .s-slider-nav-arrow svg{fill:currentColor}
 .s-block--slider-with-bg .s-slider-nav-arrow:hover{background:rgba(226,194,126,.12)!important}
@@ -383,14 +388,12 @@ html[lang="en"] body.product-single:has(.product-form salla-add-product-button[p
 .s-block--slider-with-bg .s-product-card-content-footer .s-button-element{height:44px!important;border:0!important;border-radius:999px!important;background:linear-gradient(180deg,#DDBA6E,#B88E44)!important;color:#1A120C!important;font-weight:700!important;box-shadow:0 8px 18px -10px rgba(200,160,82,.8)}
 .s-block--slider-with-bg .s-product-card-content-footer .s-button-element:hover{filter:brightness(1.06)}
 .s-block--slider-with-bg .s-product-card-content-footer .s-button-element *{color:#1A120C!important}
-/* «عرض المزيد» on dark */
-.s-block--slider-with-bg .nq-more-wrap{margin:30px 0 4px!important}
-.s-block--slider-with-bg .nq-more{color:var(--nq-gold-lt)!important;border-color:rgba(226,194,126,.6)!important}
-.s-block--slider-with-bg .nq-more:hover{background:var(--nq-gold-lt)!important;color:var(--nq-ink)!important}
+
 @media (max-width:767px){
   .s-block--slider-with-bg{padding:44px 0 32px!important;margin-top:36px!important}
   .s-block--slider-with-bg .slider-bg h3{font-size:28px!important}
-  .s-block--slider-with-bg .s-slider-block__title-left{display:none!important}
+  .s-block--slider-with-bg .nq-head-side .s-slider-nav-arrow{display:none!important}
+  .s-block--slider-with-bg .slider-bg p{font-size:13px!important}
   .s-block--slider-with-bg .swiper-slide{width:66vw!important;padding:0 6px}
   .s-block--slider-with-bg .s-product-card-content-title a{font-size:17px!important}
 }
@@ -920,14 +923,15 @@ html[lang="en"] body.product-single:has(.product-form salla-add-product-button[p
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 500);
   });
 
-  /* ---------- 17. «عرض المزيد» under each homepage product slider ---------- */
+  /* ---------- 17. «عرض الكل» in each homepage product slider's title row, opposite the title ---------- */
   var moreButtons = safe(function () {
     if (!doc.getElementById('nq-more-css')) {
       var st = doc.createElement('style'); st.id = 'nq-more-css';
-      st.textContent = '.nq-more-wrap{display:flex;justify-content:center;margin:18px 0 6px}' +
-        '.nq-more{display:inline-flex;align-items:center;gap:10px;padding:11px 30px;border:1px solid var(--nq-gold,#C8A052);border-radius:999px;color:var(--nq-ink,#1A120C)!important;background:transparent;font:500 15px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;transition:background-color .24s,color .24s,transform .24s}' +
-        '.nq-more:hover{background:var(--nq-ink,#1A120C);color:var(--nq-gold-lt,#E2C27E)!important;transform:translateY(-2px)}' +
-        '.nq-more span{font-size:18px;line-height:1;transition:transform .24s}.nq-more:hover span{transform:translateX(-4px)}';
+      st.textContent = '.s-slider-block__title-left{display:flex;align-items:center;gap:14px}' +
+        '.nq-all{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(200,160,82,.55);color:var(--nq-gold-dk,#7A5520)!important;font:600 14px/1.4 "IBM Plex Sans Arabic",sans-serif;text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s}' +
+        '.nq-all span{font-size:16px;line-height:1;transition:transform .2s}' +
+        '.nq-all:hover{color:var(--nq-agate,#8E2A17)!important;border-color:currentColor}.nq-all:hover span{transform:translateX(-3px)}' +
+        'html[lang="en"] .nq-all:hover span{transform:translateX(3px)}';
       doc.head.appendChild(st);
     }
     var lang = doc.documentElement.lang === 'en' ? 'en' : 'ar';
@@ -947,15 +951,25 @@ html[lang="en"] body.product-single:has(.product-form salla-add-product-button[p
     };
     var arm = function () {
       $$('salla-products-slider').forEach(function (sl) {
-        if (sl.__nqMore) return; sl.__nqMore = true;
-        var url = catUrl(sl.getAttribute('block-title') || '');
-        var w = doc.createElement('div'); w.className = 'nq-more-wrap';
+        if (sl.__nqMore) return;
+        var left = sl.querySelector('.s-slider-block__title-left');
+        if (!left) return; // slider not built yet: try again on the next pass
+        sl.__nqMore = true;
         var en = doc.documentElement.lang === 'en';
-        w.innerHTML = '<a class="nq-more" href="' + url + '">' + (en ? 'View more' : 'عرض المزيد') + ' <span>' + (en ? '→' : '←') + '</span></a>';
-        sl.parentNode.insertBefore(w, sl.nextSibling);
+        var a = doc.createElement('a'); a.className = 'nq-all';
+        a.href = catUrl(sl.getAttribute('block-title') || '');
+        a.innerHTML = (en ? 'View all' : 'عرض الكل') + ' <span>' + (en ? '→' : '←') + '</span>';
+        var sec = sl.closest('.s-block--slider-with-bg');
+        var head = sec && sec.querySelector('.slider-bg .container');
+        if (head) { // «مختارات نقش»: link + arrows go in the header, across from the title
+          var box = doc.createElement('div'); box.className = 'nq-head-side';
+          box.appendChild(a); box.appendChild(left); head.appendChild(box);
+        } else {
+          left.insertBefore(a, left.firstChild);
+        }
       });
     };
-    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 10) clearInterval(t); }, 600);
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 15) clearInterval(t); }, 500);
   });
 
   /* ---------- 18. «باقي قطعة واحدة» badge on product cards + product page (every ring is a single piece) ---------- */

@@ -522,14 +522,15 @@
     arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 16) clearInterval(t); }, 500);
   });
 
-  /* ---------- 17. «عرض المزيد» under each homepage product slider ---------- */
+  /* ---------- 17. «عرض الكل» in each homepage product slider's title row, opposite the title ---------- */
   var moreButtons = safe(function () {
     if (!doc.getElementById('nq-more-css')) {
       var st = doc.createElement('style'); st.id = 'nq-more-css';
-      st.textContent = '.nq-more-wrap{display:flex;justify-content:center;margin:18px 0 6px}' +
-        '.nq-more{display:inline-flex;align-items:center;gap:10px;padding:11px 30px;border:1px solid var(--nq-gold,#C8A052);border-radius:999px;color:var(--nq-ink,#1A120C)!important;background:transparent;font:500 15px "IBM Plex Sans Arabic",sans-serif;text-decoration:none;transition:background-color .24s,color .24s,transform .24s}' +
-        '.nq-more:hover{background:var(--nq-ink,#1A120C);color:var(--nq-gold-lt,#E2C27E)!important;transform:translateY(-2px)}' +
-        '.nq-more span{font-size:18px;line-height:1;transition:transform .24s}.nq-more:hover span{transform:translateX(-4px)}';
+      st.textContent = '.s-slider-block__title-left{display:flex;align-items:center;gap:14px}' +
+        '.nq-all{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(200,160,82,.55);color:var(--nq-gold-dk,#7A5520)!important;font:600 14px/1.4 "IBM Plex Sans Arabic",sans-serif;text-decoration:none;white-space:nowrap;transition:color .2s,border-color .2s}' +
+        '.nq-all span{font-size:16px;line-height:1;transition:transform .2s}' +
+        '.nq-all:hover{color:var(--nq-agate,#8E2A17)!important;border-color:currentColor}.nq-all:hover span{transform:translateX(-3px)}' +
+        'html[lang="en"] .nq-all:hover span{transform:translateX(3px)}';
       doc.head.appendChild(st);
     }
     var lang = doc.documentElement.lang === 'en' ? 'en' : 'ar';
@@ -549,15 +550,25 @@
     };
     var arm = function () {
       $$('salla-products-slider').forEach(function (sl) {
-        if (sl.__nqMore) return; sl.__nqMore = true;
-        var url = catUrl(sl.getAttribute('block-title') || '');
-        var w = doc.createElement('div'); w.className = 'nq-more-wrap';
+        if (sl.__nqMore) return;
+        var left = sl.querySelector('.s-slider-block__title-left');
+        if (!left) return; // slider not built yet: try again on the next pass
+        sl.__nqMore = true;
         var en = doc.documentElement.lang === 'en';
-        w.innerHTML = '<a class="nq-more" href="' + url + '">' + (en ? 'View more' : 'عرض المزيد') + ' <span>' + (en ? '→' : '←') + '</span></a>';
-        sl.parentNode.insertBefore(w, sl.nextSibling);
+        var a = doc.createElement('a'); a.className = 'nq-all';
+        a.href = catUrl(sl.getAttribute('block-title') || '');
+        a.innerHTML = (en ? 'View all' : 'عرض الكل') + ' <span>' + (en ? '→' : '←') + '</span>';
+        var sec = sl.closest('.s-block--slider-with-bg');
+        var head = sec && sec.querySelector('.slider-bg .container');
+        if (head) { // «مختارات نقش»: link + arrows go in the header, across from the title
+          var box = doc.createElement('div'); box.className = 'nq-head-side';
+          box.appendChild(a); box.appendChild(left); head.appendChild(box);
+        } else {
+          left.insertBefore(a, left.firstChild);
+        }
       });
     };
-    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 10) clearInterval(t); }, 600);
+    arm(); var n = 0, t = setInterval(function () { arm(); if (++n > 15) clearInterval(t); }, 500);
   });
 
   /* ---------- 18. «باقي قطعة واحدة» badge on product cards + product page (every ring is a single piece) ---------- */
