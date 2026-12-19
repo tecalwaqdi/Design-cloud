@@ -488,7 +488,7 @@ export const LandingPage: FC<{
               <p class="sub">الأسعار بالريال السعودي شاملة — اختر المدة اللي تناسبك.</p>
               <div class="cpn" data-code={COUPON.code}>
                 <div class="cp-l">
-                  <small><i class="cp-dot" />كود خصم للجميع</small>
+                  <small><i class="cp-dot" />هديتك من يوكي — لفترة محدودة</small>
                   <b>خصم <span class="cp-pct">{COUPON.pct}%</span> على اشتراكك</b>
                   <span class="cp-h">انسخه — ويُطبَّق تلقائيًا عند الدفع</span>
                 </div>
