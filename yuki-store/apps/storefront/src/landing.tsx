@@ -75,6 +75,20 @@ export const LANDINGS: Record<string, LandingConfig> = {
     features: FEATURES.map((f) => (f[0] === "🎬" ? ["🎬", "أفلام، مسلسلات وأنمي", "مكتبة ضخمة تشمل الأنمي والأفلام والمسلسلات العربية والأجنبية."] : f) as [string, string, string]),
     faq: [["هل في تجربة قبل الاشتراك؟", "تواصل معنا عبر واتساب ونرتّب لك تجربة قصيرة إذا كانت متاحة."], ...BASE_FAQ("هولك")],
   },
+  falcon: {
+    key: "falcon",
+    categorySlug: "اشتراك-فالكون-falcon",
+    brand: "فالكون",
+    brandEn: "FALCON",
+    accent: "#4ea8ff",
+    heroStyle: "logo",
+    eyebrow: "FALCON · YUKI STORE",
+    title: ["سرعة الصقر،", "وثبات المشاهدة."],
+    lead: "اشتراك فالكون من يوكي — قنوات ومباريات وأفلام ومسلسلات بتشغيل سريع وثابت، وبسعر يناسبك.",
+    chips: ["مباريات", "أفلام", "مسلسلات", "قنوات مباشرة"],
+    features: FEATURES,
+    faq: BASE_FAQ("فالكون"),
+  },
   alqadi: {
     key: "alqadi",
     categorySlug: "اشتراك-القاضي-alqadi",
@@ -106,7 +120,7 @@ const ic = (e: string) => raw(ICO[e] ?? e);
 
 const sar = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
 const label = (name: string, brand: string) => {
-  const s = name.replace(/اشتراك|hulk|tiger|tager|alqadi/gi, "").replace(new RegExp(brand, "g"), "").replace(/لمدة/g, "").replace(/[()\-–]/g, " ").replace(/\s+/g, " ").trim();
+  const s = name.replace(/اشتراك|hulk|tiger|tager|alqadi|falcon/gi, "").replace(new RegExp(brand, "g"), "").replace(/لمدة/g, "").replace(/[()\-–]/g, " ").replace(/\s+/g, " ").trim();
   if (/جهاز/.test(name)) return "سنة لجهازين";
   return (s.replace(/^لـ\s*/, "").replace(/^سن[هة]$/, "سنة كاملة").replace(/اشهر/g, "أشهر") || name);
 };
@@ -229,6 +243,16 @@ footer a{color:var(--gold)}
 @media (max-width:859px){.buy{margin-top:14px}}
 @media (max-width:640px){.feat{grid-template-columns:1fr 1fr}.feat div{padding:14px}.steps{grid-template-columns:1fr}.steps div{display:grid;grid-template-columns:26px 1fr;gap:0 12px;align-items:start}.steps div::before{grid-row:span 2;margin:0}.top .tb{display:none}}
 
+
+/* ===== light reviews band ===== */
+.lite{margin-top:52px;padding:44px 0 40px;background:linear-gradient(180deg,#fbf6ea,#f3ead6);color:#1c1810}
+.lite h2{color:#1c1810}.lite h2 em{color:#a87a1e}
+.lite .rv{background:#fff;border:1px solid rgba(168,122,30,.18);box-shadow:0 10px 30px -18px rgba(90,60,10,.35)}
+.lite .rv b{color:#1c1810}.lite .rv b span{background:#f6ecd3;color:#a87a1e}
+.lite .rv .st{color:#e0a521}
+.lite .rv p{color:#4a4337}
+.lite .rvsum{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid rgba(168,122,30,.2);font-size:12.5px;color:#4a4337}
+.lite .rvsum b{font-size:15px;color:#1c1810}.lite .rvsum i{font-style:normal;color:#e0a521;letter-spacing:1px}
 /* ===== splash ===== */
 .splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,color-mix(in srgb,var(--ac) 14%,#0b0a08),#060504 70%);animation:spOut .55s cubic-bezier(.7,0,.3,1) 1.75s forwards}
 .ss .splash{display:none}
@@ -459,6 +483,23 @@ export const LandingPage: FC<{
           </div>
         </section>
 
+        {reviews.length > 0 && (
+          <section class="sec lite">
+            <div class="wrap">
+              <div class="rvl"><h2>آراء <em>عملاء يوكي</em></h2>{rating.count > 0 && <div class="rvsum"><i>★★★★★</i><b>{rating.average.toFixed(1)}</b>من 5 · {rating.count}+ تقييم موثّق</div>}</div>
+              <div class="revs">
+                {reviews.map((r) => (
+                  <div class="rv">
+                    <b><span>{r.author.trim().charAt(0)}</span>{r.author}</b>
+                    <div class="st">{"★".repeat(Math.max(1, Math.min(5, Math.round(r.rating))))}</div>
+                    <p>{r.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section class="sec">
           <div class="wrap">
             <div class="rvl"><h2>ليش <em>{cfg.brand}</em> من يوكي؟</h2><p class="sub">كل اللي تحتاجه للمشاهدة في اشتراك واحد.</p></div>
@@ -476,23 +517,6 @@ export const LandingPage: FC<{
             </div>
           </div>
         </section>
-
-        {reviews.length > 0 && (
-          <section class="sec">
-            <div class="wrap">
-              <div class="rvl"><h2>آراء <em>عملاء يوكي</em></h2>{rating.count > 0 && <p class="sub">{rating.average.toFixed(1)} من 5 — {rating.count}+ تقييم موثّق</p>}</div>
-              <div class="revs">
-                {reviews.map((r) => (
-                  <div class="rv">
-                    <b><span>{r.author.trim().charAt(0)}</span>{r.author}</b>
-                    <div class="st">{"★".repeat(Math.max(1, Math.min(5, Math.round(r.rating))))}</div>
-                    <p>{r.body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         <section class="sec">
           <div class="wrap">
