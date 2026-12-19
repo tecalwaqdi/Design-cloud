@@ -345,9 +345,3 @@ html[lang="en"] .product-form salla-add-product-button[product-status^="out"]::a
 body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider{position:relative}
 body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider::before{content:"نفدت الكمية";position:absolute;top:18px;left:18px;z-index:20;padding:9px 18px;border-radius:999px;background:rgba(26,18,12,.85);color:#F6F1E7;border:1px solid rgba(200,160,82,.7);font:600 14px/1 "IBM Plex Sans Arabic",sans-serif;pointer-events:none}
 html[lang="en"] body.product-single:has(.product-form salla-add-product-button[product-status^="out"]) .details-slider::before{content:"Sold out";left:auto;right:18px}
-
-/* ---------- كل خاتم قطعة وحدة: لا اختيار كمية ---------- */
-.product-form .sticky-product-bar__quantity,
-.product-form salla-quantity-input{display:none!important}
-/* in the cart: no «+», only «−» stays so an old cart holding 2 can be fixed */
-salla-quantity-input .s-quantity-input-increase-button{visibility:hidden!important;pointer-events:none!important}
