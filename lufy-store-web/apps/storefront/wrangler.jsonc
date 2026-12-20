@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "lufy-store",
+  "main": "src/index.tsx",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "lufy.store", "custom_domain": true },
+    { "pattern": "www.lufy.store", "custom_domain": true }
+  ],
+  "observability": { "enabled": true },
+  "services": [{ "binding": "API", "service": "lufy-api" }]
+}
