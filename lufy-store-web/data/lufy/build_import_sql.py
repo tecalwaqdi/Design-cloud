@@ -11,7 +11,7 @@ RAW = "https://raw.githubusercontent.com/tecalwaqdi/Design-cloud/claude/lufy-sto
 # slug, salla category id, display name, image, sort, active
 api_cats = {c["url"].rsplit("/c", 1)[1]: c for c in J("cats.json")["data"]}
 CATS = [
-    ("lufy-tech", "2079984017", "الخدمات التقنية | LUFY TECH", 0, True),
+    ("lufy-tech", "2079984017", "الخدمات التقنية | LUFY TECH", 99, True),
     ("hulk", "576095672", "اشتراكات هولك HULK", 1, True),
     ("alqadi-4k", "2083759289", "اشتراكات القاضي ALQadi 4K", 2, True),
     ("snap-lufy-plus", "835029062", "سناب لوفي بلس", 3, False),
