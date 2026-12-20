@@ -150,4 +150,10 @@ body.lufy #buybox,body.lufy .buybox,body.lufy .pbox{border-radius:var(--r)}
 body.lufy .btn{border-radius:14px}
 body.lufy .gallery .slides img{border-radius:var(--r)}
 body.lufy .waw-btn{box-shadow:0 10px 30px -8px rgba(34,197,94,.6)}
+/* Category shortcuts at the top of the home page: all visible at once, no scrolling */
+body.lufy .lf-tiles{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));overflow:visible;gap:10px;padding:16px 0 4px}
+body.lufy .lf-tile{height:auto;aspect-ratio:1/1.05;border-radius:18px}
+body.lufy .lf-tile .nm{inset-inline:10px;bottom:9px;font-size:13px;line-height:1.35;align-items:flex-end}
+body.lufy .lf-tile .nm i{width:24px;height:24px;font-size:12px;flex:none}
+@media(min-width:700px){body.lufy .lf-tiles{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding-top:24px}body.lufy .lf-tile{aspect-ratio:16/10}body.lufy .lf-tile .nm{font-size:16px;inset-inline:16px;bottom:14px}}
 `;

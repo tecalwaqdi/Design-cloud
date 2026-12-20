@@ -18,7 +18,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "L4";
+const ASSET_VER = "L5";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -714,27 +714,6 @@ app.get("/", async (c) => {
   return c.html(
     <Layout boot={b} title={t.storeName.ar + (t.tagline ? ` | ${t.tagline}` : "")} description={t.tagline || t.footerText.slice(0, 160) || undefined} canonical={`${o}/`} image={t.logoUrl || null}
       jsonLd={{ "@context": "https://schema.org", "@type": "Organization", name: t.storeName.ar, url: o, logo: t.logoUrl || undefined }}>
-      <section class="lf-hero" aria-label={name0(t)}>
-        <div class="lf-aurora" aria-hidden="true"><i /><i /><i /></div>
-        <div class="lf-hero-tx">
-          <span class="lf-pill"><i />{t.tagline || "متجر رقمي سعودي"}</span>
-          <h1>كل اللي تحتاجه رقميًا<br /><em>يبدأ من {t.storeName.ar}</em></h1>
-          <p>اشتراكات وخدمات رقمية بتجربة شراء سريعة وآمنة، ودعم مباشر يرد عليك عبر واتساب.</p>
-          <div class="lf-cta">
-            <a class="btn lf-btn" href="/search">تصفّح المنتجات</a>
-            {t.whatsapp && <a class="btn ghost lf-btn2" href={waLink(t.whatsapp)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} اسألنا</a>}
-          </div>
-          <ul class="lf-stats">
-            <li><b>⚡</b><span>تفعيل سريع</span></li>
-            <li><b>🔒</b><span>دفع آمن</span></li>
-            <li><b>💬</b><span>دعم مباشر</span></li>
-          </ul>
-        </div>
-        <div class="lf-orb" aria-hidden="true">
-          <span class="r1" /><span class="r2" /><span class="r3" />
-          {t.logoUrl ? <img src={t.logoUrl} alt="" fetchpriority="high" /> : <b>L</b>}
-        </div>
-      </section>
       {t.home.showCategoryCircles && topCats.length > 0 && (
         <nav class="lf-tiles" aria-label="الأقسام">
           {topCats.map((x) => (
