@@ -12,8 +12,8 @@ RAW = "https://raw.githubusercontent.com/tecalwaqdi/Design-cloud/claude/lufy-sto
 api_cats = {c["url"].rsplit("/c", 1)[1]: c for c in J("cats.json")["data"]}
 CATS = [
     ("lufy-tech", "2079984017", "الخدمات التقنية | LUFY TECH", 0, True),
-    ("hulk", "576095672", "اشتراكات هولك HULK", 1, False),
-    ("alqadi-4k", "2083759289", "اشتراكات القاضي ALQadi 4K", 2, False),
+    ("hulk", "576095672", "اشتراكات هولك HULK", 1, True),
+    ("alqadi-4k", "2083759289", "اشتراكات القاضي ALQadi 4K", 2, True),
     ("snap-lufy-plus", "835029062", "سناب لوفي بلس", 3, False),
     ("plus-apps", "478408057", "تطبيقات بلس", 4, False),
 ]
@@ -50,6 +50,7 @@ for s in J("subscriptions-2026-11-16.json"):
     pid = re.search(r"/p(\d+)", s["url"]).group(1)
     cat = SUBCAT[s["id"].split("_")[0]]
     P.append((f"salla:{pid}", SLUG[s["id"]], s["name"], float(s["priceText"]), None, "hidden", [cat], s["image"], s["description"].strip(), "service"))
+    if cat in ("hulk", "alqadi-4k"): P[-1] = P[-1][:5] + ("active",) + P[-1][6:]
 
 for i, (key, slug, name, price, comp, status, cats, img, desc, ptype) in enumerate(P):
     pid = stable("product:" + key)
