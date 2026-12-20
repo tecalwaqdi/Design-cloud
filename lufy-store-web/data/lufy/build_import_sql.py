@@ -20,7 +20,7 @@ CATS = [
 sql, cat_id = [], {}
 for slug, sid, name, sort, active in CATS:
     cid = stable("cat:" + sid); cat_id[slug] = cid
-    img = api_cats.get(sid, {}).get("image") or ""
+    img = api_cats.get(sid, {}).get("image") or (RAW + "tech_main.jpg" if slug == "lufy-tech" else "")
     sql.append(f"INSERT INTO categories (id, parent_id, slug, name_ar, name_en, image_url, sort_order, is_active, legacy_id) VALUES ({q(cid)}, NULL, {q(slug)}, {q(name)}, '', {q(img)}, {sort}, {int(active)}, {q('salla:c' + sid)}) "
                "ON CONFLICT(id) DO UPDATE SET name_ar=excluded.name_ar, image_url=excluded.image_url, sort_order=excluded.sort_order, is_active=excluded.is_active;")
 

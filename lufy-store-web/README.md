@@ -1,3 +1,15 @@
+# LUFY STORE — متجر مستقل بلوحة تحكم كاملة
+
+نسخة مستقلة من منصة YUKI بهوية لوفي ستور، منشورة على حساب Cloudflare الخاص بـ Lufystore1:
+
+- المتجر: https://lufy-store.mediatrix.workers.dev
+- لوحة التحكم: https://lufy-admin.mediatrix.workers.dev
+- قاعدة البيانات: D1 `lufy-store-db` (منفصلة تمامًا عن يوكي)
+- المنتجات: `data/lufy/build_import_sql.py` ← `import-lufy.sql`
+- النشر: `export CLOUDFLARE_ACCOUNT_ID=09b8f3966d5fe55c3a07bd96f8ed1e2f` ثم كما في docs/07-cloudflare.md (api ← storefront ← admin)
+
+---
+
 # LUFY STORE — متجر مستقل بملكية كاملة
 
 **الحالة:** المرحلة 1 (الأساس) منشورة على Cloudflare. التفاصيل في [docs/07-cloudflare.md](docs/07-cloudflare.md).
