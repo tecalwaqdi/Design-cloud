@@ -64,7 +64,7 @@ sql.append(f"INSERT INTO coupons (id, code, kind, value, note, is_active, create
 
 theme = {"storeName": {"ar": "لوفي ستور", "en": "LUFY STORE"}, "tagline": "اشتراكات رقمية وخدمات تقنية",
          "logoUrl": "https://cdn.files.salla.network/other/596141193/ffc289ca-b45f-4893-b85e-5ff6a3ebb581-original.jpeg",
-         "whatsapp": "966577118808",
+         "whatsapp": "966577118808", "fontFamily": "IBM Plex Sans Arabic", "fontFamily": "IBM Plex Sans Arabic",
          "footerText": "لوفي ستور LUFY STORE متجر للاشتراكات والخدمات الرقمية في السعودية: اشتراكات رقمية، وخدمات LUFY TECH للمواقع والمتاجر، مع دعم مباشر عبر واتساب وتجربة شراء سهلة وآمنة.",
          "announcement": {"enabled": True, "text": "🎁 كود LUFY10 — خصم 10% على طلبك\n💬 دعم مباشر عبر واتساب 0577118808", "bgColor": "#7C3AED", "textColor": "#FFFFFF", "coupon": "LUFY10"}}
 sql.append(f"INSERT INTO settings (key, value, updated_at) VALUES ('theme', {q(json.dumps(theme, ensure_ascii=False))}, {now}) ON CONFLICT(key) DO NOTHING;")

@@ -98,7 +98,7 @@ export const themeSettingsSchema = z.object({
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#0B0812"),
   cardColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#171022"),
   textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default("#F4F4F5"),
-  fontFamily: z.string().default("Readex Pro"),
+  fontFamily: z.string().default("IBM Plex Sans Arabic"),
   /** Top announcement bar. Each line of `text` is one message; with `animate` they scroll as a marquee. */
   announcement: z
     .object({

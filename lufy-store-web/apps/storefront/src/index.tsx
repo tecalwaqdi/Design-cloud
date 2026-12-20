@@ -7,6 +7,7 @@ import { UX_CSS, UX_JS } from "./ux";
 import { PRO_CSS, PRO_JS } from "./pro";
 import { PX_JS } from "./px";
 import { LANDINGS, LandingPage } from "./landing";
+import { LUFY_CSS } from "./lufy";
 
 interface Env {
   API: Fetcher;
@@ -17,7 +18,7 @@ type Boot = { theme: ThemeSettings; loyalty?: { enabled: boolean; earnPerSar: nu
 type C = Context<{ Bindings: Env }>;
 
 const app = new Hono<{ Bindings: Env }>();
-const ASSET_VER = "38";
+const ASSET_VER = "L4";
 
 /**
  * Short-lived in-isolate cache for public catalogue data and anonymous HTML pages.
@@ -105,8 +106,8 @@ const Faq: FC<{ items: { q: string; a: string }[]; title?: string }> = ({ items,
 };
 
 const HowItWorks: FC = () => (
-  <section class="block how">
-    <div class="sec-head"><h2>كيف تشتري؟</h2></div>
+  <section class="block how lf-how">
+    <div class="sec-head"><h2><small class="lf-eyebrow">3 STEPS</small>كيف تشتري؟</h2></div>
     <ol class="how-steps">
       <li><span class="n">1</span><Ic n="sparkle" /><b>اختر باقتك</b><small>تصفّح الأقسام واختر ما يناسبك</small></li>
       <li><span class="n">2</span><Ic n="card" /><b>ادفع بأمان</b><small>مدى، Apple Pay والبطاقات</small></li>
@@ -189,10 +190,11 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
         <link rel="stylesheet" href={`/assets/app.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/ux.css?v=${ASSET_VER}`} />
         <link rel="stylesheet" href={`/assets/pro.css?v=${ASSET_VER}`} />
+        <link rel="stylesheet" href={`/assets/lufy.css?v=${ASSET_VER}`} />
         <style>{raw(`:root{--primary:${t.primaryColor};--accent:${t.accentColor};--bg:${t.backgroundColor};--fg:${t.textColor};--card:${t.cardColor};--line:color-mix(in srgb,${t.textColor} 11%,transparent);--font:'${t.fontFamily.replace(/'/g, "")}'}`)}</style>
         {p.jsonLd && <script type="application/ld+json">{raw(JSON.stringify(p.jsonLd).replace(/</g, "\\u003c"))}</script>}
       </head>
-      <body>
+      <body class="lufy">
         <div id="splash" aria-hidden="true">
           <div class="mark">{t.logoUrl ? <img src={t.logoUrl} alt="" fetchpriority="high" /> : <b>{name.charAt(0)}</b>}</div>
           <div class="nm">{name}</div>
@@ -205,8 +207,16 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
           <div class="container">
             <div class="bar">
               <a class="logo" href="/" aria-label={name}>
-                {t.logoUrl ? <img src={t.logoUrl} alt={name} width={44} height={44} /> : <span>{name}</span>}
+                {t.logoUrl ? <img src={t.logoUrl} alt={name} width={44} height={44} /> : null}
+                <span class="lf-word"><b>{t.storeName.en || name}</b><small>{name}</small></span>
               </a>
+              {t.menus.main.length === 0 && (
+                <nav class="lf-nav" aria-label="روابط سريعة">
+                  <a href="/">الرئيسية</a>
+                  {p.boot.categories.filter((x) => !x.parentId).slice(0, 4).map((x) => <a href={catHref(x.slug)}>{x.name.split("|").pop()!.trim()}</a>)}
+                  <a href="/reviews">التقييمات</a>
+                </nav>
+              )}
               <div class="hicons">
                 <button class="hicon" id="search-toggle" aria-label="بحث">{raw(ICONS.search)}</button>
                 <a class="hicon" href="/cart" aria-label="السلة">{raw(ICONS.cart)}<span class="badge cart-count" hidden>0</span></a>
@@ -296,7 +306,7 @@ const Layout: FC<{ boot: Boot; title: string; description?: string; canonical?: 
             )}
             <div class="fcols">
               <div class="f-about">
-                <div class="f-brand">{t.logoUrl && <img src={t.logoUrl} alt="" width={44} height={44} />}<span>{name}</span></div>
+                <div class="f-brand">{t.logoUrl && <img src={t.logoUrl} alt="" width={56} height={56} />}<span class="lf-word"><b>{t.storeName.en || name}</b><small>{name}</small></span></div>
                 {t.footerText && <p class="f-desc">{t.footerText}</p>}
                 {socials.length > 0 && (
                   <div class="socials">
@@ -397,9 +407,9 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => {
   const off = cardOpts.showDiscountBadge && p.compareAtPrice && p.compareAtPrice > p.price ? Math.round((1 - p.price / p.compareAtPrice) * 100) : 0;
   const href = `/p/${encodeURIComponent(p.slug)}`;
   return (
-    <div class="card">
+    <div class="card lf-card">
       <a class="img" href={href} aria-label={p.name}>
-        {off > 0 && <span class="flag">-{off}%</span>}
+        {off > 0 && <span class="flag">وفّر {off}%</span>}
         {p.deliveryMode === "automatic" && <span class="flag fast">⚡ فوري</span>}
         {p.offer && <span class="flag offer">{p.offer}</span>}
         {p.image ? <img src={p.image} alt={p.name} loading="lazy" decoding="async" width={400} height={400} /> : <span>✦</span>}
@@ -407,16 +417,18 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => {
       <div class="body">
         <a class="name" href={href}>{p.name}</a>
         {p.ratingCount > 0 && <div class="stars">{"★".repeat(Math.round(p.rating))} <span class="hint" style="color:var(--fg)">({p.ratingCount})</span></div>}
-        <div class="price">
-          {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
-          <b><Sar v={p.price} /></b>
-          {cardOpts.showCompareAt && p.compareAtPrice && p.compareAtPrice > p.price && <s><Sar v={p.compareAtPrice} /></s>}
+        <div class="lf-buy">
+          <div class="price">
+            {p.hasOptions && <span class="hint" style="font-weight:400">يبدأ من</span>}
+            <b><Sar v={p.price} /></b>
+            {cardOpts.showCompareAt && p.compareAtPrice && p.compareAtPrice > p.price && <s><Sar v={p.compareAtPrice} /></s>}
+          </div>
+          {p.needsChoice ? (
+            <a class="addbtn" href={href} aria-label={p.hasOptions ? "اختر الباقة" : "أضف للسلة"}>{raw(ICONS.bag)}<span>{p.hasOptions ? "اختر" : "أضف"}</span></a>
+          ) : (
+            <button class="addbtn" type="button" data-add={p.id} aria-label="أضف للسلة">{raw(ICONS.bag)}<span>أضف</span></button>
+          )}
         </div>
-        {p.needsChoice ? (
-          <a class="addbtn" href={href}>{raw(ICONS.bag)} {p.hasOptions ? "اختر الباقة" : "أضف للسلة"}</a>
-        ) : (
-          <button class="addbtn" type="button" data-add={p.id}>{raw(ICONS.bag)} أضف للسلة</button>
-        )}
       </div>
     </div>
   );
@@ -424,7 +436,7 @@ const ProductCard: FC<{ p: Card }> = ({ p }) => {
 
 const SecHead: FC<{ title: string; href?: string; arrows?: boolean }> = ({ title, href, arrows }) => (
   <div class="sec-head">
-    <h2>{href ? <a href={href}>{title}</a> : title}</h2>
+    <h2><small class="lf-eyebrow">LUFY · COLLECTION</small>{href ? <a href={href}>{title}</a> : title}</h2>
     {href && <a class="all" href={href}>عرض الكل ›</a>}
     {arrows && (
       <div class="arrows">
@@ -566,6 +578,7 @@ app.get("/assets/app.css", (c) => c.body(CSS, 200, { "content-type": "text/css; 
 app.get("/assets/app.js", (c) => c.body(JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/ux.css", (c) => c.body(UX_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/ux.js", (c) => c.body(UX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
+app.get("/assets/lufy.css", (c) => c.body(LUFY_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/pro.css", (c) => c.body(PRO_CSS, 200, { "content-type": "text/css; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/px.js", (c) => c.body(PX_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
 app.get("/assets/pro.js", (c) => c.body(PRO_JS, 200, { "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=31536000, immutable" }));
@@ -701,12 +714,33 @@ app.get("/", async (c) => {
   return c.html(
     <Layout boot={b} title={t.storeName.ar + (t.tagline ? ` | ${t.tagline}` : "")} description={t.tagline || t.footerText.slice(0, 160) || undefined} canonical={`${o}/`} image={t.logoUrl || null}
       jsonLd={{ "@context": "https://schema.org", "@type": "Organization", name: t.storeName.ar, url: o, logo: t.logoUrl || undefined }}>
+      <section class="lf-hero" aria-label={name0(t)}>
+        <div class="lf-aurora" aria-hidden="true"><i /><i /><i /></div>
+        <div class="lf-hero-tx">
+          <span class="lf-pill"><i />{t.tagline || "متجر رقمي سعودي"}</span>
+          <h1>كل اللي تحتاجه رقميًا<br /><em>يبدأ من {t.storeName.ar}</em></h1>
+          <p>اشتراكات وخدمات رقمية بتجربة شراء سريعة وآمنة، ودعم مباشر يرد عليك عبر واتساب.</p>
+          <div class="lf-cta">
+            <a class="btn lf-btn" href="/search">تصفّح المنتجات</a>
+            {t.whatsapp && <a class="btn ghost lf-btn2" href={waLink(t.whatsapp)} target="_blank" rel="noopener">{raw(ICONS.whatsapp)} اسألنا</a>}
+          </div>
+          <ul class="lf-stats">
+            <li><b>⚡</b><span>تفعيل سريع</span></li>
+            <li><b>🔒</b><span>دفع آمن</span></li>
+            <li><b>💬</b><span>دعم مباشر</span></li>
+          </ul>
+        </div>
+        <div class="lf-orb" aria-hidden="true">
+          <span class="r1" /><span class="r2" /><span class="r3" />
+          {t.logoUrl ? <img src={t.logoUrl} alt="" fetchpriority="high" /> : <b>L</b>}
+        </div>
+      </section>
       {t.home.showCategoryCircles && topCats.length > 0 && (
-        <nav class="circles" aria-label="الأقسام">
+        <nav class="lf-tiles" aria-label="الأقسام">
           {topCats.map((x) => (
-            <a class="circle" href={`/c/${encodeURIComponent(x.slug)}`}>
-              <div class="ring">{x.imageUrl ? <img src={x.imageUrl} alt={x.name} loading="lazy" /> : <span>◆</span>}</div>
-              {x.name}
+            <a class="lf-tile" href={`/c/${encodeURIComponent(x.slug)}`}>
+              {x.imageUrl ? <img src={x.imageUrl} alt="" loading="lazy" /> : <span class="ph">◆</span>}
+              <span class="nm">{x.name.split("|").pop()!.trim()}<i>←</i></span>
             </a>
           ))}
         </nav>
@@ -735,6 +769,8 @@ app.get("/", async (c) => {
     </Layout>,
   );
 });
+
+const name0 = (t: ThemeSettings) => t.storeName.ar;
 
 const SORTS = [["", "المميزة"], ["best", "الأكثر مبيعًا"], ["new", "الأحدث"], ["price_asc", "الأقل سعرًا"], ["price_desc", "الأعلى سعرًا"], ["rating", "الأعلى تقييمًا"]] as const;
 /** Sort as horizontally scrollable chips (links: works without JS, prerenders instantly). */
