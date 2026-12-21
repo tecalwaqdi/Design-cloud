@@ -15,5 +15,7 @@ export const loadShop = cache(async (lang: Lang, countryId: string) => {
   const country = s.countries.find((x) => x.id === countryId && x.enabled);
   if (!s.enabled || !country) return null;
   const products = all.filter((p) => priceIn(p, country.id));
-  return { s, c, country, products, categories, base: `/${lang}/shop/${country.id}` };
+  // only show categories that have something to buy in this country
+  const shown = categories.filter((k) => products.some((p) => p.categoryId === k.id));
+  return { s, c, country, products, categories: shown, base: `/${lang}/shop/${country.id}` };
 });
