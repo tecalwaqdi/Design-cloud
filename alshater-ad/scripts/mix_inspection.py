@@ -3,7 +3,8 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, build_all
 VO = os.path.join(ROOT, 'assets', 'inspection', 'vo.mp3')
-VO_PARTS = [(VO, 0.0, 31.24, 0.25)]
+FIX = os.path.join(ROOT, 'assets', 'inspection', 'vo_fix_cta.mp3')  # «رَخِّص مُنْشَأَتَك بِثِقَة» re-recorded (client: wrong pronunciation)
+VO_PARTS = [(VO, 0.0, 27.3, 0.25), (FIX, 0.0, 2.15, 27.747), (VO, 29.2, 31.24, 29.9)]
 # music_a (downbeats 16.31 ± 2.0025k): intro 8.28 s ending on a downbeat, restart → drop (16.31) at 24.30 on «مبناك سليم»;
 # jump 24.32 → 44.34 at 32.31 so the resolve (48.35) lands at 36.32
 MUSIC_PARTS = [(8.03, 16.31, 0.0), (0.29, 24.32, 8.28), (44.34, 50.0, 32.31)]
@@ -12,7 +13,7 @@ A = lambda v: v + 0.25
 T = dict(funduq=A(0.08), jahiz=A(2.0), rukhsa=A(3.12), waqfa=A(3.52), taqrir=A(5.68), wathiqa=A(7.76),
          salama=A(9.44), halatu=A(10.32), tatamiduha=A(11.84), fanadiq=A(15.96), mabani=A(16.68), idariya=A(17.88),
          ay=A(19.08), yataakhar=A(21.2), mashruak=A(22.28), drop=A(24.046), taqrirak=A(25.08), shater=A(26.64),
-         rakhis=A(27.577), otlub=A(29.4), card=32.6, final=36.32)
+         rakhis=27.827, otlub=30.1, card=32.6, final=36.32)
 CUTS = (4.55, 13.62, 19.2, 24.05, 27.5)
 CUES = [
     (S('bass_impact.wav'), 0.3, -10, 1.0, 0),

@@ -26,7 +26,8 @@ export const IT = {
   yutlab: A(13.52), tarkhis: A(14.0), munshaat: A(14.48), kabira: A(15.04), fanadiq: A(15.96), mabani: A(16.68), idariya: A(17.88),
   ay: A(19.08), naqs: A(19.52), tarkhisak: A(20.68), yataakhar: A(21.2), mashruak: A(22.28), yantadhir: A(22.96),
   mabnak2: A(24.046), salim: A(24.4), taqrirak: A(25.08), jahiz2: A(25.72), ma3: A(26.48), shater: A(26.64),
-  rakhis: A(27.577), munshaatak: A(27.92), bithiqa: A(28.693), otlub: A(29.4), taqrirak2: A(29.76), shater2: A(30.52), end: A(31.28),
+  // «رخّص منشأتك بثقة» re-recorded with full diacritics (vo_fix_cta.mp3 at 27.747 s); the rest of the CTA is held 0.45 s
+  rakhis: 27.827, munshaatak: 28.307, bithiqa: 29.107, otlub: 30.1, taqrirak2: 30.46, shater2: 31.22, end: 31.98,
   card: 32.6,
   final: 36.32,
 };
