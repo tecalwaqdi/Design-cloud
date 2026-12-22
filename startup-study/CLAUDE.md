@@ -26,4 +26,4 @@ Report build (in `report/`):
 Sector studies (in `sectors/`): two separate reports, hotel apartments (`hotels.py`) and medical complexes
 (`medical.py`), sharing `lib.py` and `style.css` (same approved design). Build with `./make.sh hotels|medical`.
 Artifacts: hotels slug bc74ad07-0b98-4c62-82a2-0d685002a162, medical slug 6063dc74-90f4-402b-8adb-b84b6e23e0c2;
-republish `<sector>/index.html`. Scope: software and marketing only; field work comes later.
+republish `<sector>/index.html`. Legal guide: `legal.py`, slug 5e7cefd5-9a39-46bc-9582-e65c5ad4e066 (no government fees). Scope: software and marketing only; field work comes later.
