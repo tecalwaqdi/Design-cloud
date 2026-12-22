@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دراسة قطاع المجمعات الطبية والمستشفيات</title>
+<meta name="claude:search" content="تقرير عربي لدراسة قطاع العيادات والمجمعات الطبية والمستشفيات: متطلبات التسويق الإلكتروني، الحلول البرمجية والتسويقية، الباقات والأسعار، وآلية البيع والضوابط. Sector study, Arabic, A4 document.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>:root{--blue:#22407E;--blue-d:#182E63;--navy:#0E1E4A;--grad:linear-gradient(180deg,#2B4C8F 0%,#0F2050 100%);--grad-d:linear-gradient(150deg,#0A1636 0%,#15295C 55%,#2A4A8C 100%);--tint:#EDF0F7;--tint2:#F6F7FB;--line:#D5DBE8;--ink:#0F172A;--body:#1F2937;--muted:#3F4A5C;--back:#E9EDF5;color-scheme:light}
+:root[data-theme=dark]{--back:#0B1222}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--back:#0B1222}}
+*{box-sizing:border-box;min-width:0}
+html{font-size:17px}
+body{margin:0;background:var(--back);color:var(--body);font-family:"Almarai","Noto Sans Arabic",system-ui,sans-serif;line-height:1.8;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow-x:clip}
+bdi{unicode-bidi:isolate}
+b{font-weight:800;color:var(--ink)}
+.doc{max-width:880px;margin:0 auto;padding:16px 12px 40px}
+.doc>section{background:#fff;padding:48px 56px;margin-bottom:16px;border-radius:6px}
+.mk{position:absolute;font-size:1px;color:#fff;opacity:.01}
+.ch{position:relative}
+
+/* chapter head */
+.chn{margin:0;color:var(--blue);font-weight:800;font-size:.95rem}
+h1{font-weight:800;color:var(--ink);font-size:2rem;line-height:1.35;margin:.2em 0 .5em}
+.lead{font-size:1.1rem;line-height:1.85;color:var(--body);margin:0 0 1.4em;padding-inline-start:16px;border-inline-start:4px solid var(--blue)}
+h2{font-weight:800;color:var(--blue-d);font-size:1.3rem;line-height:1.4;margin:1.6em 0 .6em;break-after:avoid}
+p{margin:0 0 1em}
+.small{font-size:.9rem;color:var(--muted)}
+ul,ol{margin:0 0 1.2em;padding-inline-start:1.3em}
+li{margin-bottom:.35em}
+ul li::marker{color:var(--blue)}
+ul.cols{columns:2;column-gap:32px;break-inside:avoid}
+ul.cols li{break-inside:avoid}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.6;margin:0 0 1.4em;table-layout:fixed}
+thead th{background:var(--grad);color:#fff;font-weight:700;text-align:start;padding:10px 12px}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;color:var(--ink)}
+tbody tr:nth-child(even) td{background:var(--tint2)}
+tr{break-inside:avoid}
+
+/* tier tables */
+.svc{break-inside:avoid;margin-bottom:.6em}
+.svc h2{margin-top:1.2em}
+table.tiers thead th{background:var(--tint);color:var(--ink);border-bottom:2px solid var(--blue)}
+table.tiers thead th.hot{background:var(--grad);color:#fff}
+table.tiers th small{display:block;font-size:.75rem;font-weight:400;opacity:.9}
+table.tiers td.hot{background:var(--tint)!important}
+table.tiers tr.price td{font-weight:800;font-size:1.05rem;color:var(--ink)}
+table.tiers tr.price td.hot{color:var(--blue-d)}
+table.tiers td:first-child{color:var(--muted);font-weight:700;background:#fff!important}
+
+/* boxes & cards */
+.box{background:var(--tint);border-radius:6px;padding:16px 20px;margin:0 0 1.2em;break-inside:avoid}
+.box.dark{background:var(--grad-d);color:#E7ECF8}
+.box.dark .bt{color:#fff}
+.box p{margin:0}
+.bt{font-weight:800;color:var(--ink);font-size:1.05rem;margin:0 0 .3em!important}
+.g2,.g3{display:grid;gap:14px;margin:0 0 1.3em}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:6px;padding:14px 18px;break-inside:avoid;background:#fff}
+.card p{margin:0}
+.card ul{margin:.2em 0 0;font-size:.95rem}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-block:2px solid var(--blue);margin:0 0 1.4em;break-inside:avoid}
+.stats div{padding:16px 16px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:1.9rem;line-height:1.3;color:var(--blue)}
+.stats span{font-size:.92rem;color:var(--body)}
+
+/* steps */
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px;padding-inline-start:52px;border-bottom:1px solid var(--line);break-inside:avoid;margin:0}
+ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:12px;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.95rem}
+ol.steps li:last-child::before{background:var(--navy)}
+ol.steps b{display:block}
+
+/* toc */
+.toc{list-style:none;padding:0;margin:1em 0 0}
+.toc li{margin:0}
+.toc a{display:flex;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:1.05rem}
+.toc .tn{color:var(--blue);font-weight:800;width:1.6em}
+.toc i{flex:1}
+.toc .tp{color:var(--muted);font-weight:700}
+
+/* chart */
+.fig{margin:0 0 1.2em;break-inside:avoid}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;margin-bottom:6px}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px}
+.legend i.r{background:var(--grad)}.legend i.p{background:#CBD3E6}
+.legend i.lc{height:0;width:20px;border-top:3px dashed var(--ink);border-radius:0;vertical-align:4px}
+.chart{height:260px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;border-bottom:2px solid var(--ink);padding-top:24px;margin-bottom:34px}
+.col{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.stack{width:100%;max-width:40px;display:flex;flex-direction:column;border-radius:3px 3px 0 0;overflow:hidden}
+.stack .p{background:#CBD3E6}.stack .r{background:var(--grad)}
+.tv{font-weight:800;font-size:.8rem;color:var(--ink)}
+.cl{position:absolute;inset-inline:0;height:0;border-top:3px dashed var(--ink)}
+.mo{position:absolute;bottom:-26px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.col.cross::after{content:"";position:absolute;top:-22px;bottom:0;inset-inline-start:-6px;border-inline-start:2px solid var(--blue-d)}
+.col.cross .mo{color:var(--blue)}
+figcaption{font-size:.85rem;color:var(--muted)}
+
+/* decide */
+.decide{background:var(--grad-d);color:#fff;border-radius:6px;padding:20px 24px;break-inside:avoid}
+.decide .bt{color:#fff;font-size:1.2rem}
+.decide ol{margin:.4em 0 0;font-size:1.05rem;font-weight:700}
+.decide li::marker{color:#B7C4E4}
+
+/* cover */
+.doc>section.cover{background:var(--grad-d);color:#fff;padding:64px 56px;min-height:1000px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.cv-pat{position:absolute;top:64px;inset-inline-end:56px;display:grid;grid-template-columns:repeat(3,44px);gap:10px}
+.cv-pat i{height:44px;border-radius:6px;background:#5C7BC0;opacity:var(--o)}
+.cv-in{margin-top:auto}
+.cv-k{color:#AFBEE3;font-weight:700;font-size:1.05rem;margin:0 0 .6em}
+.cv-t{color:#fff;font-size:3rem;line-height:1.3;margin:0 0 .5em}
+.cv-s{color:#D5DEF6;font-size:1.2rem;line-height:1.8;max-width:560px}
+.cv-ft{margin-top:72px;border-top:1px solid #3A5087;padding-top:18px;display:flex;justify-content:space-between;gap:20px}
+.cv-ft span{display:block;color:#AFBEE3;font-size:.9rem}
+.cv-ft b{color:#fff;font-size:1.15rem}
+
+@media screen and (max-width:640px){
+  html{font-size:16px}
+  .doc{padding:8px 6px 24px}
+  .doc>section{padding:26px 18px}
+  .doc>section.cover{min-height:600px;padding:36px 22px}
+  .cv-pat{top:30px;inset-inline-end:22px;grid-template-columns:repeat(3,26px);gap:6px}
+  .cv-pat i{height:26px}
+  .cv-t{font-size:2rem}
+  h1{font-size:1.6rem}
+  .g2,.g3{grid-template-columns:minmax(0,1fr)}
+  ul.cols{columns:1}
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .stats div{border:0;border-bottom:1px solid var(--line)}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead,colgroup{display:none}
+  tr{padding:8px 0;border-bottom:1px solid var(--line)}
+  tbody tr:nth-child(even) td{background:none}
+  td{border:0;padding:2px 0}
+  td:not(:first-child)::before{content:attr(data-l) ": ";font-weight:700;color:var(--blue-d)}
+  table.tiers td.hot{background:none!important}
+  .chart{height:200px;gap:4px}
+  .tv,.mo{font-size:.65rem}
+}
+
+@page{size:A4;margin:18mm 17mm 20mm;
+  @bottom-left{content:counter(page);font-family:"Almarai",sans-serif;font-size:9pt;color:#3F4A5C}
+  @bottom-right{content:"دراسة قطاع المجمعات الطبية والمستشفيات";font-family:"Almarai",sans-serif;font-size:9pt;color:#3F4A5C}}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+@media print{
+  html{font-size:14.6px}
+  body{background:#fff}
+  .doc{max-width:none;padding:0;margin:0}
+  .doc>section{padding:0;margin:0;border-radius:0;break-before:page}
+  .doc>section.cover{page:cover;height:297mm;min-height:0;padding:28mm 22mm;break-before:auto}
+  .cv-pat{top:28mm;inset-inline-end:22mm}
+}
+</style>
+</head>
+<body>
+<main class="doc">
+<section class="cover"><div class="cv-pat"><i style="--o:0.9"></i><i style="--o:0.35"></i><i style="--o:0.6"></i><i style="--o:0.2"></i><i style="--o:0.75"></i><i style="--o:0.4"></i><i style="--o:0.15"></i><i style="--o:0.55"></i><i style="--o:0.3"></i><i style="--o:0.8"></i><i style="--o:0.25"></i><i style="--o:0.5"></i></div>
+<div class="cv-in"><p class="cv-k">دراسة قطاع · المشروع الثاني · الحلول البرمجية والتسويقية</p>
+<h1 class="cv-t">المجمعات الطبية<br>والمستشفيات</h1>
+<p class="cv-s">ماذا نقدّم للعيادات والمجمعات الطبية لجلب المرضى وتحويلهم إلى مواعيد مؤكدة، بتسويق يلتزم بضوابط القطاع الصحي</p></div>
+<div class="cv-ft"><div><span>إعداد وتقديم</span><b>م. أسامة الوقدي</b></div><div><span>التاريخ</span><b>ديسمبر <bdi dir="ltr">2026</bdi></b></div></div></section>
+<section class="tocp"><p class="chn">المحتويات</p><h1>فهرس الدراسة</h1><ol class="toc"><li><a href="#c1"><span class="tn"><bdi dir="ltr">1</bdi></span><span class="tt">الملخص التنفيذي</span><i></i><span class="tp"><bdi dir="ltr">3</bdi></span></a></li><li><a href="#c2"><span class="tn"><bdi dir="ltr">2</bdi></span><span class="tt">فهم القطاع والعميل</span><i></i><span class="tp"><bdi dir="ltr">4</bdi></span></a></li><li><a href="#c3"><span class="tn"><bdi dir="ltr">3</bdi></span><span class="tt">متطلبات التسويق الإلكتروني للقطاع</span><i></i><span class="tp"><bdi dir="ltr">5</bdi></span></a></li><li><a href="#c4"><span class="tn"><bdi dir="ltr">4</bdi></span><span class="tt">الحلول البرمجية</span><i></i><span class="tp"><bdi dir="ltr">6</bdi></span></a></li><li><a href="#c5"><span class="tn"><bdi dir="ltr">5</bdi></span><span class="tt">الحلول التسويقية</span><i></i><span class="tp"><bdi dir="ltr">7</bdi></span></a></li><li><a href="#c6"><span class="tn"><bdi dir="ltr">6</bdi></span><span class="tt">الباقات والأسعار</span><i></i><span class="tp"><bdi dir="ltr">8</bdi></span></a></li><li><a href="#c7"><span class="tn"><bdi dir="ltr">7</bdi></span><span class="tt">آلية الوصول للعملاء والبيع</span><i></i><span class="tp"><bdi dir="ltr">9</bdi></span></a></li><li><a href="#c8"><span class="tn"><bdi dir="ltr">8</bdi></span><span class="tt">الأدوات والبرامج</span><i></i><span class="tp"><bdi dir="ltr">10</bdi></span></a></li><li><a href="#c9"><span class="tn"><bdi dir="ltr">9</bdi></span><span class="tt">ملاحظات نظامية مهمة</span><i></i><span class="tp"><bdi dir="ltr">11</bdi></span></a></li><li><a href="#c10"><span class="tn"><bdi dir="ltr">10</bdi></span><span class="tt">الإطلاق في القطاع وأفكار لاحقة</span><i></i><span class="tp"><bdi dir="ltr">12</bdi></span></a></li></ol></section>
+<section class="ch" id="c1"><span class="mk">@@C1@@</span><p class="chn">الفصل <bdi dir="ltr">1</bdi></p><h1>الملخص التنفيذي</h1><p class="lead">العيادات والمجمعات الطبية الخاصة من أكثر القطاعات إنفاقاً على التسويق الرقمي، خصوصاً الأسنان والجلدية والتجميل. ومع ذلك، أغلبها يخسر مواعيد بسبب الحجز الهاتفي وعدم الحضور وضعف المتابعة. فرصتنا: نجلب المريض ونحوّله إلى موعد مؤكد.</p><div class="stats"><div><b><bdi dir="ltr">3</bdi></b><span>باقات جاهزة للقطاع من <bdi dir="ltr">1,500</bdi> ريال</span></div><div><b><bdi dir="ltr">30%</bdi></b><span>هدف خفض نسبة عدم الحضور بالتذكير الآلي</span></div><div><b><bdi dir="ltr">90</bdi></b><span>يوماً لأول دراسة حالة قابلة للنشر</span></div></div><div class="g2"><div class="card"><p class="bt">المشكلة</p><p>هاتف مشغول، مواعيد ضائعة، مرضى لا يحضرون، إعلانات تجلب رسائل لا تتحول إلى حجوزات، وتقييمات بلا متابعة.</p></div><div class="card"><p class="bt">حلّنا</p><p>موقع بصفحات الأطباء والحجز، تذكير آلي بالواتساب، صفحات هبوط لكل خدمة، ومحتوى توعوي وإعلانات تُقاس بعدد الحجوزات.</p></div><div class="card"><p class="bt">نبدأ بـ</p><p>عيادات ومجمعات الأسنان والجلدية والتجميل: قرار شراء أسرع وميزانية تسويق موجودة.</p></div><div class="card"><p class="bt">ما لا نقدمه الآن</p><p>شاشات الانتظار وأجهزة الدور والكاميرات والشبكات، ولا نبني أنظمة الملفات الطبية. نؤجل الفني لمرحلة لاحقة.</p></div></div><p class="small">الأسعار والنسب في هذه الدراسة تقديرية ومبنية على السوق السعودي بالريال.</p></section><section class="ch" id="c2"><span class="mk">@@C2@@</span><p class="chn">الفصل <bdi dir="ltr">2</bdi></p><h1>فهم القطاع والعميل</h1><p class="lead">المستشفى والعيادة الصغيرة عميلان مختلفان تماماً. نبدأ بالعيادات والمجمعات الطبية الخاصة، وندخل المستشفيات لاحقاً بخدمات محددة بعد أن نبني أعمالاً في القطاع.</p><table class=""><colgroup><col style="width:32%"><col style="width:50%"><col style="width:18%"></colgroup><thead><tr><th>الفئة</th><th>ما يحتاجه</th><th>الأولوية</th></tr></thead><tbody><tr><td data-l="الفئة">عيادات الأسنان والجلدية والتجميل</td><td data-l="ما يحتاجه">إعلانات، صفحات هبوط للعروض، محتوى، حجز وتذكير</td><td data-l="الأولوية">عالية</td></tr><tr><td data-l="الفئة">المجمعات الطبية الخاصة (عدة تخصصات)</td><td data-l="ما يحتاجه">موقع بصفحات الأطباء، حجز، إدارة حسابات، تقييمات</td><td data-l="الأولوية">عالية</td></tr><tr><td data-l="الفئة">مراكز العلاج الطبيعي والتغذية</td><td data-l="ما يحتاجه">باقات جلسات، متابعة المرضى، محتوى توعوي</td><td data-l="الأولوية">متوسطة</td></tr><tr><td data-l="الفئة">المختبرات ومراكز الأشعة</td><td data-l="ما يحتاجه">عروض الفحوصات، الحجز المنزلي، واتساب للنتائج</td><td data-l="الأولوية">متوسطة</td></tr><tr><td data-l="الفئة">المستشفيات الخاصة</td><td data-l="ما يحتاجه">حملات توعية، صفحات هبوط، محتوى، استبيانات رضا المرضى</td><td data-l="الأولوية">لاحقاً</td></tr></tbody></table><h2>أكبر مشاكل العميل</h2><ul class="cols"><li><b>عدم الحضور:</b> مواعيد محجوزة لا يحضر أصحابها</li><li><b>هاتف مشغول:</b> مريض لا يجد رداً يذهب لعيادة أخرى</li><li><b>إعلانات بلا قياس:</b> رسائل كثيرة وحجوزات قليلة</li><li><b>الاعتماد على منصات الحجز</b> وعمولاتها</li><li><b>طبيب غير معروف رقمياً</b> رغم خبرته</li><li><b>قيود الإعلان الطبي</b> وعدم معرفة المسموح</li></ul></section><section class="ch" id="c3"><span class="mk">@@C3@@</span><p class="chn">الفصل <bdi dir="ltr">3</bdi></p><h1>متطلبات التسويق الإلكتروني للقطاع</h1><p class="lead">المريض يبحث في جوجل عن التخصص والحي، ثم يقارن التقييمات والأطباء والأسعار، ثم يحجز بالأسهل: واتساب أو رابط. هذه العناصر العشرة يحتاجها أي مجمع طبي.</p><table class=""><colgroup><col style="width:30%"><col style="width:32%"><col style="width:38%"></colgroup><thead><tr><th>المتطلب</th><th>لماذا مهم</th><th>ماذا نقدم</th></tr></thead><tbody><tr><td data-l="المتطلب"><bdi dir="ltr">Google Business</bdi> لكل فرع</td><td data-l="لماذا مهم">أول ما يظهر عند البحث عن «عيادة أسنان قريبة»</td><td data-l="ماذا نقدم">إنشاء وتحسين، صور، رد على التقييمات</td></tr><tr><td data-l="المتطلب">موقع بصفحات الأطباء والخدمات</td><td data-l="لماذا مهم">المريض يختار الطبيب قبل العيادة</td><td data-l="ماذا نقدم">صفحة لكل طبيب وخدمة مع زر حجز</td></tr><tr><td data-l="المتطلب">حجز إلكتروني وتذكير آلي</td><td data-l="لماذا مهم">يخفف الهاتف ويقلل عدم الحضور</td><td data-l="ماذا نقدم">رابط حجز وتذكير بالواتساب قبل الموعد</td></tr><tr><td data-l="المتطلب">صفحات هبوط لكل عرض</td><td data-l="لماذا مهم">تحويل الإعلان إلى حجز</td><td data-l="ماذا نقدم">صفحة لكل خدمة: زراعة، تقويم، ليزر، فحص</td></tr><tr><td data-l="المتطلب">محتوى توعوي</td><td data-l="لماذا مهم">يبني الثقة ويزيد الظهور</td><td data-l="ماذا نقدم">ريلز ومنشورات بأسلوب الطبيب</td></tr><tr><td data-l="المتطلب">هوية الطبيب الشخصية</td><td data-l="لماذا مهم">الطبيب المعروف يجلب المرضى</td><td data-l="ماذا نقدم">حسابات وتصوير ومقاطع للأطباء</td></tr><tr><td data-l="المتطلب">إعلانات ممولة</td><td data-l="لماذا مهم">حجوزات سريعة للخدمات الأعلى ربحاً</td><td data-l="ماذا نقدم">حملات سناب وتيك توك وجوجل</td></tr><tr><td data-l="المتطلب">الظهور في بحث جوجل (<bdi dir="ltr">SEO</bdi>)</td><td data-l="لماذا مهم">مرضى مستمرون بدون إعلانات</td><td data-l="ماذا نقدم">مقالات وصفحات باسم التخصص والحي</td></tr><tr><td data-l="المتطلب">إدارة التقييمات</td><td data-l="لماذا مهم">التقييم أهم عامل في اختيار العيادة</td><td data-l="ماذا نقدم">طلب تقييم آلي بعد الزيارة</td></tr><tr><td data-l="المتطلب">حملات المواسم والتوعية</td><td data-l="لماذا مهم">رمضان، العودة للمدارس، أشهر التوعية</td><td data-l="ماذا نقدم">تقويم حملات سنوي جاهز</td></tr></tbody></table></section><section class="ch" id="c4"><span class="mk">@@C4@@</span><p class="chn">الفصل <bdi dir="ltr">4</bdi></p><h1>الحلول البرمجية</h1><p class="lead">لا نبني نظام الملفات الطبية ولا نظام المستشفى، لأنها تحتاج اعتمادات وربطاً بالأنظمة الصحية. نبني ما حول المريض: الوصول، الحجز، التذكير، والمتابعة، ونربطه بنظام العيادة الحالي متى أمكن.</p><div class="g2"><div class="card"><p class="bt">موقع المجمع الطبي</p><ul><li>صفحة لكل طبيب: التخصص، الخبرة، المواعيد</li><li>صفحة لكل خدمة مع الأسئلة الشائعة</li><li>حجز مباشر أو زر واتساب</li><li>بالعربي والإنجليزي، وسريع على الجوال</li></ul></div><div class="card"><p class="bt">الحجز والتذكير</p><ul><li>رابط حجز بالأطباء والأوقات المتاحة</li><li>تأكيد فوري بالواتساب</li><li>تذكير قبل الموعد بيوم وبساعتين</li><li>إعادة جدولة أو إلغاء برسالة واحدة</li></ul></div><div class="card"><p class="bt">متابعة المرضى</p><ul><li>رسالة بعد الزيارة: استبيان وتقييم</li><li>تذكير بالمراجعة الدورية (تنظيف، متابعة)</li><li>قوائم للعروض والحملات حسب الخدمة</li><li>موظف رد ذكي للأسئلة العامة والحجز، بدون استشارات طبية</li></ul></div><div class="card"><p class="bt">إدارة العملاء المحتملين</p><ul><li>كل رسالة من الإعلانات تُسجَّل في لوحة واحدة</li><li>متابعة: رسالة، اتصال، حجز، حضور</li><li>تقرير: تكلفة الحجز من كل حملة</li><li>يعرف المجمع أي إعلان يجلب مرضى فعلاً</li></ul></div></div><div class="box "><p class="bt">قاعدة التنفيذ</p><p>لا نحفظ ملفات طبية أو تشخيصات في أنظمتنا. نتعامل فقط مع بيانات الحجز والتواصل، بأقل قدر ممكن وبصلاحيات محدودة.</p></div></section><section class="ch" id="c5"><span class="mk">@@C5@@</span><p class="chn">الفصل <bdi dir="ltr">5</bdi></p><h1>الحلول التسويقية</h1><p class="lead">التسويق الطبي يقوم على الثقة لا على الإثارة. نسوّق بالطبيب والمعلومة والتجربة، ونقيس كل شيء بعدد الحجوزات وتكلفتها.</p><div class="g2"><div class="card"><p class="bt">المحتوى التوعوي</p><ul><li>مقاطع قصيرة للطبيب: سؤال وجواب</li><li>خرافات وحقائق عن التخصص</li><li>شرح الإجراء خطوة بخطوة</li><li>تقويم محتوى شهري يعتمده المجمع</li></ul></div><div class="card"><p class="bt">الإعلانات</p><ul><li>حملات للخدمات الأعلى ربحاً: زراعة، تقويم، ليزر</li><li>استهداف الحي والمنطقة المحيطة</li><li>إعادة استهداف من زار صفحة الخدمة</li><li>كل حملة بصفحة هبوط ورقم تتبع</li></ul></div><div class="card"><p class="bt">السمعة والتقييمات</p><ul><li>طلب تقييم من كل مريض راضٍ</li><li>رد احترافي على كل تقييم</li><li>معالجة التقييم السلبي بالتواصل المباشر</li><li>عرض التقييمات في الموقع</li></ul></div><div class="card"><p class="bt">هوية الأطباء</p><ul><li>تصوير احترافي لكل طبيب</li><li>صفحة وحساب للطبيب المعروف</li><li>مقاطع تعريفية «تعرّف على طبيبك»</li><li>مشاركة في أيام التوعية الصحية</li></ul></div></div></section><section class="ch" id="c6"><span class="mk">@@C6@@</span><p class="chn">الفصل <bdi dir="ltr">6</bdi></p><h1>الباقات والأسعار</h1><p class="lead">ثلاث باقات للقطاع، والقياسية هي التي نركّز على بيعها. الأسعار بالريال، والاشتراك الشهري يشمل الاستضافة والدعم والتحديثات.</p><div class="svc"><h2>باقات قطاع المجمعات الطبية</h2><table class="tiers"><colgroup><col style="width:16%"><col style="width:28%"><col style="width:28%"><col style="width:28%"></colgroup><thead><tr><th></th><th>أساسي</th><th class="hot">قياسي<small>الأكثر طلباً</small></th><th>متقدم</th></tr></thead><tbody><tr><td>لمن</td><td data-l="أساسي">عيادة واحدة أو تخصص واحد</td><td data-l="قياسي" class="hot">مجمع طبي بعدة تخصصات</td><td data-l="متقدم">مجمع كبير أو عدة فروع</td></tr><tr><td>تشمل</td><td data-l="أساسي"><bdi dir="ltr">Google Business</bdi>، صفحة هبوط بالخدمات والحجز، طلب تقييم آلي</td><td data-l="قياسي" class="hot">موقع بصفحات الأطباء، حجز وتذكير واتساب، إدارة حسابات، صفحتا هبوط</td><td data-l="متقدم">كل ما سبق + لوحة العملاء المحتملين + موظف رد ذكي + إنتاج محتوى شهري + إدارة إعلانات</td></tr><tr><td>المدة</td><td data-l="أساسي"><bdi dir="ltr">5</bdi>–<bdi dir="ltr">7</bdi> أيام</td><td data-l="قياسي" class="hot"><bdi dir="ltr">3</bdi>–<bdi dir="ltr">4</bdi> أسابيع</td><td data-l="متقدم"><bdi dir="ltr">4</bdi>–<bdi dir="ltr">6</bdi> أسابيع</td></tr><tr class="price"><td>السعر</td><td data-l="أساسي"><bdi dir="ltr">1,500</bdi>–<bdi dir="ltr">2,500</bdi></td><td data-l="قياسي" class="hot"><bdi dir="ltr">4,000</bdi>–<bdi dir="ltr">6,000</bdi></td><td data-l="متقدم"><bdi dir="ltr">8,000</bdi>–<bdi dir="ltr">14,000</bdi></td></tr><tr><td>الاشتراك الشهري</td><td data-l="أساسي"><bdi dir="ltr">99</bdi>–<bdi dir="ltr">199</bdi></td><td data-l="قياسي" class="hot"><bdi dir="ltr">1,500</bdi>–<bdi dir="ltr">2,500</bdi></td><td data-l="متقدم"><bdi dir="ltr">3,000</bdi>–<bdi dir="ltr">4,500</bdi></td></tr></tbody></table></div><h2>خدمات منفردة</h2><table class=""><colgroup><col style="width:36%"><col style="width:34%"><col style="width:30%"></colgroup><thead><tr><th>الخدمة</th><th>السعر (ريال)</th><th>ملاحظة</th></tr></thead><tbody><tr><td data-l="الخدمة">صفحة هبوط لخدمة أو عرض</td><td data-l="السعر (ريال)"><bdi dir="ltr">500</bdi>–<bdi dir="ltr">1,200</bdi></td><td data-l="ملاحظة">مع نموذج حجز وتتبع</td></tr><tr><td data-l="الخدمة">موقع مجمع طبي</td><td data-l="السعر (ريال)"><bdi dir="ltr">1,800</bdi>–<bdi dir="ltr">3,000</bdi></td><td data-l="ملاحظة">حتى <bdi dir="ltr">10</bdi> أطباء</td></tr><tr><td data-l="الخدمة">حجز إلكتروني وتذكير واتساب</td><td data-l="السعر (ريال)"><bdi dir="ltr">1,000</bdi>–<bdi dir="ltr">2,000</bdi> + <bdi dir="ltr">99</bdi>–<bdi dir="ltr">299</bdi> شهرياً</td><td data-l="ملاحظة">حسب عدد الأطباء والفروع</td></tr><tr><td data-l="الخدمة">لوحة العملاء المحتملين</td><td data-l="السعر (ريال)"><bdi dir="ltr">1,500</bdi>–<bdi dir="ltr">3,000</bdi></td><td data-l="ملاحظة">مربوطة بالإعلانات والواتساب</td></tr><tr><td data-l="الخدمة">إدارة الحسابات</td><td data-l="السعر (ريال)"><bdi dir="ltr">800</bdi>–<bdi dir="ltr">2,500</bdi> شهرياً</td><td data-l="ملاحظة">حسب عدد المنصات والمنشورات</td></tr><tr><td data-l="الخدمة">إدارة الإعلانات</td><td data-l="السعر (ريال)"><bdi dir="ltr">500</bdi>–<bdi dir="ltr">1,500</bdi> شهرياً</td><td data-l="ملاحظة">الميزانية الإعلانية على العميل</td></tr><tr><td data-l="الخدمة">تصوير الأطباء والمجمع</td><td data-l="السعر (ريال)"><bdi dir="ltr">150</bdi>–<bdi dir="ltr">400</bdi> للقطعة</td><td data-l="ملاحظة">صور ومقاطع قصيرة</td></tr></tbody></table></section><section class="ch" id="c7"><span class="mk">@@C7@@</span><p class="chn">الفصل <bdi dir="ltr">7</bdi></p><h1>آلية الوصول للعملاء والبيع</h1><p class="lead">صاحب القرار في المجمع غالباً المدير الإداري أو المالك، ويهمه رقم واحد: عدد المرضى. نبدأ بتحليل مجاني يكشف أين يخسر المرضى، ثم نعرض الحل.</p><ol class="steps">
+<li><b>قائمة العملاء</b><span>نجمع <bdi dir="ltr">80</bdi> عيادة ومجمعاً في مدينتنا من خرائط جوجل، ونبدأ بالأسنان والجلدية والتجميل.</span></li>
+<li><b>تحليل مجاني</b><span>تقرير من صفحة واحدة: تقييم جوجل، ظهوره في البحث، سرعة الرد على الواتساب، ومقارنة بثلاثة منافسين.</span></li>
+<li><b>زيارة أو اجتماع</b><span>نعرض التقرير على المدير ونقترح باقة الحضور الرقمي كبداية.</span></li>
+<li><b>نتيجة خلال <bdi dir="ltr">90</bdi> يوماً</b><span>نقيس الحجوزات ونسبة الحضور قبل وبعد، ونعرض الترقية للباقة القياسية بالأرقام.</span></li>
+<li><b>دراسة حالة</b><span>أول مجمعين بسعر مخفض مقابل نشر النتائج، ثم نسوّق بها لباقي المجمعات.</span></li>
+</ol><h2>مؤشرات نقيسها لعملائنا</h2><table class=""><colgroup><col style="width:60%"><col style="width:40%"></colgroup><thead><tr><th>المؤشر</th><th>الهدف بعد <bdi dir="ltr">6</bdi> أشهر</th></tr></thead><tbody><tr><td data-l="المؤشر">الحجوزات القادمة من القنوات الرقمية</td><td data-l="الهدف بعد 6 أشهر">زيادة <bdi dir="ltr">30%+</bdi></td></tr><tr><td data-l="المؤشر">نسبة عدم الحضور</td><td data-l="الهدف بعد 6 أشهر">خفض <bdi dir="ltr">30%+</bdi></td></tr><tr><td data-l="المؤشر">تكلفة الحجز من الإعلانات</td><td data-l="الهدف بعد 6 أشهر">تنخفض شهراً بعد شهر</td></tr><tr><td data-l="المؤشر">تقييم جوجل وعدد التقييمات</td><td data-l="الهدف بعد 6 أشهر"><bdi dir="ltr">4.5</bdi> فأعلى، و<bdi dir="ltr">50+</bdi> تقييماً جديداً</td></tr></tbody></table></section><section class="ch" id="c8"><span class="mk">@@C8@@</span><p class="chn">الفصل <bdi dir="ltr">8</bdi></p><h1>الأدوات والبرامج</h1><p class="lead">أدوات جاهزة ومجرّبة. أنظمة الحجز والعيادات يشترك فيها العميل باسمه، ونحن نجهّزها ونربطها.</p><table class=""><colgroup><col style="width:38%"><col style="width:62%"></colgroup><thead><tr><th>الاستخدام</th><th>الأدوات</th></tr></thead><tbody><tr><td data-l="الاستخدام">الموقع وصفحات الهبوط</td><td data-l="الأدوات"><bdi dir="ltr">WordPress</bdi> أو <bdi dir="ltr">Next.js</bdi></td></tr><tr><td data-l="الاستخدام">الحجز الإلكتروني</td><td data-l="الأدوات">نظام العيادة الحالي إن وُجد، أو <bdi dir="ltr">Cal.com</bdi> أو نظام حجز مخصص</td></tr><tr><td data-l="الاستخدام">التذكير والرد الآلي</td><td data-l="الأدوات"><bdi dir="ltr">WhatsApp Business API</bdi> عبر مزوّد معتمد</td></tr><tr><td data-l="الاستخدام">العملاء المحتملون</td><td data-l="الأدوات"><bdi dir="ltr">HubSpot</bdi> المجاني أو لوحة مخصصة</td></tr><tr><td data-l="الاستخدام">التصميم والمونتاج</td><td data-l="الأدوات"><bdi dir="ltr">Canva</bdi>، <bdi dir="ltr">CapCut</bdi>، <bdi dir="ltr">Lightroom</bdi></td></tr><tr><td data-l="الاستخدام">الإعلانات والتحليل</td><td data-l="الأدوات"><bdi dir="ltr">Snap Ads</bdi>، <bdi dir="ltr">Meta</bdi>، <bdi dir="ltr">TikTok Ads</bdi>، <bdi dir="ltr">Google Ads</bdi>، <bdi dir="ltr">Google Analytics</bdi></td></tr></tbody></table></section><section class="ch" id="c9"><span class="mk">@@C9@@</span><p class="chn">الفصل <bdi dir="ltr">9</bdi></p><h1>ملاحظات نظامية مهمة</h1><p class="lead">القطاع الصحي أكثر القطاعات تنظيماً في الإعلان والبيانات. الالتزام هنا ميزة نبيعها: «نسوّق لك بدون مخالفات».</p><ul class=""><li><b>الإعلان الصحي:</b> الإعلانات الطبية تخضع لضوابط وزارة الصحة، وقد تحتاج موافقة مسبقة. لا نعلن بدون التأكد</li><li><b>لا وعود بالنتائج:</b> لا نكتب «نتيجة مضمونة» ولا مبالغات علاجية</li><li><b>صور قبل وبعد وتجارب المرضى:</b> بموافقة مكتوبة من المريض وحسب الضوابط</li><li><b>بيانات المرضى:</b> يحميها نظام حماية البيانات الشخصية، فلا نحفظ معلومات طبية، ونحصر بيانات الحجز بصلاحيات محدودة</li><li><b>الرد الذكي:</b> يجيب عن المواعيد والخدمات والأسعار فقط، ولا يقدم أي استشارة طبية</li><li><b>ترخيص الأطباء:</b> نعرض الأطباء المرخّصين فقط وبمسمياتهم المهنية الصحيحة</li></ul><p class="small">هذه البنود من معرفة عامة، وتحتاج تأكيداً من وزارة الصحة والجهات الرسمية قبل التنفيذ.</p></section><section class="ch" id="c10"><span class="mk">@@C10@@</span><p class="chn">الفصل <bdi dir="ltr">10</bdi></p><h1>الإطلاق في القطاع وأفكار لاحقة</h1><p class="lead">نختبر القطاع خلال <bdi dir="ltr">90</bdi> يوماً: إذا اشترك <bdi dir="ltr">3</bdi> مجمعات على الأقل، نعتمده قطاعاً رئيسياً ونبني له منتج حجز وتذكير باشتراك.</p><div class="g3"><div class="card"><p class="bt">الشهر <bdi dir="ltr">1</bdi></p><ul><li>قالب موقع مجمع طبي + صفحة هبوط نموذجية</li><li>نموذج التحليل المجاني</li><li>قائمة <bdi dir="ltr">80</bdi> عيادة ومجمعاً</li></ul></div><div class="card"><p class="bt">الشهر <bdi dir="ltr">2</bdi></p><ul><li><bdi dir="ltr">20</bdi> تحليلاً مجانياً و<bdi dir="ltr">10</bdi> اجتماعات</li><li>أول مجمعين بسعر دراسة الحالة</li><li>تشغيل التذكير الآلي والتقييمات</li></ul></div><div class="card"><p class="bt">الشهر <bdi dir="ltr">3</bdi></p><ul><li>قياس النتائج قبل وبعد</li><li>دراسة حالة منشورة</li><li>حملة صغيرة تستهدف مديري المجمعات</li></ul></div></div><h2>أفكار لاحقة</h2><div class="g2"><div class="card"><p class="bt">رقمية</p><ul><li>منتج حجز وتذكير باشتراك للعيادات</li><li>تطبيق للمجمع: مواعيد، نتائج، عروض</li><li>برنامج ولاء لعيادات التجميل والأسنان</li><li>خدمات للمستشفيات: حملات توعية واستبيانات رضا</li></ul></div><div class="card"><p class="bt">فنية (مرحلة لاحقة)</p><ul><li>شاشات انتظار ونظام دور</li><li>أجهزة تسجيل وصول ذاتي</li><li>كاميرات وشبكات للمجمعات</li></ul></div></div><div class="decide"><p class="bt">المطلوب منا للبدء</p><ol>
+<li>اعتماد الباقات الثلاث وأسعارها</li><li>تجهيز قالب موقع المجمع الطبي وصفحة الهبوط</li><li>اختيار التخصص الأول وجمع قائمة أول <bdi dir="ltr">80</bdi> عيادة</li></ol></div></section>
+</main>
+</body>
+</html>
