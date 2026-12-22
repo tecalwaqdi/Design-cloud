@@ -23,7 +23,7 @@ Report build (in `report/`):
 3. The published page is the artifact https://claude.ai/artifact/JFHXy8reJv2wY3venofyXe
    (slug 8ba9f59a-ede5-4905-b0ec-0774fe64da81): republish `report/index.html` to it.
 
-Sector studies (in `sectors/`): two separate reports, hotel apartments (`hotels.py`) and medical complexes
-(`medical.py`), sharing `lib.py` and `style.css` (same approved design). Build with `./make.sh hotels|medical`.
+Sector starter plans (in `sectors/`): simple 4-week plans with NO prices for the two clients we have, a hotel-apartments
+operator (`hotels.py`) and a medical complex (`medical.py`), sharing `lib.py` and `style.css` (same approved design). Build with `./make.sh hotels|medical`.
 Artifacts: hotels slug bc74ad07-0b98-4c62-82a2-0d685002a162, medical slug 6063dc74-90f4-402b-8adb-b84b6e23e0c2;
 republish `<sector>/index.html`. Legal guide: `legal.py`, slug 5e7cefd5-9a39-46bc-9582-e65c5ad4e066 (no government fees). Scope: software and marketing only; field work comes later.
