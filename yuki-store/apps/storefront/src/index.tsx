@@ -889,7 +889,7 @@ app.get("/p/:slug", async (c) => {
             </div>
             <div class="hint">السعر شامل الضريبة</div>
           </div>
-          {p.shortDescription && <p class="lead">{p.shortDescription}</p>}
+          {p.shortDescription && <p class="lead" style="white-space:pre-line">{p.shortDescription}</p>}
           <div class="stack" id="buybox">
             {p.options.length > 0 && (
               <fieldset class="opts">

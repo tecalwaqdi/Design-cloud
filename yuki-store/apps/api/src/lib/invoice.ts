@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import type { Env } from "../env";
 import { hmacHex } from "./crypto";
@@ -37,6 +37,10 @@ export async function buildInvoice(env: Env, orderId: string) {
     getSetting(env.DB, "theme", themeLite, { storeName: { ar: "يوكي ستور", en: "YUKI STORE" }, logoUrl: "", whatsapp: "" }),
     getSetting(env.DB, "tax", taxLite, { vatRegistered: false, vatNumber: "" }),
   ]);
+  // Products tagged "invoice-details" list their short description, one line per item of work, under their name.
+  const pids = [...new Set(items.map((i) => i.productId).filter((x): x is string => !!x))];
+  const prods = pids.length ? await db.select({ id: schema.products.id, tags: schema.products.tags, short: schema.products.shortDescription }).from(schema.products).where(inArray(schema.products.id, pids)) : [];
+  const details = new Map(prods.filter((p) => (Array.isArray(p.tags) ? p.tags : []).includes("invoice-details")).map((p) => [p.id, p.short.split(/\n+/).map((l) => l.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean)]));
   const pay = pays.filter((p) => p.status === "paid").sort((a, b) => (b.paidAt ?? 0) - (a.paidAt ?? 0))[0];
   const sar = (h: number | null | undefined) => (h ?? 0) / 100;
   return {
@@ -47,7 +51,7 @@ export async function buildInvoice(env: Env, orderId: string) {
     customer: { name: cu?.name?.trim() || "عميل", phone: cu?.phone ?? "", email: cu?.email ?? "" },
     store: { name: store.storeName.ar, nameEn: store.storeName.en, logo: store.logoUrl, phone: store.whatsapp, vatNumber: tax.vatRegistered ? tax.vatNumber : "" },
     payment: { method: methodLabel(pay?.method), amount: sar(pay?.amountHalalas ?? o.totalHalalas) },
-    items: items.map((i) => ({ name: i.name, option: i.optionLabel, image: i.image, qty: i.qty, unitPrice: sar(i.unitPriceHalalas), total: sar(i.totalHalalas) })),
+    items: items.map((i) => ({ name: i.name, option: i.optionLabel, details: (i.productId && details.get(i.productId)) || [], image: i.image, qty: i.qty, unitPrice: sar(i.unitPriceHalalas), total: sar(i.totalHalalas) })),
     subtotal: sar(o.subtotalHalalas),
     discounts: [
       o.discountHalalas ? { label: o.couponCode ? `كود الخصم (${o.couponCode})` : "الخصم", amount: sar(o.discountHalalas) } : null,

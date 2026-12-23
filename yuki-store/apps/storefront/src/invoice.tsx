@@ -10,7 +10,7 @@ export type InvoiceData = {
   customer: { name: string; phone: string; email: string };
   store: { name: string; nameEn: string; logo: string; phone: string; vatNumber: string };
   payment: { method: string; amount: number };
-  items: { name: string; option: string | null; image: string | null; qty: number; unitPrice: number; total: number }[];
+  items: { name: string; option: string | null; details?: string[]; image: string | null; qty: number; unitPrice: number; total: number }[];
   subtotal: number;
   discounts: { label: string; amount: number }[];
   vat: number;
@@ -73,6 +73,7 @@ bdi{unicode-bidi:isolate}
 .prod img{width:84px;height:84px;object-fit:cover;border-radius:6px;flex:none;background:#f3f3f3}
 .prod b{display:block;font-weight:700;line-height:1.6}
 .prod small{display:block;color:#5d6168;margin-top:2px}
+.det{margin:6px 0 0;padding-inline-start:16px;color:#3a3d42;font-size:12px;line-height:1.75}.det li{margin:1px 0}
 .sum{width:100%;border-collapse:collapse;font-size:13px}
 .sum td{padding:12px;font-weight:700}
 .sum td:last-child{text-align:left;white-space:nowrap}
@@ -171,7 +172,7 @@ export const InvoicePage: FC<{ inv: InvoiceData; origin: string; selfUrl: string
                     <td>
                       <div class="prod">
                         {i.image ? <img src={/^https?:/.test(i.image) ? i.image : origin + i.image} alt="" width={84} height={84} /> : null}
-                        <div><b>{i.name}</b>{i.option && <small>{i.option}</small>}</div>
+                        <div><b>{i.name}</b>{i.option && <small>{i.option}</small>}{i.details && i.details.length > 0 && <ul class="det">{i.details.map((d) => <li>{d}</li>)}</ul>}</div>
                       </div>
                     </td>
                     <td class="n">{i.qty}</td>

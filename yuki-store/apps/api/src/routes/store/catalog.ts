@@ -31,6 +31,8 @@ const card = (p: P) => ({
 });
 
 const visible = () => and(eq(schema.products.status, "active"), isNull(schema.products.deletedAt));
+/** Private products (tag "private") open only from their direct link: kept out of lists, search and suggestions. */
+const listed = () => and(visible(), sql`${schema.products.tags} NOT LIKE '%"private"%'`);
 
 /** Arabic-insensitive search normalisation (أ/إ/آ→ا, ة→ه, ى→ي, strip tashkeel). */
 export const normalizeAr = (s: string) =>
@@ -73,7 +75,7 @@ export const storeCatalog = new Hono<AppEnv>()
         return { slug: cat.slug, name: titleFor(cat.id, cat.nameAr), items: products.filter((p) => ids.has(p.id)).slice(0, per).map(card) };
       })
       .filter((s) => s.items.length > 0);
-    const latest = await db.select().from(schema.products).where(visible()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(per);
+    const latest = await db.select().from(schema.products).where(listed()).orderBy(asc(schema.products.sortOrder), desc(schema.products.createdAt)).limit(per);
     const badged = await withOfferBadges(c.env, [...sections.flatMap((x) => x.items), ...latest.map(card)]);
     const pick = (id: string) => badged.find((b) => b.id === id)!;
     return c.json({ sections: sections.map((x) => ({ ...x, items: x.items.map((i) => pick(i.id)) })), latest: latest.map((p) => pick(p.id)) });
@@ -86,7 +88,7 @@ export const storeCatalog = new Hono<AppEnv>()
   .get("/products", async (c) => {
     const q = c.req.query();
     const db = getDb(c.env.DB);
-    const where: SQL[] = [visible()!];
+    const where: SQL[] = [listed()!];
     if (q.q) {
       // every word must match somewhere (name ar/en, tags, sku) — order-independent
       const words = normalizeAr(q.q).split(/\s+/).filter(Boolean).slice(0, 8);
@@ -139,7 +141,7 @@ export const storeCatalog = new Hono<AppEnv>()
     let similar: P[] = [];
     if (catIds.length) {
       const sibIds = (await db.select({ id: schema.productCategories.productId }).from(schema.productCategories).where(inArray(schema.productCategories.categoryId, catIds))).map((r) => r.id).filter((id) => id !== p.id);
-      if (sibIds.length) similar = await db.select().from(schema.products).where(and(visible(), inArray(schema.products.id, sibIds))).orderBy(desc(schema.products.salesCount)).limit(8);
+      if (sibIds.length) similar = await db.select().from(schema.products).where(and(listed(), inArray(schema.products.id, sibIds))).orderBy(desc(schema.products.salesCount)).limit(8);
     }
     return c.json({
       ...card(p),
