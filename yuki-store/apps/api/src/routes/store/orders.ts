@@ -8,6 +8,7 @@ import { ApiError, clientIp, parseJson } from "../../lib/http";
 import { cartItemsSchema, checkPayment, createOrder, orderEvent, quoteCart } from "../../lib/orders";
 import { embeddedPaymentConfig, ngeniusFor, PaymentProviderError } from "../../lib/payments";
 import { rateLimit } from "../../lib/ratelimit";
+import { buildInvoice, invoicePath, invoiceToken, INVOICE_STATUSES } from "../../lib/invoice";
 import { optionalCustomer, requireCustomer } from "../../lib/session";
 import { attributionSchema, cookieValue } from "../../lib/pixels";
 
@@ -65,6 +66,15 @@ export const storeOrders = new Hono<AppEnv>()
   })
 
   /** Order detail for its owner. While unpaid, checks the gateway (Zero has no webhook). */
+  // Public by design: the signed token in the link is the credential (shared from the order page or by staff).
+  .get("/invoice/:number", async (c) => {
+    const number = Number(c.req.param("number"));
+    const t = c.req.query("t") ?? "";
+    const o = Number.isInteger(number) ? await getDb(c.env.DB).select({ id: schema.orders.id, status: schema.orders.status }).from(schema.orders).where(eq(schema.orders.number, number)).get() : undefined;
+    if (!o || t.length !== 24 || t !== (await invoiceToken(c.env, o.id)) || !INVOICE_STATUSES.has(o.status)) throw new ApiError(404, "not_found", "الفاتورة غير موجودة");
+    c.header("cache-control", "private, no-store");
+    return c.json(await buildInvoice(c.env, o.id));
+  })
   .get("/orders/:number", requireCustomer(), async (c) => {
     const db = getDb(c.env.DB);
     const number = Number(c.req.param("number"));
@@ -97,6 +107,7 @@ export const storeOrders = new Hono<AppEnv>()
       paidAt: order.paidAt,
       payUrl: order.status === "pending_payment" ? (pay?.checkoutUrl ?? null) : null,
       payPath: order.status === "pending_payment" && pay?.provider === "ngenius" ? `/pay/${order.number}` : null,
+      invoicePath: INVOICE_STATUSES.has(order.status) ? await invoicePath(c.env, order) : null,
       items: items.map((i) => ({
         id: i.id,
         productId: i.productId,

@@ -1,3 +1,4 @@
+import { invoicePath, INVOICE_STATUSES } from "../../lib/invoice";
 import { ngeniusCheck } from "../../lib/payments/ngenius";
 import { and, asc, count, desc, eq, gte, inArray, sql, type SQL } from "drizzle-orm";
 import { Hono } from "hono";
@@ -53,7 +54,9 @@ export const adminOrders = new Hono<AppEnv>()
       db.select().from(schema.orderEvents).where(eq(schema.orderEvents.orderId, o.id)).orderBy(asc(schema.orderEvents.id)),
     ]);
     const pii = c.get("staff").permissions.has("customers.pii");
+    const invoice = INVOICE_STATUSES.has(o.status) ? await invoicePath(c.env, o) : null;
     return c.json({
+      invoicePath: invoice,
       ...o,
       total: o.totalHalalas / 100,
       vat: o.vatHalalas / 100,

@@ -43,6 +43,7 @@ describe("checkout, payment & delivery", () => {
 
     const pending = await cu.get(`/v1/store/orders/${co.json.number}`);
     expect(pending.json.status).toBe("pending_payment");
+    expect(pending.json.invoicePath).toBeNull();
     expect(pending.json.items.every((i: any) => i.delivered.length === 0)).toBe(true);
 
     // another customer cannot read it
@@ -52,6 +53,15 @@ describe("checkout, payment & delivery", () => {
     expect((await client().post(`/v1/store/test-pay/${ref}/complete`)).json.ok).toBe(true);
     const paid = await cu.get(`/v1/store/orders/${co.json.number}`);
     expect(paid.json.status).toBe("processing"); // manual item still pending
+
+    // invoice: signed public link, refuses a wrong token, shows what was paid
+    expect(paid.json.invoicePath).toMatch(new RegExp(`^/invoice/${co.json.number}\\?t=[0-9a-f]{24}$`));
+    const inv = await client().get(`/v1/store${paid.json.invoicePath}`);
+    expect(inv.status).toBe(200);
+    expect(inv.json).toMatchObject({ number: co.json.number, total: 199, subtotal: 199, customer: { name: "عميل" }, payment: { amount: 199 } });
+    expect(inv.json.items).toHaveLength(2);
+    expect((await client().get(`/v1/store/invoice/${co.json.number}?t=${"0".repeat(24)}`)).status).toBe(404);
+    expect((await client().get(`/v1/store/invoice/${co.json.number}`)).status).toBe(404);
     const autoItem = paid.json.items.find((i: any) => i.deliveryMode === "automatic");
     expect(autoItem.delivered).toEqual(["CODE-AAA-111", "CODE-BBB-222"]);
 

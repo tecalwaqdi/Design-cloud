@@ -7,6 +7,7 @@ import { UX_CSS, UX_JS } from "./ux";
 import { PRO_CSS, PRO_JS } from "./pro";
 import { PX_JS } from "./px";
 import { LANDINGS, LandingPage } from "./landing";
+import { InvoicePage, type InvoiceData } from "./invoice";
 
 interface Env {
   API: Fetcher;
@@ -1226,7 +1227,7 @@ const Timeline: FC<{ status: string }> = ({ status }) => {
   );
 };
 
-type OrderView = { id: string; number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; payPath?: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
+type OrderView = { id: string; number: number; status: string; statusLabel: string; total: number; discount: number; couponCode: string | null; vat: number; createdAt: number; payUrl: string | null; payPath?: string | null; invoicePath?: string | null; items: { id: string; productId: string; name: string; image: string | null; optionLabel: string | null; fields: { label: string; value: string }[]; qty: number; unitPrice: number; total: number; deliveryMode: string; delivered: string[] }[] };
 
 /** The store's own pay page: card fields from the gateway's Web SDK, styled like the store. */
 app.get("/pay/:number", async (c) => {
@@ -1270,6 +1271,34 @@ app.get("/pay/:number", async (c) => {
   );
 });
 
+app.get("/invoice/:number", async (c) => {
+  const num = c.req.param("number");
+  const t = c.req.query("t") ?? "";
+  const [{ data: b }, res] = await Promise.all([
+    call<Boot>(c, "/bootstrap"),
+    c.env.API.fetch(new Request(`https://api.internal/v1/store/invoice/${encodeURIComponent(num)}?t=${encodeURIComponent(t)}`)),
+  ]);
+  if (res.status !== 200) return notFound(c, b);
+  const inv = (await res.json()) as InvoiceData;
+  const origin = new URL(c.req.url).origin;
+  const pol = b.footerPages.find((p) => /استرجاع|استبدال|الاسترداد|refund|return/i.test(p.title + " " + p.slug));
+  c.header("cache-control", "private, no-store");
+  c.header("x-robots-tag", "noindex");
+  return c.html(
+    "<!doctype html>" +
+      (
+        <InvoicePage
+          inv={inv}
+          origin={origin}
+          selfUrl={`${origin}/invoice/${inv.number}?t=${encodeURIComponent(t)}`}
+          orderUrl={`/account/orders/${inv.number}`}
+          policy={pol ? { title: pol.title, url: `${origin}/pages/${encodeURIComponent(pol.slug)}` } : null}
+          autoPrint={c.req.query("print") === "1"}
+        />
+      ).toString(),
+  );
+});
+
 app.get("/account/orders/:number", async (c) => {
   const num = c.req.param("number");
   const [{ data: b }, res] = await Promise.all([
@@ -1285,6 +1314,7 @@ app.get("/account/orders/:number", async (c) => {
       <div class="panel order-panel" style="max-width:720px" {...(waiting ? { "data-order-poll": String(o.number), "data-status": o.status } : {})}>
         <div class="crumbs" style="margin-top:0"><a href="/account">حسابي</a> › <span>طلب #{o.number}</span></div>
         <h1 class="o-title">طلب #{o.number} <span class={`status ${o.status}`}>{o.statusLabel}</span></h1>
+        {o.invoicePath && <p style="margin:-4px 0 12px"><a class="btn ghost" href={o.invoicePath} target="_blank" rel="noopener">🧾 الفاتورة (PDF)</a></p>}
         {o.createdAt > 0 && <p class="hint" style="margin:-6px 0 12px">{fmtDate(o.createdAt)}</p>}
         <Timeline status={o.status} />
         {o.status === "pending_payment" && (

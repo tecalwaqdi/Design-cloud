@@ -70,6 +70,13 @@ export function OrderDetailPage() {
     <>
       <PageHeader title={`طلب #${o.number}`} subtitle={fmtDate(o.createdAt)} actions={<>
         <button className="btn-ghost" onClick={() => nav("/orders")}>رجوع</button>
+        {o.invoicePath && <a className="btn-ghost" target="_blank" rel="noopener noreferrer" href={storeOrigin().replace(/\/+$/, "") + o.invoicePath}>🧾 الفاتورة (PDF)</a>}
+        {o.invoicePath && o.customer?.phone && (
+          <a className="btn-ghost" target="_blank" rel="noopener noreferrer"
+            href={`https://wa.me/${waNumber(o.customer.phone)}?text=${encodeURIComponent(`مرحبًا${o.customer?.name ? ` ${o.customer.name}` : ""} 🌟\nهذه فاتورة طلبك رقم #${o.number}:\n${storeOrigin().replace(/\/+$/, "")}${o.invoicePath}`)}`}>
+            💬 إرسال الفاتورة واتساب
+          </a>
+        )}
         {o.status === "pending_payment" && <button className="btn-ghost" onClick={() => act(() => api(`/orders/${o.id}/check-payment`, { body: {} }))}>تحقق من الدفع الآن</button>}
         {o.status === "processing" && can("orders.edit") && <button className="btn-ghost" onClick={() => act(() => api(`/orders/${o.id}/retry-delivery`, { body: {} }))}>إعادة محاولة التسليم الآلي</button>}
         {["pending_payment", "expired"].includes(o.status) && can("orders.edit") && <button className="btn-danger" onClick={() => { const r = prompt("سبب الإلغاء (اختياري)"); if (r !== null) act(() => api(`/orders/${o.id}/cancel`, { body: { reason: r } })); }}>إلغاء الطلب</button>}
