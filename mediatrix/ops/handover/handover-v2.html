@@ -1,0 +1,234 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>Mediatrix — ملف الاستلام والتسليم</title>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;800&display=block" rel="stylesheet">
+<style>
+@page{size:A4;margin:15mm 14mm}
+*{box-sizing:border-box}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;color:#2b4a5e;font-size:11pt;line-height:1.7;margin:0}
+h1,h2,h3{font-family:'Almarai',sans-serif;color:#16557a;margin:0}
+h2{font-size:16pt;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid #e8dcc3;page-break-after:avoid}
+h3{font-size:12pt;margin:14px 0 6px;color:#7d6238;page-break-after:avoid}
+.cover{height:262mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always;background:radial-gradient(60% 40% at 50% 35%,#eef6f8,transparent 70%)}
+.cover .t{font:800 28pt 'Almarai';color:#16557a;margin-top:22px}
+.cover .s{font:700 13pt 'Almarai';color:#a8875a;margin-top:8px}
+.cover .m{margin-top:40px;color:#6e8796;font-size:11pt;line-height:2.2}
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:10pt;page-break-inside:auto}
+tr{page-break-inside:avoid}
+th{background:#f3ead7;color:#5b4a2e;font-family:'Almarai';font-weight:700;text-align:right;padding:7px 9px}
+td{border-bottom:1px solid #e4ecef;padding:7px 9px;vertical-align:top}
+.box{border:1px solid #e8dcc3;background:#fffaf0;border-radius:12px;padding:11px 15px;margin:10px 0;page-break-inside:avoid}
+.warn{border-color:#f0c9a8;background:#fff6ee}
+.info{border-color:#cfe3ec;background:#f3f9fb}
+.ok{color:#2f8a5b;font-weight:600}.pend{color:#b7791f;font-weight:600}.off{color:#7a8c96;font-weight:600}
+ul,ol{margin:4px 0;padding-right:22px}
+li{margin:2px 0}
+.ltr{direction:ltr;unicode-bidi:embed;font-family:'Plus Jakarta Sans',monospace;font-size:9.5pt}
+code{direction:ltr;unicode-bidi:embed;font-family:monospace;font-size:9.5pt;background:#f1f5f7;padding:1px 5px;border-radius:4px}
+pre{direction:ltr;text-align:left;background:#f1f5f7;border-radius:8px;padding:10px 12px;font-size:9pt;white-space:pre-wrap;page-break-inside:avoid}
+.blank{border-bottom:1px dashed #9fb3bc;min-width:170px;display:inline-block;height:1.3em}
+.pb{page-break-before:always}
+.sig{display:flex;gap:18px;margin-top:14px}
+.sig>div{flex:1;border:1px solid #e8dcc3;border-radius:12px;padding:14px 16px;line-height:2.6}
+.chk td:first-child{width:28px;text-align:center;font-size:13pt;color:#a8875a}
+</style></head><body>
+
+<div class="cover">
+<svg width="160" height="90" viewBox="3 8 58 46"><path d="M7 35 H15 Q18 29 21 35 H25 L28 39 L32 13 L36 47 L39 32 L41 35 H44 Q48.5 27 53 35 H57" fill="none" stroke="#a8875a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div style="font:800 40pt 'Plus Jakarta Sans';color:#1f5f86;letter-spacing:-.02em;direction:ltr">Mediatrix</div>
+<div class="t">ملف الاستلام والتسليم</div>
+<div class="s">الموقع العالمي · المتجر العالمي (9 دول) · متجر سلة · لوحة التحكم · الكود المصدري</div>
+<div class="m">
+الإصدار: 2.0 — ديسمبر 2026<br>
+تاريخ التسليم: <span class="blank"></span><br>
+المستلم: <span class="blank"></span>
+</div>
+</div>
+
+<h2>١. ملخص ما يتم تسليمه</h2>
+<table>
+<tr><th>#</th><th>البند</th><th>الرابط / المكان</th><th>الحالة</th></tr>
+<tr><td>1</td><td>الموقع التعريفي العالمي (عربي / إنجليزي)</td><td class="ltr">https://mediatrixglobal.com</td><td class="ok">يعمل</td></tr>
+<tr><td>2</td><td>المتجر العالمي متعدد الدول</td><td class="ltr">https://mediatrixglobal.com/ar/shop</td><td class="ok">يعمل</td></tr>
+<tr><td>3</td><td>لوحة تحكم المتجر</td><td class="ltr">https://mediatrixglobal.com/admin/store</td><td class="ok">تعمل</td></tr>
+<tr><td>4</td><td>لوحة تحكم الموقع التعريفي</td><td class="ltr">https://mediatrixglobal.com/admin</td><td class="ok">تعمل</td></tr>
+<tr><td>5</td><td>متجر سلة (السعودية)</td><td class="ltr">https://store.mediatrixglobal.com</td><td class="ok">يعمل</td></tr>
+<tr><td>6</td><td>الموقع السعودي</td><td class="ltr">https://mediatrix.sa</td><td class="pend">جاهز — بانتظار تفعيل النطاق لدى المسجّل</td></tr>
+<tr><td>7</td><td>ملفات تصميم متجر سلة (CSS + JavaScript)</td><td>مرفقة في حزمة الكود: <code>salla-theme/</code></td><td class="ok">جاهزة</td></tr>
+<tr><td>8</td><td>صور المنتجات المصمّمة</td><td>مرفقة: <code>mediatrix/public/products/</code></td><td class="ok">جاهزة</td></tr>
+<tr><td>9</td><td>الكود المصدري الكامل للموقعين</td><td>ملف <code>Mediatrix-Source-Code.zip</code></td><td class="ok">مرفق</td></tr>
+<tr><td>10</td><td>البريد الرسمي info@mediatrixglobal.com</td><td>Google Workspace</td><td class="ok">يعمل</td></tr>
+<tr><td>11</td><td>المساعد الذكي (شات) + زر واتساب</td><td>داخل الموقع العالمي</td><td class="ok">يعمل</td></tr>
+<tr><td>12</td><td>نظام النسخ الاحتياطي</td><td>داخل لوحة التحكم</td><td class="ok">يعمل</td></tr>
+</table>
+
+<h2>٢. الروابط</h2>
+<h3>المتاجر حسب الدولة</h3>
+<table>
+<tr><th>الدولة</th><th>العملة</th><th>الرابط</th><th>الحالة</th></tr>
+<tr><td>🇸🇦 السعودية</td><td>ر.س</td><td class="ltr">https://store.mediatrixglobal.com</td><td class="ok">متجر سلة — يعمل</td></tr>
+<tr><td>🇦🇪 الإمارات</td><td>د.إ</td><td class="ltr">https://mediatrixglobal.com/ar/shop/ae</td><td class="ok">يعمل</td></tr>
+<tr><td>🇰🇼 الكويت</td><td>د.ك</td><td class="ltr">https://mediatrixglobal.com/ar/shop/kw</td><td class="ok">يعمل</td></tr>
+<tr><td>🇶🇦 قطر</td><td>ر.ق</td><td class="ltr">https://mediatrixglobal.com/ar/shop/qa</td><td class="ok">يعمل</td></tr>
+<tr><td>🇧🇭 البحرين</td><td>د.ب</td><td class="ltr">https://mediatrixglobal.com/ar/shop/bh</td><td class="ok">يعمل</td></tr>
+<tr><td>🇴🇲 عُمان</td><td>ر.ع</td><td class="ltr">https://mediatrixglobal.com/ar/shop/om</td><td class="off">جاهز — موقف</td></tr>
+<tr><td>🇬🇧 بريطانيا</td><td>£</td><td class="ltr">https://mediatrixglobal.com/en/shop/gb</td><td class="off">جاهز — موقف</td></tr>
+<tr><td>🇩🇪 ألمانيا</td><td>€</td><td class="ltr">https://mediatrixglobal.com/en/shop/de</td><td class="off">جاهز — موقف</td></tr>
+<tr><td>🇺🇸 أمريكا</td><td>$</td><td class="ltr">https://mediatrixglobal.com/en/shop/us</td><td class="off">جاهز — موقف</td></tr>
+</table>
+<div class="box info">المتاجر الموقفة لا تفتح للزوار، وتظهر بطاقتها في الموقع التعريفي بعبارة «قريباً». التشغيل من لوحة التحكم ← <b>الدول والشحن</b> ← «المتجر مفعّل في هذه الدولة» ← <b>حفظ ونشر</b>.</div>
+
+<h3>صفحات تهم العميل</h3>
+<ul>
+<li>صفحة اختيار الدولة: <span class="ltr">https://mediatrixglobal.com/ar/shop</span></li>
+<li>تتبع الطلب: <span class="ltr">https://mediatrixglobal.com/ar/shop/ae/track</span> (بتغيير رمز الدولة)</li>
+<li>تحويل قصير إلى متجر سلة: <span class="ltr">https://mediatrixglobal.com/store</span></li>
+<li>لوحة سلة: <span class="ltr">https://s.salla.sa</span></li>
+</ul>
+
+<h2 class="pb">٣. المتجر العالمي</h2>
+<h3>ما يحتويه</h3>
+<ul>
+<li>واجهة عربية وإنجليزية، بنرات متحركة، أقسام، عروض، «وصل حديثاً»، بحث وفلترة، سلة وصفحة دفع، صفحة تتبع الطلب.</li>
+<li>لكل منتج سعر ومخزون وتفعيل مستقل في كل دولة، وكل دولة بعملتها ورمزها الصحيح.</li>
+<li>عدد المنتجات الحالي: <b>25 منتجاً</b> في 8 أقسام، منها 5 منتجات بصور حقيقية مصمّمة (MTX-1021 إلى MTX-1025).</li>
+<li>الأقسام الفارغة في دولة ما لا تظهر لزوار تلك الدولة تلقائياً.</li>
+<li>السعودية مربوطة بمتجر سلة: أي رابط للسعودية في الموقع يحوّل الزائر لسلة. يمكن تغيير ذلك من حقل «رابط متجر خارجي» في إعدادات الدولة.</li>
+</ul>
+
+<h3>طرق الدفع</h3>
+<table>
+<tr><th>الطريقة</th><th>الدول</th><th>الحالة</th></tr>
+<tr><td>الدفع عند الاستلام / التحويل البنكي</td><td>الخليج وعُمان</td><td class="ok">جاهزة (تحتاج بيانات الحساب البنكي لكل دولة)</td></tr>
+<tr><td>Stripe (بطاقات، Apple Pay، Google Pay)</td><td>بريطانيا، ألمانيا، أمريكا، ويمكن تفعيلها للخليج</td><td class="pend">جاهزة — تحتاج مفاتيح الحساب</td></tr>
+<tr><td>PayPal</td><td>بريطانيا، ألمانيا، أمريكا</td><td class="pend">جاهزة — تحتاج مفاتيح الحساب</td></tr>
+<tr><td>Tap</td><td>الخليج</td><td class="pend">جاهزة — تحتاج مفاتيح الحساب</td></tr>
+<tr><td>Moyasar</td><td>السعودية / الخليج</td><td class="pend">جاهزة — تحتاج مفاتيح الحساب</td></tr>
+</table>
+<div class="box warn"><b>المفاتيح يدخلها العميل بنفسه</b> من لوحة التحكم ← <b>بوابات الدفع</b>. لا تُرسل المفاتيح في رسائل أو بريد.</div>
+
+<h3>الشحن</h3>
+<ul>
+<li>لكل دولة: طرق شحن (عادي / سريع / استلام من المكتب)، مناطق بأسعار مختلفة، شحن مجاني فوق مبلغ، ورسوم إضافية للطلبات الثقيلة حسب الوزن.</li>
+<li>بريطانيا: Royal Mail (عادي £3.99، اليوم التالي £6.99، مجاني فوق £50، +£9 فوق 10 كجم). ألمانيا: DHL. أمريكا: USPS.</li>
+<li>رقم الشحنة يُدخل من صفحة الطلب، ويظهر للعميل في «تتبع الطلب».</li>
+<li>كل الأسعار قابلة للتعديل من <b>الدول والشحن</b>.</li>
+</ul>
+
+<h2>٤. لوحة التحكم</h2>
+<p>الدخول: <span class="ltr">https://mediatrixglobal.com/admin/login</span>. الأقسام:</p>
+<table>
+<tr><th>القسم</th><th>ماذا يفعل</th></tr>
+<tr><td>نظرة عامة</td><td>طلبات اليوم، الطلبات الجديدة، تنبيهات نقص المخزون</td></tr>
+<tr><td>الطلبات</td><td>تغيير حالة الطلب والدفع، رقم الشحنة، الملاحظات، الطباعة</td></tr>
+<tr><td>المنتجات</td><td>إضافة وتعديل، الصور، الأسعار والمخزون لكل دولة، منشور / مسودّة</td></tr>
+<tr><td>الأقسام</td><td>إضافة وترتيب أقسام المتجر</td></tr>
+<tr><td>العملاء</td><td>بيانات العملاء وطلباتهم</td></tr>
+<tr><td>الدول والشحن</td><td>العملة، الضريبة، المدن، الحساب البنكي، الشحن، تشغيل / إيقاف الدولة، رابط متجر خارجي</td></tr>
+<tr><td>أكواد الخصم</td><td>نسبة أو مبلغ، حد أدنى، تاريخ انتهاء، دول محددة</td></tr>
+<tr><td>الواجهة والبنرات</td><td>البنرات والنصوص وفتح / إغلاق المتجر</td></tr>
+<tr><td>بوابات الدفع</td><td>مفاتيح Stripe وPayPal وTap وMoyasar</td></tr>
+<tr><td>السياسات</td><td>الاستبدال والإرجاع، الشحن، الخصوصية، الشروط</td></tr>
+<tr><td>المستخدمون والصلاحيات</td><td>إضافة موظفين وتحديد دولهم وصلاحياتهم</td></tr>
+<tr><td>حسابي</td><td>تغيير كلمة المرور</td></tr>
+</table>
+
+<h3>المستخدمون والصلاحيات</h3>
+<ul>
+<li><b>المالك (أدمن عام):</b> كل الصلاحيات في كل الدول.</li>
+<li>لكل موظف: الدول المسموحة (دولة أو أكثر أو الكل) + الصلاحيات بالتفصيل (17 صلاحية).</li>
+<li>قوالب جاهزة: <b>مدير دولة</b>، <b>موظف طلبات</b>، <b>مدخل منتجات</b>، <b>تسويق</b> — وتقدر تعدّل عليها.</li>
+<li>موظف الدولة لا يرى إلا طلبات ومخزون ودول صلاحيته.</li>
+</ul>
+
+<h2 class="pb">٥. متجر سلة</h2>
+<table>
+<tr><th>البند</th><th>التفاصيل</th></tr>
+<tr><td>الرابط</td><td class="ltr">https://store.mediatrixglobal.com</td></tr>
+<tr><td>القالب</td><td>رائد، مع تخصيص كامل للألوان والبطاقات والبنرات والحركات</td></tr>
+<tr><td>المنتجات المعروضة</td><td>5 منتجات بصور حقيقية (المناشف، الزي الطبي بمقاساته، موزّع المناشف، القفازات المطاطية، قفازات النيتريل)</td></tr>
+<tr><td>المنتجات المخفية</td><td>20 منتجاً بانتظار صور حقيقية — محفوظة ببياناتها ومخزونها، وتُنشر من صفحة المنتج</td></tr>
+<tr><td>رقم التواصل والواتساب</td><td class="ltr">0558738485</td></tr>
+</table>
+
+<h3>تركيب ملفات التصميم في سلة</h3>
+<ol>
+<li>لوحة سلة ← <b>المتجر الإلكتروني ← تصميم المتجر ← تخصيص</b> (أو إعدادات القالب).</li>
+<li>خانة <b>CSS</b>: الصق محتوى الملف <code>salla-theme/mediatrix.css</code> كاملاً.</li>
+<li>خانة <b>JavaScript</b>: الصق محتوى الملف <code>salla-theme/mediatrix.js</code> كاملاً.</li>
+<li>اضغط <b>حفظ</b> ثم افتح المتجر وحدّث الصفحة.</li>
+</ol>
+<div class="box info">رقم الواتساب داخل الملف <code>mediatrix.js</code> في السطر: <code>var WHATSAPP = "966558738485";</code> — يُغيَّر من هناك عند الحاجة.</div>
+
+<h2>٦. الحسابات والاشتراكات</h2>
+<table>
+<tr><th>الحساب</th><th>الغرض</th><th>التكلفة</th><th>عند الاستلام</th></tr>
+<tr><td>Cloudflare</td><td>استضافة الموقعين، قواعد البيانات، الصور، نطاق mediatrixglobal.com وDNS</td><td>الاستضافة مجانية حالياً + تجديد النطاق سنوياً</td><td>حساب باسم الشركة وبطاقتها + التحقق بخطوتين</td></tr>
+<tr><td>سلة</td><td>متجر السعودية</td><td>حسب الباقة</td><td>تغيير كلمة المرور والجوال وبيانات الدفع</td></tr>
+<tr><td>Google Workspace</td><td>البريد الرسمي</td><td>اشتراك شهري لكل مستخدم</td><td>كلمة المرور، بريد / جوال الاسترداد، بطاقة الدفع</td></tr>
+<tr><td>DNET (رقميات نت)</td><td>نطاق mediatrix.sa</td><td>~99 ريال سنوياً</td><td>تغيير Nameservers إلى Cloudflare + التجديد التلقائي</td></tr>
+<tr><td>Stripe / PayPal / Tap / Moyasar</td><td>الدفع الإلكتروني</td><td>عمولة لكل عملية</td><td>فتح الحسابات باسم الشركة وإدخال المفاتيح في اللوحة</td></tr>
+<tr><td>Google Search Console</td><td>الظهور في جوجل</td><td>مجاني</td><td>إضافة بريد الشركة كمالك</td></tr>
+<tr><td>GitHub</td><td>حفظ الكود</td><td>مجاني</td><td>استلام المستودع أو رفع الحزمة المرفقة</td></tr>
+</table>
+
+<h3>الأسرار (تُضبط في Cloudflare — لا تُكتب في أي ملف)</h3>
+<table>
+<tr><th>الاسم</th><th>الغرض</th></tr>
+<tr><td><code>ADMIN_PASSWORD</code></td><td>كلمة مرور المالك الأولى — تُغيَّر من «حسابي» بعد أول دخول</td></tr>
+<tr><td><code>AUTH_SECRET</code></td><td>توقيع جلسات الدخول — تغييره يسجّل خروج كل الجلسات</td></tr>
+<tr><td><code>SITE_URL</code></td><td>رابط الموقع</td></tr>
+<tr><td><code>STORE_URL</code></td><td>رابط المتجر في الموقع السعودي</td></tr>
+</table>
+<div class="box warn">كلمات المرور تُسلَّم يداً بيد أو عبر مدير كلمات مرور، و<b>يغيّرها المستلم فوراً</b>.</div>
+
+<h2 class="pb">٧. الكود المصدري</h2>
+<p>الملف <code>Mediatrix-Source-Code.zip</code> يحتوي:</p>
+<table>
+<tr><th>المجلد</th><th>المحتوى</th></tr>
+<tr><td><code>mediatrix/</code></td><td>الموقع العالمي + المتجر العالمي + لوحة التحكم (Next.js 15 على Cloudflare Workers)</td></tr>
+<tr><td><code>mediatrix-sa/</code></td><td>الموقع السعودي ولوحته</td></tr>
+<tr><td><code>salla-theme/</code></td><td>ملفا تصميم متجر سلة: <code>mediatrix.css</code> و<code>mediatrix.js</code></td></tr>
+<tr><td><code>product-photos/</code></td><td>صور المنتجات الخمس بدقة 1200×1200</td></tr>
+</table>
+<h3>التشغيل والنشر</h3>
+<pre>cd mediatrix
+npm ci
+cp .dev.vars.example .dev.vars
+npm run dev
+
+npx opennextjs-cloudflare build
+npx wrangler deploy -c deploy/wrangler.sites.jsonc</pre>
+<p>الأمر الثالث ينشئ ملف الإعدادات المحلي، وتضع فيه كلمة مرور وسراً جديدين. الأمر الرابع يشغّل الموقع على جهازك (http://localhost:3000). آخر أمرين للنشر على Cloudflare.</p>
+<p>البنية على Cloudflare: Worker باسم <code>mediatrix</code>، قاعدة بيانات D1 باسم <code>mediatrix-db</code>، مخزن صور KV، والنطاقان mediatrixglobal.com وwww.</p>
+
+<h2>٨. المتبقي على المستلم</h2>
+<table class="chk">
+<tr><td>☐</td><td>تغيير Nameservers لنطاق mediatrix.sa في DNET إلى Cloudflare</td></tr>
+<tr><td>☐</td><td>لصق ملفي CSS وJavaScript في سلة (القسم ٥)</td></tr>
+<tr><td>☐</td><td>تغيير رقم الجوال والواتساب داخل إعدادات سلة إلى 0558738485 (يحتاج رمز تحقق على الجوال)</td></tr>
+<tr><td>☐</td><td>تفعيل اللغة الإنجليزية والعملات من إعدادات سلة</td></tr>
+<tr><td>☐</td><td>رفع صور حقيقية للمنتجات المخفية في سلة ثم نشرها</td></tr>
+<tr><td>☐</td><td>فتح حسابات الدفع وإدخال المفاتيح في «بوابات الدفع»</td></tr>
+<tr><td>☐</td><td>إدخال بيانات الحساب البنكي وعنوان المكتب لكل دولة</td></tr>
+<tr><td>☐</td><td>مراجعة أسعار عُمان وبريطانيا وألمانيا وأمريكا قبل التشغيل</td></tr>
+<tr><td>☐</td><td>تغيير كل كلمات المرور وتفعيل التحقق بخطوتين</td></tr>
+<tr><td>☐</td><td>إضافة الموظفين وتحديد صلاحياتهم</td></tr>
+</table>
+
+<h2 class="pb">٩. محضر الاستلام والتسليم</h2>
+<p>يقرّ الطرفان بأنه تم في تاريخ <span class="blank" style="min-width:130px"></span> تسليم واستلام مشروع <b>Mediatrix</b> بالمكوّنات الواردة في هذا الملف، وهي:</p>
+<table class="chk">
+<tr><td>☐</td><td>الموقع التعريفي العالمي ولوحة تحكمه</td></tr>
+<tr><td>☐</td><td>المتجر العالمي بالدول التسع ولوحة تحكمه والصلاحيات</td></tr>
+<tr><td>☐</td><td>متجر سلة بالتصميم والمنتجات</td></tr>
+<tr><td>☐</td><td>الموقع السعودي</td></tr>
+<tr><td>☐</td><td>الكود المصدري الكامل وملفات التصميم وصور المنتجات</td></tr>
+<tr><td>☐</td><td>بيانات الدخول لكل الحسابات (سُلّمت بشكل منفصل)</td></tr>
+</table>
+<p>ملاحظات: <span class="blank" style="min-width:100%"></span><br><span class="blank" style="min-width:100%"></span></p>
+
+<div class="sig">
+<div><b>المسلِّم</b><br>الاسم: <span class="blank"></span><br>التوقيع: <span class="blank"></span><br>التاريخ: <span class="blank"></span></div>
+<div><b>المستلِم</b><br>الاسم: <span class="blank"></span><br>الصفة: <span class="blank"></span><br>التوقيع: <span class="blank"></span><br>التاريخ: <span class="blank"></span></div>
+</div>
+
+</body></html>
