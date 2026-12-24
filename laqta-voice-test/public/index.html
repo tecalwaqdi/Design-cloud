@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c2a2d">
+<meta name="robots" content="noindex">
+<title>لقطة | تجربة الغرفة الصوتية</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <form id="join" class="join">
+    <h1>لقطة</h1>
+    <p>تجربة الغرفة الصوتية</p>
+    <label for="name">اسمك في الغرفة</label>
+    <input id="name" maxlength="20" autocomplete="nickname" required>
+    <button id="enter" class="primary">ادخل الغرفة</button>
+    <p id="joinError" class="error" role="alert"></p>
+  </form>
+
+  <section id="room" class="room" hidden>
+    <header>
+      <h1>لقطة</h1>
+      <span id="conn" class="conn" role="status">متصل</span>
+    </header>
+    <ul id="seats" class="seats" aria-label="الموجودون في الغرفة"></ul>
+    <p id="alone" class="alone">أنت وحدك الآن. افتح نفس الرابط من الجوال الثاني.</p>
+    <dl class="stats">
+      <div><dt>تأخير الصوت</dt><dd id="delay">–</dd></div>
+      <div><dt>فقد الصوت</dt><dd id="loss">–</dd></div>
+    </dl>
+    <p id="notice" class="error" role="alert"></p>
+    <nav>
+      <button id="mic" class="round" aria-pressed="false">كتم</button>
+      <button id="gift" class="primary gift-btn">أرسل هدية</button>
+      <button id="leave" class="round">خروج</button>
+    </nav>
+  </section>
+</main>
+<div id="stage" class="stage" aria-live="polite"></div>
+<template id="giftArt">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <rect x="35" y="95" width="130" height="85" rx="8" fill="#ff6b4a"/>
+    <rect x="88" y="95" width="24" height="85" fill="#ffc53d"/>
+    <g class="lid">
+      <rect x="26" y="68" width="148" height="32" rx="8" fill="#ff8264"/>
+      <rect x="88" y="68" width="24" height="32" fill="#ffd772"/>
+      <path d="M100 68C60 70 48 26 74 26c18 0 26 24 26 42Zm0 0c40 2 52-42 26-42-18 0-26 24-26 42Z" fill="none" stroke="#ffc53d" stroke-width="11" stroke-linejoin="round"/>
+    </g>
+  </svg>
+</template>
+<script src="vendor/zego.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>

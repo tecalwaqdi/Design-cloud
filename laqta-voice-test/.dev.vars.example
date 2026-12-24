@@ -1,0 +1,4 @@
+ZEGO_APP_ID=1234567890
+ZEGO_SERVER_URL=wss://webliveroom1234567890-api.coolzcloud.com/ws
+ZEGO_SERVER_SECRET=32-character-server-secret-here!
+ACCESS_CODE=choose-a-code

@@ -1,0 +1,18 @@
+{
+  "name": "laqta-voice-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "test": "npm run build && node test/room.test.mjs",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "zego-express-engine-webrtc": "^3.13.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
