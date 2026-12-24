@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, P, build_all
 VO = os.path.join(ROOT, 'assets', 'beneficial', 'vo.mp3')
 # part 2 starts in the pause before «بياناتك» and is held so «بياناتك» lands on the music drop (26.03 s)
-VO_PARTS = [(VO, 0.0, 24.62, 0.25), (VO, 24.62, 31.556, 24.62 + 1.276)]
+VO_PARTS = [(VO, 0.0, 24.40, 0.25), (VO, 24.40, 31.556, 24.40 + 1.276)]  # cut in the silence 24.22–24.47 (24.62 split «بياناتك» and left a stray «ب» before the pause)
 # music_a on its 2-bar grid (downbeats 16.31 ± 2.0025k): 5 intro bars, restart → drop (16.31) at 26.03;
 # jump 24.32 → 44.34 at 34.04 so the resolve (48.35) lands at 38.05
 MUSIC_PARTS = [(6.2975, 16.31, 0.0), (0.29, 24.32, 10.0125), (44.34, 50.0, 34.0425)]
