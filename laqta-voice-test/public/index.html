@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0c2a2d">
+<meta name="theme-color" content="#090e1c">
 <meta name="robots" content="noindex">
 <title>لقطة | تجربة الغرفة الصوتية</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="strands" aria-hidden="true"></canvas>
 <main>
   <form id="join" class="join">
-    <h1>لقطة</h1>
+    <canvas id="mark" aria-hidden="true"></canvas>
+    <h1 class="wordmark">لقطة</h1>
     <p>تجربة الغرفة الصوتية</p>
     <label for="name">اسمك في الغرفة</label>
     <input id="name" maxlength="20" autocomplete="nickname" required>
@@ -22,7 +24,7 @@
 
   <section id="room" class="room" hidden>
     <header>
-      <h1>لقطة</h1>
+      <h1 class="wordmark">لقطة</h1>
       <span id="conn" class="conn" role="status">متصل</span>
     </header>
     <ul id="seats" class="seats" aria-label="الموجودون في الغرفة"></ul>
@@ -33,23 +35,43 @@
     </dl>
     <p id="notice" class="error" role="alert"></p>
     <nav>
-      <button id="mic" class="round" aria-pressed="false">كتم</button>
+      <button id="mic" class="round" aria-pressed="false" aria-label="كتم المايك">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" d="M4 3l16 18"/></svg>
+      </button>
       <button id="gift" class="primary gift-btn">أرسل هدية</button>
-      <button id="leave" class="round">خروج</button>
+      <button id="leave" class="round" aria-label="خروج من الغرفة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l-4 4 4 4M6 12h9"/></svg>
+      </button>
     </nav>
   </section>
 </main>
 <div id="stage" class="stage" aria-live="polite"></div>
+<canvas id="foil" aria-hidden="true"></canvas>
+<canvas id="iris" aria-hidden="true"></canvas>
 <template id="giftArt">
-  <svg viewBox="0 0 200 200" aria-hidden="true">
-    <rect x="35" y="95" width="130" height="85" rx="8" fill="#ff6b4a"/>
-    <rect x="88" y="95" width="24" height="85" fill="#ffc53d"/>
+  <div class="rays"></div>
+  <svg viewBox="0 0 280 270" aria-hidden="true">
+    <defs>
+      <linearGradient id="gGold" x1="0" x2="1" y2=".5"><stop stop-color="#80571a"/><stop offset=".35" stop-color="#b8862b"/><stop offset=".55" stop-color="#d29c3a"/><stop offset="1" stop-color="#80571a"/></linearGradient>
+      <linearGradient id="gSilver" x1="0" x2="1" y2="1"><stop stop-color="#e2e5ea"/><stop offset=".5" stop-color="#858d9d"/><stop offset="1" stop-color="#c5cad3"/></linearGradient>
+      <linearGradient id="gBox" x1="0" x2="1"><stop stop-color="#1a2747"/><stop offset=".5" stop-color="#263765"/><stop offset="1" stop-color="#15203c"/></linearGradient>
+    </defs>
+    <g class="crown">
+      <path d="M72 158 56 74l46 36 38-66 38 66 46-36-16 84Z" fill="url(#gGold)" stroke="#d29c3a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M72 158h136l-3 18H75Z" fill="url(#gSilver)"/>
+      <circle cx="56" cy="70" r="9" fill="url(#gSilver)"/><circle cx="140" cy="38" r="12" fill="url(#gSilver)"/><circle cx="224" cy="70" r="9" fill="url(#gSilver)"/>
+      <path d="m140 106 14 18-14 18-14-18Z" fill="url(#gSilver)"/><circle cx="96" cy="136" r="6" fill="#eceef2"/><circle cx="184" cy="136" r="6" fill="#eceef2"/>
+    </g>
+    <path d="M50 176h180v82a8 8 0 0 1-8 8H58a8 8 0 0 1-8-8Z" fill="url(#gBox)"/>
+    <path d="M126 176h28v90h-28Z" fill="url(#gGold)"/>
+    <path d="M50 176h180v7H50Z" fill="url(#gSilver)"/>
     <g class="lid">
-      <rect x="26" y="68" width="148" height="32" rx="8" fill="#ff8264"/>
-      <rect x="88" y="68" width="24" height="32" fill="#ffd772"/>
-      <path d="M100 68C60 70 48 26 74 26c18 0 26 24 26 42Zm0 0c40 2 52-42 26-42-18 0-26 24-26 42Z" fill="none" stroke="#ffc53d" stroke-width="11" stroke-linejoin="round"/>
+      <rect x="40" y="146" width="200" height="36" rx="7" fill="url(#gBox)" stroke="#858d9d"/>
+      <path d="M126 146h28v36h-28Z" fill="url(#gGold)"/>
+      <path d="M140 146c-46 0-62-44-36-44 20 0 32 24 36 44Zm0 0c46 0 62-44 36-44-20 0-32 24-36 44Z" fill="none" stroke="url(#gGold)" stroke-width="10" stroke-linejoin="round"/>
     </g>
   </svg>
+  <div class="flash"></div>
 </template>
 <script src="vendor/zego.js"></script>
 <script src="app.js" type="module"></script>

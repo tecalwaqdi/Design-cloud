@@ -107,6 +107,8 @@ try {
   await bad.close();
 
   const a = await open(), b = await open();
+  await a.bringToFront();
+  await a.waitForTimeout(2200);
   await a.screenshot({ path: "test/shots/join.png" });
   await a.evaluate(() => { window.denyMic = true; });
   await enter(a, "سعد");
@@ -124,11 +126,13 @@ try {
   console.log("ok two people");
 
   await a.click("#gift");
-  await b.getByText("هدية من سعد").waitFor();
-  await a.getByText("أرسلت هدية").waitFor();
+  await b.locator(".gift p", { hasText: "هدية من" }).getByText("سعد").waitFor();
+  await a.getByText("وصلت هديتك").waitFor();
   await b.bringToFront();
-  await b.waitForTimeout(950);
+  await b.waitForTimeout(700);
   await b.screenshot({ path: "test/shots/gift.png" });
+  await b.waitForTimeout(3800);
+  await b.screenshot({ path: "test/shots/room.png" });
   await a.evaluate(() => { window.failSend = true; });
   await a.click("#gift");
   await a.getByText("لم تصل الهدية").waitFor();

@@ -1,3 +1,5 @@
+import { foil, openMark, shutter, strands } from "./fx.js";
+
 const $ = (id) => document.getElementById(id);
 const code = new URLSearchParams(location.search).get("k") || "";
 const userID = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -29,9 +31,10 @@ async function session() {
 function addPerson(id, name) {
   if (people.has(id)) return;
   const li = document.createElement("li");
-  li.innerHTML = '<div class="avatar"></div><span class="name"></span><span class="state"></span>';
-  li.querySelector(".avatar").textContent = [...name][0] || "؟";
+  li.innerHTML = '<div class="avatar"><span></span></div><span class="name"></span><span class="state"></span>';
+  li.querySelector(".avatar span").textContent = [...name][0] || "؟";
   li.querySelector(".name").textContent = name;
+  if (id === userID) li.className = "me";
   people.set(id, li);
   $("seats").append(li);
   setState(id, id === userID ? "أنت" : "جاري توصيل الصوت");
@@ -40,14 +43,19 @@ function addPerson(id, name) {
 function removePerson(id) {
   people.get(id)?.remove();
   people.delete(id);
+  levels.delete(id);
   $("alone").hidden = people.size > 1;
 }
 function setState(id, text) {
   const li = people.get(id);
   if (li) li.querySelector(".state").textContent = text;
 }
-function setLevel(id, level) {
-  people.get(id)?.style.setProperty("--level", Math.min(1, level / 50).toFixed(2));
+const levels = new Map(); // userID -> 0..1
+function setLevel(id, raw) {
+  if (!people.has(id)) return;
+  const level = Math.min(1, raw / 50);
+  levels.set(id, level);
+  people.get(id).style.setProperty("--level", level.toFixed(2));
 }
 const ownerOf = (stream) => stream.slice(2);
 
@@ -99,18 +107,13 @@ function nextGift() {
   el.className = "gift";
   el.append($("giftArt").content.cloneNode(true));
   const label = document.createElement("p");
-  label.textContent = from === null ? "أرسلت هدية" : `هدية من ${from}`;
+  const who = document.createElement("b");
+  who.textContent = from ?? "وصلت هديتك";
+  label.append(...(from === null ? [who] : ["هدية من", who]));
   el.append(label);
-  for (let i = 0; i < 26; i++) {
-    const bit = document.createElement("i");
-    const angle = Math.PI * (1.05 + 0.9 * Math.random());
-    const far = 110 + Math.random() * 190;
-    bit.className = "bit";
-    bit.style.cssText = `--x:${Math.cos(angle) * far}px;--y:${Math.sin(angle) * far}px;--r:${Math.random() * 720}deg;background:${["#ffc53d", "#ff8264", "#8ce0b4", "#f3f7f2"][i % 4]}`;
-    el.append(bit);
-  }
   $("stage").append(el);
-  setTimeout(() => { el.remove(); nextGift(); }, 2800);
+  setTimeout(() => { foil($("foil")); navigator.vibrate?.(60); }, 1280); // the moment the lid opens
+  setTimeout(() => { el.remove(); nextGift(); }, 3800);
 }
 $("gift").onclick = async () => {
   $("gift").disabled = true;
@@ -235,9 +238,12 @@ $("join").onsubmit = async (e) => {
   $("joinError").textContent = "";
   try {
     await join(name);
-    $("join").hidden = true;
-    $("room").hidden = false;
     keepAwake();
+    await shutter($("iris"), () => {
+      if (!zg) return;
+      $("join").hidden = true;
+      $("room").hidden = false;
+    });
   } catch (err) {
     console.error(err);
     leave();
@@ -253,5 +259,11 @@ $("mic").onclick = () => {
   setState(userID, muted ? "المايك مكتوم" : "أنت");
   if (muted) setLevel(userID, 0);
 };
-$("leave").onclick = leave;
+$("leave").onclick = () => shutter($("iris"), () => {
+  if (zg) leave();
+  openMark($("mark"));
+});
 addEventListener("pagehide", () => { if (zg) leave(); });
+
+strands($("strands"), () => Math.max(0, ...levels.values()));
+openMark($("mark"));
