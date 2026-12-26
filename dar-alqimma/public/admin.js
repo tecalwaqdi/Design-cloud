@@ -143,7 +143,7 @@
     const side = Object.entries(VIEWS).map(([k, t]) => `<a class="go" href="#${k}" ${k === v ? 'aria-current="page"' : ''}>${t}${k === 'admin-leads' && fresh ? `<i class="num">${fresh}</i>` : ''}</a>`).join('');
     if (shown !== v || !$('.board', A)) {
       A.innerHTML = `<div class="board"><aside class="side"><a class="brand" href="#home"><svg><use href="#mark"/></svg><b>دار القمة</b></a><span id="sd" style="display:contents"></span><a class="go end" href="#home">عرض الموقع</a>${S.mode === 'server' ? '<button data-out>خروج</button>' : ''}</aside><main class="main"><header><h1>${VIEWS[v]}</h1>${/admin(-units)?$/.test(v) ? '<span style="display:flex;gap:8px"><button class="btn line" data-copy>نسخ كجدول</button><button class="btn glow" data-edit="">إضافة شقة</button></span>' : ''}</header><div id="view"></div></main></div>`;
-      $('#view').innerHTML = V[v](); if (shown !== v) scrollTo(0, 0); shown = v;
+      $('#view').innerHTML = V[v](); if (shown !== v) scrollTo({ top: 0, behavior: 'instant' }); shown = v;
     } else if (v === 'admin-settings') { /* keep what is being typed */ }
     else if (v !== 'admin-units' && !typing) $('#view').innerHTML = V[v]();
     if ($('#sd')._h !== side) { $('#sd').innerHTML = $('#sd')._h = side; $('#sd [aria-current]').scrollIntoView({ block: 'nearest', inline: 'nearest' }); } if (v === 'admin-units') units();
