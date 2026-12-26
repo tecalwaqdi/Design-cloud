@@ -84,12 +84,12 @@ test('كلمة المرور المؤقتة والإيقاف والحذف', async
 })
 test('رفع المقاطع: الصلاحية والنوع والتجزئة والتشغيل الجزئي', async () => {
   const size = 8 * 1024 * 1024 + 1000, data = new Uint8Array(size).map((_, i) => i % 251), up = { name: 'a.mp4', type: 'video/mp4', size }
-  assert.equal((await s1('/staff/media', 'POST', up)).s, 403); assert.equal((await t1('/staff/media', 'POST', { ...up, type: 'text/html' })).s, 400); assert.equal((await t1('/staff/media', 'POST', { ...up, size: 1e9 })).s, 400)
-  const m = (await t1('/staff/media', 'POST', up)).d.id, part = (c, n, b) => c.raw(`/staff/media/${m}/${n}`, { method: 'PUT', body: b })
+  assert.equal((await anon('/upload', 'POST', up)).s, 401); assert.equal((await t1('/upload', 'POST', { ...up, type: 'text/html' })).s, 400); assert.equal((await t1('/upload', 'POST', { ...up, size: 1e9 })).s, 400)
+  const m = (await t1('/upload', 'POST', up)).d.id, part = (c, n, b) => c.raw(`/upload/${m}/${n}`, { method: 'PUT', body: b })
   assert.equal((await part(t2, 1, data.slice(0, 8388608))).status, 404); assert.equal((await part(t1, 1, data.slice(0, 100))).status, 400)
   const parts = [await (await part(t1, 1, data.slice(0, 8388608))).json(), await (await part(t1, 2, data.slice(8388608))).json()]
   assert.equal((await t1('/staff/t/content', 'POST', { module: 'enrich', title: 'x', url: `/api/media/${m}.mp4` })).s, 400, 'غير مكتمل')
-  const { url } = (await t1(`/staff/media/${m}/done`, 'POST', { parts })).d, path = url.replace('/api', '')
+  const { url } = (await t1(`/upload/${m}/done`, 'POST', { parts })).d, path = url.replace('/api', '')
   assert.equal((await anon(path)).s, 401); assert.equal((await s1.raw(path + 'x')).status, 404)
   const all = await s1.raw(path); assert.equal(all.headers.get('content-type'), 'video/mp4'); assert.deepEqual(new Uint8Array(await all.arrayBuffer()), data)
   const r = await s1.raw(path, { headers: { range: 'bytes=100-199' } }); assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), `bytes 100-199/${size}`); assert.deepEqual(new Uint8Array(await r.arrayBuffer()), data.slice(100, 200))
@@ -103,9 +103,49 @@ test('الروابط التي لا تعمل داخل المنصة تُرفض', a
   for (const u of ['https://youtu.be/abcdefghijk?t=5', 'https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/watch?v=abcdefghijk', 'https://vimeo.com/123456789', 'https://drive.google.com/file/d/abc/view?usp=sharing', 'https://www.tiktok.com/@a/video/123', 'https://cdn.test/a.mp4?x=1']) { const r = await add(u); assert.equal(r.s, 200, u); await admin('/staff/t/content/' + r.d.id, 'DELETE') }
 })
 test('أصوات بطاقات النورانية', async () => {
-  const l = (await admin('/staff/t/content')).d.find(x => x.title === 'الحركات الثلاث'), size = 50, m = (await admin('/staff/media', 'POST', { name: 'v', type: 'audio/webm', size })).d.id
-  const p = await (await admin.raw(`/staff/media/${m}/1`, { method: 'PUT', body: new Uint8Array(size) })).json(), { url } = (await admin(`/staff/media/${m}/done`, 'POST', { parts: [p] })).d
+  const l = (await admin('/staff/t/content')).d.find(x => x.title === 'الحركات الثلاث'), size = 50, m = (await admin('/upload', 'POST', { name: 'v', type: 'audio/webm', size })).d.id
+  const p = await (await admin.raw(`/upload/${m}/1`, { method: 'PUT', body: new Uint8Array(size) })).json(), { url } = (await admin(`/upload/${m}/done`, 'POST', { parts: [p] })).d
   assert.equal((await admin('/staff/cells/' + l.id, 'PUT', { cell: 'x', url })).s, 400); assert.equal((await t1('/staff/cells/' + l.id)).s, 404); assert.equal((await admin('/staff/cells/' + l.id, 'PUT', { cell: 'بَ', url })).s, 200)
   assert.equal(JSON.parse((await s1('/content/noorani')).d.find(x => x.id === l.id).clips)['بَ'], url)
+})
+const clip = async (c, size = 50, type = 'video/webm', extra = {}) => { const m = (await c('/upload', 'POST', { name: 'v', type, size, ...extra })).d.id, p = await (await c.raw(`/upload/${m}/1`, { method: 'PUT', body: new Uint8Array(size) })).json(); return (await c(`/upload/${m}/done`, 'POST', { parts: [p] })).d.url }
+const file = (c, url) => c.raw(url.replace('/api', '')).then(async r => { await r.arrayBuffer(); return r.status })
+const [p1, p2, s3] = [client(), client(), client()]
+test('التسميع: خاص، ويراجعه معلم الطالب فقط', async () => {
+  await reg(s3, 'student3'); await reg(p1, 'parent1', { role: 'parent' }); await reg(p2, 'parent2', { role: 'parent' })
+  assert.equal((await p1('/upload', 'POST', { name: 'v', type: 'video/webm', size: 5 })).s, 403); assert.equal((await s1('/upload', 'POST', { name: 'v', type: 'image/png', size: 5 })).s, 400); assert.equal((await s1('/upload', 'POST', { name: 'v', type: 'video/webm', size: 2e8 })).s, 400)
+  const url = await clip(s1), send = (c, x = {}) => c('/recite', 'POST', { surah: 112, from: 1, to: 4, url, ...x })
+  assert.equal((await send(s1, { to: 5 })).s, 400); assert.equal((await send(s1, { from: 3, to: 2 })).s, 400); assert.equal((await send(s1, { url: 'https://youtu.be/abcdefghijk' })).s, 400)
+  assert.equal((await send(s3)).s, 400, 'لا يرسل مقطع غيره'); assert.equal((await send(t1)).s, 403)
+  assert.equal((await t1('/staff/t/content', 'POST', { module: 'enrich', title: 'x', url })).s, 400, 'لا يُنشر مقطع الطالب في المحتوى')
+  const id = (await send(s1)).d.id
+  assert.deepEqual([await file(s1, url), await file(t1, url), await file(admin, url), await file(t2, url), await file(s3, url), await file(p1, url), await file(anon, url)], [200, 200, 200, 404, 404, 404, 401])
+  assert.deepEqual((await s3('/recite')).d, []); assert.deepEqual((await t2('/recite')).d, []); assert.equal((await t1('/recite?new=1')).d.length, 1); assert.equal((await t1('/staff/overview')).d.recitations, 1)
+  const rv = (c, b) => c(`/recite/${id}/review`, 'POST', b)
+  assert.equal((await rv(s1, { status: 'ok' })).s, 403); assert.equal((await rv(t2, { status: 'ok' })).s, 404); assert.equal((await rv(t1, { status: 'again' })).s, 400)
+  assert.equal((await s1('/progress', 'POST', { type: 'recite', ref: '112:1-4' })).s, 400, 'لا يمنح نفسه القبول')
+  const reply = await clip(t1, 60, 'video/webm', { private: true }); assert.equal(await file(s1, reply), 404)
+  assert.equal((await rv(t1, { status: 'again', reply_url: reply, marks: [{ t: 9.7, text: 'هنا' }, { t: 2, text: 'أولًا' }] })).s, 200); assert.equal(await file(s1, reply), 200); assert.equal(await file(s3, reply), 404)
+  assert.equal((await s1('/home')).d.replies.length, 1); const r = (await s1('/recite')).d[0]; assert.equal(r.status, 'again'); assert.deepEqual(JSON.parse(r.marks).map(x => x.t), [2, 9]); assert.equal((await s1('/home')).d.replies.length, 0)
+  const pts = async () => (await s1('/home')).d.metrics, a = await pts(); await rv(t1, { status: 'ok', reply: 'أحسنت' }); const b = await pts(); assert.equal(b.recite, 1); assert.ok(b.points > a.points); await rv(t1, { status: 'ok' }); assert.equal((await pts()).points, b.points)
+  assert.equal(await file(t1, reply), 404, 'الرد المستبدل حُذف')
+})
+test('ولي الأمر يرى أبناءه فقط، وبرمز يُستعمل مرة', async () => {
+  const sid = users[mail('student1')].id
+  assert.equal((await p1('/staff/users')).s, 403); assert.equal((await s1('/parent/children')).s, 403); assert.deepEqual((await p1('/parent/children')).d, []); assert.equal((await p1('/parent/children/' + sid)).s, 404); assert.equal((await p1('/progress', 'POST', { type: 'read', ref: '1' })).s, 403)
+  const old = (await s1('/me/guardians/code', 'POST', {})).d.code, code = (await s1('/me/guardians/code', 'POST', {})).d.code
+  assert.equal((await p1('/parent/link', 'POST', { code: old })).s, 400); assert.equal((await p1('/parent/link', 'POST', { code })).d.id, sid); assert.equal((await p2('/parent/link', 'POST', { code })).s, 400)
+  const d = (await p1('/parent/children/' + sid)).d; assert.equal(d.cur.types.recite, 1); assert.equal(d.cur.types.ayah, 9); assert.equal(d.cur.days.length, 1); assert.ok(!JSON.stringify(d).includes('"pass"')); assert.deepEqual((await p1(`/parent/children/${sid}?back=1`)).d.cur.days, [])
+  const r = (await p1('/recite')).d; assert.equal(r.length, 1); assert.equal(await file(p1, r[0].url), 200); assert.equal(await file(p2, r[0].url), 404); assert.equal((await p1('/recite/' + r[0].id, 'DELETE')).s, 403)
+  const g = (await s1('/me/guardians')).d; assert.equal(g.length, 1); assert.equal((await t1('/staff/students/' + sid)).d.guardians.length, 1); await s1('/me/guardians/' + g[0].id, 'DELETE'); assert.equal((await p1('/parent/children/' + sid)).s, 404); assert.equal(await file(p1, r[0].url), 404)
+  const u = (await admin('/staff/users')).d.find(x => x.email === mail('parent2')); assert.equal((await admin('/staff/users/' + u.id, 'PUT', { ...u, children: [sid] })).s, 200); assert.equal((await p2('/parent/children')).d.length, 1)
+})
+test('قاموس الإشارة، وحذف المقاطع مع أصحابها', async () => {
+  const w = { module: 'dict', title: 'الرحمن', data: 'ٱلرَّحۡمَٰنِ', url: 'https://youtu.be/abcdefghijk', needs: [], published: true }
+  assert.equal((await admin('/staff/t/content', 'POST', { ...w, data: '' })).s, 400); assert.equal((await admin('/staff/t/content', 'POST', { ...w, url: '' })).s, 400)
+  const id = (await admin('/staff/t/content', 'POST', w)).d.id; assert.ok((await s1('/content/dict')).d.some(x => x.id === id)); assert.ok((await s1('/progress', 'POST', { type: 'word', ref: String(id) })).d.gained >= 5); assert.equal((await s1('/progress', 'POST', { type: 'sign', ref: String(id) })).s, 400)
+  const r = (await s1('/recite')).d[0]; assert.equal((await s3('/recite/' + r.id, 'DELETE')).s, 404); assert.equal((await s1('/recite/' + r.id, 'DELETE')).s, 200); assert.equal(await file(s1, r.url), 404)
+  const url = await clip(s3); await s3('/recite', 'POST', { surah: 1, from: 1, to: 1, url }); assert.equal(await file(admin, url), 200)
+  const u = (await admin('/staff/users')).d.find(x => x.email === mail('student3')); await admin('/staff/users/' + u.id, 'DELETE'); assert.equal(await file(admin, url), 404)
 })
 test('حد محاولات الدخول', async () => { let r; for (let i = 0; i < 11; i++) r = await anon('/auth/login', 'POST', { email: mail('none'), password: 'x' }); assert.equal(r.s, 429) })

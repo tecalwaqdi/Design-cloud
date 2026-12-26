@@ -1,32 +1,37 @@
 import { Hono } from 'hono'
-import { MAX_UPLOAD, PART, UPLOAD_TYPES, localMedia, resolveMedia } from '../shared/embed'
-import { type C, type Env, body, int, need, str } from './lib'
+import { MAX_UPLOAD, PART, STUDENT_UPLOAD, UPLOAD_TYPES, localMedia, resolveMedia } from '../shared/embed'
+import { type C, type Env, body, int, isStaff, need, str, throttle, visible } from './lib'
 
-type M = { id: number; key: string; type: string; ext: string; size: number; upload_id: string; ready: number; owner_id: number }
+type M = { id: number; key: string; type: string; ext: string; size: number; upload_id: string; ready: number; owner_id: number; private: number }
 
 /** يقبل رابطًا يعمل داخل المنصة، أو ملفًا مرفوعًا مكتملًا */
 export async function playable(c: C, v: unknown, required: boolean, captions = false) {
   const s = str(v, captions ? 'ملف الترجمة' : 'المقطع: ارفع ملفًا أو ضع رابطًا', 700, required); if (!s) return ''
   const l = localMedia(s)
-  if (l) { const m = await c.env.DB.prepare('SELECT ext FROM media WHERE id=? AND ready=1').bind(l[1]).first<{ ext: string }>(); need(m?.ext === l[2] && (l[2] === 'vtt') === captions, 'الملف المرفوع غير موجود. ارفعه مرة أخرى.'); return s }
+  if (l) { const m = await c.env.DB.prepare('SELECT ext FROM media WHERE id=? AND ready=1 AND private=0').bind(l[1]).first<{ ext: string }>(); need(m?.ext === l[2] && (l[2] === 'vtt') === captions, 'الملف المرفوع غير موجود. ارفعه مرة أخرى.'); return s }
   need(!captions, 'ارفع ملف الترجمة بصيغة VTT.')
   need(resolveMedia(s), 'لا يمكن عرض هذا الرابط داخل المنصة. تأكد أنه رابط المقطع نفسه، أو نزّل المقطع وارفعه ملفًا.')
   return s
 }
-const REF = `(SELECT url FROM content UNION SELECT captions FROM content UNION SELECT url FROM cell_media)`
+const REF = `(SELECT url FROM content UNION SELECT captions FROM content UNION SELECT url FROM cell_media UNION SELECT url FROM recitations UNION SELECT reply_url FROM recitations)`
 /** يحذف ما لم يعد مستخدمًا. مهلة يوم تحمي ما رُفع ولم يُحفظ بعد */
-export async function sweep(c: C) {
-  const { results } = await c.env.DB.prepare(`SELECT id,key FROM media WHERE created_at<datetime('now','-1 day') AND '/api/media/'||id||'.'||ext NOT IN ${REF} LIMIT 50`).all<M>()
+export async function sweep(env: Env['Bindings']) {
+  const { results } = await env.DB.prepare(`SELECT id,key FROM media WHERE created_at<datetime('now','-1 day') AND '/api/media/'||id||'.'||ext NOT IN ${REF} LIMIT 50`).all<M>()
   if (!results.length) return
-  await c.env.MEDIA.delete(results.map(r => r.key))
-  await c.env.DB.batch(results.map(r => c.env.DB.prepare('DELETE FROM media WHERE id=?').bind(r.id)))
+  await env.MEDIA.delete(results.map(r => r.key))
+  await env.DB.batch(results.map(r => env.DB.prepare('DELETE FROM media WHERE id=?').bind(r.id)))
+}
+/** حذف فوري لمقاطع التسميع الخاصة */
+export async function dropMedia(c: C, urls: string[]) {
+  for (const u of urls) { const m = localMedia(u) && await c.env.DB.prepare('DELETE FROM media WHERE id=? AND private=1 RETURNING key').bind(localMedia(u)![1]).first<{ key: string }>(); if (m) await c.env.MEDIA.delete(m.key) }
 }
 
 export async function serveMedia(c: C) {
   const f = /^(\d+)\.(\w+)$/.exec(c.req.param('file') ?? '')
   const m = f && await c.env.DB.prepare('SELECT * FROM media WHERE id=? AND ext=? AND ready=1').bind(f[1], f[2]).first<M>()
   need(m, 'الملف غير موجود.', 404)
-  const h: Record<string, string> = { 'Content-Type': m!.type + (m!.ext === 'vtt' ? '; charset=utf-8' : ''), 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Disposition': 'inline' }
+  if (m!.private && m!.owner_id !== c.get('user').id) need(await c.env.DB.prepare(`SELECT 1 FROM recitations r JOIN users u ON u.id=r.student_id WHERE (r.url=?1 OR r.reply_url=?1) AND ${visible(c)}`).bind('/api/media/' + f![0]).first(), 'الملف غير موجود.', 404)
+  const h: Record<string, string> = { 'Content-Type': m!.type + (m!.ext === 'vtt' ? '; charset=utf-8' : ''), 'Accept-Ranges': 'bytes', 'Cache-Control': `private, max-age=${m!.private ? 600 : 86400}`, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Disposition': 'inline' }
   const r = /^bytes=(\d*)-(\d*)$/.exec(c.req.header('range') ?? '')
   let range: { offset: number; length: number } | undefined
   if (r && (r[1] || r[2])) {
@@ -39,21 +44,26 @@ export async function serveMedia(c: C) {
   return c.body(o!.body as ReadableStream, range ? 206 : 200, h)
 }
 
+/** الرفع: للإدارة والمعلمين، وللطالب في التسميع فقط */
+export const uploads = new Hono<Env>()
 export const mediaRoutes = new Hono<Env>()
 const own = async (c: C) => { const m = await c.env.DB.prepare('SELECT * FROM media WHERE id=? AND owner_id=? AND ready=0').bind(c.req.param('id'), c.get('user').id).first<M>(); need(m, 'عملية الرفع غير موجودة.', 404); return m! }
-mediaRoutes.post('/media', async c => {
+uploads.post('/', async c => {
+  const u = c.get('user'), staff = isStaff(u); need(staff || u.role === 'student', 'الرفع غير متاح لحسابك.', 403)
   const b = await body(c), type = String(b.type), ext = Object.hasOwn(UPLOAD_TYPES, type) ? UPLOAD_TYPES[type] : ''
-  need(ext, 'نوع الملف غير مدعوم.'); const size = int(b.size, 'حجم الملف', 1, MAX_UPLOAD), key = `${crypto.randomUUID()}.${ext}`
+  need(ext && (staff || /^(video|audio)\//.test(type)), 'نوع الملف غير مدعوم.'); need(staff || Number(b.size) <= STUDENT_UPLOAD, 'المقطع أكبر من 100 ميجابايت. صوّر مقطعًا أقصر.')
+  if (!staff) await throttle(c, 'up:' + u.id, 40, 86400)
+  const size = int(b.size, 'حجم الملف', 1, MAX_UPLOAD), key = `${crypto.randomUUID()}.${ext}`
   const up = await c.env.MEDIA.createMultipartUpload(key, { httpMetadata: { contentType: type } })
-  const r = await c.env.DB.prepare('INSERT INTO media (key,name,type,ext,size,upload_id,owner_id) VALUES (?,?,?,?,?,?,?) RETURNING id').bind(key, str(b.name, 'اسم الملف', 1000).slice(-150), type, ext, size, up.uploadId, c.get('user').id).first<{ id: number }>()
+  const r = await c.env.DB.prepare('INSERT INTO media (key,name,type,ext,size,upload_id,owner_id,private) VALUES (?,?,?,?,?,?,?,?) RETURNING id').bind(key, str(b.name, 'اسم الملف', 1000).slice(-150), type, ext, size, up.uploadId, u.id, staff && !b.private ? 0 : 1).first<{ id: number }>()
   return c.json(r)
 })
-mediaRoutes.put('/media/:id/:part', async c => {
+uploads.put('/:id/:part', async c => {
   const m = await own(c), n = int(c.req.param('part'), 'رقم الجزء', 1, Math.ceil(m.size / PART)), len = Number(c.req.header('content-length'))
   need(len === Math.min(PART, m.size - (n - 1) * PART) && c.req.raw.body, 'حجم الجزء غير صحيح.')
   return c.json(await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).uploadPart(n, c.req.raw.body!))
 })
-mediaRoutes.post('/media/:id/done', async c => {
+uploads.post('/:id/done', async c => {
   const m = await own(c), b = await body(c)
   need(Array.isArray(b.parts) && b.parts.length === Math.ceil(m.size / PART), 'لم يكتمل الرفع.')
   const o = await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).complete(b.parts.map((p: any) => ({ partNumber: Number(p?.partNumber), etag: String(p?.etag) }))).catch(() => null)
@@ -61,7 +71,7 @@ mediaRoutes.post('/media/:id/done', async c => {
   await c.env.DB.prepare('UPDATE media SET ready=1,upload_id=NULL WHERE id=?').bind(m.id).run()
   return c.json({ url: `/api/media/${m.id}.${m.ext}` })
 })
-mediaRoutes.delete('/media/:id', async c => {
+uploads.delete('/:id', async c => {
   const m = await own(c); await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).abort().catch(() => {}); await c.env.MEDIA.delete(m.key)
   await c.env.DB.prepare('DELETE FROM media WHERE id=?').bind(m.id).run(); return c.json({ ok: true })
 })

@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Feature } from '../../shared/config'
 import { Btn, type Content, Empty, Field, Head, Icon, Modal, Video, Wait, api, count, speak, surahName, useAct, useApp, useLoad, when } from '../core'
+import { MyFamily } from './Family'
 import { FeatureToggles, NeedPicker } from './Public'
 
 const pts = (n: number) => count(n, 'نقطة واحدة', 'نقطتان', 'نقاط', 'نقطة'), days = (n: number) => count(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا')
-const WHERE: Record<string, string> = { read: '/tilawah', review: '/hifz', ayah: '/hifz', letter: '/makhraj', lesson: '/noorani', sign: '/sign', attend: '/live' }
+const WHERE: Record<string, string> = { read: '/tilawah', review: '/hifz', ayah: '/hifz', letter: '/makhraj', lesson: '/noorani', sign: '/sign', word: '/dict', recite: '/recite', attend: '/live' }
 const Star = () => <svg className="star" viewBox="0 0 48 48" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.500"><rect x="8" y="8" width="32" height="32" /><rect x="8" y="8" width="32" height="32" transform="rotate(45 24 24)" /><rect x="14" y="14" width="20" height="20" /><rect x="14" y="14" width="20" height="20" transform="rotate(45 24 24)" /></svg>
 
 export function Home() {
@@ -15,6 +16,7 @@ export function Home() {
     {news.map(n => <div className="notice" key={n.id}><Icon n="megaphone" /><div><strong>{n.title}</strong>{n.body && <p>{n.body}</p>}</div></div>)}
     <Wait q={q}>{d && <>
       {d.live?.status === 'live' && <Link className="tile" to={`/live/${d.live.id}`} style={{ borderColor: 'var(--gold)' }}><span className="ico"><Icon n="live" /></span><span className="grow"><strong>الحلقة بدأت الآن</strong><br />{d.live.title}</span><Icon n="next" /></Link>}
+      {d.replies.length > 0 && <Link className="tile" to="/recite" style={{ borderColor: 'var(--gold)' }}><span className="ico"><Icon n="recite" /></span><span className="grow"><strong>رد معلمك على تسميعك</strong><br />سورة {surahName(d.replies[0].surah)}: {d.replies[0].status === 'ok' ? 'مقبول' : 'أعد المحاولة'}</span><Icon n="next" /></Link>}
       <section className="next"><Star />{d.sign ? <><div><h2>درسك بالإشارة</h2><p>{d.sign.title}</p></div><Link className="btn big" to="/sign">شاهد<Icon n="play" /></Link></> :
         <><div><h2>{has('narration') ? `استمع إلى سورة ${surahName(s || 1)}` : s ? `أكمل سورة ${surahName(s)}` : 'ابدأ بسورة الفاتحة'}</h2><p>{todo ? `مهمتك التالية: ${todo.title}` : 'أتممت مهام اليوم. زد إن أحببت.'}</p></div><Link className="btn big" to={`${s && !has('narration') && d.last.type !== 'read' ? '/hifz' : '/tilawah'}?s=${s || 1}`}>{has('narration') ? 'افتح السورة' : s ? 'أكمل' : 'ابدأ'}<Icon n="next" /></Link></>}</section>
       {has('aac') && <Link className="tile" to="/aac"><span className="ico"><Icon n="aac" size={26} /></span><span className="grow"><strong>لوحة التواصل</strong><br /><span className="muted">قل ما تريد بلمسة واحدة</span></span><Icon n="next" /></Link>}
@@ -55,7 +57,7 @@ export function Profile() {
   const { user, needs, reload } = useApp(), u = user!, act = useAct(), [name, setName] = useState(u.name), [grade, setGrade] = useState(u.grade), [code, setCode] = useState(''), [need, setNeed] = useState(u.need), [over, setOver] = useState<Partial<Record<Feature, boolean>>>(u.prefs.features ?? {}), [cur, setCur] = useState(''), [pw, setPw] = useState(''), n = needs.find(x => x.key === need) ?? needs[0], st = u.role === 'student'
   return <div className="stack"><Head title="حسابي" /><form className="card stack" onSubmit={e => { e.preventDefault(); act.run(async () => { await api('/me', 'PATCH', { name, grade, need, class_code: code, prefs: { features: over } }); setCode(''); await reload() }, 'حُفظت التغييرات') }}>
     {st && <><h2>احتياجك</h2><NeedPicker value={need} onChange={k => { setNeed(k); setOver({}) }} /></>}<h2>ما يظهر لك</h2><FeatureToggles n={n} over={over} onChange={setOver} />
-    <div className="grid2"><Field label="الاسم"><input required value={name} onChange={e => setName(e.target.value)} /></Field>{st && <><Field label="الصف"><input value={grade} onChange={e => setGrade(e.target.value)} /></Field><Field label="رمز فصل جديد" hint={u.class_id ? 'أنت في فصل الآن. اكتب رمزًا لتنتقل إلى غيره.' : 'يعطيك إياه معلمك'}><input dir="ltr" value={code} onChange={e => setCode(e.target.value)} /></Field></>}</div><Btn type="submit" disabled={act.busy}>احفظ التغييرات</Btn></form>
+    <div className="grid2"><Field label="الاسم"><input required value={name} onChange={e => setName(e.target.value)} /></Field>{st && <><Field label="الصف"><input value={grade} onChange={e => setGrade(e.target.value)} /></Field><Field label="رمز فصل جديد" hint={u.class_id ? 'أنت في فصل الآن. اكتب رمزًا لتنتقل إلى غيره.' : 'يعطيك إياه معلمك'}><input dir="ltr" value={code} onChange={e => setCode(e.target.value)} /></Field></>}</div><Btn type="submit" disabled={act.busy}>احفظ التغييرات</Btn></form>{st && <MyFamily />}
     <form className="card stack" id="password" onSubmit={async e => { e.preventDefault(); if (await act.run(async () => { await api('/me/password', 'POST', { current: cur, password: pw }); await reload() }, 'تغيّرت كلمة المرور')) { setCur(''); setPw('') } }}><h2>كلمة المرور</h2><div className="grid2"><Field label="الحالية"><input required type="password" dir="ltr" autoComplete="current-password" value={cur} onChange={e => setCur(e.target.value)} /></Field><Field label="الجديدة" hint="8 أحرف على الأقل"><input required minLength={8} type="password" dir="ltr" autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} /></Field></div><Btn type="submit" kind="quiet" disabled={act.busy}>غيّر كلمة المرور</Btn></form></div>
 }
 

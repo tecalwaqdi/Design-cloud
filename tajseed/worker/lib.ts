@@ -1,7 +1,14 @@
 import type { Context } from 'hono'
-export type User = { id: number; email: string; name: string; role: 'student' | 'teacher' | 'admin'; status: string; need: string; prefs: string; grade: string; class_id: number | null; must_change: number }
+export type User = { id: number; email: string; name: string; role: 'student' | 'teacher' | 'admin' | 'parent'; status: string; need: string; prefs: string; grade: string; class_id: number | null; must_change: number }
 export type Env = { Bindings: { DB: D1Database; MEDIA: R2Bucket; SETUP_KEY?: string }; Variables: { user: User } }
 export type C = Context<Env>
+
+export const isStaff = (u: User) => u.role === 'teacher' || u.role === 'admin'
+/** شرط SQL: الطلاب الذين يحق لصاحب الطلب رؤيتهم */
+export const visible = (c: C, a = 'u') => {
+  const { role, id } = c.get('user')
+  return role === 'admin' ? '1=1' : role === 'teacher' ? `${a}.class_id IN (SELECT id FROM classes WHERE teacher_id=${id})` : role === 'parent' ? `${a}.id IN (SELECT student_id FROM guardians WHERE parent_id=${id})` : `${a}.id=${id}`
+}
 
 export class Fail extends Error { constructor(public status: 400 | 401 | 403 | 404 | 409 | 429, message: string) { super(message) } }
 export const need = (ok: unknown, msg: string, status: Fail['status'] = 400) => { if (!ok) throw new Fail(status, msg) }

@@ -17,7 +17,8 @@ async function validRef(c: C, u: User, type: EventType, ref: string) {
   if (type === 'read') return !!AYAHS[+ref] && String(+ref) === ref
   if (type === 'review' || type === 'ayah') { const m = /^([1-9]\d{0,2}):([1-9]\d?)$/.exec(ref); return !!m && +m[2] <= (AYAHS[+m[1]] ?? 0) }
   if (type === 'letter') return LETTERS.includes(ref)
-  if (type === 'lesson' || type === 'sign') return !!await db.prepare(`SELECT 1 FROM content WHERE id=? AND module=? AND published=1 AND ${forNeed('needs')}`).bind(ref, type === 'lesson' ? 'noorani' : 'sign', u.need).first()
+  if (type === 'recite') return true // يُسجَّل من مراجعة المعلم فقط
+  if (type === 'lesson' || type === 'sign' || type === 'word') return !!await db.prepare(`SELECT 1 FROM content WHERE id=? AND module=? AND published=1 AND ${forNeed('needs')}`).bind(ref, type === 'lesson' ? 'noorani' : type === 'word' ? 'dict' : 'sign', u.need).first()
   return !!await db.prepare(`SELECT 1 FROM live WHERE id=? AND status='live' AND (class_id IS NULL OR class_id=?)`).bind(ref, u.class_id).first()
 }
 

@@ -3,7 +3,7 @@ CREATE TABLE users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   name TEXT NOT NULL,
   pass TEXT NOT NULL,
-  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student','teacher','admin')),
+  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student','teacher','admin','parent')),
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','pending','disabled')),
   need TEXT NOT NULL DEFAULT 'none',
   prefs TEXT NOT NULL DEFAULT '{}',

@@ -53,9 +53,9 @@ export function Register() {
   const submit = () => act.run(async () => { const r = await api('/auth/register', 'POST', { ...f, role, need, consent, prefs: { features: over } }); if (r.status === 'active') { await reload(); nav('/') } else setPending(true) })
   return <div className="public"><Top><Link className="btn quiet sm" to="/login">لدي حساب</Link></Top><main className="auth stack">
     <div className="steps" role="img" aria-label={`الخطوة ${step + 1} من ${student ? 3 : 2}`}>{(student ? [0, 1, 2] : [0, 2]).map(i => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
-    {step === 0 && <><h1>كيف نهيّئ لك المنصة؟</h1>
-      {settings.teacher_signup === '1' && <div className="row"><Btn kind={student ? 'on' : 'quiet'} aria-pressed={student} onClick={() => setRole('student')}>أنا طالب</Btn><Btn kind={student ? 'quiet' : 'on'} aria-pressed={!student} onClick={() => setRole('teacher')}>أنا معلم</Btn></div>}
-      {student ? <NeedPicker value={need} onChange={k => { setNeed(k); setOver({}) }} /> : <p className="notice">حساب المعلم يُفتح بعد موافقة الإدارة، ثم تُربط به فصوله.</p>}
+    {step === 0 && <><h1>{student ? 'كيف نهيّئ لك المنصة؟' : 'حساب جديد'}</h1>
+      <div className="row" role="group" aria-label="نوع الحساب">{([['student', 'أنا طالب'], ['parent', 'أنا ولي أمر'], ...(settings.teacher_signup === '1' ? [['teacher', 'أنا معلم']] : [])]).map(([k, l]) => <Btn key={k} kind={role === k ? 'on' : 'quiet'} aria-pressed={role === k} onClick={() => setRole(k)}>{l}</Btn>)}</div>
+      {student ? <NeedPicker value={need} onChange={k => { setNeed(k); setOver({}) }} /> : role === 'parent' ? <p className="notice">تتابع تقدّم أبنائك وردود معلميهم. بعد إنشاء حسابك تربطه بحساب الطالب برمز يظهر في صفحة حسابه.</p> : <p className="notice">حساب المعلم يُفتح بعد موافقة الإدارة، ثم تُربط به فصوله.</p>}
       <Btn kind="big" disabled={student && !need} onClick={() => go(student ? 1 : 2)}>التالي<Icon n="next" /></Btn></>}
     {step === 1 && n && <><h1>هذا ما سنفتحه لك</h1><p className="muted">اخترناه لك حسب «{n.label}». غيّر ما تشاء الآن أو لاحقًا من صفحة حسابي.</p><div className="card"><FeatureToggles n={n} over={over} onChange={setOver} /></div>
       <div className="row"><Btn kind="big" onClick={() => go(2)}>التالي<Icon n="next" /></Btn><Btn kind="quiet" onClick={() => go(0)}>رجوع</Btn></div></>}
@@ -64,7 +64,7 @@ export function Register() {
       <Field label="البريد الإلكتروني"><input required type="email" dir="ltr" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
       <Field label="كلمة المرور" hint="8 أحرف على الأقل"><input required type="password" dir="ltr" minLength={8} autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
       {student && <div className="grid2"><Field label="الصف (اختياري)"><input maxLength={60} value={f.grade} onChange={set('grade')} /></Field><Field label="رمز الفصل (اختياري)" hint="يعطيك إياه معلمك"><input dir="ltr" maxLength={20} value={f.class_code} onChange={set('class_code')} /></Field></div>}
-      <Check checked={consent} onChange={setConsent} label={student ? 'أوافق على حفظ نوع احتياجي وتقدّمي' : 'أوافق على حفظ بياناتي'} hint={student ? 'يراها معلمي وإدارة المنصة فقط. إن كان الطالب صغيرًا فيوافق ولي أمره.' : 'وألتزم بسرية بيانات الطلاب.'} /></div>
+      <Check checked={consent} onChange={setConsent} label={student ? 'أوافق على حفظ نوع احتياجي وتقدّمي' : 'أوافق على حفظ بياناتي'} hint={student ? 'يراها معلمي وإدارة المنصة ومن أربطه من أهلي فقط. إن كان الطالب صغيرًا فيوافق ولي أمره.' : role === 'teacher' ? 'وألتزم بسرية بيانات الطلاب.' : undefined} /></div>
       <div className="row"><Btn type="submit" kind="big" disabled={!consent || act.busy}>أنشئ الحساب</Btn><Btn kind="quiet" onClick={() => go(student ? 1 : 0)}>رجوع</Btn></div></form>}
   </main></div>
 }

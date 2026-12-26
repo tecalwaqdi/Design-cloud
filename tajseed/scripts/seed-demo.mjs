@@ -9,10 +9,12 @@ const t = (await a('/staff/users')).d.find(u => u.email === 'teacher@example.tes
 await a('/staff/t/classes', 'POST', { name: 'فصل تجريبي', code: 'demo', teacher_id: t.id })
 const keys = ['deaf', 'hoh', 'mute', 'deafmute', 'blind', 'lowvision', 'none']
 for (const k of keys) await client()('/auth/register', 'POST', { name: `طالب تجريبي ${keys.indexOf(k) + 1}`, email: `${k}@example.test`, password: pw, need: k, class_code: 'demo', consent: true })
+const sc = client(); await sc('/auth/login', 'POST', { email: 'deaf@example.test', password: pw }); const { code } = (await sc('/me/guardians/code', 'POST', {})).d
+const pc = client(); await pc('/auth/register', 'POST', { role: 'parent', name: 'ولي أمر تجريبي', email: 'parent@example.test', password: pw, consent: true }); await pc('/parent/link', 'POST', { code })
 const tm = client(); await tm('/auth/login', 'POST', { email: 'teacher@example.test', password: pw })
 const k = (await tm('/staff/myclasses')).d[0]; await tm('/staff/t/live', 'POST', { title: 'مراجعة سورة الإخلاص', class_id: k.id, starts_at: new Date(Date.now() + 864e5).toISOString(), duration: 30 })
 // نشاط سابق متفاوت حتى تظهر التقارير
 const ids = (await a('/staff/users')).d.filter(u => u.role === 'student' && u.class_id === k.id).map(u => u.id), sql = []
 ids.forEach((id, n) => { for (let d = 1; d < 30; d++) if ((d * 7 + n * 5) % (n + 2) < 2 && n < 6) { const day = `date('now','+3 hours','-${d} days')`, s = 114 - (d % 10); sql.push(`INSERT OR IGNORE INTO events (user_id,type,ref,dkey,points,day) VALUES (${id},'review','${s}:1',${day},2,${day}),(${id},'read','${s}',${day},10,${day}),(${id},'ayah','${s}:${1 + d % 3}','',10,${day});`) } })
 execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', sql.join('')], { stdio: 'ignore' })
-console.log(`تم. الحسابات: admin@ teacher@ ${keys.map(k => k + '@').join(' ')} example.test — كلمة المرور ${pw}`)
+console.log(`تم. الحسابات: admin@ teacher@ parent@ ${keys.map(k => k + '@').join(' ')} example.test — كلمة المرور ${pw}`)

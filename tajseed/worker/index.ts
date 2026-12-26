@@ -1,9 +1,11 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { FEATURES } from '../shared/config'
-import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, sha, str, throttle, today } from './lib'
+import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today } from './lib'
 import { badgeList, dailyTasks, forNeed, metrics, record } from './progress'
-import { serveMedia } from './media'
+import { serveMedia, sweep, uploads } from './media'
+import { family, guardians } from './family'
+import { recite } from './recite'
 import { staff } from './staff'
 
 const app = new Hono<Env>().basePath('/api')
@@ -79,9 +81,9 @@ async function classByCode(c: C, code: unknown) {
   need(r, 'رمز الفصل غير صحيح. اتركه فارغًا إن لم يكن معك.'); return r!.id
 }
 app.post('/auth/register', async c => {
-  await throttle(c, 'reg:' + ip(c), 20, 3600)
-  const b = await body(c), s = await settings(c), role = b.role === 'teacher' ? 'teacher' : 'student'
-  need(s.registration_open === '1' && (role === 'student' || s.teacher_signup === '1'), 'التسجيل مغلق حاليًا.', 403)
+  await throttle(c, 'reg:' + ip(c), 100, 3600)
+  const b = await body(c), s = await settings(c), role = b.role === 'teacher' ? 'teacher' : b.role === 'parent' ? 'parent' : 'student'
+  need(s.registration_open === '1' && (role !== 'teacher' || s.teacher_signup === '1'), 'التسجيل مغلق حاليًا.', 403)
   need(b.consent === true, 'وافق على حفظ بيانات الاحتياج للمتابعة.')
   const status = role === 'teacher' || s.require_approval === '1' ? 'pending' : 'active'
   const need_ = role === 'student' ? await validNeed(c, b.need) : 'none'
@@ -135,29 +137,34 @@ app.post('/me/password', async c => {
 
 app.get('/home', async c => {
   const u = c.get('user')
-  const [last, week, sign, live] = await c.env.DB.batch<any>([
+  const [last, week, sign, live, rep] = await c.env.DB.batch<any>([
     c.env.DB.prepare(`SELECT type,ref FROM events WHERE user_id=? AND type IN ('read','review','ayah') ORDER BY id DESC LIMIT 1`).bind(u.id),
     c.env.DB.prepare(`SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day`).bind(u.id, today(-6)),
     c.env.DB.prepare(`SELECT id,title,url,ref FROM content WHERE module='sign' AND published=1 AND ${forNeed('needs')} AND CAST(id AS TEXT) NOT IN (SELECT ref FROM events WHERE user_id=? AND type='sign') ORDER BY sort,id LIMIT 1`).bind(u.need, u.id),
-    c.env.DB.prepare(`SELECT id,title,starts_at,duration,status,mode FROM live WHERE status!='ended' AND (class_id IS NULL OR class_id=?) AND starts_at>? ORDER BY status='live' DESC,starts_at LIMIT 1`).bind(u.class_id, new Date(Date.now() - 6 * 3600_000).toISOString())])
-  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: sign.results[0] ?? null, live: live.results[0] ?? null })
+    c.env.DB.prepare(`SELECT id,title,starts_at,duration,status,mode FROM live WHERE status!='ended' AND (class_id IS NULL OR class_id=?) AND starts_at>? ORDER BY status='live' DESC,starts_at LIMIT 1`).bind(u.class_id, new Date(Date.now() - 6 * 3600_000).toISOString()),
+    c.env.DB.prepare('SELECT status,surah FROM recitations WHERE student_id=? AND seen=0 ORDER BY id DESC').bind(u.id)])
+  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: sign.results[0] ?? null, live: live.results[0] ?? null, replies: rep.results })
 })
 app.get('/progress', async c => {
-  const { results } = await c.env.DB.prepare(`SELECT type,ref,day FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson','sign','review','read')`).bind(c.get('user').id).all<any>()
-  const out: Record<string, string[]> = { ayah: [], letter: [], lesson: [], sign: [], reviewToday: [], readToday: [] }, d = today()
+  const { results } = await c.env.DB.prepare(`SELECT type,ref,day FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson','sign','word','review','read')`).bind(c.get('user').id).all<any>()
+  const out: Record<string, string[]> = { ayah: [], letter: [], lesson: [], sign: [], word: [], reviewToday: [], readToday: [] }, d = today()
   for (const r of results) { if (r.type in out) out[r.type].push(r.ref); else if (r.day === d) out[r.type + 'Today'].push(r.ref) }
   return c.json(out)
 })
 app.post('/progress', async c => {
   const b = await body(c), u = c.get('user')
   need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403)
-  need(b.type !== 'attend', 'يُسجَّل الحضور من داخل الحلقة.')
+  need(b.type !== 'attend' && b.type !== 'recite', 'هذا التقدّم يُسجَّل وحده.')
   return c.json(await record(c, u, b.type, String(b.ref ?? '')))
 })
 app.get('/media/:file', serveMedia)
+app.route('/upload', uploads)
+app.route('/recite', recite)
+app.route('/me/guardians', guardians)
+app.route('/parent', family)
 app.get('/content/:module', async c => {
   const u = c.get('user')
-  const all = u.role !== 'student'
+  const all = isStaff(u)
   const q = c.env.DB.prepare(`SELECT id,title,body,data,url,ref,captions,(SELECT json_group_object(cell,url) FROM cell_media WHERE content_id=content.id) clips FROM content WHERE module=? AND published=1 ${all ? '' : 'AND ' + forNeed('needs')} ORDER BY sort,id`)
   return c.json((await (all ? q.bind(c.req.param('module')) : q.bind(c.req.param('module'), u.need)).all()).results)
 })
@@ -212,4 +219,4 @@ app.post('/live/:id/host', async c => {
 })
 
 app.route('/staff', staff)
-export default app
+export default { fetch: app.fetch, scheduled: (_: unknown, env: Env['Bindings'], ctx: ExecutionContext) => ctx.waitUntil(sweep(env)) }

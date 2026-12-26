@@ -33,4 +33,5 @@ export function resolveMedia(url: string): Media | null {
 /** أنواع الملفات المسموح رفعها وامتداد كل منها */
 export const UPLOAD_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/x-m4v': 'm4v', 'audio/mpeg': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/webm': 'weba', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'text/vtt': 'vtt' }
 export const MAX_UPLOAD = 500 * 1024 * 1024
+export const STUDENT_UPLOAD = 100 * 1024 * 1024
 export const PART = 8 * 1024 * 1024

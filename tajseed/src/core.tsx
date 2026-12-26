@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import type { Feature, Module } from '../shared/config'
 import { MAX_UPLOAD, PART, UPLOAD_TYPES, resolveMedia } from '../shared/embed'
 import quran from '../shared/quran.json'
 import * as L from 'lucide-react'
 
 export type Need = { key: string; label: string; description: string; icon: string; modules: Module[]; features: Feature[]; enabled: number }
-export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin'; need: string; prefs: { features?: Partial<Record<Feature, boolean>> }; grade: string; class_id: number | null; must_change: boolean }
+export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin' | 'parent'; need: string; prefs: { features?: Partial<Record<Feature, boolean>> }; grade: string; class_id: number | null; must_change: boolean }
 export type Boot = { settings: Record<string, string>; user: User | null; needs: Need[]; news: { id: number; title: string; body: string }[]; needsSetup: boolean }
 export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string; captions: string; clips?: string }
 export type Gain = { gained: number; tasks: string[]; badges: string[] }
@@ -20,6 +20,7 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
 }
 
 type Ctx = Boot & { reload: () => Promise<void>; toast: (t: string, bad?: boolean) => void; has: (f: Feature) => boolean; me: Need; log: (type: string, ref: string | number) => Promise<Gain | null> }
+export const isStaff = (u: User | null) => u?.role === 'admin' || u?.role === 'teacher'
 const AppCtx = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppCtx)
 
@@ -76,7 +77,7 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
@@ -110,44 +111,54 @@ export function speak(text: string) {
   const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ar')); if (v) u.voice = v
   speechSynthesis.speak(u); return true
 }
+/** تسجيلات المتصفح تأتي بلا مدة، فلا يعمل شريط التقديم. القفز إلى النهاية يجعله يحسبها */
+const fixLength = (e: React.SyntheticEvent<HTMLMediaElement>) => { const m = e.currentTarget; if (m.duration !== Infinity) return; const back = () => { if (m.duration === Infinity) return; m.removeEventListener('durationchange', back); m.currentTime = 0 }; m.addEventListener('durationchange', back); m.currentTime = 1e7 }
 /** مقطع يعمل داخل المنصة دائمًا: ملف مرفوع، أو منصة خارجية في إطار لا يفتح نوافذ ولا ينقل الصفحة */
-export function Video({ url, title, captions }: { url: string; title: string; captions?: string }) {
-  const m = resolveMedia(url), v = useRef<HTMLVideoElement>(null), [rate, setRate] = useState(1), [loop, setLoop] = useState(false)
+export function Video({ url, title, captions, vref }: { url: string; title: string; captions?: string; vref?: RefObject<HTMLMediaElement | null> }) {
+  const m = resolveMedia(url), own = useRef<HTMLMediaElement>(null), v = (vref ?? own) as RefObject<any>, [rate, setRate] = useState(1), [loop, setLoop] = useState(false)
   if (!m) return <p className="notice bad"><Icon n="alert" />لا يمكن عرض هذا المقطع داخل المنصة. أخبر معلمك.</p>
   if (m.kind === 'image') return <img src={m.src} alt={title} style={{ maxWidth: '100%', borderRadius: 16, display: 'block', marginInline: 'auto' }} />
-  if (m.kind === 'audio') return <audio src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
+  if (m.kind === 'audio') return <audio ref={v} onLoadedMetadata={fixLength} src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
   if (m.kind === 'frame') return <iframe className="video" title={title} src={m.src} sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-  return <div className="stack tight"><video ref={v} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
+  return <div className="stack tight"><video ref={v} onLoadedMetadata={fixLength} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
     <div className="row" role="group" aria-label="سرعة المقطع">{[[.5, 'أبطأ'], [.75, 'بطيء'], [1, 'عادي']].map(([r, l]) => <Btn key={r} kind={rate === r ? 'on sm' : 'quiet sm'} aria-pressed={rate === r} onClick={() => { setRate(r as number); v.current!.playbackRate = r as number }}>{l}</Btn>)}<Btn kind={loop ? 'on sm' : 'quiet sm'} icon="repeat" aria-pressed={loop} onClick={() => setLoop(!loop)}>كرّر</Btn></div></div>
 }
 
-/** تسجيل صوتي من الميكروفون. الملف يبقى في الجهاز ما لم يُرفع صراحةً */
-export function useRecorder(onDone: (b: Blob) => void) {
-  const { toast } = useApp(), rec = useRef<MediaRecorder | null>(null), dead = useRef(false), [on, setOn] = useState(false)
-  const free = () => rec.current?.stream.getTracks().forEach(t => t.stop())
+/** تسجيل صوت أو فيديو. الملف يبقى في الجهاز ما لم يُرفع صراحةً */
+const TYPES = { video: ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm'], audio: ['audio/mp4;codecs=mp4a.40.2', 'audio/webm', 'audio/mp4'] }
+export function useRecorder(onDone: (b: Blob) => void, o: { video?: boolean; audio?: boolean; max?: number; preview?: RefObject<HTMLVideoElement | null> } = {}) {
+  const { toast } = useApp(), rec = useRef<MediaRecorder | null>(null), st = useRef<MediaStream | null>(null), dead = useRef(false), done = useRef(onDone), [on, setOn] = useState(false), [ready, setReady] = useState(false), [secs, setSecs] = useState(0), max = o.max ?? 20
+  done.current = onDone
+  const free = () => { st.current?.getTracks().forEach(t => t.stop()); st.current = null }, close = () => { free(); setReady(false) }
+  const stop = () => { if (rec.current?.state === 'recording') rec.current.stop() }
   useEffect(() => { dead.current = false; return () => { dead.current = true; free() } }, [])
-  const start = async () => {
+  useEffect(() => { if (!on) return; const t0 = Date.now(), t = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); setSecs(s); if (s >= max) stop() }, 250); return () => clearInterval(t) }, [on, max])
+  const open = async (video = !!o.video) => {
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true })
-      if (dead.current) return s.getTracks().forEach(t => t.stop())
-      const type = ['audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(s, type ? { mimeType: type } : undefined), parts: Blob[] = []
-      r.ondataavailable = e => parts.push(e.data); r.onstop = () => { free(); setOn(false); if (!dead.current) onDone(new Blob(parts, { type: r.mimeType.split(';')[0] })) }
-      rec.current = r; r.start(); setOn(true); setTimeout(() => r.state === 'recording' && r.stop(), 20000)
-    } catch { toast('لم يعمل الميكروفون. اسمح به من إعدادات المتصفح.', true) }
+      const s = await navigator.mediaDevices.getUserMedia({ audio: !video || o.audio !== false, video: video && { facingMode: 'user', width: { ideal: 960 }, frameRate: { ideal: 30 } } })
+      if (dead.current) { s.getTracks().forEach(t => t.stop()); return false }
+      free(); st.current = s; setSecs(0); setReady(true); if (o.preview?.current) o.preview.current.srcObject = s; return true
+    } catch { toast(video ? 'لم تعمل الكاميرا. اسمح بها من إعدادات المتصفح.' : 'لم يعمل الميكروفون. اسمح به من إعدادات المتصفح.', true); return false }
   }
-  return { on, start, stop: () => rec.current?.state === 'recording' && rec.current.stop() }
+  const go = () => {
+    const s = st.current; if (!s) return
+    const kind = s.getVideoTracks().length ? 'video' : 'audio', type = TYPES[kind].find(t => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(s, { mimeType: type, videoBitsPerSecond: 1_800_000 }), parts: Blob[] = []
+    r.ondataavailable = e => parts.push(e.data); r.onstop = () => { free(); if (dead.current) return; setOn(false); setReady(false); done.current(new Blob(parts, { type: r.mimeType.split(';')[0] })) }
+    rec.current = r; r.start(1000); setOn(true)
+  }
+  return { on, ready, secs, open, go, close, start: async () => { if (await open()) go() }, stop }
 }
 /** رفع مجزّأ حتى 500 ميجابايت */
-export async function upload(file: Blob & { name?: string }, onProgress: (p: number) => void = () => {}) {
+export async function upload(file: Blob & { name?: string }, onProgress: (p: number) => void = () => {}, priv = false) {
   const ext = /\.(\w+)$/.exec(file.name ?? '')?.[1].toLowerCase(), type = UPLOAD_TYPES[file.type] ? file.type : Object.entries(UPLOAD_TYPES).find(x => x[1] === ext)?.[0]
   if (!type) throw new Error('نوع الملف غير مدعوم. ارفع MP4 أو WebM أو MOV أو MP3 أو M4A أو صورة.')
   if (file.size > MAX_UPLOAD) throw new Error('الملف أكبر من 500 ميجابايت.')
-  const m = await api('/staff/media', 'POST', { name: file.name ?? 'تسجيل', type, size: file.size }), parts: unknown[] = []
+  const m = await api('/upload', 'POST', { name: file.name ?? 'تسجيل', type, size: file.size, private: priv }), parts: unknown[] = []
   try {
     for (let i = 0; i * PART < file.size; i++) {
       const blob = file.slice(i * PART, (i + 1) * PART)
-      parts.push(await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('PUT', `/api/staff/media/${m.id}/${i + 1}`); x.upload.onprogress = e => onProgress((i * PART + e.loaded) / file.size); x.onload = () => { try { const j = JSON.parse(x.responseText); x.status === 200 ? ok(j) : no(new Error(j.error)) } catch { no(new Error('تعذّر الرفع. حاول مرة أخرى.')) } }; x.onerror = () => no(new Error('انقطع الرفع. تأكد من الإنترنت ثم حاول مرة أخرى.')); x.send(blob) }))
+      parts.push(await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('PUT', `/api/upload/${m.id}/${i + 1}`); x.upload.onprogress = e => onProgress((i * PART + e.loaded) / file.size); x.onload = () => { try { const j = JSON.parse(x.responseText); x.status === 200 ? ok(j) : no(new Error(j.error)) } catch { no(new Error('تعذّر الرفع. حاول مرة أخرى.')) } }; x.onerror = () => no(new Error('انقطع الرفع. تأكد من الإنترنت ثم حاول مرة أخرى.')); x.send(blob) }))
     }
-    return (await api(`/staff/media/${m.id}/done`, 'POST', { parts })).url as string
-  } catch (e) { api('/staff/media/' + m.id, 'DELETE').catch(() => {}); throw e }
+    return (await api(`/upload/${m.id}/done`, 'POST', { parts })).url as string
+  } catch (e) { api('/upload/' + m.id, 'DELETE').catch(() => {}); throw e }
 }

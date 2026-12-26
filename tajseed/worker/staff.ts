@@ -1,15 +1,13 @@
 import { Hono } from 'hono'
 import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite } from '../shared/config'
-import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, tempPassword, today } from './lib'
-import { mediaRoutes, playable, sweep } from './media'
+import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
+import { dropMedia, mediaRoutes, playable, sweep } from './media'
 import { badgeList } from './progress'
 
 export const staff = new Hono<Env>()
-staff.use(async (c, next) => { need(c.get('user').role !== 'student', 'هذه الصفحة للإدارة والمعلمين.', 403); await next() })
+staff.use(async (c, next) => { need(isStaff(c.get('user')), 'هذه الصفحة للإدارة والمعلمين.', 403); await next() })
 const admin = (c: C) => need(c.get('user').role === 'admin', 'هذا الإجراء للمدير فقط.', 403)
 const isAdmin = (c: C) => c.get('user').role === 'admin'
-/** المعلم يرى طلاب فصوله فقط */
-const scope = (c: C, a = 'u') => isAdmin(c) ? '1=1' : `${a}.class_id IN (SELECT id FROM classes WHERE teacher_id=${c.get('user').id})`
 
 staff.route('/', mediaRoutes)
 
@@ -22,15 +20,15 @@ const needKeys = async (c: C) => (await c.env.DB.prepare('SELECT key FROM needs'
 const TABLES: Record<string, { label: string; order: string; teacher?: boolean; read: (b: Row, c: C) => Promise<Row> }> = {
   classes: { label: 'فصل', order: 'name', read: async (b, c) => {
     const teacher_id = optId(b.teacher_id)
-    if (teacher_id) need(await c.env.DB.prepare(`SELECT 1 FROM users WHERE id=? AND role!='student'`).bind(teacher_id).first(), 'اختر معلمًا.')
+    if (teacher_id) need(await c.env.DB.prepare(`SELECT 1 FROM users WHERE id=? AND role IN ('teacher','admin')`).bind(teacher_id).first(), 'اختر معلمًا.')
     return { name: str(b.name, 'اسم الفصل', 80), code: str(b.code, 'رمز الفصل', 20, false) || tempPassword().slice(0, 6), teacher_id } } },
   content: { label: 'محتوى', order: 'module,sort,id', teacher: true, read: async (b, c) => {
-    const module = String(b.module); need(['sign', 'meaning', 'makhraj', 'noorani', 'enrich', 'phrase'].includes(module), 'اختر القسم.')
+    const module = String(b.module); need(['sign', 'meaning', 'makhraj', 'noorani', 'enrich', 'phrase', 'dict'].includes(module), 'اختر القسم.')
     const ref = str(b.ref, module === 'phrase' ? 'التصنيف' : 'المرجع', 40, ['meaning', 'makhraj', 'phrase'].includes(module))
     if (module === 'meaning' || (module === 'sign' && ref)) need(AYAHS[+ref], 'اختر السورة.')
     if (module === 'makhraj') need(LETTERS.includes(ref), 'اختر الحرف.')
-    return { module, ref, title: str(b.title, 'العنوان', 160), body: str(b.body, 'النص', 5000, module === 'meaning'), data: str(b.data, 'بطاقات الدرس', 1000, module === 'noorani'),
-      url: await playable(c, b.url, module === 'sign' || module === 'makhraj'), captions: await playable(c, b.captions, false, true), needs: list(b.needs, await needKeys(c)), sort: int(b.sort ?? 0, 'الترتيب', 0, 9999), published: flag(b.published) } } },
+    return { module, ref, title: str(b.title, 'العنوان', 160), body: str(b.body, 'النص', 5000, module === 'meaning'), data: str(b.data, module === 'dict' ? 'الكلمة في المصحف' : 'بطاقات الدرس', 3000, module === 'noorani' || module === 'dict'),
+      url: await playable(c, b.url, ['sign', 'makhraj', 'dict'].includes(module)), captions: await playable(c, b.captions, false, true), needs: list(b.needs, await needKeys(c)), sort: int(b.sort ?? 0, 'الترتيب', 0, 9999), published: flag(b.published) } } },
   live: { label: 'حلقة', order: 'starts_at DESC', teacher: true, read: async (b, c) => {
     const class_id = optId(b.class_id), t = Date.parse(String(b.starts_at)); need(t, 'حدّد موعد الحلقة.')
     if (!isAdmin(c)) need(class_id && await c.env.DB.prepare('SELECT 1 FROM classes WHERE id=? AND teacher_id=?').bind(class_id, c.get('user').id).first(), 'اختر أحد فصولك.')
@@ -52,11 +50,11 @@ staff.post('/t/:t', async c => {
 staff.put('/t/:t/:id', async c => {
   const { k, t } = table(c), v = await t.read(await body(c), c)
   const r = await c.env.DB.prepare(`UPDATE OR IGNORE ${k} SET ${Object.keys(v).map(x => x + '=?')} WHERE id=?${mine(c)}`).bind(...Object.values(v), c.req.param('id')).run()
-  need(r.meta.changes, 'لم يُحفظ التعديل: العنصر غير موجود أو الرمز مكرر.', 409); await audit(c, `تعديل ${t.label}`, String(v.title ?? v.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c)); return c.json({ ok: true })
+  need(r.meta.changes, 'لم يُحفظ التعديل: العنصر غير موجود أو الرمز مكرر.', 409); await audit(c, `تعديل ${t.label}`, String(v.title ?? v.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c.env)); return c.json({ ok: true })
 })
 staff.delete('/t/:t/:id', async c => {
   const { k, t } = table(c), r = await c.env.DB.prepare(`DELETE FROM ${k} WHERE id=?${mine(c)} RETURNING *`).bind(c.req.param('id')).first<Row>()
-  need(r, 'العنصر غير موجود.', 404); await audit(c, `حذف ${t.label}`, String(r!.title ?? r!.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c)); return c.json({ ok: true })
+  need(r, 'العنصر غير موجود.', 404); await audit(c, `حذف ${t.label}`, String(r!.title ?? r!.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c.env)); return c.json({ ok: true })
 })
 
 /* ——— ملفات الاحتياج والإعدادات ——— */
@@ -83,24 +81,31 @@ staff.put('/settings', async c => {
 staff.get('/users', async c => {
   const role = isAdmin(c) ? '' : ` AND u.role='student'`
   return c.json((await c.env.DB.prepare(`SELECT u.id,u.name,u.email,u.role,u.status,u.need,u.grade,u.class_id,u.created_at,u.last_seen,k.name class_name,
-    (SELECT COALESCE(SUM(points),0) FROM events WHERE user_id=u.id) points, r.id IS NOT NULL reset FROM users u LEFT JOIN classes k ON k.id=u.class_id LEFT JOIN reset_requests r ON r.user_id=u.id
+    (SELECT COALESCE(SUM(points),0) FROM events WHERE user_id=u.id) points,(SELECT json_group_array(student_id) FROM guardians WHERE parent_id=u.id) children, r.id IS NOT NULL reset FROM users u LEFT JOIN classes k ON k.id=u.class_id LEFT JOIN reset_requests r ON r.user_id=u.id
     WHERE ${scope(c)}${role} ORDER BY u.status='pending' DESC, reset DESC, u.id DESC LIMIT 2000`).all()).results)
 })
 const userFields = async (c: C, b: Row) => {
-  need(['student', 'teacher', 'admin'].includes(String(b.role)) && ['active', 'pending', 'disabled'].includes(String(b.status)), 'الدور أو الحالة غير صحيحة.')
+  need(['student', 'teacher', 'admin', 'parent'].includes(String(b.role)) && ['active', 'pending', 'disabled'].includes(String(b.status)), 'الدور أو الحالة غير صحيحة.')
   need((await needKeys(c)).includes(String(b.need)), 'اختر نوع الاحتياج.')
   return [str(b.name, 'الاسم', 80), email(b.email), b.role, b.status, b.need, str(b.grade, 'الصف', 60, false), optId(b.class_id)]
 }
+/** أبناء ولي الأمر كما اختارهم المدير */
+async function setChildren(c: C, id: number, b: Row) {
+  const ids = b.role === 'parent' && Array.isArray(b.children) ? [...new Set(b.children.map(x => int(x, 'الطالب', 1, 1e12)))].slice(0, 30) : []
+  if (b.role === 'parent' && !Array.isArray(b.children)) return
+  await c.env.DB.batch([c.env.DB.prepare('DELETE FROM guardians WHERE parent_id=?').bind(id), ...ids.map(s => c.env.DB.prepare(`INSERT INTO guardians (parent_id,student_id) SELECT ?,id FROM users WHERE id=? AND role='student'`).bind(id, s))])
+}
 staff.post('/users', async c => {
   admin(c); const b = await body(c), pw = tempPassword()
-  const r = await c.env.DB.prepare('INSERT OR IGNORE INTO users (name,email,role,status,need,grade,class_id,pass,must_change) VALUES (?,?,?,?,?,?,?,?,1) RETURNING id').bind(...await userFields(c, { status: 'active', ...b }), await hashPw(pw)).first()
-  need(r, 'هذا البريد مسجّل من قبل.', 409); await audit(c, 'إضافة مستخدم', String(b.name)); return c.json({ password: pw })
+  const r = await c.env.DB.prepare('INSERT OR IGNORE INTO users (name,email,role,status,need,grade,class_id,pass,must_change) VALUES (?,?,?,?,?,?,?,?,1) RETURNING id').bind(...await userFields(c, { status: 'active', ...b }), await hashPw(pw)).first<{ id: number }>()
+  need(r, 'هذا البريد مسجّل من قبل.', 409); await setChildren(c, r!.id, b); await audit(c, 'إضافة مستخدم', String(b.name)); return c.json({ password: pw })
 })
 staff.put('/users/:id', async c => {
   admin(c); const b = await body(c), id = +c.req.param('id'), me = c.get('user')
   if (id === me.id) need(b.role === 'admin' && b.status === 'active', 'لا يمكنك تغيير دورك أو إيقاف حسابك.')
   const r = await c.env.DB.prepare('UPDATE OR IGNORE users SET name=?,email=?,role=?,status=?,need=?,grade=?,class_id=? WHERE id=?').bind(...await userFields(c, b), id).run()
   need(r.meta.changes, 'لم يُحفظ: الحساب غير موجود أو البريد مستخدم.', 409)
+  await setChildren(c, id, b); if (b.role !== 'student') await c.env.DB.prepare('DELETE FROM guardians WHERE student_id=?').bind(id).run()
   if (b.status !== 'active') await c.env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(id).run()
   await audit(c, 'تعديل مستخدم', String(b.name)); return c.json({ ok: true })
 })
@@ -113,8 +118,9 @@ staff.post('/users/:id/reset', async c => {
 })
 staff.delete('/users/:id', async c => {
   admin(c); const id = +c.req.param('id'); need(id !== c.get('user').id, 'لا يمكنك حذف حسابك.')
+  const clips = (await c.env.DB.prepare(`SELECT url FROM recitations WHERE student_id=?1 UNION SELECT reply_url FROM recitations WHERE student_id=?1 UNION SELECT '/api/media/'||m.id||'.'||m.ext FROM media m JOIN users u ON u.id=m.owner_id WHERE u.id=?1 AND u.role='student' AND m.private=1`).bind(id).all<{ url: string }>()).results
   const r = await c.env.DB.prepare('DELETE FROM users WHERE id=? RETURNING name').bind(id).first<{ name: string }>(); need(r, 'غير موجود.', 404)
-  await audit(c, 'حذف مستخدم', r!.name); return c.json({ ok: true })
+  await dropMedia(c, clips.map(x => x.url)); await audit(c, 'حذف مستخدم', r!.name); return c.json({ ok: true })
 })
 async function student(c: C) {
   const s = await c.env.DB.prepare(`SELECT u.id,u.name,u.email,u.need,u.grade,u.last_seen,k.name class_name FROM users u LEFT JOIN classes k ON k.id=u.class_id WHERE u.id=? AND u.role='student' AND ${scope(c)}`).bind(c.req.param('id')).first<any>()
@@ -126,7 +132,8 @@ staff.get('/students/:id', async c => {
     c.env.DB.prepare(`SELECT type,ref FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson')`).bind(s.id),
     c.env.DB.prepare('SELECT e.*,t.name teacher FROM evaluations e LEFT JOIN users t ON t.id=e.teacher_id WHERE student_id=? ORDER BY e.id DESC LIMIT 30').bind(s.id),
     c.env.DB.prepare('SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day').bind(s.id, today(-29))])
-  return c.json({ student: s, ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, today: today() })
+  const g = await c.env.DB.prepare('SELECT u.name FROM guardians g JOIN users u ON u.id=g.parent_id WHERE g.student_id=?').bind(s.id).all<{ name: string }>()
+  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, today: today() })
 })
 staff.post('/students/:id/evaluations', async c => {
   const s = await student(c), b = await body(c), g = (k: string, l: string) => b[k] === '' || b[k] == null ? null : int(b[k], l, 1, 5)
@@ -159,18 +166,19 @@ staff.get('/reports', async c => {
     db.prepare(`SELECT e.type,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.day BETWEEN ? AND ? GROUP BY e.type`).bind(...a, from, to),
     db.prepare(`SELECT u.need,COUNT(DISTINCT u.id) students,COUNT(DISTINCT e.user_id) active FROM users u LEFT JOIN events e ON e.user_id=u.id AND e.day BETWEEN ? AND ? WHERE ${W} GROUP BY u.need`).bind(from, to, ...a),
     db.prepare(`SELECT u.id,u.name,u.need,k.name class_name,COALESCE(SUM(e.points),0) points,COUNT(DISTINCT e.day) days,
-      COUNT(CASE WHEN e.type='ayah' THEN 1 END) ayah,COUNT(CASE WHEN e.type='review' THEN 1 END) review,COUNT(CASE WHEN e.type='letter' THEN 1 END) letter,COUNT(CASE WHEN e.type='lesson' THEN 1 END) lesson,COUNT(CASE WHEN e.type='attend' THEN 1 END) attend
+      COUNT(CASE WHEN e.type='ayah' THEN 1 END) ayah,COUNT(CASE WHEN e.type='review' THEN 1 END) review,COUNT(CASE WHEN e.type='letter' THEN 1 END) letter,COUNT(CASE WHEN e.type='lesson' THEN 1 END) lesson,COUNT(CASE WHEN e.type='recite' THEN 1 END) recite,COUNT(CASE WHEN e.type='attend' THEN 1 END) attend
       FROM users u LEFT JOIN classes k ON k.id=u.class_id LEFT JOIN events e ON e.user_id=u.id AND e.day BETWEEN ? AND ? WHERE ${W} GROUP BY u.id ORDER BY points DESC,u.name LIMIT 2000`).bind(from, to, ...a)])
   return c.json({ from, to, days: days.results, types: Object.fromEntries(types.results.map(r => [r.type, r.n])), needs: needs.results, rows: rows.results })
 })
 staff.get('/overview', async c => {
   const db = c.env.DB, S = scope(c), n = async (sql: string) => (await db.prepare(sql).first<{ n: number }>())!.n
-  const [students, activeToday, pending, resets, suggestions, live] = await Promise.all([
+  const [students, activeToday, pending, resets, suggestions, recitations, live] = await Promise.all([
     n(`SELECT COUNT(*) n FROM users u WHERE u.role='student' AND ${S}`),
     n(`SELECT COUNT(DISTINCT e.user_id) n FROM events e JOIN users u ON u.id=e.user_id WHERE e.day='${today()}' AND u.role='student' AND ${S}`),
     isAdmin(c) ? n(`SELECT COUNT(*) n FROM users WHERE status='pending'`) : 0, isAdmin(c) ? n('SELECT COUNT(*) n FROM reset_requests') : 0,
     isAdmin(c) ? n(`SELECT COUNT(*) n FROM suggestions WHERE status='new'`) : 0,
+    n(`SELECT COUNT(*) n FROM recitations r JOIN users u ON u.id=r.student_id WHERE r.status='new' AND ${S}`),
     n(`SELECT COUNT(*) n FROM live u WHERE status!='ended' AND substr(starts_at,1,10)>='${today(-1)}' AND ${isAdmin(c) ? '1=1' : `(owner_id=${c.get('user').id} OR ${S})`}`)])
   const quiet = (await db.prepare(`SELECT u.id,u.name,u.need,MAX(e.day) last FROM users u LEFT JOIN events e ON e.user_id=u.id WHERE u.role='student' AND u.status='active' AND ${S} GROUP BY u.id HAVING last IS NULL OR last<? ORDER BY last LIMIT 8`).bind(today(-6)).all()).results
-  return c.json({ students, activeToday, pending, resets, suggestions, live, quiet, today: today() })
+  return c.json({ students, activeToday, pending, resets, suggestions, recitations, live, quiet, today: today() })
 })

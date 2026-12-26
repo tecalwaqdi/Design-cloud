@@ -1,9 +1,9 @@
 export const MODULES = {
-  tilawah: 'التلاوة', hifz: 'الحفظ', noorani: 'القاعدة النورانية', enrich: 'الإثراء اللغوي',
+  tilawah: 'التلاوة', hifz: 'الحفظ', recite: 'التسميع', noorani: 'القاعدة النورانية', enrich: 'الإثراء اللغوي',
   live: 'الحلقات', achievements: 'إنجازي', suggestions: 'اقتراحاتي',
 } as const
 export const FEATURES = {
-  sign: ['لغة الإشارة', 'قسم التفسير بالإشارة، ويظهر أولًا في الرئيسية'],
+  sign: ['لغة الإشارة', 'التفسير بالإشارة وقاموس الكلمات، والتسميع بالكاميرا'],
   audio: ['الصوت', 'مشغّلات التلاوة في كل الصفحات'],
   articulation: ['مخارج الحروف', 'قسم المخارج برسم الفم والمرآة'],
   aac: ['لوحة التواصل', 'عبارات جاهزة تُعرض بخط كبير أو تُنطق'],
@@ -16,7 +16,7 @@ export type Feature = keyof typeof FEATURES
 export type Module = keyof typeof MODULES
 export const EVENTS = {
   read: 'قراءة سورة', review: 'مراجعة آية', ayah: 'إتقان آية', letter: 'إتقان مخرج حرف',
-  lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', attend: 'حضور حلقة',
+  lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', word: 'معرفة كلمة بالإشارة', recite: 'تسميع مقبول', attend: 'حضور حلقة',
 } as const
 export type EventType = keyof typeof EVENTS
 /** أحداث تُحتسب مرة كل يوم؛ وما عداها مرة واحدة فقط */
