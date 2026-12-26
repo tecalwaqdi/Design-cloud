@@ -2,3 +2,4 @@ node_modules/
 dist/
 .wrangler/
 .dev.vars
+worker/files.gen.ts

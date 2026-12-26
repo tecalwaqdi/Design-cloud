@@ -61,3 +61,9 @@ npx wrangler secret put SETUP_KEY      # قيمة طويلة عشوائية
 - نص القرآن (الفاتحة وجزء عمّ): حزمة [quran-json](https://github.com/risan/quran-json) 3.1.2 برخصة CC-BY-4.0، ومصدرها موسوعة القرآن الكريم. طوبقت حروف الآيات الـ571، دون التشكيل، بحزمة ثانية (quran-validator 1.3.0).
 - التلاوة: everyayah.com (المنشاوي التعليمي والحصري)، ويمكن تغييرها من الإعدادات.
 - الخطوط: Readex Pro وAmiri Quran برخصة OFL.
+
+## المنصة المنشورة
+
+- الرابط: https://tajseed.mediatrix.workers.dev (حساب Cloudflare: Lufystore1، قاعدة `tajseed-db`)
+- التحديث: `npm run db:remote` عند وجود ترحيل جديد، ثم `npm run deploy`. الإعداد في `wrangler.live.jsonc`، والواجهة مضمّنة في الخادم (`scripts/embed.mjs`).
+- رفع الملفات متوقف حتى تُفعَّل R2 في الحساب. بعدها: `wrangler r2 bucket create tajseed-media`، ثم أزل التعليق عن سطر `r2_buckets` وانشر.

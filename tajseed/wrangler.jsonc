@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tajseed",
+  "account_id": "09b8f3966d5fe55c3a07bd96f8ed1e2f",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
@@ -9,12 +10,11 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  // ضع معرّف القاعدة بعد: wrangler d1 create tajseed-db
   // أنشئه بالأمر: wrangler r2 bucket create tajseed-media
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tajseed-media" }],
   // ينظّف يوميًا المقاطع التي لم تعد مستخدمة
   "triggers": { "crons": ["20 0 * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "tajseed-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "tajseed-db", "database_id": "fa0b9a41-b55c-4739-b631-2a08e30f5cd8", "migrations_dir": "migrations" }
   ]
 }

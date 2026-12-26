@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { MAX_UPLOAD, PART, STUDENT_UPLOAD, UPLOAD_TYPES, localMedia, resolveMedia } from '../shared/embed'
-import { type C, type Env, body, int, isStaff, need, str, throttle, visible } from './lib'
+import { type C, type Env, Fail, body, int, isStaff, need, str, throttle, visible } from './lib'
 
 type M = { id: number; key: string; type: string; ext: string; size: number; upload_id: string; ready: number; owner_id: number; private: number }
 
@@ -13,9 +13,12 @@ export async function playable(c: C, v: unknown, required: boolean, captions = f
   need(resolveMedia(s), 'لا يمكن عرض هذا الرابط داخل المنصة. تأكد أنه رابط المقطع نفسه، أو نزّل المقطع وارفعه ملفًا.')
   return s
 }
+/** تعمل المنصة قبل تفعيل مساحة الملفات، ويتوقف الرفع وحده */
+const bucket = (c: C) => { if (!c.env.MEDIA) throw new Fail(409, 'رفع الملفات غير مفعّل بعد. أخبر إدارة المنصة.'); return c.env.MEDIA }
 const REF = `(SELECT url FROM content UNION SELECT captions FROM content UNION SELECT url FROM cell_media UNION SELECT url FROM recitations UNION SELECT reply_url FROM recitations)`
 /** يحذف ما لم يعد مستخدمًا. مهلة يوم تحمي ما رُفع ولم يُحفظ بعد */
 export async function sweep(env: Env['Bindings']) {
+  if (!env.MEDIA) return
   const { results } = await env.DB.prepare(`SELECT id,key FROM media WHERE created_at<datetime('now','-1 day') AND '/api/media/'||id||'.'||ext NOT IN ${REF} LIMIT 50`).all<M>()
   if (!results.length) return
   await env.MEDIA.delete(results.map(r => r.key))
@@ -23,7 +26,7 @@ export async function sweep(env: Env['Bindings']) {
 }
 /** حذف فوري لمقاطع التسميع الخاصة */
 export async function dropMedia(c: C, urls: string[]) {
-  for (const u of urls) { const m = localMedia(u) && await c.env.DB.prepare('DELETE FROM media WHERE id=? AND private=1 RETURNING key').bind(localMedia(u)![1]).first<{ key: string }>(); if (m) await c.env.MEDIA.delete(m.key) }
+  for (const u of urls) { const m = localMedia(u) && await c.env.DB.prepare('DELETE FROM media WHERE id=? AND private=1 RETURNING key').bind(localMedia(u)![1]).first<{ key: string }>(); if (m) await c.env.MEDIA?.delete(m.key) }
 }
 
 export async function serveMedia(c: C) {
@@ -39,7 +42,7 @@ export async function serveMedia(c: C) {
     if (start >= m!.size || start > end) return c.body(null, 416, { ...h, 'Content-Range': `bytes */${m!.size}` })
     range = { offset: start, length: end - start + 1 }; h['Content-Range'] = `bytes ${start}-${end}/${m!.size}`
   }
-  const o = await c.env.MEDIA.get(m!.key, range && { range }); need(o, 'الملف غير موجود.', 404)
+  const o = await bucket(c).get(m!.key, range && { range }); need(o, 'الملف غير موجود.', 404)
   h['Content-Length'] = String(range?.length ?? m!.size)
   return c.body(o!.body as ReadableStream, range ? 206 : 200, h)
 }
@@ -54,25 +57,25 @@ uploads.post('/', async c => {
   need(ext && (staff || /^(video|audio)\//.test(type)), 'نوع الملف غير مدعوم.'); need(staff || Number(b.size) <= STUDENT_UPLOAD, 'المقطع أكبر من 100 ميجابايت. صوّر مقطعًا أقصر.')
   if (!staff) await throttle(c, 'up:' + u.id, 40, 86400)
   const size = int(b.size, 'حجم الملف', 1, MAX_UPLOAD), key = `${crypto.randomUUID()}.${ext}`
-  const up = await c.env.MEDIA.createMultipartUpload(key, { httpMetadata: { contentType: type } })
+  const up = await bucket(c).createMultipartUpload(key, { httpMetadata: { contentType: type } })
   const r = await c.env.DB.prepare('INSERT INTO media (key,name,type,ext,size,upload_id,owner_id,private) VALUES (?,?,?,?,?,?,?,?) RETURNING id').bind(key, str(b.name, 'اسم الملف', 1000).slice(-150), type, ext, size, up.uploadId, u.id, staff && !b.private ? 0 : 1).first<{ id: number }>()
   return c.json(r)
 })
 uploads.put('/:id/:part', async c => {
   const m = await own(c), n = int(c.req.param('part'), 'رقم الجزء', 1, Math.ceil(m.size / PART)), len = Number(c.req.header('content-length'))
   need(len === Math.min(PART, m.size - (n - 1) * PART) && c.req.raw.body, 'حجم الجزء غير صحيح.')
-  return c.json(await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).uploadPart(n, c.req.raw.body!))
+  return c.json(await bucket(c).resumeMultipartUpload(m.key, m.upload_id).uploadPart(n, c.req.raw.body!))
 })
 uploads.post('/:id/done', async c => {
   const m = await own(c), b = await body(c)
   need(Array.isArray(b.parts) && b.parts.length === Math.ceil(m.size / PART), 'لم يكتمل الرفع.')
-  const o = await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).complete(b.parts.map((p: any) => ({ partNumber: Number(p?.partNumber), etag: String(p?.etag) }))).catch(() => null)
+  const o = await bucket(c).resumeMultipartUpload(m.key, m.upload_id).complete(b.parts.map((p: any) => ({ partNumber: Number(p?.partNumber), etag: String(p?.etag) }))).catch(() => null)
   need(o && o.size === m.size, 'لم يكتمل الرفع. حاول مرة أخرى.')
   await c.env.DB.prepare('UPDATE media SET ready=1,upload_id=NULL WHERE id=?').bind(m.id).run()
   return c.json({ url: `/api/media/${m.id}.${m.ext}` })
 })
 uploads.delete('/:id', async c => {
-  const m = await own(c); await c.env.MEDIA.resumeMultipartUpload(m.key, m.upload_id).abort().catch(() => {}); await c.env.MEDIA.delete(m.key)
+  const m = await own(c); await bucket(c).resumeMultipartUpload(m.key, m.upload_id).abort().catch(() => {}); await bucket(c).delete(m.key)
   await c.env.DB.prepare('DELETE FROM media WHERE id=?').bind(m.id).run(); return c.json({ ok: true })
 })
 

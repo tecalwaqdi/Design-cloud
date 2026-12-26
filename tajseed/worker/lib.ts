@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 export type User = { id: number; email: string; name: string; role: 'student' | 'teacher' | 'admin' | 'parent'; status: string; need: string; prefs: string; grade: string; class_id: number | null; must_change: number }
-export type Env = { Bindings: { DB: D1Database; MEDIA: R2Bucket; SETUP_KEY?: string }; Variables: { user: User } }
+export type Env = { Bindings: { DB: D1Database; MEDIA?: R2Bucket; SETUP_KEY?: string }; Variables: { user: User } }
 export type C = Context<Env>
 
 export const isStaff = (u: User) => u.role === 'teacher' || u.role === 'admin'

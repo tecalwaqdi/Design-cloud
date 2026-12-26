@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tajseed",
+  "account_id": "09b8f3966d5fe55c3a07bd96f8ed1e2f",
+  "main": "worker/live.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // بعد تفعيل R2 في الحساب: wrangler r2 bucket create tajseed-media، ثم أزل التعليق عن السطر التالي
+  // "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tajseed-media" }],
+  // ينظّف يوميًا المقاطع التي لم تعد مستخدمة
+  "triggers": { "crons": ["20 0 * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "tajseed-db", "database_id": "fa0b9a41-b55c-4739-b631-2a08e30f5cd8", "migrations_dir": "migrations" }
+  ]
+}
