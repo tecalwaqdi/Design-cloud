@@ -1,0 +1,2 @@
+# انسخه إلى .dev.vars للتجربة المحلية فقط
+SETUP_KEY=local-setup-key

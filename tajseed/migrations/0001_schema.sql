@@ -1,0 +1,97 @@
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name TEXT NOT NULL,
+  pass TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'student' CHECK (role IN ('student','teacher','admin')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','pending','disabled')),
+  need TEXT NOT NULL DEFAULT 'none',
+  prefs TEXT NOT NULL DEFAULT '{}',
+  grade TEXT NOT NULL DEFAULT '',
+  class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL,
+  must_change INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen TEXT
+);
+CREATE TABLE sessions (
+  token TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE throttle (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL);
+CREATE TABLE reset_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- ملفات الاحتياج: ما يراه كل نوع من المستخدمين
+CREATE TABLE needs (
+  key TEXT PRIMARY KEY, label TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  icon TEXT NOT NULL DEFAULT 'user', modules TEXT NOT NULL DEFAULT '[]', features TEXT NOT NULL DEFAULT '[]',
+  sort INTEGER NOT NULL DEFAULT 0, enabled INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE classes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, code TEXT UNIQUE,
+  teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL
+);
+CREATE TABLE content (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, module TEXT NOT NULL, title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '', data TEXT NOT NULL DEFAULT '', url TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '',
+  needs TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0, published INTEGER NOT NULL DEFAULT 1,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX content_module ON content(module, published);
+-- كل تقدّم حدث واحد؛ منه تُحسب النقاط والسلاسل والتقارير
+CREATE TABLE events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL, ref TEXT NOT NULL, dkey TEXT NOT NULL DEFAULT '',
+  points INTEGER NOT NULL DEFAULT 0, day TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, type, ref, dkey)
+);
+CREATE INDEX events_day ON events(day, type);
+CREATE TABLE tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, event_type TEXT NOT NULL,
+  target INTEGER NOT NULL DEFAULT 1, points INTEGER NOT NULL DEFAULT 10,
+  needs TEXT NOT NULL DEFAULT '[]', sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE badges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  metric TEXT NOT NULL, threshold INTEGER NOT NULL DEFAULT 1, points INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0, active INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE live (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+  class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE,
+  owner_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  starts_at TEXT NOT NULL, duration INTEGER NOT NULL DEFAULT 30, mode TEXT NOT NULL DEFAULT 'remote',
+  url TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'scheduled', board TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE live_people (
+  live_id INTEGER NOT NULL REFERENCES live(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  hand INTEGER NOT NULL DEFAULT 0, reaction TEXT NOT NULL DEFAULT '', seen_at INTEGER NOT NULL,
+  PRIMARY KEY (live_id, user_id)
+);
+CREATE TABLE evaluations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  tilawah INTEGER, hifz INTEGER, makhraj INTEGER, noorani INTEGER, note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE suggestions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'new', reply TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE announcements (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '',
+  needs TEXT NOT NULL DEFAULT '[]', active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

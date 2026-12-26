@@ -1,0 +1,33 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { EVENTS } from '../../shared/config'
+import { Btn, Empty, Field, Head, Wait, useApp, useLoad, when } from '../core'
+
+const day = (o = 0) => new Date(Date.now() + 3 * 36e5 + o * 864e5).toISOString().slice(0, 10)
+
+/** أعمدة الطلاب النشطين يوميًا: سلسلة واحدة بلون واحد، والزمن من اليمين إلى اليسار */
+function Days({ from, to, rows }: { from: string; to: string; rows: { day: string; students: number }[] }) {
+  const m = new Map(rows.map(r => [r.day, r.students])), span = Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1, step = Math.max(1, Math.ceil(span / 62)), [h, setH] = useState(-1)
+  const data = Array.from({ length: Math.ceil(span / step) }, (_, i) => { const ds = Array.from({ length: Math.min(step, span - i * step) }, (_, j) => new Date(Date.parse(from) + (i * step + j) * 864e5).toISOString().slice(0, 10)); return { d: ds[0], v: Math.max(...ds.map(d => m.get(d) ?? 0)) } })
+  const peak = Math.max(4, ...data.map(x => x.v)), tick = Math.ceil(peak / 4), max = tick * 4, W = 800, H = 230, L = 34, w = (W - L) / data.length, y = (v: number) => 190 - v / max * 170, x = (i: number) => W - L - (i + 1) * w, bw = Math.min(24, w - 2), cur = data[h]
+  return <figure className="stack tight"><p role="status" className="num" style={{ minHeight: '1.9rem' }}>{cur ? <><strong>{cur.v}</strong> نشطون · {step > 1 ? `أعلى يوم في ${step} أيام من ` : ''}{when(cur.d)}</> : <span className="muted small">مرّر على الأعمدة لترى التفاصيل</span>}</p>
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`عدد الطلاب النشطين من ${from} إلى ${to}، والأعلى ${Math.max(0, ...data.map(d => d.v))}. الأرقام في الجدول أدناه.`} onMouseLeave={() => setH(-1)}>
+      {[0, 1, 2, 3, 4].map(i => <g key={i}><line x1="0" x2={W - L} y1={y(i * tick)} y2={y(i * tick)} stroke="var(--line)" /><text x={W - L + 8} y={y(i * tick) + 4} direction="ltr">{i * tick}</text></g>)}
+      {data.map((d, i) => { const r = Math.min(4, bw / 2), t = y(d.v), a = x(i) + (w - bw) / 2; return <g key={d.d} onMouseEnter={() => setH(i)} onClick={() => setH(i)}><rect x={x(i)} y="10" width={w} height="190" fill="transparent" />{d.v > 0 && <path d={`M${a} 190V${t + r}Q${a} ${t} ${a + r} ${t}H${a + bw - r}Q${a + bw} ${t} ${a + bw} ${t + r}V190Z`} fill="var(--brand)" opacity={h < 0 || h === i ? 1 : .45} />}</g> })}
+      {data.map((d, i) => i % Math.ceil(data.length / 6) === 0 && <text key={d.d} x={x(i) + w / 2} y="215" textAnchor="middle">{when(d.d)}</text>)}
+    </svg></figure>
+}
+const cell = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"` }
+
+export function Reports() {
+  const { needs, user } = useApp(), [f, setF] = useState({ from: day(-29), to: day(), class: '', need: '' }), cls = useLoad<any[]>('/staff/myclasses'), q = useLoad(`/staff/reports?${new URLSearchParams(f)}`), d = q.data, set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value }), nn = (k: string) => needs.find(n => n.key === k)?.label ?? k
+  const active = d?.rows.filter((r: any) => r.days > 0).length ?? 0, types = d && (Object.entries(EVENTS) as [string, string][]).map(([k, l]) => [l, d.types[k] ?? 0] as [string, number]).sort((a, b) => b[1] - a[1]), mx = types ? Math.max(1, ...types.map((t: any) => t[1])) : 1
+  const csv = () => { const rows = [['الطالب', 'الاحتياج', 'الفصل', 'النقاط', 'أيام النشاط', 'آيات متقنة', 'مراجعات', 'مخارج', 'دروس', 'حضور'], ...d.rows.map((r: any) => [r.name, nn(r.need), r.class_name, r.points, r.days, r.ayah, r.review, r.letter, r.lesson, r.attend])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })); a.download = `report-${f.from}-${f.to}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+  return <div className="stack"><Head title="التقارير" text={user!.role === 'teacher' ? 'طلاب فصولك فقط.' : undefined}><div className="row noprint"><Btn kind="quiet" icon="down" disabled={!d?.rows.length} onClick={csv}>نزّل Excel (CSV)</Btn><Btn kind="quiet" icon="print" onClick={() => print()}>اطبع</Btn></div></Head>
+    <div className="filters noprint"><Field label="من"><input type="date" value={f.from} max={f.to} onChange={set('from')} /></Field><Field label="إلى"><input type="date" value={f.to} min={f.from} max={day()} onChange={set('to')} /></Field><Field label="الفصل"><select value={f.class} onChange={set('class')}><option value="">الكل</option>{cls.data?.map(k => <option key={k.id} value={k.id}>{k.name}</option>)}</select></Field><Field label="الاحتياج"><select value={f.need} onChange={set('need')}><option value="">الكل</option>{needs.map(n => <option key={n.key} value={n.key}>{n.label}</option>)}</select></Field></div>
+    <Wait q={q}>{d && <><div className="stats">{[[`${active} من ${d.rows.length}`, 'طلاب نشطون في الفترة'], [d.types.ayah ?? 0, 'آيات متقنة'], [d.types.review ?? 0, 'مراجعات'], [d.types.attend ?? 0, 'مرات حضور الحلقات']].map(([v, l]) => <div className="card stat" key={l}><strong className="num">{v}</strong>{l}</div>)}</div>
+      <section className="card stack"><h2>الطلاب النشطون كل يوم</h2><Days from={d.from} to={d.to} rows={d.days} /></section>
+      <div className="grid2"><section className="card stack"><h2>ماذا تعلّموا؟</h2>{types!.map(([l, v]: [string, number]) => <div className="hbar" key={l}><span>{l}</span><div><i className={v ? '' : 'zero'} style={{ width: `${v / mx * 100}%` }} /></div><strong className="num">{v}</strong></div>)}</section>
+        <section className="card stack"><h2>النشاط حسب الاحتياج</h2>{d.needs.length ? d.needs.map((n: any) => <div className="hbar" key={n.need}><span>{nn(n.need)}</span><div><i className={n.active ? '' : 'zero'} style={{ width: `${n.active / n.students * 100}%` }} /></div><span className="num">{n.active} من {n.students}</span></div>) : <p className="muted">لا طلاب ضمن هذا الاختيار.</p>}</section></div>
+      {d.rows.length ? <div className="tablewrap wide" tabIndex={0} role="region" aria-label="تفاصيل الطلاب"><table><thead><tr>{['الطالب', 'الاحتياج', 'الفصل', 'النقاط', 'أيام النشاط', 'آيات', 'مراجعات', 'مخارج', 'دروس', 'حضور'].map(x => <th key={x}>{x}</th>)}</tr></thead><tbody>{d.rows.map((r: any) => <tr key={r.id}><td><Link to={`/admin/students/${r.id}`}>{r.name}</Link></td><td>{nn(r.need)}</td><td>{r.class_name ?? '—'}</td>{['points', 'days', 'ayah', 'review', 'letter', 'lesson', 'attend'].map(k => <td className="num" key={k}>{r[k]}</td>)}</tr>)}</tbody></table></div> : <Empty icon="users" title="لا طلاب ضمن هذا الاختيار" text="وسّع الفترة أو غيّر التصفية." />}</>}</Wait></div>
+}
