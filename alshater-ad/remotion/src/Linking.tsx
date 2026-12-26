@@ -23,13 +23,14 @@ export const LT = {
   rabt: A(5.253), yuwahhid: A(5.64), jihat: A(7.32), yarbut: A(8.72), muzawala: A(9.68), sijillak2: A(10.8),
   tashtarik: A(12.4), tijara: A(13.2), baladiyat: A(14.36), maniha: A(16.4),
   idha: A(19.0), tataarad: A(20.4), gharamat: A(21.84), tajdid: A(23.44),
-  sol: A(25.577), khat: A(26.6), shater: A(28.04), yarbutha: A(28.8),
-  irbit: A(29.977), alyawm: A(30.6), utruk: A(31.2), shater2: A(32.36), end: A(33.12),
-  card: 34.4,
+  // solution + CTA re-recorded (client: «سجلك ورخصك» mispronounced): vo_sol.mp3 at 25.72 s, vo_cta.mp3 at 30.75 s
+  sol: 25.88, khat: 27.28, shater: 28.76, yarbutha: 29.72,
+  irbit: 30.96, alyawm: 31.71, utruk: 32.51, shater2: 33.91, end: 34.67,
+  card: 35.6,
   final: 37.85,
 };
 export const LINKING_DURATION = s2f(39.6);
-export const LCUTS = { idea: s2f(5.15), who: s2f(12.45), problem: s2f(19.1), solution: s2f(25.55), cta: s2f(30.05) };
+export const LCUTS = { idea: s2f(5.15), who: s2f(12.45), problem: s2f(19.1), solution: s2f(25.55), cta: s2f(30.6) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
@@ -259,7 +260,7 @@ const Solution: React.FC = () => {
       <Dots />
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 25% at 50% 33%, rgba(111,227,174,0.45), rgba(0,0,0,0) 70%)', opacity: lerp(f, so, so + 10, 0, 1) }} />
       <div style={{ position: 'absolute', top: 230, right: PAD, left: PAD }}>
-        <Line at={so - 3} size={90} color={NAVY}>سجلك ورخصك</Line>
+        <Line at={so - 3} size={90} color={NAVY}>رخصتك وسجلك</Line>
         <Line at={kh - 3} size={90} color={GREEN}>على خط واحد…</Line>
       </div>
       <div style={{ position: 'absolute', top: 560, left: 60, transform: 'scale(0.8)', transformOrigin: 'center top' }}>
@@ -300,7 +301,7 @@ const Cta: React.FC = () => {
       <BrandBg />
       {f < ut && (
         <div style={{ position: 'absolute', top: 440, right: PAD, left: PAD, opacity: 1 - lerp(f, ut - 8, ut - 1, 0, 1) }}>
-          <Line at={ir - 2} size={120} color="#fff">اربط رخصك</Line>
+          <Line at={ir - 2} size={120} color="#fff">اربط رخصتك</Line>
           <Line at={s2f(LT.alyawm) - 4} size={130} color={MINT}>اليوم…</Line>
         </div>
       )}
