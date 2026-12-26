@@ -3,18 +3,17 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, build_all
 VO = os.path.join(ROOT, 'assets', 'inspection', 'vo.mp3')
-FIX = os.path.join(ROOT, 'assets', 'inspection', 'vo_fix_cta.mp3')  # «رَخِّص مُنْشَأَتَك بِثِقَة» re-recorded (client: wrong pronunciation)
-VO_PARTS = [(VO, 0.0, 27.3, 0.25), (FIX, 0.0, 2.15, 27.747), (VO, 29.2, 31.24, 29.9)]
+VO_PARTS = [(VO, 0.0, 31.24, 0.25)]  # v2 full re-record (client: واقفة / المعاينة / منشأتك / اطلب)
 # music_a (downbeats 16.31 ± 2.0025k): intro 8.28 s ending on a downbeat, restart → drop (16.31) at 24.30 on «مبناك سليم»;
 # jump 24.32 → 44.34 at 32.31 so the resolve (48.35) lands at 36.32
-MUSIC_PARTS = [(8.03, 16.31, 0.0), (0.29, 24.32, 8.28), (44.34, 50.0, 32.31)]
+MUSIC_PARTS = [(8.35, 16.31, 0.0), (0.29, 24.32, 7.96), (44.34, 50.0, 31.99)]  # drop 23.98 on «مبناك سليم», resolve 36.00
 VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 A = lambda v: v + 0.25
-T = dict(funduq=A(0.08), jahiz=A(2.0), rukhsa=A(3.12), waqfa=A(3.52), taqrir=A(5.68), wathiqa=A(7.76),
-         salama=A(9.44), halatu=A(10.32), tatamiduha=A(11.84), fanadiq=A(15.96), mabani=A(16.68), idariya=A(17.88),
-         ay=A(19.08), yataakhar=A(21.2), mashruak=A(22.28), drop=A(24.046), taqrirak=A(25.08), shater=A(26.64),
-         rakhis=27.827, otlub=30.1, card=32.6, final=36.32)
-CUTS = (4.55, 13.62, 19.2, 24.05, 27.5)
+T = dict(funduq=A(0.08), jahiz=A(2.0), rukhsa=A(3.08), waqfa=A(3.56), taqrir=A(5.52), wathiqa=A(7.76),
+         salama=A(9.36), halatu=A(10.4), tatamiduha=A(11.84), fanadiq=A(15.92), mabani=A(16.6), idariya=A(17.76),
+         ay=A(18.88), yataakhar=A(21.12), mashruak=A(22.04), drop=A(23.726), taqrirak=A(24.84), shater=A(26.48),
+         rakhis=A(27.497), otlub=A(29.32), card=32.6, final=36.0)
+CUTS = (4.45, 13.45, 19.0, 23.8, 27.5)
 CUES = [
     (S('bass_impact.wav'), 0.3, -10, 1.0, 0),
     (S('riser.wav'), 0.2, -16, 1.2, 0),

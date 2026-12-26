@@ -21,18 +21,17 @@ import { Watermark } from './watermark';
    ============================================================================================ */
 const A = (v: number) => +(v + 0.25).toFixed(3);
 export const IT = {
-  funduq: A(0.08), mabnak: A(1.04), jahiz: A(2.0), rukhsa: A(3.12), waqfa: A(3.52),
-  sabab: A(4.453), taqrir: A(5.68), muayana: A(6.08), wathiqa: A(7.76), salama: A(9.44), halatu: A(10.32), tatamiduha: A(11.84), amana: A(12.64),
-  yutlab: A(13.52), tarkhis: A(14.0), munshaat: A(14.48), kabira: A(15.04), fanadiq: A(15.96), mabani: A(16.68), idariya: A(17.88),
-  ay: A(19.08), naqs: A(19.52), tarkhisak: A(20.68), yataakhar: A(21.2), mashruak: A(22.28), yantadhir: A(22.96),
-  mabnak2: A(24.046), salim: A(24.4), taqrirak: A(25.08), jahiz2: A(25.72), ma3: A(26.48), shater: A(26.64),
-  // «رخّص منشأتك بثقة» re-recorded with full diacritics (vo_fix_cta.mp3 at 27.747 s); the rest of the CTA is held 0.45 s
-  rakhis: 27.827, munshaatak: 28.307, bithiqa: 29.107, otlub: 30.1, taqrirak2: 30.46, shater2: 31.22, end: 31.98,
+  funduq: A(0.08), mabnak: A(1.04), jahiz: A(2.0), rukhsa: A(3.08), waqfa: A(3.56),
+  sabab: A(4.373), taqrir: A(5.52), muayana: A(6.08), wathiqa: A(7.76), salama: A(9.36), halatu: A(10.4), tatamiduha: A(11.84), amana: A(12.64),
+  yutlab: A(13.36), tarkhis: A(13.84), munshaat: A(14.4), kabira: A(14.96), fanadiq: A(15.92), mabani: A(16.6), idariya: A(17.76),
+  ay: A(18.88), naqs: A(19.36), tarkhisak: A(20.52), yataakhar: A(21.12), mashruak: A(22.04), yantadhir: A(22.76),
+  mabnak2: A(23.726), salim: A(24.08), taqrirak: A(24.84), jahiz2: A(25.52), ma3: A(26.32), shater: A(26.48),
+  rakhis: A(27.497), munshaatak: A(27.84), bithiqa: A(28.6), otlub: A(29.32), taqrirak2: A(29.68), shater2: A(30.52), end: A(31.28),
   card: 32.6,
-  final: 36.32,
+  final: 36.0,
 };
 export const INSPECTION_DURATION = s2f(37.8);
-export const ICUTS = { idea: s2f(4.55), when: s2f(13.62), problem: s2f(19.2), solution: s2f(24.05), cta: s2f(27.5) };
+export const ICUTS = { idea: s2f(4.45), when: s2f(13.45), problem: s2f(19.0), solution: s2f(23.8), cta: s2f(27.5) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
