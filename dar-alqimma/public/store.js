@@ -1,83 +1,77 @@
 /* One data interface over two back ends:
-   - the Cloudflare Worker (/api, D1) when the site is hosted
-   - the artifact database when it is opened as a claude.ai preview
-   Collections: units, settings (public) · deals, leads, log (management only) */
-const Store = (() => {
-  const S = { units: [], settings: {}, deals: {}, leads: [], log: [], ready: false, admin: false, mode: '', error: '' };
-  const subs = new Set();
-  const emit = () => subs.forEach(f => f(S));
-  const inArtifact = !!window.claude?.use;
-  let db = null, adminOn = false;
-  const byNew = a => a.sort((x, y) => String(y.at).localeCompare(String(x.at)));
-  const rows = s => s.docs.map(d => ({ ...d.data(), id: d.id }));
+   the Cloudflare Worker (/api, D1) when hosted, or the private claude.ai preview database.
+   Everything here is the owner's; customers only ever reach /s/<token> on the Worker. */
+export const S = { buildings: [], units: [], deals: {}, shares: [], log: [], settings: {}, ready: false, mode: '', need: '', error: '' };
+const subs = [], emit = () => subs.forEach(f => f());
+export const sub = f => subs.push(f);
+export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+export const token = () => [...crypto.getRandomValues(new Uint8Array(12))].map(x => (x % 36).toString(36)).join('');
+export const hosted = () => S.mode === 'server';
+export const photoUrl = p => p.startsWith('img/') ? p : (hosted() ? 'p/' : '/_blob/') + p;
+export const shareUrl = t => location.origin + '/s/' + t;
+const COLS = ['buildings', 'units', 'deals', 'shares', 'log', 'settings'];
+let db, assets;
 
-  async function call(path, body) {
-    const r = await fetch('/api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(j.error || 'تعذّر الاتصال بالخادم'), { status: r.status });
-    return j;
+/* Units saved before buildings existed belong to the first building. */
+const FIRST = 'b107';
+function put(col, rows) {
+  if (col === 'units') S.units = rows.map(u => ({ ...u, b: u.b || FIRST }));
+  else if (col === 'deals') S.deals = Object.fromEntries(rows.map(d => [d.id, d]));
+  else if (col === 'settings') S.settings = rows.find(r => r.id === 'main') || {};
+  else if (col === 'log') S.log = rows.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  else S[col] = rows;
+}
+async function call(path, body, raw) {
+  const r = await fetch('api/' + path, body === undefined ? {} : { method: 'POST', headers: { 'content-type': raw ? body.type : 'application/json' }, body: raw ? body : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'تعذّر الاتصال بالخادم'), { status: r.status });
+  return j;
+}
+export async function refresh() {
+  try { const j = await call('all'); for (const c of COLS) put(c, j[c]); S.ready = true; S.need = S.error = ''; }
+  catch (e) { if (e.status === 401) { S.need = 'login'; S.ready = false; } else if (!S.ready) S.error = e.message; else return; }
+  emit();
+}
+export async function start() {
+  if (!window.claude?.use) {
+    S.mode = 'server'; await refresh();
+    setInterval(() => document.visibilityState === 'visible' && S.ready && refresh(), 30000);
+    return;
   }
-  function take(j) {
-    S.units = j.units; S.settings = j.settings || {};
-    if (j.deals) { S.deals = Object.fromEntries(j.deals.map(d => [d.id, d])); S.leads = byNew(j.leads); S.log = byNew(j.log); S.admin = true; }
-    S.ready = true; S.error = ''; emit();
+  S.mode = 'preview';
+  const stop = t => { clearTimeout(slow); if (!S.ready) { S.error = t; emit(); } };
+  const slow = setTimeout(() => stop('تأخر تحميل البيانات. أعد فتح الصفحة.'), 12000);
+  db = await claude.use('db');
+  if (!db) return stop('سجّل الدخول لفتح بيانات الشقق.');
+  const seen = new Set();
+  for (const c of COLS) {
+    let q = db.collection(c); if (c === 'log') q = q.orderBy('at', 'desc').limit(100);
+    q.onSnapshot(s => { put(c, s.docs.map(d => ({ ...d.data(), id: d.id }))); seen.add(c); if (seen.size === COLS.length) { clearTimeout(slow); S.ready = true; S.error = ''; } if (S.ready) emit(); }, () => stop('هذه الصفحة خاصة بالإدارة.'));
   }
-  async function refresh() {
-    try { take(await call(S.admin ? 'admin/all' : 'public')); }
-    catch (e) {
-      if (e.status === 401) { S.admin = false; return refresh(); }
-      if (!S.ready) { S.error = e.message; emit(); }
-    }
-  }
-  async function start() {
-    if (!inArtifact) {
-      S.mode = 'server';
-      try { S.admin = (await call('me')).admin; } catch {}
-      await refresh();
-      setInterval(() => document.visibilityState === 'visible' && refresh(), 20000);
-      return;
-    }
-    S.mode = 'artifact';
-    const slow = setTimeout(() => { if (!S.ready) { S.error = 'تأخر تحميل البيانات. تأكد من تسجيل الدخول ثم أعد فتح الصفحة.'; emit(); } }, 10000);
-    db = await claude.use('db');
-    if (!db) { clearTimeout(slow); S.error = 'سجّل الدخول لعرض بيانات الشقق.'; return emit(); }
-    const fail = () => { clearTimeout(slow); S.error = 'تعذّر تحميل البيانات.'; emit(); };
-    db.collection('units').onSnapshot(s => { clearTimeout(slow); S.units = rows(s); S.ready = true; S.error = ''; emit(); }, fail);
-    db.collection('settings').onSnapshot(s => { S.settings = rows(s).find(x => x.id === 'main') || {}; emit(); }, () => {});
-  }
-  /* Management data: the back end decides who may read it. */
-  async function openAdmin() {
-    if (S.mode === 'server') return S.admin;
-    if (!db) return false;
-    if (adminOn) return S.admin;
-    try { if (!await (await claude.use('user'))?.canEdit()) return false; await db.collection('deals').get(); } catch { return false; }
-    if (adminOn) return true;
-    adminOn = S.admin = true;
-    db.collection('deals').onSnapshot(s => { S.deals = Object.fromEntries(rows(s).map(d => [d.id, d])); emit(); }, () => {});
-    db.collection('leads').onSnapshot(s => { S.leads = byNew(rows(s)); emit(); }, () => {});
-    db.collection('log').orderBy('at', 'desc').limit(100).onSnapshot(s => { S.log = byNew(rows(s)); emit(); }, () => {});
-    return true;
-  }
-  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  const clean = d => { const { id, ...o } = d; return o; };
-  /* ops: [{col, id, data}] — data null deletes */
-  async function commit(ops, text) {
-    ops = ops.map(o => ({ ...o, data: o.data && clean(o.data) }));
-    if (text) ops.push({ col: 'log', id: uid(), data: { at: new Date().toISOString(), text } });
-    if (S.mode === 'server') { await call('admin/commit', { ops }); await refresh(); }
-    else for (const o of ops) { const ref = db.doc(o.col + '/' + o.id); await (o.data ? ref.set(o.data) : ref.delete()); }
-  }
-  async function addLead(l) {
-    if (S.mode === 'server') return call('leads', l);
-    if (!db) throw new Error('سجّل الدخول لإرسال الطلب');
-    const doc = { ...l, at: new Date().toISOString(), status: 'new' };
-    /* Preview rules: a visitor may write only the request under their own id (the latest one counts). */
-    if (S.admin) return db.doc('leads/' + uid()).set(doc);
-    const user = await claude.use('user'), me = user && await user.id();
-    if (!me) throw new Error('سجّل الدخول لإرسال الطلب');
-    await db.doc('leads/' + me).set(doc);
-  }
-  return { S, start, openAdmin, commit, addLead, refresh, uid, sub: f => subs.add(f),
-    login: async password => { await call('login', { password }); S.admin = true; await refresh(); },
-    logout: async () => { await call('logout', {}); S.admin = false; S.deals = {}; S.leads = []; S.log = []; await refresh(); } };
-})();
+  assets = await claude.use('assets');
+}
+/* ops: [{col, id, data}], data null deletes */
+export async function commit(ops, text) {
+  ops = ops.map(({ col, id, data }) => { if (data) { const { id: _, views, ...d } = data; data = d; } return { col, id, data }; });
+  if (text) ops.push({ col: 'log', id: uid(), data: { at: new Date().toISOString(), text } });
+  if (hosted()) { await call('commit', { ops }); return refresh(); }
+  for (const o of ops) { const r = db.doc(o.col + '/' + o.id); await (o.data ? r.set(o.data) : r.delete()); }
+}
+async function shrink(file) {
+  let bmp; try { bmp = await createImageBitmap(file); } catch { throw new Error(`تعذّر فتح ${file.name}. استخدم صورة JPG أو PNG.`); }
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('تعذّر تجهيز الصورة')), 'image/jpeg', .82));
+}
+export async function upload(file) {
+  const blob = await shrink(file);
+  if (hosted()) return (await call('photo', blob, true)).id;
+  if (!assets) throw new Error('رفع الصور غير متاح هنا');
+  return (await assets.upload(blob)).id;
+}
+export async function dropPhoto(id) {
+  if (id.startsWith('img/')) return;
+  try { await (hosted() ? call('photo-delete', { id }) : assets?.delete(id)); } catch { /* the photo is already unlinked */ }
+}
+export async function login(password) { await call('login', { password }); await refresh(); }
+export async function logout() { await call('logout', {}); await refresh(); }
