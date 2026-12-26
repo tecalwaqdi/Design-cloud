@@ -12,6 +12,8 @@ const priceOf = u => Store.S.settings.hidePrices || !u.price ? 'السعر عن�
 const rooms = n => n == 1 ? 'غرفة' : n == 2 ? 'غرفتان' : n <= 10 ? n + ' غرف' : n + ' غرفة';
 const baths = n => n == 1 ? 'حمّام' : n == 2 ? 'حمّامان' : n + ' حمّامات';
 
+const ico = k => `<svg class="ico" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+
 let toastT;
 function toast(text, undo) {
   const t = $('#toast'); t.textContent = text;
@@ -46,7 +48,7 @@ const Site = { sel: null, dim: '' };
       paint($('#now'), ''); paint($('#rows'), `<p class="empty">${esc(m)}</p>`); paint($('#picked'), `<p>${esc(m)}</p>`);
       return;
     }
-    paint($('#now'), S.units.length ? Object.keys(ST).map(k => `<div><b class="num">${count(k)}</b><span>${ST[k]}</span></div>`).join('') : '');
+    paint($('#now'), S.units.length ? Object.keys(ST).map(k => `<div data-s="${k}"><b class="num">${count(k)}</b><span class="tag" data-s="${k}">${ST[k]}</span></div>`).join('') : '');
     paint($('#key'), [['', 'الكل'], ...Object.entries(ST)].map(([k, v]) => `<button data-k="${k}" aria-pressed="${Site.dim === k}"><span ${k ? `class="tag" data-s="${k}"` : ''}>${v}</span></button>`).join(''));
     const u = S.units.find(x => x.id === Site.sel) || sorted(S.units).find(x => st(x) === 'available') || S.units[0];
     Site.sel = u?.id;
@@ -64,25 +66,31 @@ const Site = { sel: null, dim: '' };
     $('#demo').textContent = c.demo ? 'المساحات والأسعار والحالات المعروضة بيانات تجريبية.' : '';
   }
 
-  const card = u => `<div><span class="tag" data-s="${st(u)}">${ST[st(u)]}</span><div class="big num">${esc(u.no)}</div>${FLOORS[u.floor] || ''}</div>
-    ${st(u) === 'sold' ? '' : `<div class="price num">${priceOf(u)}</div>`}
-    <dl><dt>المساحة</dt><dd class="num">${num(u.area)} م²</dd><dt>الغرف</dt><dd>${rooms(+u.rooms)}</dd><dt>الحمّامات</dt><dd>${baths(+u.baths)}</dd>${u.facing ? `<dt>الاتجاه</dt><dd>${esc(u.facing)}</dd>` : ''}</dl>
+  const specs = u => `<ul class="specs num"><li>${ico('area')}${num(u.area)} م²</li><li>${ico('bed')}${rooms(+u.rooms)}</li><li>${ico('bath')}${baths(+u.baths)}</li></ul>`;
+  const card = u => `<div class="ctop"><div><small>شقة</small><strong class="num">${esc(u.no)}</strong></div><span class="tag" data-s="${st(u)}">${ST[st(u)]}</span></div>
+    <dl><dt>الدور</dt><dd>${(FLOORS[u.floor] || '').replace('الدور ', '')}</dd><dt>المساحة</dt><dd class="num">${num(u.area)} م²</dd><dt>الغرف</dt><dd class="num">${esc(u.rooms)}</dd><dt>الحمّامات</dt><dd class="num">${esc(u.baths)}</dd>${u.facing ? `<dt>الاتجاه</dt><dd>${esc(u.facing)}</dd>` : ''}</dl>
     ${u.note ? `<p>${esc(u.note)}</p>` : ''}
-    ${st(u) === 'sold' ? '<p>تم بيع هذه الشقة.</p>' : `<button class="btn dark" data-ask="${esc(u.id)}">${st(u) === 'reserved' ? 'أعلموني إن توفرت' : 'اطلب هذه الشقة'}</button>`}`;
+    <div class="cend">${st(u) === 'sold' ? '<p>تم بيع هذه الشقة.</p>' : `<small>السعر</small><div class="price num">${priceOf(u)}</div><button class="btn dark" data-ask="${esc(u.id)}">${st(u) === 'reserved' ? 'أعلموني إن توفرت' : 'اطلب هذه الشقة'}</button>`}</div>`;
 
   function list() {
     const s = $('#fStatus').value, r = $('#fRooms').value, o = $('#fSort').value;
     const us = sorted(S.units).filter(u => (!s || st(u) === s) && (!r || u.rooms == r));
-    const row = u => `<div class="unit ${st(u)}"><b class="num">${esc(u.no)}</b><span class="r">${rooms(+u.rooms)}، ${baths(+u.baths)}</span><span class="a num">${num(u.area)} م²</span><span class="p num">${st(u) === 'sold' ? '' : priceOf(u)}</span><span class="tag" data-s="${st(u)}">${ST[st(u)]}</span>${st(u) === 'sold' ? '<span></span>' : `<button class="btn quiet s" data-show="${esc(u.id)}">التفاصيل</button>`}</div>`;
+    const tile = u => `<button class="tile ${st(u)}" data-show="${esc(u.id)}"><span class="ctop"><strong class="num">${esc(u.no)}</strong><span class="tag" data-s="${st(u)}">${ST[st(u)]}</span></span>${specs(u)}<span class="price num">${st(u) === 'sold' ? 'تم البيع' : priceOf(u)}</span></button>`;
+    $('#found').textContent = S.units.length ? `${us.length} من ${S.units.length} شقة` : '';
     let h;
     if (!us.length) h = `<p class="empty">${S.units.length ? 'لا توجد شقق بهذه المواصفات. غيّر الحالة أو عدد الغرف.' : 'لا توجد شقق بعد.'}</p>`;
-    else if (o === 'no') h = Object.keys(FLOORS).map(f => { const x = us.filter(u => u.floor == f); return x.length ? `<div class="floor"><h3>${FLOORS[f]}</h3><div>${x.map(row).join('')}</div></div>` : ''; }).join('');
-    else h = `<div class="floor"><h3>${o === 'low' ? 'الأقل سعرًا' : 'الأكبر مساحة'}</h3><div>${us.sort((a, b) => o === 'low' ? (a.price || 1e12) - (b.price || 1e12) : b.area - a.area).map(row).join('')}</div></div>`;
+    else if (o === 'no') h = Object.keys(FLOORS).map(f => { const x = us.filter(u => u.floor == f); return x.length ? `<h3 class="fl">${FLOORS[f]}</h3><div class="tiles">${x.map(tile).join('')}</div>` : ''; }).join('');
+    else h = `<div class="tiles">${us.sort((a, b) => o === 'low' ? (st(a) === 'sold') - (st(b) === 'sold') || (a.price || 1e12) - (b.price || 1e12) : b.area - a.area).map(tile).join('')}</div>`;
     paint($('#rows'), h);
   }
 
-  $('#light').oninput = e => $('#shot').style.setProperty('--x', e.target.value + '%');
-  $('#light').dispatchEvent(new Event('input'));
+  $('.light').onclick = e => {
+    const b = e.target.closest('[data-light]'); if (!b) return;
+    $('#shot').classList.toggle('isday', b.dataset.light === 'day');
+    for (const x of document.querySelectorAll('[data-light]')) x.setAttribute('aria-pressed', x === b);
+  };
+  const solid = () => $('#top').classList.toggle('solid', scrollY > 30);
+  addEventListener('scroll', solid, { passive: true }); solid();
   for (const i of ['fStatus', 'fRooms', 'fSort']) $('#' + i).onchange = list;
   $('#key').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { Site.dim = b.dataset.k; draw(); } };
   $('#wall').onclick = e => {
