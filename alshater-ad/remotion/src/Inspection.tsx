@@ -26,7 +26,8 @@ export const IT = {
   yutlab: A(13.36), tarkhis: A(13.84), munshaat: A(14.4), kabira: A(14.96), fanadiq: A(15.92), mabani: A(16.6), idariya: A(17.76),
   ay: A(18.88), naqs: A(19.36), tarkhisak: A(20.52), yataakhar: A(21.12), mashruak: A(22.04), yantadhir: A(22.76),
   mabnak2: A(23.726), salim: A(24.08), taqrirak: A(24.84), jahiz2: A(25.52), ma3: A(26.32), shater: A(26.48),
-  rakhis: A(27.497), munshaatak: A(27.84), bithiqa: A(28.6), otlub: A(29.32), taqrirak2: A(29.68), shater2: A(30.52), end: A(31.28),
+  // CTA re-recorded as «ابدأ ترخيصك بثقة» (vo_cta.mp3 from 0 s at 27.63 s): «رخّص منشأتك» was mispronounced
+  rakhis: 27.66, munshaatak: 28.11, bithiqa: 28.79, otlub: 29.59, taqrirak2: 29.95, shater2: 30.75, end: 31.55,
   card: 32.6,
   final: 36.0,
 };
@@ -307,7 +308,7 @@ const Cta: React.FC = () => {
       <BrandBg />
       {f < ot && (
         <div style={{ position: 'absolute', top: 440, right: PAD, left: PAD, opacity: 1 - lerp(f, ot - 8, ot - 1, 0, 1) }}>
-          <Line at={rk - 2} size={110} color="#fff">رخّص منشأتك</Line>
+          <Line at={rk - 2} size={110} color="#fff">ابدأ ترخيصك</Line>
           <Line at={s2f(IT.bithiqa) - 4} size={130} color={C.mint}>بثقة…</Line>
         </div>
       )}
