@@ -15,7 +15,7 @@ npm i && cp .dev.vars.example .dev.vars && npm run setup && npx wrangler dev
 ```sh
 npx wrangler d1 create dar-alqimma-db          # ضع الناتج في wrangler.jsonc
 npx wrangler d1 migrations apply dar-alqimma-db --remote
-npx wrangler deploy
+npm run deploy
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put SESSION_SECRET         # نص عشوائي طويل
 ```

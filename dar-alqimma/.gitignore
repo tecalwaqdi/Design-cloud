@@ -3,3 +3,4 @@ node_modules/
 .dev.vars
 .seed.sql
 .seed/
+worker/files.gen.js

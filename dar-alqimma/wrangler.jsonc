@@ -3,6 +3,6 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-06-01",
   "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/s/*", "/p/*"] },
-  // ضع database_id الناتج من: npx wrangler d1 create dar-alqimma-db
-  "d1_databases": [{ "binding": "DB", "database_name": "dar-alqimma-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "db" }]
+  // قاعدة D1 المنشورة
+  "d1_databases": [{ "binding": "DB", "database_name": "dar-alqimma-db", "database_id": "770a2ec1-324a-4998-9d1b-b9e1ea25bb80", "migrations_dir": "db" }]
 }

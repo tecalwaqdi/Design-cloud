@@ -5,7 +5,7 @@
   "scripts": {
     "setup": "wrangler d1 migrations apply dar-alqimma-db --local && node db/seed.mjs > .seed.sql && wrangler d1 execute dar-alqimma-db --local --file .seed.sql",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "deploy": "node worker/embed.mjs && wrangler deploy -c wrangler.live.jsonc"
   },
   "devDependencies": { "wrangler": "^4.0.0" }
 }
