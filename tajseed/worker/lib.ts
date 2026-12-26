@@ -1,6 +1,6 @@
 import type { Context } from 'hono'
 export type User = { id: number; email: string; name: string; role: 'student' | 'teacher' | 'admin'; status: string; need: string; prefs: string; grade: string; class_id: number | null; must_change: number }
-export type Env = { Bindings: { DB: D1Database; SETUP_KEY?: string }; Variables: { user: User } }
+export type Env = { Bindings: { DB: D1Database; MEDIA: R2Bucket; SETUP_KEY?: string }; Variables: { user: User } }
 export type C = Context<Env>
 
 export class Fail extends Error { constructor(public status: 400 | 401 | 403 | 404 | 409 | 429, message: string) { super(message) } }

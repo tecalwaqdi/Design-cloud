@@ -138,3 +138,17 @@ dialog.modal{border:0;border-radius:22px;padding:1.5rem;width:min(44rem,calc(100
 .side .nav{min-height:2.75rem}
 /* عمود الإجراءات يبقى ظاهرًا مهما اتسع الجدول */
 @media (min-width:901px){.acts th,.acts td{padding-inline:.65rem}.acts td:last-child,.acts th:last-child{position:sticky;inset-inline-end:0;background:var(--card);border-inline-start:1px solid var(--line)}.acts th:last-child{background:var(--bg)}}
+/* النورانية */
+.path{display:grid;gap:.7rem}.path .tile{width:100%;text-align:start;cursor:pointer}.path .mark{margin:0}.nextup{border-color:var(--gold);border-width:2px;border-bottom-width:5px}.peek{font-size:1.5rem;color:var(--brand);font-weight:600;white-space:nowrap}
+.bigcell{font-size:clamp(5rem,14vw,8rem);line-height:1.75;text-align:center;border-radius:20px;background:var(--brand-soft);font-weight:500;overflow-wrap:anywhere}
+button.cell{cursor:pointer;border-width:2px;border-bottom-width:5px;font-family:inherit;padding:.2rem}.cell.seen{border-color:var(--gold)}.cell.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand-deep)}button.cell:hover{border-color:var(--brand)}
+.parts{display:grid;gap:.7rem}.parts li{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:.9rem;align-items:center;border-bottom:1px solid var(--line);padding-bottom:.7rem}.pletter{font-size:2.6rem;line-height:1.6;text-align:center;background:var(--bg);border-radius:14px;font-weight:600}.parts small{display:block;color:var(--muted);line-height:1.5}.pmark{display:flex;gap:.8rem;align-items:center}.pmark b{font-size:2rem;line-height:1.7;min-width:2.2rem;text-align:center}.pmark>span{flex:1}
+.rhythm{display:flex;gap:.35rem}.rhythm span{flex:1 1 0;min-width:2.2rem;min-height:3.2rem;display:grid;place-items:center;border-radius:10px;background:var(--gold-soft);border:2px solid var(--gold);font-size:1.4rem;line-height:1.7}.rhythm .on{background:var(--gold);color:#241600}
+.build{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;padding:1rem;background:var(--bg);border-radius:20px}.build>span{display:flex;gap:.6rem;font-size:3rem;line-height:1.7}
+@media (max-width:560px){.peek{display:none}}
+.up{border:2px dashed var(--field);border-radius:var(--r);padding:1rem}
+.qw,.qf .bigcell,.qf .cell,.qf .flash,.qf .rhythm,.qf .pletter,.qf .build{font-family:'Amiri Quran',serif;font-weight:400}
+.qf .cells{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.500rem),1fr))}.qf .cell{line-height:2.1;font-size:2rem}.qf .bigcell{font-size:clamp(3.4rem,11vw,6rem);line-height:2.2}
+.pager{flex-wrap:nowrap}.pager .btn{padding-inline:.9rem}.pager .num{white-space:nowrap}
+.toasts[popover]{inset:auto 0 1.500rem;width:100%;margin:0;border:0;background:none;overflow:visible;color:inherit}.toasts[popover]:not(:popover-open){display:none}
+@media (max-width:900px){.toasts[popover]{bottom:6.5rem}}

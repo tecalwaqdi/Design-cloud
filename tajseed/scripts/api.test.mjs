@@ -82,4 +82,30 @@ test('كلمة المرور المؤقتة والإيقاف والحذف', async
   await admin('/staff/users/' + u.id, 'PUT', { ...u, status: 'disabled' }); assert.equal((await s2('/home')).s, 401)
   assert.equal((await admin('/staff/users/' + me.id, 'DELETE')).s, 400); assert.equal((await admin('/staff/users/' + u.id, 'DELETE')).s, 200)
 })
+test('رفع المقاطع: الصلاحية والنوع والتجزئة والتشغيل الجزئي', async () => {
+  const size = 8 * 1024 * 1024 + 1000, data = new Uint8Array(size).map((_, i) => i % 251), up = { name: 'a.mp4', type: 'video/mp4', size }
+  assert.equal((await s1('/staff/media', 'POST', up)).s, 403); assert.equal((await t1('/staff/media', 'POST', { ...up, type: 'text/html' })).s, 400); assert.equal((await t1('/staff/media', 'POST', { ...up, size: 1e9 })).s, 400)
+  const m = (await t1('/staff/media', 'POST', up)).d.id, part = (c, n, b) => c.raw(`/staff/media/${m}/${n}`, { method: 'PUT', body: b })
+  assert.equal((await part(t2, 1, data.slice(0, 8388608))).status, 404); assert.equal((await part(t1, 1, data.slice(0, 100))).status, 400)
+  const parts = [await (await part(t1, 1, data.slice(0, 8388608))).json(), await (await part(t1, 2, data.slice(8388608))).json()]
+  assert.equal((await t1('/staff/t/content', 'POST', { module: 'enrich', title: 'x', url: `/api/media/${m}.mp4` })).s, 400, 'غير مكتمل')
+  const { url } = (await t1(`/staff/media/${m}/done`, 'POST', { parts })).d, path = url.replace('/api', '')
+  assert.equal((await anon(path)).s, 401); assert.equal((await s1.raw(path + 'x')).status, 404)
+  const all = await s1.raw(path); assert.equal(all.headers.get('content-type'), 'video/mp4'); assert.deepEqual(new Uint8Array(await all.arrayBuffer()), data)
+  const r = await s1.raw(path, { headers: { range: 'bytes=100-199' } }); assert.equal(r.status, 206); assert.equal(r.headers.get('content-range'), `bytes 100-199/${size}`); assert.deepEqual(new Uint8Array(await r.arrayBuffer()), data.slice(100, 200))
+  assert.equal((await s1.raw(path, { headers: { range: `bytes=${size}-` } })).status, 416)
+  assert.equal((await t1('/staff/t/content', 'POST', { module: 'enrich', title: 'مرفوع', url, needs: [], published: true })).s, 200)
+  assert.ok((await s1('/content/enrich')).d.some(x => x.url === url))
+})
+test('الروابط التي لا تعمل داخل المنصة تُرفض', async () => {
+  const add = url => admin('/staff/t/content', 'POST', { module: 'sign', title: 'x', url, needs: [], published: false })
+  for (const u of ['https://example.com/page', 'https://youtube.com/@channel', 'https://x.com/a/status/1', 'http://a.test/a.mp4', '/api/media/99999.mp4']) assert.equal((await add(u)).s, 400, u)
+  for (const u of ['https://youtu.be/abcdefghijk?t=5', 'https://www.youtube.com/shorts/abcdefghijk', 'https://m.youtube.com/watch?v=abcdefghijk', 'https://vimeo.com/123456789', 'https://drive.google.com/file/d/abc/view?usp=sharing', 'https://www.tiktok.com/@a/video/123', 'https://cdn.test/a.mp4?x=1']) { const r = await add(u); assert.equal(r.s, 200, u); await admin('/staff/t/content/' + r.d.id, 'DELETE') }
+})
+test('أصوات بطاقات النورانية', async () => {
+  const l = (await admin('/staff/t/content')).d.find(x => x.title === 'الحركات الثلاث'), size = 50, m = (await admin('/staff/media', 'POST', { name: 'v', type: 'audio/webm', size })).d.id
+  const p = await (await admin.raw(`/staff/media/${m}/1`, { method: 'PUT', body: new Uint8Array(size) })).json(), { url } = (await admin(`/staff/media/${m}/done`, 'POST', { parts: [p] })).d
+  assert.equal((await admin('/staff/cells/' + l.id, 'PUT', { cell: 'x', url })).s, 400); assert.equal((await t1('/staff/cells/' + l.id)).s, 404); assert.equal((await admin('/staff/cells/' + l.id, 'PUT', { cell: 'بَ', url })).s, 200)
+  assert.equal(JSON.parse((await s1('/content/noorani')).d.find(x => x.id === l.id).clips)['بَ'], url)
+})
 test('حد محاولات الدخول', async () => { let r; for (let i = 0; i < 11; i++) r = await anon('/auth/login', 'POST', { email: mail('none'), password: 'x' }); assert.equal(r.s, 429) })

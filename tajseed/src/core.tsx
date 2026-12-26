@@ -1,12 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Feature, Module } from '../shared/config'
+import { MAX_UPLOAD, PART, UPLOAD_TYPES, resolveMedia } from '../shared/embed'
 import quran from '../shared/quran.json'
 import * as L from 'lucide-react'
 
 export type Need = { key: string; label: string; description: string; icon: string; modules: Module[]; features: Feature[]; enabled: number }
 export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin'; need: string; prefs: { features?: Partial<Record<Feature, boolean>> }; grade: string; class_id: number | null; must_change: boolean }
 export type Boot = { settings: Record<string, string>; user: User | null; needs: Need[]; news: { id: number; title: string; body: string }[]; needsSetup: boolean }
-export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string }
+export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string; captions: string; clips?: string }
 export type Gain = { gained: number; tasks: string[]; badges: string[] }
 
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
@@ -24,7 +25,9 @@ export const useApp = () => useContext(AppCtx)
 
 export function Provider({ children }: { children: ReactNode }) {
   const [boot, setBoot] = useState<Boot>(), [err, setErr] = useState(''), [toasts, setToasts] = useState<{ id: number; t: string; bad?: boolean }[]>([])
-  const n = useRef(0)
+  const n = useRef(0), box = useRef<HTMLDivElement>(null)
+  // الطبقة العليا، حتى تظهر الرسائل فوق النوافذ المنبثقة
+  useEffect(() => { const b = box.current; if (!b?.showPopover) return; if (b.matches(':popover-open')) b.hidePopover(); if (toasts.length) b.showPopover() }, [toasts])
   const reload = useCallback(async () => { try { setBoot(await api<Boot>('/boot')); setErr('') } catch (e: any) { setErr(e.message) } }, [])
   useEffect(() => { reload() }, [reload])
   const toast = useCallback((t: string, bad?: boolean) => { const id = ++n.current; setToasts(x => [...x.slice(-2), { id, t, bad }]); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 5000) }, [])
@@ -50,7 +53,7 @@ export function Provider({ children }: { children: ReactNode }) {
   }
   return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]) }, has, me: me!, log }}>
     {children}
-    <div className="toasts" role="status" aria-live="polite">{toasts.map(t => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'alert' : 'check'} />{t.t}</div>)}</div>
+    <div className="toasts" ref={box} popover="manual" role="status" aria-live="polite">{toasts.map(t => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'alert' : 'check'} />{t.t}</div>)}</div>
   </AppCtx.Provider>
 }
 
@@ -75,7 +78,7 @@ export function useAct() {
 
 const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
-  settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
+  settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
 export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={2.2} /> }
 
@@ -107,10 +110,44 @@ export function speak(text: string) {
   const v = speechSynthesis.getVoices().find(v => v.lang.startsWith('ar')); if (v) u.voice = v
   speechSynthesis.speak(u); return true
 }
-export function Video({ url, title }: { url: string; title: string }) {
-  let yt = ''
-  try { const u = new URL(url); if (u.hostname === 'youtu.be') yt = u.pathname.slice(1); else if (/(^|\.)youtube(-nocookie)?\.com$/.test(u.hostname)) yt = u.searchParams.get('v') ?? /\/(?:embed|shorts)\/([\w-]+)/.exec(u.pathname)?.[1] ?? '' } catch { return null }
-  if (/^[\w-]{6,20}$/.test(yt)) return <iframe className="video" title={title} src={`https://www.youtube-nocookie.com/embed/${yt}?cc_load_policy=1&rel=0`} allow="fullscreen; encrypted-media" allowFullScreen loading="lazy" />
-  if (/\.(mp4|webm|mov|m4v)$/i.test(new URL(url).pathname)) return <video className="video" src={url} controls playsInline preload="metadata" aria-label={title} />
-  return <a className="btn quiet" href={url} target="_blank" rel="noreferrer"><Icon n="external" />فتح المقطع: {title}</a>
+/** مقطع يعمل داخل المنصة دائمًا: ملف مرفوع، أو منصة خارجية في إطار لا يفتح نوافذ ولا ينقل الصفحة */
+export function Video({ url, title, captions }: { url: string; title: string; captions?: string }) {
+  const m = resolveMedia(url), v = useRef<HTMLVideoElement>(null), [rate, setRate] = useState(1), [loop, setLoop] = useState(false)
+  if (!m) return <p className="notice bad"><Icon n="alert" />لا يمكن عرض هذا المقطع داخل المنصة. أخبر معلمك.</p>
+  if (m.kind === 'image') return <img src={m.src} alt={title} style={{ maxWidth: '100%', borderRadius: 16, display: 'block', marginInline: 'auto' }} />
+  if (m.kind === 'audio') return <audio src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
+  if (m.kind === 'frame') return <iframe className="video" title={title} src={m.src} sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+  return <div className="stack tight"><video ref={v} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
+    <div className="row" role="group" aria-label="سرعة المقطع">{[[.5, 'أبطأ'], [.75, 'بطيء'], [1, 'عادي']].map(([r, l]) => <Btn key={r} kind={rate === r ? 'on sm' : 'quiet sm'} aria-pressed={rate === r} onClick={() => { setRate(r as number); v.current!.playbackRate = r as number }}>{l}</Btn>)}<Btn kind={loop ? 'on sm' : 'quiet sm'} icon="repeat" aria-pressed={loop} onClick={() => setLoop(!loop)}>كرّر</Btn></div></div>
+}
+
+/** تسجيل صوتي من الميكروفون. الملف يبقى في الجهاز ما لم يُرفع صراحةً */
+export function useRecorder(onDone: (b: Blob) => void) {
+  const { toast } = useApp(), rec = useRef<MediaRecorder | null>(null), dead = useRef(false), [on, setOn] = useState(false)
+  const free = () => rec.current?.stream.getTracks().forEach(t => t.stop())
+  useEffect(() => { dead.current = false; return () => { dead.current = true; free() } }, [])
+  const start = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (dead.current) return s.getTracks().forEach(t => t.stop())
+      const type = ['audio/webm', 'audio/mp4'].find(t => MediaRecorder.isTypeSupported(t)), r = new MediaRecorder(s, type ? { mimeType: type } : undefined), parts: Blob[] = []
+      r.ondataavailable = e => parts.push(e.data); r.onstop = () => { free(); setOn(false); if (!dead.current) onDone(new Blob(parts, { type: r.mimeType.split(';')[0] })) }
+      rec.current = r; r.start(); setOn(true); setTimeout(() => r.state === 'recording' && r.stop(), 20000)
+    } catch { toast('لم يعمل الميكروفون. اسمح به من إعدادات المتصفح.', true) }
+  }
+  return { on, start, stop: () => rec.current?.state === 'recording' && rec.current.stop() }
+}
+/** رفع مجزّأ حتى 500 ميجابايت */
+export async function upload(file: Blob & { name?: string }, onProgress: (p: number) => void = () => {}) {
+  const ext = /\.(\w+)$/.exec(file.name ?? '')?.[1].toLowerCase(), type = UPLOAD_TYPES[file.type] ? file.type : Object.entries(UPLOAD_TYPES).find(x => x[1] === ext)?.[0]
+  if (!type) throw new Error('نوع الملف غير مدعوم. ارفع MP4 أو WebM أو MOV أو MP3 أو M4A أو صورة.')
+  if (file.size > MAX_UPLOAD) throw new Error('الملف أكبر من 500 ميجابايت.')
+  const m = await api('/staff/media', 'POST', { name: file.name ?? 'تسجيل', type, size: file.size }), parts: unknown[] = []
+  try {
+    for (let i = 0; i * PART < file.size; i++) {
+      const blob = file.slice(i * PART, (i + 1) * PART)
+      parts.push(await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('PUT', `/api/staff/media/${m.id}/${i + 1}`); x.upload.onprogress = e => onProgress((i * PART + e.loaded) / file.size); x.onload = () => { try { const j = JSON.parse(x.responseText); x.status === 200 ? ok(j) : no(new Error(j.error)) } catch { no(new Error('تعذّر الرفع. حاول مرة أخرى.')) } }; x.onerror = () => no(new Error('انقطع الرفع. تأكد من الإنترنت ثم حاول مرة أخرى.')); x.send(blob) }))
+    }
+    return (await api(`/staff/media/${m.id}/done`, 'POST', { parts })).url as string
+  } catch (e) { api('/staff/media/' + m.id, 'DELETE').catch(() => {}); throw e }
 }

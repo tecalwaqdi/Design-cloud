@@ -7,7 +7,8 @@ import './app.css'
 import { MODULES, type Module } from '../shared/config'
 import { Btn, Icon, Logo, Modal, Provider, api, speak, useApp } from './core'
 import { Landing, Login, Register, Setup } from './pages/Public'
-import { Enrich, Hifz, Makhraj, Noorani, Sign, Tilawah } from './pages/Learn'
+import { Enrich, Hifz, Makhraj, Sign, Tilawah } from './pages/Learn'
+import { Noorani } from './pages/Noorani'
 import { Aac, Achievements, Home, LiveList, Profile, Room, Suggestions } from './pages/Me'
 type A = typeof import('./admin/Admin')
 const adm = (k: keyof A) => lazy(async () => ({ default: (await import('./admin/Admin'))[k] as React.FC }))
@@ -26,7 +27,7 @@ const ADMIN: { path: string; label: string; icon: string; el: React.ComponentTyp
   { path: 'announcements', label: 'الإعلانات', icon: 'megaphone', el: adm('Announcements'), group: 'المنصة' },
   { path: 'settings', label: 'الإعدادات', icon: 'settings', el: adm('SettingsPage'), group: 'المنصة' },
   { path: 'audit', label: 'سجل الإدارة', icon: 'history', el: adm('Audit'), group: 'المنصة' }]
-const Student = adm('Student')
+const Student = adm('Student'), Cells = adm('Cells')
 
 type Item = { to: string; label: string; icon: string; group?: string }
 /** أسماء قصيرة لشريط الجوال */
@@ -73,7 +74,7 @@ function App() {
   const learn = <><Route path="/tilawah" element={<Tilawah />} /><Route path="/hifz" element={<Hifz />} /><Route path="/makhraj" element={<Makhraj />} /><Route path="/noorani" element={<Noorani />} /><Route path="/enrich" element={<Enrich />} /><Route path="/sign" element={<Sign />} /><Route path="/aac" element={<Aac />} /><Route path="/live" element={<LiveList />} /><Route path="/live/:id" element={<Room />} /><Route path="/achievements" element={<Achievements />} /><Route path="/suggestions" element={<Suggestions />} /></>
   if (user.role === 'student') return <Routes><Route element={<Shell items={student} home="/" />}><Route path="/" element={<Home />} />{learn}<Route path="/profile" element={<Profile />} /></Route><Route path="*" element={<Navigate to="/" replace />} /></Routes>
   const pages = ADMIN.filter(p => user.role === 'admin' || p.teacher)
-  return <Routes><Route element={<Shell home="/admin" items={pages.map(p => ({ to: '/admin' + (p.path && '/' + p.path), label: user.role === 'admin' ? p.label : p.teacher!, icon: p.icon, group: p.group }))} />}>{pages.map(p => <Route key={p.path} path={'/admin' + (p.path && '/' + p.path)} element={<p.el />} />)}<Route path="/admin/students/:id" element={<Student />} /><Route path="/admin/room/:id" element={<Room />} /><Route path="/admin/profile" element={<Profile />} /></Route>
+  return <Routes><Route element={<Shell home="/admin" items={pages.map(p => ({ to: '/admin' + (p.path && '/' + p.path), label: user.role === 'admin' ? p.label : p.teacher!, icon: p.icon, group: p.group }))} />}>{pages.map(p => <Route key={p.path} path={'/admin' + (p.path && '/' + p.path)} element={<p.el />} />)}<Route path="/admin/students/:id" element={<Student />} /><Route path="/admin/cells/:id" element={<Cells />} /><Route path="/admin/room/:id" element={<Room />} /><Route path="/admin/profile" element={<Profile />} /></Route>
     <Route element={<Shell items={student.map(i => i.to === '/' ? { ...i, to: '/view' } : i)} home="/" />}><Route path="/view" element={<Home />} />{learn}</Route>
     <Route path="*" element={<Navigate to="/admin" replace />} /></Routes>
 }

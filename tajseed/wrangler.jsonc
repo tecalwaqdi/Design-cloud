@@ -10,6 +10,8 @@
     "run_worker_first": ["/api/*"]
   },
   // ضع معرّف القاعدة بعد: wrangler d1 create tajseed-db
+  // أنشئه بالأمر: wrangler r2 bucket create tajseed-media
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "tajseed-media" }],
   "d1_databases": [
     { "binding": "DB", "database_name": "tajseed-db", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ]

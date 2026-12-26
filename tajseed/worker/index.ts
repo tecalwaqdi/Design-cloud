@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { FEATURES } from '../shared/config'
 import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, sha, str, throttle, today } from './lib'
 import { badgeList, dailyTasks, forNeed, metrics, record } from './progress'
+import { serveMedia } from './media'
 import { staff } from './staff'
 
 const app = new Hono<Env>().basePath('/api')
@@ -153,10 +154,11 @@ app.post('/progress', async c => {
   need(b.type !== 'attend', 'يُسجَّل الحضور من داخل الحلقة.')
   return c.json(await record(c, u, b.type, String(b.ref ?? '')))
 })
+app.get('/media/:file', serveMedia)
 app.get('/content/:module', async c => {
   const u = c.get('user')
   const all = u.role !== 'student'
-  const q = c.env.DB.prepare(`SELECT id,title,body,data,url,ref FROM content WHERE module=? AND published=1 ${all ? '' : 'AND ' + forNeed('needs')} ORDER BY sort,id`)
+  const q = c.env.DB.prepare(`SELECT id,title,body,data,url,ref,captions,(SELECT json_group_object(cell,url) FROM cell_media WHERE content_id=content.id) clips FROM content WHERE module=? AND published=1 ${all ? '' : 'AND ' + forNeed('needs')} ORDER BY sort,id`)
   return c.json((await (all ? q.bind(c.req.param('module')) : q.bind(c.req.param('module'), u.need)).all()).results)
 })
 app.get('/achievements', async c => {

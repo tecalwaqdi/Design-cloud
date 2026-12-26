@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite } from '../shared/config'
 import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, tempPassword, today } from './lib'
+import { mediaRoutes, playable, sweep } from './media'
 import { badgeList } from './progress'
 
 export const staff = new Hono<Env>()
@@ -9,6 +10,8 @@ const admin = (c: C) => need(c.get('user').role === 'admin', 'هذا الإجر�
 const isAdmin = (c: C) => c.get('user').role === 'admin'
 /** المعلم يرى طلاب فصوله فقط */
 const scope = (c: C, a = 'u') => isAdmin(c) ? '1=1' : `${a}.class_id IN (SELECT id FROM classes WHERE teacher_id=${c.get('user').id})`
+
+staff.route('/', mediaRoutes)
 
 /* ——— إدارة موحّدة للجداول ——— */
 type Row = Record<string, unknown>
@@ -27,7 +30,7 @@ const TABLES: Record<string, { label: string; order: string; teacher?: boolean; 
     if (module === 'meaning' || (module === 'sign' && ref)) need(AYAHS[+ref], 'اختر السورة.')
     if (module === 'makhraj') need(LETTERS.includes(ref), 'اختر الحرف.')
     return { module, ref, title: str(b.title, 'العنوان', 160), body: str(b.body, 'النص', 5000, module === 'meaning'), data: str(b.data, 'بطاقات الدرس', 1000, module === 'noorani'),
-      url: httpsUrl(b.url, module === 'sign' || module === 'makhraj'), needs: list(b.needs, await needKeys(c)), sort: int(b.sort ?? 0, 'الترتيب', 0, 9999), published: flag(b.published) } } },
+      url: await playable(c, b.url, module === 'sign' || module === 'makhraj'), captions: await playable(c, b.captions, false, true), needs: list(b.needs, await needKeys(c)), sort: int(b.sort ?? 0, 'الترتيب', 0, 9999), published: flag(b.published) } } },
   live: { label: 'حلقة', order: 'starts_at DESC', teacher: true, read: async (b, c) => {
     const class_id = optId(b.class_id), t = Date.parse(String(b.starts_at)); need(t, 'حدّد موعد الحلقة.')
     if (!isAdmin(c)) need(class_id && await c.env.DB.prepare('SELECT 1 FROM classes WHERE id=? AND teacher_id=?').bind(class_id, c.get('user').id).first(), 'اختر أحد فصولك.')
@@ -49,11 +52,11 @@ staff.post('/t/:t', async c => {
 staff.put('/t/:t/:id', async c => {
   const { k, t } = table(c), v = await t.read(await body(c), c)
   const r = await c.env.DB.prepare(`UPDATE OR IGNORE ${k} SET ${Object.keys(v).map(x => x + '=?')} WHERE id=?${mine(c)}`).bind(...Object.values(v), c.req.param('id')).run()
-  need(r.meta.changes, 'لم يُحفظ التعديل: العنصر غير موجود أو الرمز مكرر.', 409); await audit(c, `تعديل ${t.label}`, String(v.title ?? v.name)); return c.json({ ok: true })
+  need(r.meta.changes, 'لم يُحفظ التعديل: العنصر غير موجود أو الرمز مكرر.', 409); await audit(c, `تعديل ${t.label}`, String(v.title ?? v.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c)); return c.json({ ok: true })
 })
 staff.delete('/t/:t/:id', async c => {
   const { k, t } = table(c), r = await c.env.DB.prepare(`DELETE FROM ${k} WHERE id=?${mine(c)} RETURNING *`).bind(c.req.param('id')).first<Row>()
-  need(r, 'العنصر غير موجود.', 404); await audit(c, `حذف ${t.label}`, String(r!.title ?? r!.name)); return c.json({ ok: true })
+  need(r, 'العنصر غير موجود.', 404); await audit(c, `حذف ${t.label}`, String(r!.title ?? r!.name)); if (k === 'content') c.executionCtx.waitUntil(sweep(c)); return c.json({ ok: true })
 })
 
 /* ——— ملفات الاحتياج والإعدادات ——— */
