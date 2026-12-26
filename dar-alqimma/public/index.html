@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دار القمة 107</title>
+<meta name="claude:search" content="موقع عقاري عربي لبيع شقق مبنى سكني مع لوحة تحكم للإدارة. يختار الزائر شقته من صورة واجهة المبنى ويرسل طلب حجز، وتغيّر الإدارة حالة كل شقة بين متاحة ومحجوزة ومباعة وتتابع العملاء والدفعات. Real estate apartment sales site and admin dashboard, dusk photography on a deep wine ground.">
+<meta name="description" content="شقق مبنى دار القمة 107: اختر شقتك من واجهة المبنى واعرف المتاح منها الآن.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kufam:wght@500;700;800&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 240 345"><path fill="currentColor" d="M0 60L44 25V190H0zM0 202H44V245H0zM0 263H44V345H0zM67 20L109 0V143H67zM67 155H109V345H67zM132 67L175 92V225H132zM132 235H175V345H132zM197 103L240 127V187H197zM197 202H240V255H197zM197 273H240V345H197z"/></symbol></svg>
+
+<div id="site">
+  <header class="top">
+    <a class="brand" href="#home"><svg><use href="#mark"/></svg><b>دار القمة</b><span>للتطوير العقاري</span></a>
+    <nav aria-label="أقسام الموقع">
+      <a href="#facade">الواجهة</a><a href="#units">الشقق</a><a href="#project">المشروع</a><a href="#contact">تواصل</a>
+    </nav>
+    <a class="adminlink" href="#admin">لوحة التحكم</a>
+  </header>
+
+  <section class="hero" id="home">
+    <div class="shot" id="shot">
+      <img src="img/dusk.jpg" alt="مبنى دار القمة 107 وقت المغيب" width="1316" height="1100">
+      <img class="day" src="img/day.jpg" alt="" width="1316" height="1100">
+      <i class="seam" aria-hidden="true"></i>
+      <label class="slide"><span>المغيب</span><input type="range" id="light" min="0" max="100" value="34" aria-label="حرّك لترى المبنى في النهار ووقت المغيب"><span>النهار</span></label>
+    </div>
+    <div class="say">
+      <h1>شقتك في المبنى 107، تختارها من الواجهة</h1>
+      <p>اضغط على أي شقة في صورة المبنى لترى مساحتها وسعرها، وهل هي متاحة الآن أم محجوزة.</p>
+      <div class="acts"><a class="btn glow" href="#facade">اختر شقتك</a><a class="btn line" href="#contact">اطلب زيارة</a></div>
+      <div class="now" id="now" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="facade band" id="facade">
+    <div class="head"><h2>اختر من الواجهة</h2><div class="key" id="key"></div></div>
+    <div class="pick">
+      <div class="wall" id="wall"></div>
+      <aside class="card" id="picked"></aside>
+    </div>
+    <p class="small">موقع الشقق على الصورة تقريبي للتوضيح.</p>
+  </section>
+
+  <section class="band list" id="units">
+    <div class="head"><h2>كل الشقق</h2>
+      <div class="tools">
+        <label>الحالة<select id="fStatus"><option value="">الكل</option><option value="available">المتاحة</option><option value="reserved">المحجوزة</option><option value="sold">المباعة</option></select></label>
+        <label>الغرف<select id="fRooms"><option value="">الكل</option></select></label>
+        <label>الترتيب<select id="fSort"><option value="no">حسب الدور</option><option value="low">الأقل سعرًا</option><option value="big">الأكبر مساحة</option></select></label>
+      </div>
+    </div>
+    <div id="rows"></div>
+    <p class="small" id="demo"></p>
+  </section>
+
+  <section class="project" id="project">
+    <div class="pic"><img src="img/planters.jpg" alt="شرفات وأحواض نباتات على واجهة المبنى" width="670" height="310" loading="lazy"></div>
+    <div class="txt"><h2>واجهة هادئة بشرفات مزروعة</h2><p>كسوة بلون الخرسانة والخشب، وأحواض نباتات ممتدة أمام النوافذ، وإضاءة خطية دافئة ترسم كل دور ليلًا.</p></div>
+    <div class="txt two"><h2>مواقف أسفل المبنى ومدخل زجاجي</h2><p>المبنى مرفوع على أعمدة، فتبقى المواقف في الظل ويفتح المدخل على الشارع مباشرة.</p></div>
+    <div class="pic"><img src="img/entrance.jpg" alt="مدخل المبنى الزجاجي والمواقف المظللة" width="1000" height="195" loading="lazy"></div>
+  </section>
+
+  <section class="contact band" id="contact">
+    <div>
+      <h2>احجز أو اطلب زيارة</h2>
+      <p>اترك رقمك ويتواصل معك فريق المبيعات لتأكيد الموعد. الطلب لا يحجز الشقة تلقائيًا.</p>
+      <div id="ways"></div>
+    </div>
+    <form id="lead" novalidate>
+      <label>الاسم<input id="lName" autocomplete="name" maxlength="80" required></label>
+      <label>رقم الجوال<input id="lPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" required></label>
+      <label>الشقة<select id="lUnit"></select></label>
+      <label>ملاحظة<textarea id="lNote" rows="3" maxlength="500"></textarea></label>
+      <button class="btn glow">أرسل الطلب</button>
+      <p class="msg" id="lMsg" role="status"></p>
+    </form>
+  </section>
+  <footer><a class="brand" href="#home"><svg><use href="#mark"/></svg><b>دار القمة</b><span>للتطوير العقاري</span></a><span id="addr"></span><a href="#admin">دخول الإدارة</a></footer>
+</div>
+
+<div id="admin" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="store.js"></script>
+<script src="app.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
