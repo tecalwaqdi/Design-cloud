@@ -91,6 +91,7 @@ export const JOBS: [string, string, string, number, boolean][] = [
   ['orders.sync', 'متابعة الأوامر لدى الوسطاء', 'Order tracking', 5, true],
   ['strategies.run', 'تشغيل الاستراتيجيات', 'Strategy runner', 10, true],
   ['market.quotes', 'تحديث الأسعار والتنبيهات', 'Quotes and price alerts', 15, true],
+  ['news.fetch', 'جلب الأخبار', 'News feeds', 600, true],
   ['risk.monitor', 'مراقبة حدود الخسارة', 'Loss limit monitor', 20, true],
   ['books.settle', 'تسوية النقد وأحداث الشركات', 'Settlement and corporate actions', 60, true],
   ['accounts.reconcile', 'مطابقة الحسابات', 'Account reconciliation', 300, true],

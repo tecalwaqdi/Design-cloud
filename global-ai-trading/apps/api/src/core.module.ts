@@ -24,7 +24,25 @@ import { Quant } from './strategies/quant.client.js';
 import { StrategyRunner } from './strategies/runner.service.js';
 import { Strategies } from './strategies/strategies.service.js';
 
-const services = [Db, RedisBus, Audit, Vault, Settings, Seed, Notifier, Auth, Authz, Halts, Fx, MarketData, Brokers, Books, Risk, OrderQueue, Orders, Executor, Reconciler, Connections, Quant, Strategies, Mandates, StrategyRunner];
+import { Agents } from './ai/agents.service.js';
+import { AiGateway } from './ai/gateway.service.js';
+import { Directory } from './brokers/directory.service.js';
+import { BrowserService } from './browser/browser.service.js';
+import { AuditQuery } from './core/audit-query.service.js';
+import { CancelPending } from './halt/cancel-pending.service.js';
+import { Users } from './identity/users.service.js';
+import { Catalog } from './markets/catalog.service.js';
+import { Sender } from './notify/sender.service.js';
+import { Backups } from './ops/backups.service.js';
+import { Jobs } from './ops/jobs.service.js';
+import { SystemService } from './ops/system.service.js';
+import { Reports } from './reports/reports.service.js';
+import { RiskLimitsService, ModesService, RiskMonitor } from './risk/limits.service.js';
+import { Features } from './settings/features.service.js';
+import { Onboarding } from './settings/onboarding.service.js';
+
+const services = [Db, RedisBus, Audit, Vault, Settings, Seed, Notifier, Auth, Authz, Halts, Fx, MarketData, Brokers, Books, Risk, OrderQueue, Orders, Executor, Reconciler, Connections, Quant, Strategies, Mandates, StrategyRunner,
+  Agents, AiGateway, Directory, BrowserService, AuditQuery, CancelPending, Users, Catalog, Sender, Backups, Jobs, SystemService, Reports, RiskLimitsService, ModesService, RiskMonitor, Features, Onboarding];
 @Global()
 @Module({ providers: services, exports: services })
 export class CoreModule {}

@@ -26,6 +26,7 @@ export class Auth {
     if (p.requireMixed && !(/\p{L}/u.test(pw) && /\d/.test(pw) && /[^\p{L}\d]/u.test(pw))) throw new AppError('WEAK_PASSWORD', 422, { requireMixed: true });
   }
   hashPassword = (pw: string) => hash(pw);
+  checkPassword = (u: User, pw: string) => verify(u.passwordHash, pw).catch(() => false);
 
   async needsSetup() { return (await this.db.user.count({ where: { isOwner: true } })) === 0; }
 

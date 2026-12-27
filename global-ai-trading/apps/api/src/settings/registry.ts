@@ -17,6 +17,7 @@ export const SETTINGS = {
   'retention.policy': S(z.object({ loginDays: int(30, 3650), jobRunDays: int(7, 365), metricDays: int(1, 90), notificationDays: int(7, 3650), backupsKept: int(3, 365) }), { loginDays: 365, jobRunDays: 30, metricDays: 7, notificationDays: 180, backupsKept: 14 }, 'سياسة الاحتفاظ بالبيانات', 'Data retention'),
   'system.maintenance': S(z.object({ enabled: z.boolean(), message: z.string().max(300) }), { enabled: false, message: '' }, 'وضع الصيانة', 'Maintenance mode'),
   'system.alerts': S(z.object({ cpuPct: int(50, 100), memPct: int(50, 100), diskPct: int(50, 100) }), { cpuPct: 90, memPct: 90, diskPct: 85 }, 'حدود تنبيه السيرفر', 'Server alert thresholds'),
+  'news.feeds': S(z.object({ feeds: z.array(z.object({ name: z.string().min(1).max(60), url: z.string().url().max(500) })).max(20) }), { feeds: [] }, 'مصادر الأخبار RSS', 'RSS news sources'),
   'worker.concurrency': S(z.object({ orders: int(1, 20) }), { orders: 4 }, 'توازي معالجة الأوامر', 'Order worker concurrency', 'settings:manage', ['worker']),
 } satisfies Record<string, SettingDef>;
 export type SettingKey = keyof typeof SETTINGS;
