@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tajseed",
-  "account_id": "09b8f3966d5fe55c3a07bd96f8ed1e2f",
+  "account_id": "d7f0fe97e428601d819fd0fd380d8352",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
@@ -15,6 +15,6 @@
   // ينظّف يوميًا المقاطع التي لم تعد مستخدمة
   "triggers": { "crons": ["20 0 * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "tajseed-db", "database_id": "fa0b9a41-b55c-4739-b631-2a08e30f5cd8", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "tajseed-db", "database_id": "1b6d72c3-1409-450b-96d3-0423f4f77ca3", "migrations_dir": "migrations" }
   ]
 }
