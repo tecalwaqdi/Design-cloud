@@ -64,7 +64,7 @@ npx wrangler secret put SETUP_KEY      # قيمة طويلة عشوائية
 
 ## المنصة المنشورة
 
-- الرابط: https://tajseed.tajseed-app.workers.dev (حساب Cloudflare مستقل للمنصة، قاعدة `tajseed-db`، ومساحة الملفات `tajseed-media`)
+- الرابط: https://tajseed.app-eng.workers.dev (حساب Cloudflare مستقل للمنصة، قاعدة `tajseed-db`، ومساحة الملفات `tajseed-media`)
 - نسخة قديمة فارغة على https://tajseed.mediatrix.workers.dev (Lufystore1) لم تعد تُحدَّث.
 - التحديث: `npm run db:remote` عند وجود ترحيل جديد، ثم `npm run deploy`. الإعداد في `wrangler.live.jsonc`، والواجهة مضمّنة في الخادم (`scripts/embed.mjs`).
 - الحساب محمي بـCloudflare Access لكل المشاريع: يجب جعل `tajseed` عامًا من Workers & Pages ← tajseed ← Access، وإلا طُلب من الزوار دخول Cloudflare.
