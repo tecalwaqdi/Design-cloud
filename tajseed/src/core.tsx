@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { type Feature, GIFT, ITEMS, MODULES, type Module, WEEKLY, levelOf } from '../shared/config'
 import { Link, useLocation } from 'react-router-dom'
 import { Celebrate, type Party } from './fun'
-import { Dots, ZONE_ART } from './dots'
+import { Rosette } from './motif'
 import { MAX_UPLOAD, PART, UPLOAD_TYPES, resolveMedia } from '../shared/embed'
 import quran from '../shared/quran.json'
 import * as L from 'lucide-react'
@@ -58,11 +58,11 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!g.gained) return
     toast(`+${g.gained} نقطة`); buzz(120); flash(); g.tasks.forEach(t => toast(`أنجزت مهمة: ${t}`))
     const a = levelOf(g.points - g.gained), b = levelOf(g.points), out: Party[] = []
-    if (g.goal) out.push({ art: me?.key === 'mute' ? 'lips' : 'hand', title: 'اكتملت نقاط اليوم', text: 'أضأت الرسم كله. كل ما تفعله الآن زيادة جميلة.' })
-    if (g.gift) out.push({ art: ITEMS[g.gift - 1]?.[1] ?? 'star', title: g.gift <= ITEMS.length ? `لوحة جديدة: ${ITEMS[g.gift - 1][0]}` : 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام اليوم، فانضمت إلى لوحاتك.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
-    if (g.week) out.push({ art: 'sun', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
+    if (g.goal) out.push({ art: 'sun', title: 'أكملت هدف اليوم', text: 'أحسنت. كل ما تفعله الآن زيادة جميلة.' })
+    if (g.gift) out.push({ art: ITEMS[g.gift - 1]?.[1] ?? 'star', title: g.gift <= ITEMS.length ? `وسام جديد: ${ITEMS[g.gift - 1][0]}` : 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام اليوم، فأخذت هذا الوسام.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
+    if (g.week) out.push({ art: 'trophy', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
     if (b.n > a.n) out.push({ art: 'star', level: b.n, title: `مستوى ${b.name}`, text: 'نورك يكبر مع كل آية وكل حرف.' })
-    if (g.badges.length) out.push({ art: 'star', title: g.badges.length > 1 ? 'شارات جديدة' : 'شارة جديدة', text: g.badges.join('، ') })
+    if (g.badges.length) out.push({ art: 'medal', title: g.badges.length > 1 ? 'شارات جديدة' : 'شارة جديدة', text: g.badges.join('، ') })
     if (out.length) { setParty(x => [...x, ...out]); buzz([100, 60, 200]) }
   }
   const log: Ctx['log'] = async (type, ref) => {
@@ -73,7 +73,7 @@ export function Provider({ children }: { children: ReactNode }) {
     } catch (e: any) { toast(e.message, true); return null }
   }
   return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]); flash() }, has, me: me!, log, gain, flash, pop: () => setStar(x => x + 1), size: scale, setSize, setView }}>
-    {children}{star > 0 && <div key={star} className="pop" aria-hidden><i /></div>}
+    {children}{star > 0 && <div key={star} className="pop" aria-hidden><i><Icon n="check" size={56} /></i></div>}
     {party[0] && <Celebrate key={party.length} p={party[0]} more={party.length - 1} onClose={() => setParty(x => x.slice(1))} />}
     <div className="toasts" ref={box} popover="manual" role="status" aria-live="polite">{toasts.map(t => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'alert' : 'check'} />{t.t}</div>)}</div>
   </AppCtx.Provider>
@@ -98,11 +98,11 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.LampDesk, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
-export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={2.5} strokeLinecap="butt" strokeLinejoin="miter" /> }
+export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={1.9} /> }
 
 export function Btn({ kind = '', icon, children, ...p }: { kind?: string; icon?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...p} className={'btn ' + kind}>{icon && <Icon n={icon} />}{children}</button>
@@ -122,13 +122,11 @@ export const ZONE: Record<string, { icon: string; label: string; hint: string }>
   live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }
-/** عند الطالب: حقل لوني بعرض الشاشة ورسم من النقاط. وفي الإدارة: عنوان وخط */
-export function Head({ title, text, children, art }: { title: string; text?: string; children?: ReactNode; art?: string }) {
-  const z = useZone(), { user } = useApp(), field = !useLocation().pathname.startsWith('/admin'), a = art ?? ZONE_ART[z]
-  return <header className={'head' + (field ? ' field' : '')}>{field && a && <Dots art={a} n={24} />}{z && z !== 'achievements' && field && <Link className="up1" to={user?.role === 'parent' ? '/' : '/learn'}><Icon n="back" size={26} />الأقسام</Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{children && <div className="row">{children}</div>}</header>
+export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
+  const z = useZone(), { user } = useApp(), navy = !useLocation().pathname.startsWith('/admin')
+  return <header className={'head' + (navy ? ' navy' : '')}>{navy && <Rosette />}{z && z !== 'achievements' && navy && <Link className="up1" to={user?.role === 'parent' ? '/' : '/learn'}><Icon n="back" />الأقسام</Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{children && <div className="row">{children}</div>}</header>
 }
-/** ثلاث نقاط معيّنة كنقاط الثاء */
-export const Logo = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden><path d="M20 1 29.500 10.500 20 20 10.500 10.500Z" fill="#FFCF1A" stroke="#12100E" strokeWidth="1.500" /><path d="M10 19 19.500 28.500 10 38 .5 28.500Z" fill="#1A2C9C" /><path d="M30 19 39.500 28.500 30 38 20.500 28.500Z" fill="#C8281A" /></svg>
+export const Logo = ({ size = 34 }: { size?: number }) => <svg className="logo" width={size} height={size} viewBox="-20 -20 40 40" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="-12.500" y="-12.500" width="25" height="25" rx="1" /><rect x="-12.500" y="-12.500" width="25" height="25" rx="1" transform="rotate(45)" /><circle r="5" fill="currentColor" stroke="none" /></svg>
 
 export type Surah = (typeof quran)[number]
 export const ALL_SURAHS: Surah[] = quran

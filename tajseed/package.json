@@ -13,7 +13,6 @@
     "deploy": "npm run build && node scripts/embed.mjs && wrangler deploy -c wrangler.live.jsonc"
   },
   "dependencies": {
-    "@fontsource-variable/kufam": "^6.0.1",
     "@fontsource-variable/readex-pro": "^6.0.0",
     "@fontsource/amiri-quran": "^6.0.0",
     "hono": "^5.0.6",

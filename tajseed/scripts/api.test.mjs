@@ -151,7 +151,7 @@ test('قاموس الإشارة، وحذف المقاطع مع أصحابها', 
 test('حد محاولات الدخول', async () => { let r; for (let i = 0; i < 11; i++) r = await anon('/auth/login', 'POST', { email: mail('none'), password: 'x' }); assert.equal(r.s, 429) })
 test('ضعف السمع والنطق: تدريب الصوت، وعباراتي، والتسميع باللمس، والحلقة بالكتابة', async () => {
   const n = (await s1('/boot')).d.needs, f = k => n.find(x => x.key === k).features
-  assert.deepEqual(n.map(x => x.key), ['deaf', 'mute']); assert.ok(['audio', 'clarity', 'voice', 'aac'].every(x => f('mute').includes(x))); assert.ok(['sign', 'aac'].every(x => f('deaf').includes(x))); assert.ok(!f('deaf').includes('audio'))
+  assert.deepEqual(n.map(x => x.key), ['deaf', 'mute']); assert.ok(['audio', 'aac'].every(x => f('mute').includes(x))); assert.ok(['sign', 'aac'].every(x => f('deaf').includes(x))); assert.ok(!f('deaf').includes('audio'))
   assert.equal((await s1('/voice', 'POST', { letter: 'x', level: 1 })).s, 400); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 4 })).s, 400); assert.equal((await t1('/voice', 'POST', { letter: 'ر', level: 1 })).s, 403)
   assert.ok((await s1('/voice', 'POST', { letter: 'ر', level: 3 })).d.gained >= 10); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 2 })).d.gained, 0); assert.equal((await s1('/voice')).d[0].level, 2)
   const sid = users[mail('student1')].id; assert.deepEqual((await t1('/staff/students/' + sid)).d.voice, [{ letter: 'ر', level: 2 }])

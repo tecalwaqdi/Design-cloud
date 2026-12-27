@@ -2,11 +2,10 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import '@fontsource-variable/readex-pro'
-import '@fontsource-variable/kufam'
 import '@fontsource/amiri-quran'
 import './app.css'
 import { MODULES, type Module } from '../shared/config'
-import { Icon, Logo, Modal, Provider, SIZES, api, isStaff, speak, useAct, useApp, useZone } from './core'
+import { Icon, Logo, Modal, Provider, api, isStaff, speak, useApp, useZone } from './core'
 import { Landing, Login, Register, Setup } from './pages/Public'
 import { Enrich, Hifz, Makhraj, Sign, Tilawah } from './pages/Learn'
 import { Voice } from './pages/Voice'
@@ -48,9 +47,9 @@ function useStudentNav(): Item[] {
   for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
   return out
 }
-/** تكبير الخط والتباين لكل طالب، في مكان ثابت أعلى كل صفحة */
+/** زر ثابت يقرأ الصفحة لمن فعّله من حسابه */
 export function Tools() {
-  const { toast, has, size, setSize, user, reload } = useApp(), act = useAct(), [on, setOn] = useState(false), loc = useLocation(), i = SIZES.findIndex(x => x >= size - .01)
+  const { toast, has } = useApp(), [on, setOn] = useState(false), loc = useLocation()
   useEffect(() => () => { window.speechSynthesis?.cancel(); setOn(false) }, [loc.pathname])
   const read = () => {
     if (on) { speechSynthesis.cancel(); return setOn(false) }
@@ -60,9 +59,8 @@ export function Tools() {
     if (!speak(out.filter(Boolean).join('، '))) return toast('القراءة الصوتية غير متاحة في هذا المتصفح.', true)
     setOn(true); const t = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(t); setOn(false) } }, 500)
   }
-  const dark = has('highContrast'), student = user?.role === 'student'
-  if (!student && !(isStaff(user) && !loc.pathname.startsWith('/admin'))) return null
-  return <div className="tools noprint" role="group" aria-label="أدوات القراءة">{<><button type="button" aria-label="صغّر الخط" disabled={i <= 0} onClick={() => setSize(SIZES[i - 1])}><span className="aa s">أ</span><Icon n="minus" size={18} /></button><button type="button" aria-label="كبّر الخط" disabled={i >= SIZES.length - 1} onClick={() => setSize(SIZES[i + 1])}><span className="aa">أ</span><Icon n="plus" size={18} /></button>{student && <button type="button" aria-label="ألوان ليلية بتباين عالٍ" aria-pressed={dark} disabled={act.busy} onClick={() => act.run(async () => { await api('/me', 'PATCH', { prefs: { features: { ...user!.prefs.features, highContrast: !dark } } }); await reload() })}><Icon n="contrast" size={26} /></button>}</>}{has('narration') && <button type="button" aria-label={on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'} aria-pressed={on} onClick={read}><Icon n={on ? 'pause' : 'speaker'} size={28} /></button>}</div>
+  if (!has('narration')) return null
+  return <button type="button" className="fab noprint" aria-label={on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'} aria-pressed={on} onClick={read}><Icon n={on ? 'pause' : 'speaker'} size={28} /></button>
 }
 function Shell({ items, home }: { items: Item[]; home: string }) {
   const { user, settings, needs, me, setView, reload } = useApp(), zone = useZone(), student = items.some(i => i.tab), [more, setMore] = useState(false), loc = useLocation(), main = useRef<HTMLElement>(null), first = useRef(true), staff = isStaff(user), admin = loc.pathname.startsWith('/admin')
@@ -75,10 +73,10 @@ function Shell({ items, home }: { items: Item[]; home: string }) {
   return <div className={'shell' + (admin ? ' admin' : '')}><a className="skip" href="#main">انتقل إلى المحتوى</a>
     <nav className="side" aria-label="الأقسام"><Link className="brand" to={home}><Logo />{settings.name}</Link>{list('s')}<div className="nfoot">{foot}</div></nav>
     <main className="main" id="main" ref={main} tabIndex={-1}>
-      <div className="top noprint"><Link className="brand" to={home}><Logo size={30} />{settings.name}</Link><Tools /></div>
+      {(admin || !student) && <div className="top noprint"><Link className="brand" to={home}><Logo size={28} />{settings.name}</Link></div>}<Tools />
       {staff && !admin && <div className="peekbar noprint" role="group" aria-label="الواجهة التي تعاينها">{needs.map(n => <button key={n.key} type="button" aria-pressed={me.key === n.key} onClick={() => setView(n.key)}>{n.label}</button>)}</div>}
       {user!.must_change && <p className="notice"><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={staff ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
-    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={28} />{SHORT[i.label] ?? i.label}</NavLink>)}{student && !staff ? <NavLink to="/profile"><Icon n="user" size={28} />حسابي</NavLink> : <button type="button" onClick={() => setMore(true)}><Icon n="more" size={28} />المزيد</button>}</nav>
+    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={25} />{SHORT[i.label] ?? i.label}</NavLink>)}{student && !staff ? <NavLink to="/profile"><Icon n="user" size={25} />حسابي</NavLink> : <button type="button" onClick={() => setMore(true)}><Icon n="more" size={25} />المزيد</button>}</nav>
     {more && <Modal title="كل الأقسام" onClose={() => setMore(false)}><nav>{list('m')}{foot}</nav></Modal>}</div>
 }
 function App() {
