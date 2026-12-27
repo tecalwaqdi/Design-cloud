@@ -8,12 +8,25 @@ const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')
 const hmac = async (key, s) => hex(await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']), enc.encode(s)));
 const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i % (b.length || 1)); return d === 0; };
 const now = () => Math.floor(Date.now() / 1000);
+/* The password set in the app (table auth) replaces ADMIN_PASSWORD. Only a keyed hash is stored.
+   Forgotten? Delete the row in auth and ADMIN_PASSWORD works again. */
+const clean = v => (typeof v === 'string' ? v : '').trim();
+const pwHash = (env, salt, pw) => hmac(env.SESSION_SECRET, `pw|${salt}|${pw}`);
+const stored = env => env.DB.prepare('SELECT salt, hash FROM auth WHERE id = 1').first();
+async function rightPassword(env, pw) {
+  const a = await stored(env);
+  return a ? same(await pwHash(env, a.salt, pw), a.hash) : same(await pwHash(env, '', pw), await pwHash(env, '', clean(env.ADMIN_PASSWORD)));
+}
 /* Changing the password also ends every open session. */
-const sessionKey = env => env.SESSION_SECRET + '|' + env.ADMIN_PASSWORD;
+const sessionKey = async env => env.SESSION_SECRET + '|' + ((await stored(env))?.hash ?? env.ADMIN_PASSWORD);
+async function cookie(req, env) {
+  const exp = now() + 30 * DAY, secure = new URL(req.url).protocol === 'https:' ? ' Secure;' : '';
+  return { 'set-cookie': `s=${exp}.${await hmac(await sessionKey(env), 's' + exp)}; Path=/; HttpOnly;${secure} SameSite=Lax; Max-Age=${30 * DAY}` };
+}
 
 async function isAdmin(req, env) {
   const [exp, sig] = (/(?:^|; )s=([\w.]+)/.exec(req.headers.get('cookie') || '')?.[1] || '').split('.');
-  return !!sig && +exp > now() && same(await hmac(sessionKey(env), 's' + exp), sig);
+  return !!sig && +exp > now() && same(await hmac(await sessionKey(env), 's' + exp), sig);
 }
 async function limited(env, req, max, secs) {
   const slot = Math.floor(now() / secs), k = await hmac(env.SESSION_SECRET, `${req.headers.get('cf-connecting-ip') || ''}|${slot}`);
@@ -65,10 +78,8 @@ async function api(req, env, path) {
   }
   if (path === 'login' && post) {
     if (await limited(env, req, 8, 900)) return bad('محاولات كثيرة. حاول بعد ربع ساعة.', 429);
-    const k = env.SESSION_SECRET;
-    if (!same(await hmac(k, String(body.password ?? '').trim().slice(0, 200)), await hmac(k, env.ADMIN_PASSWORD.trim()))) return bad('كلمة المرور غير صحيحة', 403);
-    const exp = now() + 30 * DAY, secure = new URL(req.url).protocol === 'https:' ? ' Secure;' : '';
-    return json({ ok: true }, 200, { 'set-cookie': `s=${exp}.${await hmac(sessionKey(env), 's' + exp)}; Path=/; HttpOnly;${secure} SameSite=Lax; Max-Age=${30 * DAY}` });
+    if (!await rightPassword(env, clean(body.password))) return bad('كلمة المرور غير صحيحة', 403);
+    return json({ ok: true }, 200, await cookie(req, env));
   }
   if (path === 'logout' && post) return json({ ok: true }, 200, { 'set-cookie': 's=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' });
 
@@ -87,6 +98,17 @@ async function api(req, env, path) {
       ? env.DB.prepare('INSERT INTO docs (col, id, data, at) VALUES (?, ?, ?, ?) ON CONFLICT (col, id) DO UPDATE SET data = excluded.data').bind(o.col, o.id, JSON.stringify(o.data), Date.now())
       : env.DB.prepare('DELETE FROM docs WHERE col = ? AND id = ?').bind(o.col, o.id)));
     return json({ ok: true });
+  }
+  if (path === 'password' && post) {
+    const next = clean(body.next);
+    if (next.length < 8 || next.length > 100) return bad('كلمة المرور الجديدة من 8 إلى 100 حرف');
+    if (await limited(env, req, 8, 900)) return bad('محاولات كثيرة. حاول بعد ربع ساعة.', 429);
+    if (!await rightPassword(env, clean(body.current))) return bad('كلمة المرور الحالية غير صحيحة', 403);
+    const salt = crypto.randomUUID(), hash = await pwHash(env, salt, next), at = new Date();
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO auth (id, salt, hash) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET salt = excluded.salt, hash = excluded.hash').bind(salt, hash),
+      env.DB.prepare("INSERT INTO docs (col, id, data, at) VALUES ('log', ?, ?, ?)").bind(crypto.randomUUID(), JSON.stringify({ at: at.toISOString(), text: 'تغيّرت كلمة المرور' }), +at)]);
+    return json({ ok: true }, 200, await cookie(req, env));
   }
   if (path === 'photo-delete' && post) { await env.DB.prepare('DELETE FROM photos WHERE id = ?').bind(String(body.id)).run(); return json({ ok: true }); }
   return bad('غير موجود', 404);

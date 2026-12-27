@@ -19,6 +19,8 @@ npm run deploy
 npx wrangler secret put ADMIN_PASSWORD
 npx wrangler secret put SESSION_SECRET         # نص عشوائي طويل
 ```
+تغيير كلمة المرور من «الإعدادات». إذا نُسيت: احذف الصف من جدول `auth` فتعود `ADMIN_PASSWORD` للعمل.
+
 بيانات `db/seed.mjs` تجريبية، لا تضعها في القاعدة المنشورة.
 
 موقع كل شقة على صورة المبنى 107 محدد في `ROWS` و`BAYS` داخل `public/app.js`.

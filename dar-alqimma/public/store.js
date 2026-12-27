@@ -74,4 +74,5 @@ export async function dropPhoto(id) {
   try { await (hosted() ? call('photo-delete', { id }) : assets?.delete(id)); } catch { /* the photo is already unlinked */ }
 }
 export async function login(password) { await call('login', { password }); await refresh(); }
+export const changePassword = (current, next) => call('password', { current, next });
 export async function logout() { await call('logout', {}); await refresh(); }

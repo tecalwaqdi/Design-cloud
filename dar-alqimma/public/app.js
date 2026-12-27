@@ -1,5 +1,5 @@
 import { ST, st, esc, num, floorName, rooms, baths, flats, unitTitle, publicUnit, shareView, shareInit } from './share.js';
-import { S, sub, start, commit, upload, dropPhoto, login, logout, uid, token, hosted, photoUrl, shareUrl } from './store.js';
+import { S, sub, start, commit, upload, dropPhoto, login, logout, changePassword, uid, token, hosted, photoUrl, shareUrl } from './store.js';
 
 const $ = (s, r = document) => r.querySelector(s), A = $('#app'), D = $('#dlg');
 const ico = k => `<svg class="ico" aria-hidden="true"><use href="#i-${k}"/></svg>`;
@@ -111,9 +111,14 @@ const V = {
   },
   settings() {
     const c = S.settings;
-    return `<div class="cols"><form class="sheet" id="sf"><h2>بياناتك عند العميل</h2><div class="grid">${inp('cCo', 'اسم الشركة', c.company || 'دار القمة', 'maxlength="60"')}${inp('cCur', 'رمز العملة', c.currency || 'ر.س', 'maxlength="12"')}
+    return `<div class="cols"><div><form class="sheet" id="sf"><h2>بياناتك عند العميل</h2><div class="grid">${inp('cCo', 'اسم الشركة', c.company || 'دار القمة', 'maxlength="60"')}${inp('cCur', 'رمز العملة', c.currency || 'ر.س', 'maxlength="12"')}
       ${inp('cWa', 'واتساب مع رمز الدولة', c.whatsapp, 'type="tel" dir="ltr" maxlength="20" placeholder="9665…"')}${inp('cPhone', 'رقم الاتصال', c.phone, 'type="tel" dir="ltr" maxlength="20"')}</div>
       <p>يظهر زر واتساب في صفحة الشقة ليرد عليك العميل مباشرة.</p><button class="btn dark">حفظ</button></form>
+      ${hosted() ? `<form class="sheet" id="pf"><h2>كلمة المرور</h2><input type="text" autocomplete="username" value="dar-alqimma" hidden><div class="grid">
+        <label class="w">الحالية<input id="pOld" type="password" autocomplete="current-password" dir="ltr"></label>
+        <label>الجديدة<input id="pNew" type="password" autocomplete="new-password" dir="ltr" maxlength="100"></label><label>أعد كتابتها<input id="pNew2" type="password" autocomplete="new-password" dir="ltr" maxlength="100"></label>
+        <label class="check w"><input type="checkbox" id="pShow">أظهر ما أكتبه</label></div>
+        <p>8 أحرف على الأقل. التغيير يُخرج كل الأجهزة الأخرى.</p><p class="msg" id="pMsg" role="alert"></p><button class="btn dark">غيّر كلمة المرور</button></form>` : ''}</div>
       <section class="sheet"><h2>آخر التغييرات</h2>${S.log.length ? `<ul class="feed">${S.log.slice(0, 30).map(l => `<li><span>${esc(l.text)}<small>${ltr(when(l.at))}</small></span></li>`).join('')}</ul>` : '<p>يظهر هنا كل تغيير تعمله.</p>'}</section></div>${hosted() ? '<button class="btn quiet" data-out>خروج</button>' : ''}`;
   }
 };
@@ -268,6 +273,7 @@ function draw(force) {
 }
 A.addEventListener('input', e => { if (e.target.id === 'q') { F.q = e.target.value; unitsBody(); } });
 A.addEventListener('change', async e => {
+  if (e.target.id === 'pShow') for (const i of ['pOld', 'pNew', 'pNew2']) $('#' + i).type = e.target.checked ? 'text' : 'password';
   const id = e.target.dataset.up; if (!id) return;
   const files = [...e.target.files], ids = []; let i = 0;
   try { for (const f of files) { toast(`جارٍ رفع الصورة ${++i} من ${files.length}…`); ids.push(await upload(f)); } } catch (x) { toast(x.message || 'تعذّر رفع الصورة'); }
@@ -296,6 +302,15 @@ document.addEventListener('click', async e => {
 A.addEventListener('submit', async e => {
   e.preventDefault();
   if (e.target.id === 'lf') { const m = $('.msg', A), b = $('button', e.target); b.disabled = true; m.textContent = ''; try { await login($('#pw').value); } catch (x) { m.textContent = x.message; b.disabled = false; } }
+  if (e.target.id === 'pf') {
+    const m = $('#pMsg'), b = $('button', e.target), say = (t, i) => { m.className = 'msg late'; m.textContent = t; if (i) $('#' + i).focus(); };
+    if (!val('pOld')) return say('اكتب كلمة المرور الحالية.', 'pOld');
+    if (val('pNew').length < 8) return say('الجديدة قصيرة. اكتب 8 أحرف على الأقل.', 'pNew');
+    if (val('pNew') !== val('pNew2')) return say('الكلمتان الجديدتان غير متطابقتين.', 'pNew2');
+    b.disabled = true; m.textContent = '';
+    try { await changePassword(val('pOld'), val('pNew')); e.target.reset(); for (const i of ['pOld', 'pNew', 'pNew2']) $('#' + i).type = 'password'; toast('تغيّرت كلمة المرور'); } catch (x) { say(x.message); }
+    b.disabled = false;
+  }
   if (e.target.id === 'sf') run([{ col: 'settings', id: 'main', data: { ...S.settings, company: val('cCo'), currency: val('cCur'), whatsapp: latin(val('cWa')), phone: latin(val('cPhone')) } }], 'حُفظت الإعدادات');
 });
 addEventListener('hashchange', () => { if (D.open) D.close(); draw(); });
