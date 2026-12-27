@@ -114,7 +114,7 @@ async function api(req, env, path) {
   return bad('غير موجود', 404);
 }
 
-const page = (title, head, body, status = 200) => new Response(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="robots" content="noindex">${head}<link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/share.css"></head><body>${body}</body></html>`,
+const page = (title, head, body, status = 200) => new Response(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="robots" content="noindex">${head}<link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap"><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/share.css"></head><body>${body}</body></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff' } });
 
 async function share(req, env, t) {
