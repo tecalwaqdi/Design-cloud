@@ -43,7 +43,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const toast = useCallback((t: string, bad?: boolean) => { const id = ++n.current; setToasts(x => [...x.slice(-2), { id, t, bad }]); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 5000) }, [])
   const u = boot?.user, preview = isStaff(u ?? null) && !path.startsWith('/admin'), me = boot && (boot.needs.find(x => x.key === (preview ? view : u?.role === 'student' ? u.need : '')) ?? (preview || u?.role === 'student' ? boot.needs[0] : PLAIN))
   const has = (f: Feature) => !!me && ((preview ? undefined : u?.prefs.features?.[f]) ?? me.features.includes(f))
-  const contrast = has('highContrast'), big = has('bigText'), color = boot?.settings.color, name = boot?.settings.name, key = me?.key, scale = !u || big ? size || (big ? 1.2 : 1) : 1
+  const contrast = has('highContrast'), big = has('bigText') || (u?.role === 'student' && size >= 1.4), color = boot?.settings.color, name = boot?.settings.name, key = me?.key, scale = !u || preview || u.role === 'student' ? size || (has('bigText') ? 1.2 : 1) : 1
   useEffect(() => {
     const d = document.documentElement
     d.toggleAttribute('data-contrast', contrast); d.toggleAttribute('data-big', big); d.style.setProperty('--scale', String(scale)); d.dataset.need = key ?? 'none'
@@ -58,7 +58,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!g.gained) return
     toast(`+${g.gained} نقطة`); buzz(120); flash(); g.tasks.forEach(t => toast(`أنجزت مهمة: ${t}`))
     const a = levelOf(g.points - g.gained), b = levelOf(g.points), out: Party[] = []
-    if (g.goal) out.push({ art: me?.key === 'deafmute' ? 'hand' : 'eye', title: 'اكتملت نقاط اليوم', text: 'أضأت الرسم كله. كل ما تفعله الآن زيادة جميلة.' })
+    if (g.goal) out.push({ art: me?.key === 'mute' ? 'lips' : 'hand', title: 'اكتملت نقاط اليوم', text: 'أضأت الرسم كله. كل ما تفعله الآن زيادة جميلة.' })
     if (g.gift) out.push({ art: ITEMS[g.gift - 1]?.[1] ?? 'star', title: g.gift <= ITEMS.length ? `لوحة جديدة: ${ITEMS[g.gift - 1][0]}` : 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام اليوم، فانضمت إلى لوحاتك.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
     if (g.week) out.push({ art: 'sun', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
     if (b.n > a.n) out.push({ art: 'star', level: b.n, title: `مستوى ${b.name}`, text: 'نورك يكبر مع كل آية وكل حرف.' })

@@ -48,7 +48,7 @@ function useStudentNav(): Item[] {
   for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
   return out
 }
-/** أدوات السمع والبصر في مكان ثابت أعلى كل صفحة */
+/** تكبير الخط والتباين لكل طالب، في مكان ثابت أعلى كل صفحة */
 export function Tools() {
   const { toast, has, size, setSize, user, reload } = useApp(), act = useAct(), [on, setOn] = useState(false), loc = useLocation(), i = SIZES.findIndex(x => x >= size - .01)
   useEffect(() => () => { window.speechSynthesis?.cancel(); setOn(false) }, [loc.pathname])
@@ -61,8 +61,8 @@ export function Tools() {
     setOn(true); const t = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(t); setOn(false) } }, 500)
   }
   const dark = has('highContrast'), student = user?.role === 'student'
-  if (!has('bigText') && !has('narration')) return null
-  return <div className="tools noprint" role="group" aria-label="أدوات القراءة">{has('bigText') && <><button type="button" aria-label="صغّر الخط" disabled={i <= 0} onClick={() => setSize(SIZES[i - 1])}><span className="aa s">أ</span><Icon n="minus" size={18} /></button><button type="button" aria-label="كبّر الخط" disabled={i >= SIZES.length - 1} onClick={() => setSize(SIZES[i + 1])}><span className="aa">أ</span><Icon n="plus" size={18} /></button>{student && <button type="button" aria-label="ألوان ليلية بتباين عالٍ" aria-pressed={dark} disabled={act.busy} onClick={() => act.run(async () => { await api('/me', 'PATCH', { prefs: { features: { ...user!.prefs.features, highContrast: !dark } } }); await reload() })}><Icon n="contrast" size={26} /></button>}</>}{has('narration') && <button type="button" aria-label={on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'} aria-pressed={on} onClick={read}><Icon n={on ? 'pause' : 'speaker'} size={28} /></button>}</div>
+  if (!student && !(isStaff(user) && !loc.pathname.startsWith('/admin'))) return null
+  return <div className="tools noprint" role="group" aria-label="أدوات القراءة">{<><button type="button" aria-label="صغّر الخط" disabled={i <= 0} onClick={() => setSize(SIZES[i - 1])}><span className="aa s">أ</span><Icon n="minus" size={18} /></button><button type="button" aria-label="كبّر الخط" disabled={i >= SIZES.length - 1} onClick={() => setSize(SIZES[i + 1])}><span className="aa">أ</span><Icon n="plus" size={18} /></button>{student && <button type="button" aria-label="ألوان ليلية بتباين عالٍ" aria-pressed={dark} disabled={act.busy} onClick={() => act.run(async () => { await api('/me', 'PATCH', { prefs: { features: { ...user!.prefs.features, highContrast: !dark } } }); await reload() })}><Icon n="contrast" size={26} /></button>}</>}{has('narration') && <button type="button" aria-label={on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'} aria-pressed={on} onClick={read}><Icon n={on ? 'pause' : 'speaker'} size={28} /></button>}</div>
 }
 function Shell({ items, home }: { items: Item[]; home: string }) {
   const { user, settings, needs, me, setView, reload } = useApp(), zone = useZone(), student = items.some(i => i.tab), [more, setMore] = useState(false), loc = useLocation(), main = useRef<HTMLElement>(null), first = useRef(true), staff = isStaff(user), admin = loc.pathname.startsWith('/admin')

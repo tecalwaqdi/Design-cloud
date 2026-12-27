@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { client } from './client.mjs'
 const key = process.env.SETUP_KEY ?? 'local-setup-key', id = Date.now(), mail = n => `${n}${id}@example.test`, pw = 'password-123'
 const [admin, t1, t2, s1, s2, anon] = Array.from({ length: 6 }, client)
-const reg = (c, n, x = {}) => c('/auth/register', 'POST', { name: n, email: mail(n), password: pw, need: 'deafmute', consent: true, ...x })
+const reg = (c, n, x = {}) => c('/auth/register', 'POST', { name: n, email: mail(n), password: pw, need: 'deaf', consent: true, ...x })
 let users, k1
 
 test('الإعداد يتطلب المفتاح ولا يتكرر', async () => {
@@ -14,10 +14,10 @@ test('الإعداد يتطلب المفتاح ولا يتكرر', async () => {
   assert.equal((await anon('/auth/setup', 'POST', { key, name: 'a', email: mail('y'), password: pw })).s, 409)
 })
 test('التسجيل: الموافقة والاحتياج والدور', async () => {
-  assert.equal((await reg(anon, 'n', { consent: false })).s, 400); assert.equal((await reg(anon, 'n', { need: 'zzz' })).s, 400); assert.equal((await reg(anon, 'n', { need: '' })).s, 400, 'النوع إجباري'); assert.equal((await reg(anon, 'n', { need: 'deaf' })).s, 400)
+  assert.equal((await reg(anon, 'n', { consent: false })).s, 400); assert.equal((await reg(anon, 'n', { need: 'zzz' })).s, 400); assert.equal((await reg(anon, 'n', { need: '' })).s, 400, 'النوع إجباري'); assert.equal((await reg(anon, 'n', { need: 'lowsense' })).s, 400)
   assert.equal((await reg(s1, 'student1', { role: 'admin' })).d.status, 'active')
   assert.equal((await s1('/boot')).d.user.role, 'student', 'لا يمنح نفسه دور المدير')
-  await reg(s2, 'student2', { need: 'lowsense' }); assert.equal((await reg(t1, 'teacher1', { role: 'teacher' })).d.status, 'pending'); await reg(t2, 'teacher2', { role: 'teacher' })
+  await reg(s2, 'student2', { need: 'mute' }); assert.equal((await reg(t1, 'teacher1', { role: 'teacher' })).d.status, 'pending'); await reg(t2, 'teacher2', { role: 'teacher' })
   assert.equal((await t1('/auth/login', 'POST', { email: mail('teacher1'), password: pw })).s, 403)
   assert.equal((await reg(anon, 'student1')).s, 409)
 })
@@ -52,7 +52,7 @@ test('النقاط لا تتكرر والمهام والشارات تُمنح و
   assert.equal((await t1('/progress', 'POST', { type: 'read', ref: '1' })).s, 403)
 })
 test('المحتوى يصل لمن وُجّه إليه، والروابط آمنة', async () => {
-  const c = { module: 'enrich', title: 'للصم', needs: ['deafmute'], published: true, url: '' }
+  const c = { module: 'enrich', title: 'للصم', needs: ['deaf'], published: true, url: '' }
   assert.equal((await t1('/staff/t/content', 'POST', { ...c, url: 'javascript:alert(1)' })).s, 400)
   const r = await t1('/staff/t/content', 'POST', c); assert.equal(r.s, 200)
   const has = async x => (await x('/content/enrich')).d.some(y => y.id === r.d.id); assert.ok(await has(s1)); assert.ok(!await has(s2))
@@ -151,7 +151,7 @@ test('قاموس الإشارة، وحذف المقاطع مع أصحابها', 
 test('حد محاولات الدخول', async () => { let r; for (let i = 0; i < 11; i++) r = await anon('/auth/login', 'POST', { email: mail('none'), password: 'x' }); assert.equal(r.s, 429) })
 test('ضعف السمع والنطق: تدريب الصوت، وعباراتي، والتسميع باللمس، والحلقة بالكتابة', async () => {
   const n = (await s1('/boot')).d.needs, f = k => n.find(x => x.key === k).features
-  assert.deepEqual(n.map(x => x.key), ['deafmute', 'lowsense']); assert.ok(['clarity', 'voice', 'bigText', 'narration'].every(x => f('lowsense').includes(x))); assert.ok(['sign', 'aac'].every(x => f('deafmute').includes(x))); assert.ok(!f('deafmute').includes('audio'))
+  assert.deepEqual(n.map(x => x.key), ['deaf', 'mute']); assert.ok(['audio', 'clarity', 'voice', 'aac'].every(x => f('mute').includes(x))); assert.ok(['sign', 'aac'].every(x => f('deaf').includes(x))); assert.ok(!f('deaf').includes('audio'))
   assert.equal((await s1('/voice', 'POST', { letter: 'x', level: 1 })).s, 400); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 4 })).s, 400); assert.equal((await t1('/voice', 'POST', { letter: 'ر', level: 1 })).s, 403)
   assert.ok((await s1('/voice', 'POST', { letter: 'ر', level: 3 })).d.gained >= 10); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 2 })).d.gained, 0); assert.equal((await s1('/voice')).d[0].level, 2)
   const sid = users[mail('student1')].id; assert.deepEqual((await t1('/staff/students/' + sid)).d.voice, [{ letter: 'ر', level: 2 }])
@@ -167,7 +167,7 @@ test('ضعف السمع والنطق: تدريب الصوت، وعباراتي،
   await host({ status: 'ended' }); assert.equal((await admin('/live/' + l)).d.caption, '')
 })
 test('التحفيز: مهمة خاصة، وهدية، وهدف، وتشجيع', async () => {
-  const c = client(); await reg(c, 'student4', { need: 'lowsense' }); const code = (await admin('/staff/t/classes')).d.find(x => x.id === k1).code; await c('/me', 'PATCH', { class_code: code, prefs: { goal: 15 } })
+  const c = client(); await reg(c, 'student4', { need: 'mute' }); const code = (await admin('/staff/t/classes')).d.find(x => x.id === k1).code; await c('/me', 'PATCH', { class_code: code, prefs: { goal: 15 } })
   assert.equal((await c('/boot')).d.user.prefs.goal, 15); await c('/me', 'PATCH', { prefs: { features: { flash: true } } }); const pf = (await c('/boot')).d.user.prefs; assert.equal(pf.goal, 15, 'لا يضيع الهدف'); await c('/me', 'PATCH', { prefs: { goal: 30 } }); assert.equal((await c('/boot')).d.user.prefs.features.flash, true); await c('/me', 'PATCH', { prefs: { goal: 15 } })
   const sid = (await admin('/staff/users')).d.find(x => x.email === mail('student4')).id, T = `/staff/students/${sid}`, task = { title: 'أتقن آية من الإخلاص', event_type: 'ayah', target: 1, points: 25 }
   assert.equal((await t2(T + '/tasks', 'POST', task)).s, 404); assert.equal((await c(T + '/tasks', 'POST', task)).s, 403); assert.equal((await t1(T + '/tasks', 'POST', { ...task, event_type: 'x' })).s, 400); assert.equal((await t1(T + '/tasks', 'POST', task)).s, 200)
