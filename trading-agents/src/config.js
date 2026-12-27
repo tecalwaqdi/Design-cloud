@@ -1,10 +1,9 @@
 export const config = {
-  symbols: ['BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'SOLUSDT', 'XRPUSDT', 'ADAUSDT', 'LINKUSDT', 'AVAXUSDT'],
-  interval: '4h',
+  symbols: ['BTC', 'ETH', 'BNB', 'SOL', 'XRP', 'ADA', 'LINK', 'AVAX'],
   intervalMs: 4 * 3600_000,
   history: 500, // closed candles the analyst looks at
 
-  startCash: 10_000, // virtual USDT
+  startCash: 10_000, // virtual USD
   riskPerTrade: 0.01, // planned loss at the stop, as a share of equity
   minOrder: 10,
   fee: 0.001, // per side

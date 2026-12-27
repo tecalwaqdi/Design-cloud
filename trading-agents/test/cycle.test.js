@@ -18,13 +18,13 @@ function d1() {
   return { raw, prepare, async batch(list) { raw.exec('BEGIN'); try { for (const s of list) await s.run(); raw.exec('COMMIT'); } catch (e) { raw.exec('ROLLBACK'); throw e; } } };
 }
 
-const cfg = { ...config, symbols: ['BTCUSDT', 'ETHUSDT'] };
+const cfg = { ...config, symbols: ['BTC', 'ETH'] };
 const H4 = cfg.intervalMs, now = 1000 * H4 + 60_000;
 const candles = (lastT) => Array.from({ length: 300 }, (_, i) => {
   const c = i === 299 ? 136 : 100 + i * 0.1 + 3 * Math.sin(i / 3);
   return { t: lastT - (299 - i) * H4, o: c, h: c + 1, l: c - 1, c };
 });
-const market = (p, k = async () => candles(999 * H4)) => ({ prices: async () => ({ BTCUSDT: p, ETHUSDT: p }), klines: k });
+const market = (p, k = async () => candles(999 * H4)) => ({ prices: async () => ({ BTC: p, ETH: p }), klines: k });
 const read = (db) => JSON.parse(db.raw.prepare('SELECT json FROM state').get().json);
 
 test('buys once per candle, then sells at the stop and records it', async () => {
@@ -43,7 +43,7 @@ test('stale candles are not traded and are retried', async () => {
   const db = d1();
   await runCycle(db, cfg, now, market(136, async () => candles(998 * H4)));
   assert.deepEqual(read(db).positions, {});
-  assert.match(db.raw.prepare('SELECT last_error e FROM state').get().e, /BTCUSDT/);
+  assert.match(db.raw.prepare('SELECT last_error e FROM state').get().e, /BTC/);
   await runCycle(db, cfg, now + 300_000, market(136));
   assert.equal(Object.keys(read(db).positions).length, 2);
 });

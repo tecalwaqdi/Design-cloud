@@ -1,18 +1,28 @@
-const BASE = 'https://data-api.binance.vision/api/v3';
+// Live prices from Kraken's public API (USD pairs, no account or key).
+const BASE = 'https://api.kraken.com/0/public';
+const PAIR = { BTC: 'XBTUSD', ETH: 'ETHUSD', XRP: 'XRPUSD' };
+const KEY = { BTC: 'XXBTZUSD', ETH: 'XETHZUSD', XRP: 'XXRPZUSD' }; // Kraken answers under its old names
+const pair = (coin) => PAIR[coin] ?? `${coin}USD`;
+const key = (coin) => KEY[coin] ?? `${coin}USD`;
 
 async function get(path) {
   const r = await fetch(BASE + path, { signal: AbortSignal.timeout(15_000) });
-  if (!r.ok) throw new Error(`market data: HTTP ${r.status}`);
-  return r.json();
+  if (!r.ok) throw new Error(`Kraken: HTTP ${r.status}`);
+  const body = await r.json();
+  if (body.error?.length) throw new Error(`Kraken: ${body.error.join(', ')}`); // errors arrive with HTTP 200
+  return body.result;
 }
 
-export async function klines(symbol, cfg, { limit = cfg.history + 1, startTime, now = Date.now() } = {}) {
-  const rows = await get(`/klines?symbol=${symbol}&interval=${cfg.interval}&limit=${limit}${startTime ? `&startTime=${startTime}` : ''}`);
-  // Drop the candle that is still forming.
-  return rows.filter((r) => r[6] < now).map((r) => ({ t: r[0], o: +r[1], h: +r[2], l: +r[3], c: +r[4] }));
+export async function klines(coin, cfg, { now = Date.now() } = {}) {
+  const rows = (await get(`/OHLC?pair=${pair(coin)}&interval=${cfg.intervalMs / 60_000}`))[key(coin)];
+  if (!rows) throw new Error(`Kraken: no candles for ${coin}`);
+  return rows
+    .map((k) => ({ t: k[0] * 1000, o: +k[1], h: +k[2], l: +k[3], c: +k[4] }))
+    .filter((k) => k.t + cfg.intervalMs <= now) // drop the candle still forming
+    .slice(-cfg.history);
 }
 
-export async function prices(symbols) {
-  const rows = await get(`/ticker/price?symbols=${encodeURIComponent(JSON.stringify(symbols))}`);
-  return Object.fromEntries(rows.map((r) => [r.symbol, +r.price]));
+export async function prices(coins) {
+  const r = await get(`/Ticker?pair=${coins.map(pair).join(',')}`);
+  return Object.fromEntries(coins.filter((c) => +r[key(c)]?.c[0] > 0).map((c) => [c, +r[key(c)].c[0]]));
 }

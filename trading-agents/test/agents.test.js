@@ -19,8 +19,8 @@ test('indicators', () => {
 test('a stop hit loses exactly 1% of equity, costs included', () => {
   const s = newState(cfg);
   const o = riskManager(s, 100, 5, cfg);
-  executor.buy(s, 'BTCUSDT', 100, o, 5, 0, cfg);
-  const [trade] = monitor(s, { BTCUSDT: { open: 95, low: 80 } }, 1, cfg);
+  executor.buy(s, 'BTC', 100, o, 5, 0, cfg);
+  const [trade] = monitor(s, { BTC: { open: 95, low: 80 } }, 1, cfg);
   near(trade.pnl, -100);
   near(equity(s), 9900);
   near(s.realized, -100);
@@ -28,14 +28,14 @@ test('a stop hit loses exactly 1% of equity, costs included', () => {
 
 test('a gap fills below the stop', () => {
   const s = newState(cfg);
-  executor.buy(s, 'BTCUSDT', 100, riskManager(s, 100, 5, cfg), 5, 0, cfg);
-  const [trade] = monitor(s, { BTCUSDT: { open: 70, low: 65 } }, 1, cfg);
+  executor.buy(s, 'BTC', 100, riskManager(s, 100, 5, cfg), 5, 0, cfg);
+  const [trade] = monitor(s, { BTC: { open: 70, low: 65 } }, 1, cfg);
   near(trade.exit, 70 * (1 - cfg.slippage));
 });
 
 test('never spends more than cash', () => {
   const s = newState(cfg);
-  executor.buy(s, 'BTCUSDT', 100, riskManager(s, 100, 0.01, cfg), 0.01, 0, cfg);
+  executor.buy(s, 'BTC', 100, riskManager(s, 100, 0.01, cfg), 0.01, 0, cfg);
   assert.ok(s.cash >= 0 && s.cash < 1e-6);
   assert.equal(riskManager(s, 100, 5, cfg).ok, false);
 });
@@ -44,15 +44,15 @@ test('supervisor buys a breakout, trails the stop up only, and respects pause', 
   const k = breakout();
   assert.equal(analyst(k, cfg).signal, 'buy');
   const paused = { ...newState(cfg), paused: true };
-  supervisor(paused, { BTCUSDT: k }, 1, cfg);
+  supervisor(paused, { BTC: k }, 1, cfg);
   assert.deepEqual(paused.positions, {});
   const s = newState(cfg);
-  supervisor(s, { BTCUSDT: k }, 1, cfg);
-  const first = s.positions.BTCUSDT.stop;
-  supervisor(s, { BTCUSDT: [...k, { t: 301, o: 136, h: 137, l: 131, c: 132 }] }, 2, cfg);
-  assert.equal(s.positions.BTCUSDT.stop, first);
-  supervisor(s, { BTCUSDT: [...k, { t: 301, o: 136, h: 151, l: 136, c: 150 }] }, 3, cfg);
-  assert.ok(s.positions.BTCUSDT.stop > first);
+  supervisor(s, { BTC: k }, 1, cfg);
+  const first = s.positions.BTC.stop;
+  supervisor(s, { BTC: [...k, { t: 301, o: 136, h: 137, l: 131, c: 132 }] }, 2, cfg);
+  assert.equal(s.positions.BTC.stop, first);
+  supervisor(s, { BTC: [...k, { t: 301, o: 136, h: 151, l: 136, c: 150 }] }, 3, cfg);
+  assert.ok(s.positions.BTC.stop > first);
 });
 
 test('stays out of a downtrend', () => {

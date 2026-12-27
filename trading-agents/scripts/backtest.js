@@ -2,7 +2,7 @@
 // The coins were picked today, so the result is flattered by survivorship.
 import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { config as cfg } from '../src/config.js';
-import { klines } from '../src/market.js';
+import { klines } from '../src/binance.js';
 import { newState, equity, monitor, supervisor } from '../src/agents.js';
 
 const years = Number(process.argv[2] ?? 4);
@@ -12,7 +12,7 @@ const cache = new URL('../.cache/', import.meta.url);
 mkdirSync(cache, { recursive: true });
 
 async function load(s) {
-  const f = new URL(`${s}-${cfg.interval}-${start}.json`, cache);
+  const f = new URL(`${s}-4h-${start}.json`, cache);
   if (existsSync(f)) return JSON.parse(readFileSync(f));
   const out = [];
   let from = start - cfg.history * cfg.intervalMs;
@@ -78,7 +78,7 @@ for (let y = 0; y < years; y++) {
 }
 const rows = [];
 for (const [name, a, b] of periods) {
-  const r = run(a, b, cfg), h = hold(a, b, cfg.symbols), btc = hold(a, b, ['BTCUSDT']);
+  const r = run(a, b, cfg), h = hold(a, b, cfg.symbols), btc = hold(a, b, ['BTC']);
   rows.push({ period: name, agents: pct(r.ret), maxDD: pct(r.maxDD), trades: r.n, win: pct(r.win), PF: r.pf.toFixed(2), holdBasket: pct(h.ret), basketDD: pct(h.maxDD), holdBTC: pct(btc.ret), btcDD: pct(btc.maxDD) });
 }
 console.table(rows);

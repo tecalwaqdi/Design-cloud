@@ -1,8 +1,8 @@
 import { newState, equity, monitor, supervisor } from './agents.js';
-import * as binance from './market.js';
+import * as kraken from './market.js';
 
 // One live pass: stops first, then a team review for every coin with a newly closed candle.
-export async function runCycle(db, cfg, now = Date.now(), market = binance) {
+export async function runCycle(db, cfg, now = Date.now(), market = kraken) {
   // The lease stops two overlapping runs from trading the same state.
   const got = await db.prepare('UPDATE state SET lease = ? WHERE id = 1 AND lease < ?').bind(now + 120_000, now).run();
   if (!got.meta.changes) return { skipped: true };
@@ -15,18 +15,17 @@ export async function runCycle(db, cfg, now = Date.now(), market = binance) {
     Object.assign(state.prices, live);
     const quotes = Object.fromEntries(Object.entries(live).map(([s, p]) => [s, { open: p, low: p }]));
     const trades = monitor(state, quotes, now, cfg);
-    const events = trades.map((x) => `${x.symbol}: بيع (${x.reason}) ${x.pnl.toFixed(2)} USDT`);
+    const events = trades.map((x) => `${x.symbol}: بيع (${x.reason}) ${x.pnl.toFixed(2)} USD`);
 
     const expected = Math.floor(now / cfg.intervalMs) * cfg.intervalMs - cfg.intervalMs;
     const due = cfg.symbols.filter((s) => live[s] && (state.lastCandle[s] ?? 0) < expected);
-    const loaded = await Promise.allSettled(due.map((s) => market.klines(s, cfg, { now })));
     const fresh = {};
-    const failed = [];
-    due.forEach((s, i) => {
-      const candles = loaded[i].value;
+    const failed = cfg.symbols.filter((s) => !live[s]);
+    for (const s of due) { // one at a time, to stay within the public rate limit
+      const candles = await market.klines(s, cfg, { now }).catch((e) => console.warn(s, e.message));
       // Stale or missing data: leave the coin alone and try again on the next run.
       if (candles?.at(-1)?.t === expected) { fresh[s] = candles; state.lastCandle[s] = expected; } else failed.push(s);
-    });
+    }
     if (Object.keys(fresh).length) {
       const r = supervisor(state, fresh, now, cfg);
       trades.push(...r.trades);

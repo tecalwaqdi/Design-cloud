@@ -99,8 +99,8 @@ export function supervisor(state, candlesBySymbol, t, cfg) {
     const order = riskManager(state, price, a.atr, cfg);
     if (!order.ok) { events.push(`${s}: رفض مدير المخاطر، ${order.reason}`); continue; }
     executor.buy(state, s, price, order, a.atr, t, cfg);
-    events.push(`${s}: شراء بقيمة ${(order.qty * price).toFixed(0)} USDT، الوقف ${order.stop.toPrecision(6)}`);
+    events.push(`${s}: شراء بقيمة ${(order.qty * price).toFixed(0)} USD، الوقف ${order.stop.toPrecision(6)}`);
   }
-  for (const x of trades) events.push(`${x.symbol}: بيع (${x.reason}) ${x.pnl.toFixed(2)} USDT`);
+  for (const x of trades) events.push(`${x.symbol}: بيع (${x.reason}) ${x.pnl.toFixed(2)} USD`);
   return { trades, events };
 }
