@@ -98,7 +98,7 @@ export function strands(canvas, readLevel) {
     level += (readLevel() - level) * 0.08;
     phase += dt * (0.00022 + level * 0.0011);
     const { ctx, w, h } = fit(canvas);
-    const N = 16, mid = h * 0.5, amp = h * (0.05 + level * 0.15);
+    const N = 10, mid = h * 0.5, amp = h * (0.03 + level * 0.07);
     for (let i = 0; i < N; i++) {
       const k = i / (N - 1);
       ctx.beginPath();
@@ -131,18 +131,18 @@ export function foil(canvas) {
   if (calm.matches) return;
   const tones = ["#b8862b", "#d29c3a", "#80571a", "#c5cad3", "#858d9d"];
   const W = canvas.clientWidth, H = canvas.clientHeight;
-  const bits = Array.from({ length: 110 }, (_, i) => {
-    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.5, v = 380 + Math.random() * 640;
-    return { x: W / 2, y: H * 0.47, vx: Math.cos(a) * v * 0.72, vy: Math.sin(a) * v, s: 4 + Math.random() * 7, spin: 3 + Math.random() * 9, turn: Math.random() * TAU, c: tones[i % tones.length] };
+  const bits = Array.from({ length: 34 }, (_, i) => {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.5, v = 130 + Math.random() * 260;
+    return { x: W / 2, y: H * 0.6, vx: Math.cos(a) * v * 0.72, vy: Math.sin(a) * v, s: 2 + Math.random() * 3, spin: 3 + Math.random() * 9, turn: Math.random() * TAU, c: tones[i % tones.length] };
   });
-  const SEC = 2.5;
+  const SEC = 1.9;
   animate(SEC * 1000, (t) => {
     const { ctx } = fit(canvas);
     const s = t * SEC, drag = (1 - Math.exp(-1.7 * s)) / 1.7;
     ctx.globalAlpha = Math.min(1, (1 - t) * 3);
     for (const b of bits) {
       ctx.save();
-      ctx.translate(b.x + b.vx * drag, b.y + b.vy * drag + 150 * s * s);
+      ctx.translate(b.x + b.vx * drag, b.y + b.vy * drag + 60 * s * s);
       ctx.rotate(b.turn + s * b.spin * 0.4);
       ctx.scale(1, Math.cos(b.turn + s * b.spin)); // tumbling foil catches the light
       ctx.fillStyle = b.c;

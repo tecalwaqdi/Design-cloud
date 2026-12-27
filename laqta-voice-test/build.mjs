@@ -1,14 +1,14 @@
 // Copies the browser files that come from npm into public/vendor.
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+rmSync("public/vendor", { recursive: true, force: true });
 mkdirSync("public/vendor", { recursive: true });
 cpSync("node_modules/zego-express-engine-webrtc/ZegoExpressWebRTC.js", "public/vendor/zego.js");
-for (const [pkg, weights] of [["aref-ruqaa", [700]], ["ibm-plex-sans-arabic", [400, 600]]])
+for (const [pkg, weights] of [["el-messiri", [600]], ["tajawal", [400, 500]]])
   for (const set of ["arabic", "latin"])
     for (const w of weights)
       cpSync(`node_modules/@fontsource/${pkg}/files/${pkg}-${set}-${w}-normal.woff2`, `public/vendor/${pkg}-${set}-${w}.woff2`);
 
 // The page is bundled into the Worker itself (src/pages) rather than uploaded as separate static assets.
-import { readdirSync, rmSync, writeFileSync } from "node:fs";
 const types = { html: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", woff2: "font/woff2" };
 rmSync("src/pages", { recursive: true, force: true });
 mkdirSync("src/pages", { recursive: true });

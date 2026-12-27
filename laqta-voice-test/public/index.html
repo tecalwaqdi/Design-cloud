@@ -30,8 +30,8 @@
     <ul id="seats" class="seats" aria-label="الموجودون في الغرفة"></ul>
     <p id="alone" class="alone">أنت وحدك الآن. افتح نفس الرابط من الجوال الثاني.</p>
     <dl class="stats">
-      <div><dt>تأخير الصوت</dt><dd id="delay">–</dd></div>
-      <div><dt>فقد الصوت</dt><dd id="loss">–</dd></div>
+      <div><dt>التأخير</dt><dd id="delay">–</dd></div>
+      <div><dt>الفقد</dt><dd id="loss">–</dd></div>
     </dl>
     <p id="notice" class="error" role="alert"></p>
     <nav>
@@ -49,7 +49,6 @@
 <canvas id="foil" aria-hidden="true"></canvas>
 <canvas id="iris" aria-hidden="true"></canvas>
 <template id="giftArt">
-  <div class="rays"></div>
   <svg viewBox="0 0 280 270" aria-hidden="true">
     <defs>
       <linearGradient id="gGold" x1="0" x2="1" y2=".5"><stop stop-color="#80571a"/><stop offset=".35" stop-color="#b8862b"/><stop offset=".55" stop-color="#d29c3a"/><stop offset="1" stop-color="#80571a"/></linearGradient>
@@ -71,7 +70,6 @@
       <path d="M140 146c-46 0-62-44-36-44 20 0 32 24 36 44Zm0 0c46 0 62-44 36-44-20 0-32 24-36 44Z" fill="none" stroke="url(#gGold)" stroke-width="10" stroke-linejoin="round"/>
     </g>
   </svg>
-  <div class="flash"></div>
 </template>
 <script src="vendor/zego.js"></script>
 <script src="app.js" type="module"></script>
