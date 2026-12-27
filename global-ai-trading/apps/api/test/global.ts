@@ -10,6 +10,11 @@ export default async function () {
   const env = { ...process.env, ...TEST_ENV };
   if (!new URL(TEST_ENV.DATABASE_URL).pathname.endsWith('_test')) throw new Error('tests only run on a database whose name ends with _test');
   const { PrismaClient } = await import('@prisma/client');
+  // A fresh machine has no test database yet.
+  const url = new URL(TEST_ENV.DATABASE_URL), name = url.pathname.slice(1); url.pathname = '/postgres';
+  const root = new PrismaClient({ datasourceUrl: url.toString() });
+  if (!(await root.$queryRaw<unknown[]>`SELECT 1 FROM pg_database WHERE datname = ${name}`).length) await root.$executeRawUnsafe(`CREATE DATABASE "${name.replace(/"/g, '')}"`);
+  await root.$disconnect();
   const db = new PrismaClient({ datasourceUrl: TEST_ENV.DATABASE_URL });
   await db.$executeRawUnsafe('DROP SCHEMA IF EXISTS public CASCADE');
   await db.$executeRawUnsafe('CREATE SCHEMA public');
