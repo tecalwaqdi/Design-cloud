@@ -144,7 +144,7 @@ export class Executor {
   async applyExecutions(accountId: string, list: BrokerExecution[]) {
     let applied = 0;
     for (const e of list) {
-      const o = await this.db.order.findFirst({ where: { accountId, OR: [{ brokerOrderId: e.brokerOrderId }, ...(e.clientOrderId ? [{ clientOrderId: e.clientOrderId }] : [])] }, include: { instrument: { include: { exchange: true } }, account: true } });
+      const o = await this.db.order.findFirst({ where: { accountId, ...(e.clientOrderId ? { clientOrderId: e.clientOrderId } : { brokerOrderId: e.brokerOrderId }) }, include: { instrument: { include: { exchange: true } }, account: true } });
       if (!o) continue;
       const ok = await this.db.$transaction(async (tx) => {
         await this.db.lockAccount(tx, accountId);
@@ -176,11 +176,16 @@ export class Executor {
     if (!open.length) return { checked: 0, unknown: 0 };
     const { adapter, account, connection } = await this.brokers.forAccount(accountId, 'read');
     try {
-      await this.applyExecutions(accountId, await adapter.executions(account.externalId, new Date((open[0].sentAt ?? open[0].createdAt).getTime() - 60_000)));
+      const execs = await adapter.executions(account.externalId, new Date((open[0].sentAt ?? open[0].createdAt).getTime() - 60_000));
+      await this.applyExecutions(accountId, execs);
       for (const o of open) {
         if (o.status === 'SENDING' && Date.now() - (o.sentAt?.getTime() ?? 0) < 30_000) continue; // still inside the sending call
         const b = await adapter.orderByClientId(account.externalId, o.clientOrderId);
-        if (b) await this.applyBroker(o.id, b);
+        if (b) {
+          await this.applyBroker(o.id, b);
+          // The broker's own number was missing until now, so its executions could not be matched before.
+          if (!o.brokerOrderId && (await this.applyExecutions(accountId, execs.filter((e) => e.brokerOrderId === b.brokerOrderId)))) await this.applyBroker(o.id, b);
+        }
         else {
           if (o.status !== 'UNKNOWN') await this.markUnknown(o.id, 'the broker does not list this order');
           await this.db.orderEvent.create({ data: { orderId: o.id, status: 'UNKNOWN', detail: 'BROKER_STATES_NO_SUCH_ORDER' } });

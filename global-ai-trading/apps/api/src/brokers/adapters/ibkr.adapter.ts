@@ -20,6 +20,7 @@ const REJECT_CODES = new Set([103, 104, 105, 106, 107, 109, 110, 111, 113, 116, 
 
 export class IbkrAdapter implements BrokerAdapter {
   readonly key = 'IBKR';
+  readonly cancelOnlyFromSender = true;
   private api?: Api;
   private ready?: Promise<void>;
   private accountsList: string[] = [];

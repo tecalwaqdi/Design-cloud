@@ -29,7 +29,7 @@ export class Halts {
     const targetId = i.scope === 'ALL' ? '*' : i.targetId;
     if (!targetId) throw new AppError('TARGET_REQUIRED', 422);
     const kind = i.kind ?? 'FULL';
-    const row = await this.db.$transaction(async (tx) => {
+    const row = await this.db.urgent(() => this.db.$transaction(async (tx) => {
       // Waits for any order that is leaving right now, then closes the gate for everything behind it.
       await this.db.gateExclusive(tx);
       const halt = await tx.halt.create({ data: { scope: i.scope, targetId, kind, reason: i.reason, cause: i.cause, activatedBy: actor } });
@@ -44,7 +44,7 @@ export class Halts {
       const saved = await tx.halt.update({ where: { id: halt.id }, data: { result } });
       await this.audit.log({ traceId, actor, action: 'halt.activate', target: halt.id, accountId: i.scope === 'ACCOUNT' ? targetId : null, data: { ...i, result } }, tx);
       return saved;
-    });
+    }));
     this.bus.publish({ type: 'halt', data: { id: row.id } });
     await this.notify.emit('halt.activated', { scope: i.scope === 'ALL' ? 'الكل' : `${i.scope}`, reason: i.reason }, { link: '/halt' });
     return row;

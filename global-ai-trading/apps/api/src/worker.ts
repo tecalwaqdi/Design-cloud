@@ -12,6 +12,9 @@ import { Settings } from './settings/settings.service.js';
 const envs = (process.env.GAT_WORKER_ENVS ?? 'SIMULATION,PAPER').split(',').map((s) => s.trim()) as TradingEnv[];
 if (envs.includes('LIVE') && (envs.length > 1 || config().DEPLOY_ENV !== 'production')) throw new Error('A LIVE worker runs alone and only in production');
 
+// Brokers that give each connection an id must see the worker and the API as two connections.
+process.env.GAT_PROCESS = 'worker';
+
 async function main() {
   const app = await NestFactory.createApplicationContext(CoreModule, { logger: ['error', 'warn'] });
   app.enableShutdownHooks();

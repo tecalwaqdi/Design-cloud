@@ -38,5 +38,7 @@ export interface BrokerAdapter {
   place(ext: string, r: PlaceRequest): Promise<BrokerOrder>;
   cancel(ext: string, brokerOrderId: string): Promise<void>;
   search(q: string): Promise<InstrumentHit[]>;
+  /** The broker accepts a cancel only from the connection that placed the order. */
+  readonly cancelOnlyFromSender?: boolean;
   close?(): void;
 }

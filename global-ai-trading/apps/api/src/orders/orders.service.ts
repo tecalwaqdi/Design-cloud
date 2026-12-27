@@ -199,6 +199,12 @@ export class Orders {
     if (!['ACCEPTED', 'PARTIALLY_FILLED', 'CANCEL_REQUESTED'].includes(cur.status) || !cur.brokerOrderId) throw new AppError('ORDER_NOT_CANCELABLE', 409, { status: cur.status });
     await this.audit.log({ traceId, actor, action: 'order.cancel_requested', target: id, accountId: cur.accountId, env: cur.env });
     const { adapter, account } = await this.brokers.forAccount(cur.accountId, cur.env === 'SIMULATION' ? 'read' : 'trade');
+    if (adapter.cancelOnlyFromSender && process.env.GAT_PROCESS !== 'worker') {
+      // This broker accepts a cancel only from the connection that placed the order, and the worker holds it.
+      if (!(await this.queue.pushCancel(cur.env, id, actor, traceId))) throw new AppError('CANCEL_UNCONFIRMED', 502, { message: 'لم يصل طلب الإلغاء إلى الوسيط. الأمر قد يكون نشطاً.' });
+      await this.transition(id, 'CANCEL_REQUESTED', 'handed to the worker');
+      return this.db.order.findUniqueOrThrow({ where: { id } });
+    }
     try {
       await adapter.cancel(account.externalId, cur.brokerOrderId);
       await this.transition(id, 'CANCEL_REQUESTED', 'sent to broker');

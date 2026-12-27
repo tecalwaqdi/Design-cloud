@@ -9,6 +9,7 @@ import { BrowserService } from '../browser/browser.service.js';
 import { Db } from '../core/prisma.service.js';
 import { Catalog } from '../markets/catalog.service.js';
 import { Sender } from '../notify/sender.service.js';
+import { Orders } from '../orders/orders.service.js';
 import { Executor } from '../orders/executor.service.js';
 import { OrderQueue, queueName, redisOpts } from '../orders/queue.service.js';
 import { Reports } from '../reports/reports.service.js';
@@ -46,9 +47,9 @@ export function registerJobs(app: INestApplicationContext, envs: TradingEnv[]) {
 }
 /** Exactly one environment per worker. The executor refuses an order whose environment differs from the worker's. */
 export function orderWorker(app: INestApplicationContext, env: TradingEnv, concurrency: number) {
-  const exec = app.get(Executor);
-  const w = new Worker(queueName(env), async (j) => exec.dispatch(j.data.orderId, env), { connection: { ...redisOpts(), maxRetriesPerRequest: null }, concurrency, maxStalledCount: 0 });
+  const exec = app.get(Executor), orders = app.get(Orders);
+  const w = new Worker(queueName(env), async (j) => (j.name === 'cancel' ? (await orders.cancel(j.data.orderId, j.data.actor, j.data.traceId, { allowProtective: true })).status : exec.dispatch(j.data.orderId, env)), { connection: { ...redisOpts(), maxRetriesPerRequest: null }, concurrency, maxStalledCount: 0 });
   w.on('error', (e) => console.error(`queue ${env}:`, e.message));
-  w.on('failed', (j, e) => console.error('order dispatch failed', j?.data?.orderId, e.message));
+  w.on('failed', (j, e) => console.error(`order ${j?.name} failed`, j?.data?.orderId, e.message));
   return w;
 }

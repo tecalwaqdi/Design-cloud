@@ -24,5 +24,10 @@ export class OrderQueue implements OnModuleDestroy {
     try { await this.get(env).add('dispatch', { orderId, env }, { jobId: orderId, attempts: 1, removeOnComplete: true, removeOnFail: true }); return true; }
     catch { return false; }
   }
+  /** A cancel may be repeated safely, so it can wait in the queue and be tried again. */
+  async pushCancel(env: TradingEnv, orderId: string, actor: string, traceId: string) {
+    try { await this.get(env).add('cancel', { orderId, env, actor, traceId }, { priority: 1, attempts: 3, backoff: 2000, removeOnComplete: true, removeOnFail: true }); return true; }
+    catch { return false; }
+  }
   async onModuleDestroy() { await Promise.all([...this.q.values()].map((q) => q.close().catch(() => undefined))); }
 }
