@@ -26,16 +26,17 @@ say "Getting the code"
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin "$BRANCH"; git -C "$DIR" merge -q --ff-only FETCH_HEAD; else git clone -q --branch "$BRANCH" --single-branch "$REPO" "$DIR"; fi
 cd "$APP"
 
-ENVF=deploy/env/production.env; OLD=1
+ENVF=deploy/env/production.env
 if [ ! -f "$ENVF" ]; then
-  OLD=0; HOST=${1:-}
+  HOST=${1:-}
   if [ -z "$HOST" ]; then IP=$(curl -4fsS https://api.ipify.org); [[ $IP =~ ^[0-9.]+$ ]] || { echo "Could not find the public address. Give a host name."; exit 1; }; HOST=${IP//./-}.sslip.io; fi
   ./scripts/server.sh production init "$HOST" >/dev/null
 fi
 HOST=$(grep ^SITE_HOST= "$ENVF" | cut -d= -f2-)
 if command -v ufw >/dev/null && ufw status | grep -q 'Status: active'; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; fi
 
-if [ "$OLD" = 1 ] && [ -f var/production/version ]; then say "Updating"; ./scripts/server.sh production update; else say "Building and starting. The first time takes several minutes"; ./scripts/server.sh production up >/dev/null; fi
+# A first run that stopped half way has no running api, and simply starts again.
+if docker compose -p gat-production --env-file "$ENVF" ps --status running --services 2>/dev/null | grep -qx api; then say "Updating"; ./scripts/server.sh production update; else say "Building and starting. The first time takes several minutes"; ./scripts/server.sh production up >/dev/null; fi
 
 say "HTTPS certificate for $HOST"
 cat > var/production/renew.sh <<R

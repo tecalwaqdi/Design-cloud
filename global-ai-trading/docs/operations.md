@@ -13,7 +13,15 @@
 
 ## خادم: تجريبي (staging) أو إنتاج
 
-تحتاج Docker وGit ونطاقاً يشير إلى الخادم. النسختان منفصلتان تماماً: قاعدة ومفاتيح ومنافذ وشبكات.
+**أسهل طريقة:** خادم Ubuntu جديد، وأمر واحد بصلاحية root:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tecalwaqdi/design-cloud/claude/elegant-fermi-n2w5xb/global-ai-trading/scripts/install.sh -o install.sh && bash install.sh
+```
+
+يثبّت Docker، ويشغّل المنصة، ويصدر شهادة HTTPS ويجددها. دون نطاق يستخدم عنواناً مجانياً مثل `1-2-3-4.sslip.io`. لنطاقك الخاص: وجّهه للخادم ثم `bash install.sh trade.example.com`. إعادة تشغيله تعني التحديث. المجلد: `/opt/global-ai-trading/global-ai-trading`.
+
+**الطريقة اليدوية:** تحتاج Docker وGit ونطاقاً يشير إلى الخادم. النسختان منفصلتان تماماً: قاعدة ومفاتيح ومنافذ وشبكات.
 
 ```bash
 ./scripts/server.sh production init trading.example.com   # مرة واحدة: كلمات سر ومفتاح رئيسي وشهادة مؤقتة
