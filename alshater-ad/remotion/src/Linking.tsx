@@ -19,8 +19,8 @@ import { Watermark } from './watermark';
    ============================================================================================ */
 const A = (v: number) => +(v + 0.25).toFixed(3);
 export const LT = {
-  // hook re-recorded (vo_hook.mp3 at 0.15 s): «رخصك التشغيلية، ومنها رخصتك البلدية… مربوطة بسجلك التجاري؟»
-  rukhsa1: 0.23, rukhsa2: 1.83, marbuta: 3.79, sijillak: 4.35,
+  // hook re-recorded (vo_hook.wav at 0.05 s, client pick «ب», IPA /ruxasˤak/): «رخصك التشغيلية، ومنها رخصتك البلدية… مربوطة بسجلك التجاري؟»
+  rukhsa1: 0.2, rukhsa2: 1.65, marbuta: 3.72, sijillak: 4.3,
   rabt: A(5.253), yuwahhid: A(5.64), jihat: A(7.32), yarbut: A(8.72), muzawala: A(9.68), sijillak2: A(10.8),
   tashtarik: A(12.4), tijara: A(13.2), baladiyat: A(14.36), maniha: A(16.4),
   idha: A(19.0), tataarad: A(20.4), gharamat: A(21.84), tajdid: A(23.44),

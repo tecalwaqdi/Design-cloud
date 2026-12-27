@@ -5,13 +5,13 @@ from mixlib import ROOT, S, L, build_all
 VO = os.path.join(ROOT, 'assets', 'linking', 'vo.mp3')
 SOL = os.path.join(ROOT, 'assets', 'linking', 'vo_sol.mp3')  # «رخصتك وسجلك على خط واحد… والشاطر يربطها لك» (client fix)
 CTA = os.path.join(ROOT, 'assets', 'linking', 'vo_cta.mp3')  # «اربط رخصتك اليوم… واترك المتابعة على الشاطر»
-HOOK = os.path.join(ROOT, 'assets', 'linking', 'vo_hook.mp3')  # «رخصك التشغيلية، ومنها رخصتك البلدية…» (client: municipal licence is one of the operational licences)
-VO_PARTS = [(HOOK, 0.0, 5.2, 0.15), (VO, 5.0, 25.36, 5.25), (SOL, 0.0, 4.96, 25.72), (CTA, 0.0, 3.84, 30.75)]
+HOOK = os.path.join(ROOT, 'assets', 'linking', 'vo_hook.wav')  # «رخصك التشغيلية، ومنها رخصتك البلدية…» (client: municipal licence is one of the operational licences)
+VO_PARTS = [(HOOK, 0.0, 5.19, 0.05), (VO, 5.0, 25.36, 5.25), (SOL, 0.0, 4.96, 25.72), (CTA, 0.0, 3.84, 30.75)]
 # music_a: intro ends on a downbeat, restart → drop (16.31) at 25.83 on «سجلك ورخصك»; jump 24.32 → 44.34 so the resolve lands at 37.85
 MUSIC_PARTS = [(6.50, 16.31, 0.0), (0.29, 24.32, 9.81), (44.34, 50.0, 33.84)]
 VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 A = lambda v: v + 0.25
-T = dict(rukhsa1=0.23, rukhsa2=1.83, marbuta=3.79, rabt=A(5.253), jihat=A(7.32), yarbut=A(8.72),
+T = dict(rukhsa1=0.2, rukhsa2=1.65, marbuta=3.72, rabt=A(5.253), jihat=A(7.32), yarbut=A(8.72),
          tijara=A(13.2), baladiyat=A(14.36), maniha=A(16.4), idha=A(19.0), tataarad=A(20.4), gharamat=A(21.84), tajdid=A(23.44),
          drop=25.63, khat=27.28, shater=28.76, irbit=30.96, utruk=32.51, card=35.6, final=37.85)
 CUTS = (5.32, 12.45, 19.1, 25.55, 30.6)
