@@ -19,7 +19,8 @@ import { Watermark } from './watermark';
    ============================================================================================ */
 const A = (v: number) => +(v + 0.25).toFixed(3);
 export const LT = {
-  rukhsa1: A(0.08), rukhsa2: A(1.52), marbuta: A(3.28), sijillak: A(3.76),
+  // hook re-recorded (vo_hook.mp3 at 0.15 s): «رخصك التشغيلية، ومنها رخصتك البلدية… مربوطة بسجلك التجاري؟»
+  rukhsa1: 0.23, rukhsa2: 1.83, marbuta: 3.79, sijillak: 4.35,
   rabt: A(5.253), yuwahhid: A(5.64), jihat: A(7.32), yarbut: A(8.72), muzawala: A(9.68), sijillak2: A(10.8),
   tashtarik: A(12.4), tijara: A(13.2), baladiyat: A(14.36), maniha: A(16.4),
   idha: A(19.0), tataarad: A(20.4), gharamat: A(21.84), tajdid: A(23.44),
@@ -30,7 +31,7 @@ export const LT = {
   final: 37.85,
 };
 export const LINKING_DURATION = s2f(39.6);
-export const LCUTS = { idea: s2f(5.15), who: s2f(12.45), problem: s2f(19.1), solution: s2f(25.55), cta: s2f(30.6) };
+export const LCUTS = { idea: s2f(5.32), who: s2f(12.45), problem: s2f(19.1), solution: s2f(25.55), cta: s2f(30.6) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
@@ -88,13 +89,15 @@ const Puzzle: React.FC<{ join: number; mode?: 'idle' | 'bad' | 'good'; wobble?: 
       {/* right: municipal licence — tab into the register's right socket */}
       <div style={{ position: 'absolute', left: 680, top: 0, transform: `translate(${gap}px, ${w1 * 30}px) rotate(${(1 - join) * 10 + w1 * 6}deg)` }}>
         <Piece w={280} h={H} sides={[0, 0, 0, 1]} fill={GREEN} stroke={stroke} glow={glow}>
-          <PLabel color="#fff" size={40}>الرخصة البلدية</PLabel>
+          <PLabel color="rgba(255,255,255,0.8)" size={30}>رخصة تشغيلية</PLabel>
+          <PLabel color="#fff" size={46}>البلدية</PLabel>
         </Piece>
       </div>
       {/* left: operational licence — tab into the register's left socket */}
       <div style={{ position: 'absolute', left: 0, top: 0, transform: `translate(${-gap}px, ${w2 * 30}px) rotate(${-(1 - join) * 10 + w2 * 6}deg)` }}>
         <Piece w={280} h={H} sides={[0, 1, 0, 0]} fill={MINT} stroke={stroke} glow={glow}>
-          <PLabel color={NAVY} size={40}>الرخصة التشغيلية</PLabel>
+          <PLabel color="rgba(8,24,84,0.75)" size={30}>رخص تشغيلية</PLabel>
+          <PLabel color={NAVY} size={46}>أخرى</PLabel>
         </Piece>
       </div>
     </div>
@@ -124,8 +127,8 @@ const Hook: React.FC = () => {
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
       <Dots dark />
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={s2f(LT.rukhsa1) - 3} size={88} color="#fff">رخصتك البلدية</Line>
-        <Line at={s2f(LT.rukhsa2) - 3} size={88} color={MINT}>ورخصتك التشغيلية…</Line>
+        <Line at={s2f(LT.rukhsa1) - 3} size={88} color="#fff">رخصك التشغيلية،</Line>
+        <Line at={s2f(LT.rukhsa2) - 3} size={80} color={MINT}>ومنها رخصتك البلدية…</Line>
       </div>
       <div style={{ position: 'absolute', top: 820, left: 60, transform: `scale(${(0.6 + enter * 0.4) * 0.86})`, transformOrigin: 'center', opacity: Math.min(1, enter * 2) }}>
         <Puzzle join={f >= mb ? 0.25 + Math.max(0, Math.sin((f - mb) / 4)) * 0.12 : 0} wobble={1} f={f} maxGap={120} dark />
