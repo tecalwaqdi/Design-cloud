@@ -178,3 +178,16 @@ test('التحفيز: مهمة خاصة، وهدية، وهدف، وتشجيع',
   assert.equal((await t2(T + '/cheers', 'POST', { kind: 'star' })).s, 404); assert.equal((await t1(T + '/cheers', 'POST', { kind: 'x' })).s, 400); assert.equal((await t1(T + '/cheers', 'POST', { kind: 'star', note: 'رائع' })).s, 200); assert.equal((await p1(`/parent/children/${sid}/cheers`, 'POST', { kind: 'heart' })).s, 404)
   assert.equal((await c('/home')).d.cheers[0].note, 'رائع'); await c('/cheers/seen', 'POST', {}); assert.equal((await c('/home')).d.cheers.length, 0); assert.equal((await c('/achievements')).d.cheers.length, 1)
 })
+
+test('البث المباشر: المعلم وحده يبث، والطالب لا يرى إلا اتصاله، ويُنظَّف عند الإنهاء', async () => {
+  const l = (await admin('/staff/t/live', 'POST', { title: 'بث', class_id: null, starts_at: new Date().toISOString(), duration: 30 })).d.id, p = (w, k, b) => w(`/live/${l}/${k}`, 'POST', b), v = 'v=0\r\nx\r\n'
+  assert.equal((await p(admin, 'cast', { id: 'c1', cam: true })).s, 400); await p(admin, 'host', { status: 'live' })
+  assert.equal((await p(s1, 'cast', { id: 'c1' })).s, 403); assert.equal((await p(s1, 'offer', { cast: 'c1', oid: 'o1', offer: v })).s, 400)
+  assert.equal((await p(admin, 'cast', { id: 'c1', cam: true, screen: true })).s, 200); await s1('/live/' + l)
+  assert.equal((await p(s1, 'offer', { cast: 'old', oid: 'o1', offer: v })).s, 400); assert.equal((await p(s1, 'offer', { cast: 'c1', oid: 'o1', offer: 'bad' })).s, 400); assert.equal((await p(s1, 'offer', { cast: 'c1', oid: 'o1', offer: v })).s, 200)
+  const h = (await admin('/live/' + l)).d; assert.equal(h.rtc.length, 1); assert.equal(h.rtc[0].offer, v); const o = client(); await reg(o, 'student5', { need: 'deaf' }); assert.equal((await o('/live/' + l)).d.rtc, null)
+  assert.equal((await p(o, 'answer', { user: h.rtc[0].user_id, oid: 'o1', answer: v })).s, 403); await p(admin, 'answer', { user: h.rtc[0].user_id, oid: 'o1', answer: v })
+  const r = (await s1('/live/' + l)).d; assert.equal(r.rtc.answer, v); assert.equal(r.cast.screen, true); assert.deepEqual(r.people, []); assert.ok((await s1(`/live/${l}/ice`)).d[0].urls)
+  await p(s1, 'mycam', { cam: true }); assert.equal((await admin('/live/' + l)).d.people.find(x => x.id === h.rtc[0].user_id).cam, 1)
+  await p(admin, 'host', { status: 'ended' }); const e = (await s1('/live/' + l)).d; assert.equal(e.cast, null); assert.equal(e.rtc, null)
+})

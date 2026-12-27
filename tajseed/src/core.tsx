@@ -80,11 +80,11 @@ export function Provider({ children }: { children: ReactNode }) {
 }
 
 /** تحميل بيانات مع حالات الانتظار والخطأ */
-export function useLoad<T = any>(path: string | null, every = 0) {
+export function useLoad<T = any>(path: string | null, every = 0, bg?: { current: boolean }) {
   const [data, set] = useState<T>(), [error, setErr] = useState('')
   const cur = useRef(path)
   const load = useCallback(async () => { if (!path) return; cur.current = path; try { const d = await api<T>(path); if (cur.current === path) { set(d); setErr('') } } catch (e: any) { if (cur.current === path) setErr(e.message) } }, [path])
-  useEffect(() => { set(undefined); load(); if (!every) return; const t = setInterval(() => { if (!document.hidden) load() }, every); return () => clearInterval(t) }, [load, every])
+  useEffect(() => { set(undefined); load(); if (!every) return; const t = setInterval(() => { if (!document.hidden || bg?.current) load() }, every); return () => clearInterval(t) }, [load, every])
   return { data, error, load }
 }
 export function Wait({ q, children }: { q: { data: any; error: string; load: () => void }; children: ReactNode }) {
@@ -100,7 +100,7 @@ export function useAct() {
 
 const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.LampDesk, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
-  settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
+  settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, video: L.Video, 'video-off': L.VideoOff, screen: L.ScreenShare, 'screen-off': L.ScreenShareOff, swap: L.SwitchCamera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
 export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={1.9} /> }
 

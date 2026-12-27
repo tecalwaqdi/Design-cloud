@@ -160,3 +160,9 @@ dialog.party{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max
 @media print{.side,.tabs,.top,.noprint,.toasts,.rosette{display:none!important}.shell{display:block}.main{padding:0}.card,.tablewrap{break-inside:avoid;border:0}.tablewrap{overflow:visible}th,td{padding:.35rem;white-space:normal;font-size:.8rem}.head.navy{background:none;color:#000}.head.navy p{color:#333}}
 .path .tile{flex-wrap:wrap}.path .tile .grow{flex:1 1 7rem}
 @media (max-width:859px){.navy.head>.rosette,.signin>header>.rosette,.hero>.rosette{width:15rem;top:-7rem;inset-inline-end:-6.5rem}}
+/* البث */
+.stage{display:grid;gap:.7rem}.screen{position:relative;background:#0A1826;border-radius:14px;overflow:hidden}.screen video{display:block;width:100%;max-height:70svh;aspect-ratio:4/3;object-fit:contain}.mirror{transform:scaleX(-1)}.screen figcaption{display:flex;align-items:center;gap:.4rem;padding:.2rem .3rem .2rem .3rem;color:#fff;font-size:.92rem}.screen figcaption span{flex:1;padding-inline-start:.6rem}.screen button{display:inline-flex;align-items:center;gap:.4rem;min-width:2.75rem;min-height:2.75rem;justify-content:center;border:0;background:none;color:#F0C36B;cursor:pointer;padding:0 .5rem}
+.stage .self{width:8.5rem}.stage.wait{place-items:center;align-content:center;min-height:14rem;background:var(--navy);color:#fff;border-radius:14px;padding:1.2rem;text-align:center}.stage.wait svg{color:var(--gold)}
+.guests{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.7rem}
+@media (min-width:901px){.stage.two{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}.stage:not(.two){max-width:52rem}}
+.row>label.grow{flex:1 1 12rem}

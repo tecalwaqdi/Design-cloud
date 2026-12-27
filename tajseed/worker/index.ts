@@ -222,8 +222,13 @@ app.get('/live/:id', async c => {
   }
   const me = await c.env.DB.prepare('SELECT hand,reaction,message FROM live_people WHERE live_id=? AND user_id=?').bind(l.id, u.id).first()
   // أسماء الحاضرين وإشاراتهم للمعلم فقط
-  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction,p.message FROM live_people p JOIN users u ON u.id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.message!=\'\' DESC,p.hand DESC,u.name').bind(l.id, now - 20).all()).results : []
-  return c.json({ id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, url: host || l.status === 'live' ? l.url : '', board: l.board, caption: l.caption, host, me, people })
+  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction,p.message,COALESCE(r.cam,0) cam,COALESCE(r.mic,0) mic FROM live_people p JOIN users u ON u.id=p.user_id LEFT JOIN live_rtc r ON r.live_id=p.live_id AND r.user_id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.message!=\'\' DESC,p.hand DESC,u.name').bind(l.id, now - 20).all()).results : []
+  if (host && l.cast_info && JSON.parse(l.cast_info).by === u.id) await c.env.DB.prepare('UPDATE live SET cast_at=? WHERE id=?').bind(now, l.id).run()
+  // بث انقطع صاحبه أكثر من دقيقة وربع يعدّ متوقفًا
+  const cast = l.status === 'live' && l.cast_info && (host || now - l.cast_at < 75) ? JSON.parse(l.cast_info) : null
+  const rtc = !cast ? null : host ? cast.by !== u.id ? [] : (await c.env.DB.prepare("SELECT user_id,oid,offer FROM live_rtc WHERE live_id=? AND cast_id=? AND answer=''").bind(l.id, cast.id).all()).results
+    : await c.env.DB.prepare('SELECT oid,answer FROM live_rtc WHERE live_id=? AND user_id=? AND cast_id=?').bind(l.id, u.id, cast.id).first()
+  return c.json({ cast, rtc, id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, url: host || l.status === 'live' ? l.url : '', board: l.board, caption: l.caption, host, me, people })
 })
 app.post('/live/:id/signal', async c => {
   const { l, host, u } = await room(c), b = await body(c); need(!host && l.status === 'live', 'الحلقة ليست مباشرة الآن.')
@@ -231,11 +236,46 @@ app.post('/live/:id/signal', async c => {
   await c.env.DB.prepare('INSERT INTO live_people (live_id,user_id,hand,reaction,seen_at,message) VALUES (?1,?2,?3,?4,?5,COALESCE(?6,\'\')) ON CONFLICT DO UPDATE SET hand=?3,reaction=?4,seen_at=?5,message=COALESCE(?6,message)').bind(l.id, u.id, b.hand ? 1 : 0, reaction, Math.floor(Date.now() / 1000), 'message' in b ? str(b.message, 'رسالتك', 200, false) : null).run()
   return c.json({ ok: true })
 })
+/* البث: المعلم يعلن بثًا، وكل طالب يرسل عرض اتصال، والمعلم يجيبه */
+const SDP = 40000, sdp = (v: unknown) => { need(typeof v === 'string' && v.startsWith('v=0') && v.length < SDP, 'بيانات الاتصال غير صحيحة.'); return v as string }
+app.get('/live/:id/ice', async c => {
+  const { l } = await room(c), stun = [{ urls: 'stun:stun.cloudflare.com:3478' }], { TURN_KEY_ID: id, TURN_KEY_API_TOKEN: key } = c.env
+  need(l.status === 'live', 'الحلقة ليست مباشرة الآن.')
+  if (id && key) try {
+    const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: '{"ttl":14400}' })
+    if (r.ok) return c.json(((await r.json()) as any).iceServers)
+    console.error('turn', r.status)
+  } catch (e) { console.error('turn', e) }
+  return c.json(stun)
+})
+app.post('/live/:id/cast', async c => {
+  const { l, host, u } = await room(c), b = await body(c); need(host, 'هذا الإجراء للمعلم.', 403)
+  if (!b.id) { await c.env.DB.batch([c.env.DB.prepare("UPDATE live SET cast_info='' WHERE id=?").bind(l.id), c.env.DB.prepare('DELETE FROM live_rtc WHERE live_id=?').bind(l.id)]); return c.json({ ok: true }) }
+  need(l.status === 'live', 'ابدأ الحلقة أولًا.')
+  await c.env.DB.prepare('UPDATE live SET cast_info=?,cast_at=? WHERE id=?').bind(JSON.stringify({ id: str(b.id, 'البث', 40), by: u.id, cam: !!b.cam, mic: !!b.mic, screen: !!b.screen }), Math.floor(Date.now() / 1000), l.id).run()
+  return c.json({ ok: true })
+})
+app.post('/live/:id/offer', async c => {
+  const { l, host, u } = await room(c), b = await body(c); need(!host && l.status === 'live' && l.cast_info, 'لا يوجد بث الآن.')
+  need(JSON.parse(l.cast_info).id === b.cast, 'تغيّر البث. انتظر لحظة.')
+  await c.env.DB.prepare("INSERT INTO live_rtc (live_id,user_id,cast_id,oid,offer) VALUES (?1,?2,?3,?4,?5) ON CONFLICT DO UPDATE SET cast_id=?3,oid=?4,offer=?5,answer=''").bind(l.id, u.id, b.cast, str(b.oid, 'الاتصال', 40), sdp(b.offer)).run()
+  return c.json({ ok: true })
+})
+app.post('/live/:id/answer', async c => {
+  const { l, host } = await room(c), b = await body(c); need(host, 'هذا الإجراء للمعلم.', 403)
+  await c.env.DB.prepare('UPDATE live_rtc SET answer=? WHERE live_id=? AND user_id=? AND oid=?').bind(sdp(b.answer), l.id, int(b.user, 'الطالب', 1, 1e12), str(b.oid, 'الاتصال', 40)).run()
+  return c.json({ ok: true })
+})
+app.post('/live/:id/mycam', async c => {
+  const { l, host, u } = await room(c), b = await body(c); need(!host && l.status === 'live', 'الحلقة ليست مباشرة الآن.')
+  await c.env.DB.prepare('UPDATE live_rtc SET cam=?,mic=? WHERE live_id=? AND user_id=?').bind(b.cam ? 1 : 0, b.mic ? 1 : 0, l.id, u.id).run()
+  return c.json({ ok: true })
+})
 app.post('/live/:id/host', async c => {
   const { l, host } = await room(c), b = await body(c); need(host, 'هذا الإجراء للمعلم.', 403)
   if ('board' in b) await c.env.DB.prepare('UPDATE live SET board=? WHERE id=?').bind(str(b.board, 'نص السبورة', 1000, false), l.id).run()
   if ('caption' in b) await c.env.DB.prepare('UPDATE live SET caption=? WHERE id=?').bind(str(b.caption, 'النص', 400, false), l.id).run()
-  if (b.status === 'ended') await c.env.DB.batch([c.env.DB.prepare(`UPDATE live SET caption='' WHERE id=?`).bind(l.id), c.env.DB.prepare(`UPDATE live_people SET message='' WHERE live_id=?`).bind(l.id)])
+  if (b.status === 'ended') await c.env.DB.batch([c.env.DB.prepare(`UPDATE live SET caption='',cast_info='' WHERE id=?`).bind(l.id), c.env.DB.prepare('DELETE FROM live_rtc WHERE live_id=?').bind(l.id), c.env.DB.prepare(`UPDATE live_people SET message='' WHERE live_id=?`).bind(l.id)])
   if (['scheduled', 'live', 'ended'].includes(b.status)) await c.env.DB.prepare('UPDATE live SET status=? WHERE id=?').bind(b.status, l.id).run()
   if (b.clear) await c.env.DB.prepare(`UPDATE live_people SET hand=0,reaction='',message='' WHERE live_id=?${b.clear === true ? '' : ' AND user_id=' + int(b.clear, 'الطالب', 1, 1e12)}`).bind(l.id).run()
   return c.json({ ok: true })
