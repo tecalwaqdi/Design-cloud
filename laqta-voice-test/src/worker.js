@@ -1,4 +1,5 @@
 import { generateToken04 } from "./token.js";
+import pages from "./pages/index.js";
 
 const ROOM_ID = "laqta-test";
 const TOKEN_TTL = 2 * 60 * 60;
@@ -8,7 +9,17 @@ const json = (body, status = 200) => Response.json(body, { status, headers: { "c
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname !== "/api/session") return json({ error: "not_found" }, 404);
+    if (url.pathname !== "/api/session") {
+      const page = Object.hasOwn(pages, url.pathname) && pages[url.pathname];
+      if (!page) return new Response("Not found", { status: 404 });
+      return new Response(page.body, {
+        headers: {
+          "content-type": page.type,
+          "cache-control": url.pathname.startsWith("/vendor/") ? "public, max-age=86400" : "no-cache",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    }
 
     const { ZEGO_APP_ID, ZEGO_SERVER_URL, ZEGO_SERVER_SECRET, ACCESS_CODE } = env;
     if (!ZEGO_APP_ID || !ZEGO_SERVER_URL || !ZEGO_SERVER_SECRET || !ACCESS_CODE)
