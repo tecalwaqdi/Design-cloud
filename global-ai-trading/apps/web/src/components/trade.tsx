@@ -63,10 +63,20 @@ export function Ticket({ account, instrument, initialSide = 'BUY', lockSide, def
     <OrderDialog id={sent} onClose={() => setSent(null)} />
   </div>;
 }
+function ChangeOrder({ o, open, onClose, onNew }: { o: any; open: boolean; onClose: () => void; onNew: (id: string) => void }) {
+  const { t, num } = useI18n(), [f, set] = useState({ qty: String(Number(o.qty)), limitPrice: o.limitPrice ? String(Number(o.limitPrice)) : '', stopPrice: o.stopPrice ? String(Number(o.stopPrice)) : '' });
+  const send = useAct(() => api<any>(`orders/${o.id}/modify`, 'POST', { qty: f.qty, limitPrice: f.limitPrice || null, stopPrice: f.stopPrice || null, allowProtective: !!o.protective }), { ok: t('طُلب التعديل.', 'Change requested.'), done: (r) => { onClose(); if (r.id !== o.id) onNew(r.id); }, quiet: true });
+  const I = (k: keyof typeof f, l: string) => <Field label={l}><Input type="number" step="any" min={0} value={f[k]} onChange={(e) => set({ ...f, [k]: e.target.value })} /></Field>;
+  return <Dialog open={open} onClose={onClose} title={t('تعديل الأمر', 'Change the order')} note={t('يُلغى الأمر الحالي أولاً، ثم يُنشأ أمر جديد بعد أن يؤكد الوسيط الإلغاء. لا يعمل أمران معاً.', 'The current order is canceled first. A new one is made after the broker confirms. Two orders never work together.')}><form className="space-y-3" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
+    {I('qty', t('الكمية الكلية', 'Total quantity'))}{Number(o.filledQty) > 0 && <p className="text-sm text-soft">{t(`نُفّذ منها ${num(o.filledQty, 0)}، فيُرسل الباقي فقط.`, `${num(o.filledQty, 0)} are filled, so only the rest is sent.`)}</p>}
+    {o.limitPrice && I('limitPrice', t('السعر المحدد', 'Limit price'))}{o.stopPrice && I('stopPrice', t('سعر الوقف', 'Stop price'))}
+    {o.protective && <Note tone="warn">{t('هذا أمر حماية: يبقى مركزك دون وقف لحظات بين الإلغاء والأمر الجديد.', 'This is a protective order: for a moment your position has no stop.')}</Note>}
+    {send.isError && <Note tone="bad"><ErrorText e={send.error} /></Note>}<Button type="submit" kind="primary" className="w-full" busy={send.isPending}>{t('ألغِ القديم وأرسل الجديد', 'Cancel the old one and send the new one')}</Button></form></Dialog>;
+}
 const OPEN = ['PENDING_APPROVAL', 'QUEUED', 'SENDING', 'ACCEPTED', 'PARTIALLY_FILLED', 'CANCEL_REQUESTED', 'UNKNOWN'];
-export function OrderDialog({ id, onClose }: { id: string | null; onClose: () => void }) { const { t } = useI18n(); return <Dialog open={!!id} onClose={onClose} wide title={t('متابعة الأمر', 'Order progress')}>{id && <OrderView id={id} />}</Dialog>; }
-export function OrderView({ id }: { id: string }) {
-  const { t, lang, money, num, misc, why, when, status } = useI18n(), { can, me } = usePanel(), [conf, setConf] = useState<'cancel' | 'resolve' | null>(null);
+export function OrderDialog({ id, onClose }: { id: string | null; onClose: () => void }) { const { t } = useI18n(); const [next, setNext] = useState<string | null>(null); useEffect(() => setNext(null), [id]); return <Dialog open={!!id} onClose={onClose} wide title={t('متابعة الأمر', 'Order progress')}>{id && <OrderView key={next ?? id} id={next ?? id} onNew={setNext} />}</Dialog>; }
+export function OrderView({ id, onNew }: { id: string; onNew?: (id: string) => void }) {
+  const { t, lang, money, num, misc, why, when, status } = useI18n(), { can, me } = usePanel(), [conf, setConf] = useState<'cancel' | 'resolve' | 'change' | null>(null);
   const q = useApi<any>(`orders/${id}`, { refetchInterval: (x: any) => (!x.state.data || OPEN.includes(x.state.data.status) ? 1200 : false) });
   const approve = useAct(() => api(`orders/${id}/approve`, 'POST'), { ok: t('اعتُمد الأمر.', 'Order approved.') }), cancel = useAct((p: boolean) => api(`orders/${id}/cancel`, 'POST', { allowProtective: p }), { ok: t('أُرسل طلب الإلغاء.', 'Cancel requested.'), done: () => setConf(null) }), resolve = useAct(() => api(`orders/${id}/resolve`, 'POST'), { ok: t('سُجّل أن الأمر لم يصل.', 'Recorded as never received.'), done: () => setConf(null) }), refresh = useAct(() => api(`orders/${id}/refresh`, 'POST'));
   return <Q q={q}>{(o) => <div className="space-y-5">
@@ -79,11 +89,21 @@ export function OrderView({ id }: { id: string }) {
     <details><summary className="cursor-pointer text-sm font-medium">{t('البيانات المستعملة في القرار', 'Data used for the decision')}</summary><pre dir="ltr" className="mt-2 max-h-60 overflow-auto rounded bg-sunk p-3 text-xs">{JSON.stringify({ traceId: o.traceId, risk: o.riskResult ?? o.risk, quote: o.quoteSnapshot ?? o.quote, signal: o.signal }, null, 2)}</pre></details>
     <div className="flex flex-wrap gap-2">
       {o.status === 'PENDING_APPROVAL' && <Button kind="primary" busy={approve.isPending} why={!can('orders:approve') && t('الاعتماد خارج صلاحيتك', 'You may not approve orders')} onClick={() => approve.mutate()}>{t('اعتماد وإرسال', 'Approve and send')}</Button>}
+      {['PENDING_APPROVAL', 'QUEUED', 'ACCEPTED', 'PARTIALLY_FILLED'].includes(o.status) && <Button why={!(can('orders:cancel') && can('orders:draft')) && t('التعديل يحتاج صلاحيتي الإلغاء والإنشاء', 'A change needs the cancel and create permissions')} onClick={() => setConf('change')}>{t('تعديل', 'Change')}</Button>}
       {OPEN.includes(o.status) && o.status !== 'UNKNOWN' && <Button kind="dangerPlain" why={!can('orders:cancel') && t('الإلغاء خارج صلاحيتك', 'You may not cancel orders')} onClick={() => setConf('cancel')}>{t('إلغاء الأمر', 'Cancel order')}</Button>}
       {['ACCEPTED', 'PARTIALLY_FILLED', 'UNKNOWN', 'CANCEL_REQUESTED'].includes(o.status) && <Button busy={refresh.isPending} onClick={() => refresh.mutate()}>{t('استعلم من الوسيط', 'Ask the broker')}</Button>}
       {o.status === 'UNKNOWN' && <Button kind="dangerPlain" why={!me.isOwner && t('للمالك فقط', 'Owner only')} onClick={() => setConf('resolve')}>{t('تأكدت أنه لم يصل', 'I checked: it never arrived')}</Button>}
     </div>
+    {conf === 'change' && <ChangeOrder o={o} open onClose={() => setConf(null)} onNew={(x) => onNew?.(x)} />}
     <Confirm open={conf === 'cancel'} onClose={() => setConf(null)} title={t('إلغاء الأمر', 'Cancel the order')} confirm={t('ألغِ الأمر', 'Cancel it')} busy={cancel.isPending} onConfirm={() => cancel.mutate(!!o.protective)}>{o.protective ? t('هذا أمر حماية. إلغاؤه يترك مركزك دون وقف.', 'This is a protective order. Without it your position has no stop.') : t('يُلغى الجزء غير المنفّذ فقط. ما نُفّذ يبقى في محفظتك.', 'Only the part not yet filled is canceled. What was filled stays.')}</Confirm>
     <Confirm open={conf === 'resolve'} onClose={() => setConf(null)} typed="NOT RECEIVED" title={t('حسم أمر مجهول', 'Settle an unknown order')} confirm={t('سجّل أنه لم يصل', 'Record as never received')} busy={resolve.isPending} onConfirm={() => resolve.mutate()}>{t('افعل هذا فقط بعد أن تبحث لدى الوسيط ولا تجد الأمر ولا أي تنفيذ له.', 'Do this only after you looked at the broker and found neither the order nor any fill.')}</Confirm>
   </div>}</Q>;
+}
+/** Pricing, settlement and risk of bonds, currencies, options and futures, and why they cannot be traded yet. */
+export function ProductTerms({ ins }: { ins: Ins }) {
+  const { t, money, misc } = useI18n(), [f, set] = useState({ qty: ins.type === 'BOND' ? '10000' : ins.type === 'FX' ? '1000' : '1', price: ins.type === 'BOND' ? '100' : ins.type === 'FX' ? '1.08' : ins.type === 'OPTION' ? '10' : '5000' }), d = useDebounced(f);
+  const q = useApi<any>(Number(d.qty) > 0 && Number(d.price) > 0 ? `instruments/${ins.id}/terms?qty=${d.qty}&price=${d.price}` : null), m = (x: string) => money(x, ins.currency);
+  return <Card title={t('خصائص المنتج ومخاطره', 'Product terms and risk')}><div className="space-y-3"><Note tone="warn">{t('للاطلاع فقط: ', 'For information only: ')}{t(ins.blockReason ?? 'غير متاح للتنفيذ', 'defined with its own rules, but not open to trading until a broker connection supports it')}</Note>
+    <div className="grid gap-3 sm:grid-cols-2"><Field label={ins.type === 'BOND' ? t('القيمة الاسمية', 'Face value') : t('الكمية', 'Quantity')}><Input type="number" step="any" min={0} value={f.qty} onChange={(e) => set({ ...f, qty: e.target.value })} /></Field><Field label={ins.type === 'BOND' ? t('السعر % من الاسمية', 'Price, % of par') : t('السعر المفترض', 'Assumed price')}><Input type="number" step="any" min={0} value={f.price} onChange={(e) => set({ ...f, price: e.target.value })} /></Field></div>
+    <Q q={q}>{(x) => <DL items={[[t('التعرض', 'Exposure'), m(x.notional)], ...(x.accrued ? [[t('فائدة مستحقة للبائع', 'Accrued interest'), m(x.accrued)] as [string, React.ReactNode]] : []), [t('يُدفع عند الشراء', 'Paid at purchase'), x.cashNow ? m(x.cashNow) : t('هامش يحدده الوسيط', 'A margin set by the broker')], [t('أقصى خسارة للمشتري', 'Largest loss for a buyer'), x.maxLoss ? m(x.maxLoss) : t('بلا حد، وقد تتجاوز المبلغ المودع', 'No limit. It can exceed the deposit')], [t('التسوية', 'Settlement'), misc(x.settlement)], ...(x.lastDay ? [[t('آخر يوم', 'Last day'), x.lastDay] as [string, React.ReactNode]] : []), [t('المخاطر', 'Risks'), x.risks.map((r: string) => misc(r)).join('، ')]]} />}</Q></div></Card>;
 }

@@ -29,7 +29,7 @@ try {
   await Promise.all([ready('quant', 'http://127.0.0.1:8500/health'), ready('api', 'http://127.0.0.1:4500/api/health'), ready('web', 'http://127.0.0.1:3200/login')]);
   up('worker', 'apps/api', 'node', ['dist/worker.js']); await new Promise((ok) => front.listen(3100, '127.0.0.1', ok));
   code = 0;
-  for (const f of process.argv.slice(2).length ? process.argv.slice(2) : ['first-trade.mjs', 'automation.mjs', 'pages.mjs']) {
+  for (const f of process.argv.slice(2).length ? process.argv.slice(2) : ['first-trade.mjs', 'changes.mjs', 'automation.mjs', 'pages.mjs']) {
     const p = spawn('node', [join(import.meta.dirname, f)], { env: { ...env, ORIGIN: 'http://localhost:3100', STATE: join(dir, 'state.json') }, stdio: 'inherit' });
     if (await new Promise((ok) => p.on('exit', ok))) { code = 1; for (const n of ['api', 'worker']) console.log(`--- ${n}\n${readFileSync(join(dir, `${n}.log`), 'utf8').slice(-1200)}`); break; }
   }

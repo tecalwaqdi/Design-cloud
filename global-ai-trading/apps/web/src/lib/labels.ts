@@ -7,7 +7,7 @@ export const ORDER_STATUS: L = {
   DRAFT: ['مسودة', 'Draft'], PENDING_APPROVAL: ['بانتظار الموافقة', 'Awaiting approval'], QUEUED: ['في الانتظار', 'Queued'], SENDING: ['قيد الإرسال', 'Sending'], ACCEPTED: ['مقبول لدى الوسيط', 'Accepted'], PARTIALLY_FILLED: ['منفّذ جزئياً', 'Partly filled'],
   FILLED: ['منفّذ', 'Filled'], CANCEL_REQUESTED: ['طُلب إلغاؤه', 'Cancel requested'], CANCELED: ['ملغى', 'Canceled'], REJECTED: ['مرفوض', 'Rejected'], EXPIRED: ['منتهي الصلاحية', 'Expired'], BLOCKED: ['ممنوع قبل الإرسال', 'Blocked before sending'], UNKNOWN: ['مجهول الحالة', 'Unknown'],
 };
-export const MISC: L = { LOCAL: ['داخل المنصة', 'Built in'],
+export const MISC: L = { DAILY_MARK: ['تسوية يومية', 'Marked daily'], RATE: ['تغيّر الفائدة', 'Interest rates'], CREDIT: ['تعثر المُصدر', 'Issuer default'], LIQUIDITY: ['صعوبة البيع', 'Hard to sell'], CURRENCY: ['تقلب الصرف', 'Currency moves'], WEEKEND_GAP: ['فجوة نهاية الأسبوع', 'Weekend gaps'], TIME_DECAY: ['تآكل القيمة مع الوقت', 'Loses value with time'], TOTAL_LOSS_AT_EXPIRY: ['قد تضيع القيمة كلها عند الانتهاء', 'Can expire worthless'], ASSIGNMENT: ['التسليم الفعلي', 'Physical delivery'], LEVERAGE: ['رافعة مالية', 'Leverage'], MARGIN_CALL: ['طلب تغطية', 'Margin calls'], LOSS_ABOVE_DEPOSIT: ['خسارة تتجاوز المودع', 'Loss above the deposit'], EXIT_RULE: ['قاعدة الخروج', 'Exit rule'], STOP_LOSS: ['وقف الخسارة', 'Stop loss'], TAKE_PROFIT: ['جني الربح', 'Take profit'], END_OF_TEST: ['نهاية الاختبار', 'End of test'], LOCAL: ['داخل المنصة', 'Built in'],
   BUY: ['شراء', 'Buy'], SELL: ['بيع', 'Sell'], MARKET: ['سوق', 'Market'], LIMIT: ['محدد السعر', 'Limit'], STOP: ['وقف', 'Stop'], STOP_LIMIT: ['وقف محدد', 'Stop limit'],
   DAY: ['لليوم', 'Day'], GTC: ['حتى الإلغاء', 'Good till canceled'], IOC: ['فوري أو إلغاء', 'Immediate or cancel'], FOK: ['كامل أو إلغاء', 'Fill or kill'],
   MANUAL: ['يدوي', 'Manual'], MANDATE: ['تفويض آلي', 'Mandate'], STRATEGY: ['استراتيجية', 'Strategy'], PROTECTION: ['حماية', 'Protection'],
@@ -33,6 +33,19 @@ export const MISC: L = { LOCAL: ['داخل المنصة', 'Built in'],
 };
 /** Reasons and errors, in words that say what to do. */
 export const REASON: L = {
+  FEW_TRADES: ['أقل من 20 صفقة خارج العينة: العدد لا يكفي للحكم', 'Fewer than 20 trades out of sample: too few to judge'],
+  PARAMETERS_SEARCHED: ['جُرّبت عدة قيم واختير أفضلها، فالنتيجة أميل للتفاؤل', 'Several values were tried and the best was kept, so expect worse in practice'],
+  NO_INDEX_MEMBERSHIP_DATA: ['لا توجد فترات عضوية في المؤشر: قد تكون النتيجة أفضل من الواقع لأن الأصل اختير اليوم', 'No index membership periods: the result may look better because the instrument was chosen today'],
+  LIQUIDITY_CAPPED: ['حجم التداول قلّص بعض الصفقات', 'Trading volume reduced some trades'],
+  DOES_NOT_HOLD_OUT_OF_SAMPLE: ['ربحت في التدريب وخسرت خارج العينة: لا تعتمدها', 'It gained in training and lost out of sample: do not rely on it'],
+  NO_FX_HISTORY: ['لا توجد أسعار صرف تاريخية لهاتين العملتين من هذا المصدر. استورد أسعار زوج العملات أولاً', 'No past exchange rates for these currencies from this source. Import prices of the currency pair first'],
+  PRODUCT_SPEC_INVALID: ['وصف المنتج ناقص أو غير صحيح', 'The product description is missing or wrong'],
+  PRODUCT_EXPIRED: ['انتهى أجل هذا المنتج', 'This product has expired'],
+  PRODUCT_NEEDS_MARGIN: ['يحتاج هامشاً، والهامش معطّل', 'It needs margin, and margin is off'],
+  UNCOVERED_OPTION: ['بيع خيار دون غطاء ممنوع', 'Selling an uncovered option is not allowed'],
+  ORDER_NOT_CHANGEABLE: ['لا يمكن تعديل الأمر في حالته الحالية', 'The order cannot be changed in its current state'],
+  QTY_NOT_ABOVE_FILLED: ['الكمية الجديدة يجب أن تزيد على ما نُفّذ', 'The new quantity must be above what was filled'],
+  CHANGE_DROPPED: ['أُلغي طلب التعديل ولم يُنشأ أمر جديد', 'The change was dropped and no new order was made'],
   AI_BAD_SHAPE: ['رد النموذج ليس بالصيغة المطلوبة فلم يُستعمل', 'The model answer had the wrong shape and was not used'],
   AI_EVIDENCE_INVALID: ['استشهد النموذج بأدلة غير موجودة فلم يُستعمل رده', 'The model cited evidence that does not exist, so its answer was not used'],
   BAD_CORPORATE_ACTION: ['بيانات إجراء الشركة غير صحيحة', 'The corporate action details are not valid'],

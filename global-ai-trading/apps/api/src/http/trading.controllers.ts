@@ -36,6 +36,7 @@ const EnB = z.object({ enabled: z.boolean() });
 const TradeB = z.object({ capital: zDec }), LiveB = z.object({ confirm: z.string().max(80) });
 export const OrderB = z.object({ accountId: id, instrumentId: id, side: z.enum(['BUY', 'SELL']), type: z.enum(['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT']), tif: z.enum(['DAY', 'GTC', 'IOC', 'FOK']), qty: zDec, limitPrice: zDec.nullish(), stopPrice: zDec.nullish(), protective: z.boolean().optional(), requestId: z.string().min(8).max(80), asDraft: z.boolean().optional() });
 const CancelB = z.object({ allowProtective: z.boolean().default(false) });
+const ChangeB = z.object({ qty: zDec, limitPrice: zDec.nullish(), stopPrice: zDec.nullish(), allowProtective: z.boolean().default(false) });
 const HaltB = z.object({ scope: z.enum(['ALL', 'BROKER', 'ACCOUNT', 'MARKET', 'STRATEGY', 'AGENT']), targetId: id.optional(), kind: z.enum(['FULL', 'REDUCE_ONLY']).optional(), reason: z.string().trim().max(300).default('') });
 const CancelAllB = z.object({ accountIds: z.array(id).max(200).optional(), includeProtective: z.boolean().default(false) });
 const hm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).nullable();
@@ -162,6 +163,15 @@ export class OrdersController {
   @Perm('orders:draft') @Doc(OrderB) @Post('orders') submit(@Body(new Z(OrderB)) { asDraft, ...b }: z.infer<typeof OrderB>, @C() c: Ctx) { this.authz.require(c.principal, 'orders:draft', { accountId: b.accountId }); return this.orders.submit({ ...b, origin: 'MANUAL', needsApproval: asDraft }, c.principal, c.traceId); }
   @Perm('orders:approve') @Post('orders/:id/approve') async approve(@Param('id') i: string, @C() c: Ctx) { await this.mine(c, i, 'orders:approve'); return this.orders.approve(i, c.principal, c.traceId); }
   @Perm('orders:cancel') @Doc(CancelB) @Post('orders/:id/cancel') async cancel(@Param('id') i: string, @Body(new Z(CancelB)) b: z.infer<typeof CancelB>, @C() c: Ctx) { await this.mine(c, i, 'orders:cancel'); return this.orders.cancel(i, c.principal.id, c.traceId, b); }
+  /** Cancel first, then a new order for the rest. Both permissions are needed. */
+  @Perm('orders:cancel') @Doc(ChangeB) @Post('orders/:id/modify') async modify(@Param('id') i: string, @Body(new Z(ChangeB)) { allowProtective, ...b }: z.infer<typeof ChangeB>, @C() c: Ctx) {
+    const o = await this.mine(c, i, 'orders:cancel');
+    this.authz.require(c.principal, 'orders:draft', { accountId: o.accountId });
+    const r = await this.orders.modify(i, b, c.principal, c.traceId, { allowProtective });
+    if (r.id !== i) return r;
+    await this.exec.syncAccount(o.accountId).catch(() => undefined);
+    return (await this.db.order.findFirst({ where: { replacesId: i } })) ?? this.db.order.findUniqueOrThrow({ where: { id: i } });
+  }
   @Perm('orders:view') @Post('orders/:id/refresh') async refresh(@Param('id') i: string, @C() c: Ctx) { const o = await this.mine(c, i, 'orders:view'); return this.exec.syncAccount(o.accountId); }
   /** Owner's decision after checking at the broker that an order of unknown state never arrived. */
   @Perm('halt:release') @StepUp() @Post('orders/:id/resolve') async resolve(@Param('id') i: string, @C() c: Ctx) { await this.mine(c, i, 'orders:cancel'); return this.exec.resolveUnknown(i, c.principal.id, c.traceId); }

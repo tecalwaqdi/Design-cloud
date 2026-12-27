@@ -1,3 +1,4 @@
+import { MarketData } from '../src/markets/market-data.service.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Books } from '../src/accounting/books.service.js';
 import { Reconciler } from '../src/accounting/reconcile.service.js';
@@ -112,6 +113,34 @@ describe('faults', () => {
     const acc = await simAccount(a), i = await instrument(a, 'AAPL');
     await faults(a, acc.externalId, { rejectNext: 1 });
     expect((await sendNow(a, input(acc.id, i.id))).status).toBe('REJECTED');
+  });
+  it('changes an order by canceling it first, and never has two working', async () => {
+    const acc = await simAccount(a), i = await instrument(a, 'AAPL'), q = await a.get(MarketData).quote(i.id, 'SIMULATION'), low = (f: number) => q.price.mul(f).toFixed(2);
+    const o = await sendNow(a, input(acc.id, i.id, { type: 'LIMIT', limitPrice: low(0.8), tif: 'GTC' }));
+    expect(o.status).toBe('ACCEPTED');
+    await expect(a.orders.modify(o.id, { qty: '10', limitPrice: '0.123456' }, a.owner, trace())).rejects.toMatchObject({ code: 'PRICE_NOT_TICK_MULTIPLE' });
+    expect((await a.db.order.findUniqueOrThrow({ where: { id: o.id } })).status).toBe('ACCEPTED'); // bad terms leave the old order alone
+    await a.orders.modify(o.id, { qty: '7', limitPrice: low(0.82) }, a.owner, trace());
+    await a.exec.syncAccount(acc.id); await a.exec.syncAccount(acc.id);
+    const [old, next] = [await a.db.order.findUniqueOrThrow({ where: { id: o.id } }), await a.db.order.findFirstOrThrow({ where: { replacesId: o.id } })];
+    expect([old.status, next.status, next.qty.toString(), next.limitPrice!.toFixed(2)]).toEqual(['CANCELED', 'QUEUED', '7', low(0.82)]);
+    expect(await a.db.order.count({ where: { replacesId: o.id } })).toBe(1);
+    expect(old.replacement).toBeNull();
+    // Not sent yet: replaced at once.
+    const r = await a.orders.modify(next.id, { qty: '5' }, a.owner, trace());
+    expect([r.replacesId, r.qty.toString()]).toEqual([next.id, '5']);
+  });
+  it('drops a change when the broker does not confirm the cancel, or confirms it too late', async () => {
+    const acc = await simAccount(a), i = await instrument(a, 'AAPL'), q = await a.get(MarketData).quote(i.id, 'SIMULATION');
+    const o = await sendNow(a, input(acc.id, i.id, { type: 'LIMIT', limitPrice: q.price.mul(0.8).toFixed(2), tif: 'GTC' }));
+    await faults(a, acc.externalId, { down: true });
+    await expect(a.orders.modify(o.id, { qty: '5' }, a.owner, trace())).rejects.toMatchObject({ code: 'CANCEL_UNCONFIRMED' });
+    await faults(a, acc.externalId, {});
+    await a.db.order.update({ where: { id: o.id }, data: { status: 'CANCEL_REQUESTED', replacement: { qty: '5', by: a.owner.id, at: new Date(Date.now() - 600_000).toISOString(), traceId: trace() } } });
+    await a.db.simOrder.updateMany({ where: { clientOrderId: o.clientOrderId }, data: { status: 'CANCELED' } });
+    await a.exec.syncAccount(acc.id);
+    expect((await a.db.order.findUniqueOrThrow({ where: { id: o.id } })).status).toBe('CANCELED');
+    expect(await a.db.order.count({ where: { replacesId: o.id } })).toBe(0);
   });
   it('one broken account does not stop another and its order is not moved', async () => {
     const [x, y] = [await simAccount(a), await simAccount(a)], i = await instrument(a, 'AAPL');

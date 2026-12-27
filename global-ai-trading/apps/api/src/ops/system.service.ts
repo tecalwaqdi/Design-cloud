@@ -1,11 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { readFile, statfs } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, statfs, writeFile } from 'node:fs/promises';
 import os from 'node:os';
+import { join } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { Audit } from '../core/audit.service.js';
 import { config } from '../core/config.js';
-import { AppError } from '../core/errors.js';
+import { AppError, notFound } from '../core/errors.js';
 import { Db } from '../core/prisma.service.js';
 import { RedisBus } from '../core/redis.service.js';
+import { openBytes, seal } from '../domain/crypto.js';
 import { Notifier } from '../notify/notifier.service.js';
 import { OrderQueue } from '../orders/queue.service.js';
 import { Quant } from '../strategies/quant.client.js';
@@ -13,6 +16,7 @@ import { Settings } from '../settings/settings.service.js';
 
 /** Services that the panel may ask to restart. Each one exits cleanly and its supervisor starts it again. */
 export const RESTARTABLE = ['worker', 'worker-live'];
+const ARCHIVE = /^[a-z-]+-[0-9TZ-]+\.jsonl\.gz\.enc$/;
 const LATE_MS = 90_000;
 
 @Injectable()
@@ -85,9 +89,40 @@ export class SystemService {
     return { ok: true };
   }
   /** Applies the retention policy. Orders, executions, the ledger and the audit log are never deleted. */
+  /** Old rows leave the database only after an encrypted copy of them is on disk. */
+  private async archive(name: string, find: (skip: number) => Promise<object[]>) {
+    const rows: string[] = [];
+    for (let skip = 0; skip < 200_000; ) { const l = await find(skip); rows.push(...l.map((x) => JSON.stringify(x))); if (l.length < 5000) break; skip += l.length; }
+    if (!rows.length) return;
+    const dir = join(config().BACKUP_DIR, 'archive'), file = `${name}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl.gz.enc`;
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    await writeFile(join(dir, file), seal(config().masterKey, gzipSync(rows.join('\n')), `archive:${file}`), { mode: 0o600 });
+  }
+  async archives() {
+    const dir = join(config().BACKUP_DIR, 'archive');
+    const l = await readdir(dir).catch(() => [] as string[]);
+    return (await Promise.all(l.filter((f) => ARCHIVE.test(f)).map(async (f) => { const s = await stat(join(dir, f)); return { name: f, sizeBytes: s.size, at: s.mtime }; }))).sort((a, b) => +b.at - +a.at).slice(0, 500);
+  }
+  async readArchive(name: string, actor: string, traceId: string) {
+    if (!ARCHIVE.test(name)) throw notFound('archive');
+    const raw = await readFile(join(config().BACKUP_DIR, 'archive', name), 'utf8').catch(() => { throw notFound('archive'); });
+    await this.audit.log({ traceId, actor, action: 'archive.export', target: name });
+    return gunzipSync(openBytes(config().masterKey, raw, `archive:${name}`));
+  }
+  /** The only maintenance the panel can run. There is no way to send a query of one's own. */
+  async maintain(task: 'ANALYZE' | 'VACUUM' | 'ARCHIVE', actor: string, traceId: string) {
+    const t0 = Date.now();
+    const result = task === 'ARCHIVE' ? await this.prune() : (await this.db.$executeRawUnsafe(task === 'VACUUM' ? 'VACUUM (ANALYZE)' : 'ANALYZE'), {});
+    await this.audit.log({ traceId, actor, action: 'database.maintain', target: task, data: { ms: Date.now() - t0, ...result } });
+    return { ms: Date.now() - t0, result };
+  }
   async prune() {
     const p = await this.settings.get('retention.policy'), ago = (d: number) => new Date(Date.now() - d * 86400_000);
-    const [a, b, c, d, e] = [await this.db.loginEvent.deleteMany({ where: { at: { lt: ago(p.loginDays) } } }), await this.db.jobRun.deleteMany({ where: { startedAt: { lt: ago(p.jobRunDays) } } }), await this.db.systemMetric.deleteMany({ where: { at: { lt: ago(p.metricDays) } } }), await this.db.notification.deleteMany({ where: { at: { lt: ago(p.notificationDays) }, readAt: { not: null } } }), await this.db.session.deleteMany({ where: { expiresAt: { lt: ago(30) } } })];
+    const page = (skip: number) => ({ skip, take: 5000, orderBy: { id: 'asc' as const } }), old = { at: { lt: ago(p.notificationDays) }, readAt: { not: null } };
+    await this.archive('logins', (s) => this.db.loginEvent.findMany({ where: { at: { lt: ago(p.loginDays) } }, ...page(s) }));
+    await this.archive('job-runs', (s) => this.db.jobRun.findMany({ where: { startedAt: { lt: ago(p.jobRunDays) } }, ...page(s) }));
+    await this.archive('notifications', (s) => this.db.notification.findMany({ where: old, ...page(s) }));
+    const [a, b, c, d, e] = [await this.db.loginEvent.deleteMany({ where: { at: { lt: ago(p.loginDays) } } }), await this.db.jobRun.deleteMany({ where: { startedAt: { lt: ago(p.jobRunDays) } } }), await this.db.systemMetric.deleteMany({ where: { at: { lt: ago(p.metricDays) } } }), await this.db.notification.deleteMany({ where: old }), await this.db.session.deleteMany({ where: { expiresAt: { lt: ago(30) } } })];
     // Snapshots older than 60 days are thinned to one a day per account; the highest value is kept for the drawdown.
     await this.db.$executeRaw`DELETE FROM "EquitySnapshot" s WHERE s.at < now() - interval '60 days' AND s.id NOT IN (SELECT DISTINCT ON ("accountId", date_trunc('day', at)) id FROM "EquitySnapshot" ORDER BY "accountId", date_trunc('day', at), equity DESC)`;
     return { logins: a.count, jobRuns: b.count, metrics: c.count, notifications: d.count, sessions: e.count };

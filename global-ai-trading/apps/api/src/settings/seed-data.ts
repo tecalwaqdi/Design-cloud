@@ -33,7 +33,7 @@ export const EXCHANGES = X.map(([mic, code, name, nameAr, country, region, timez
 
 interface I { mic: string; symbol: string; name: string; nameAr: string; type: string; currency: string; simBase?: number; tickSize?: string; lotSize?: string; minQty?: string; priceUnit?: string; isin?: string; listingGroup?: string; tradable?: boolean; blockReason?: string; spec?: object; multiplier?: string }
 const i = (mic: string, symbol: string, name: string, nameAr: string, currency: string, simBase: number, x: Partial<I> = {}): I => ({ mic, symbol, name, nameAr, currency, simBase, type: 'STOCK', ...x });
-const later = (what: string) => ({ tradable: false, blockReason: `${what}: المنتج معرّف بخصائصه، لكنه غير مؤهل للتنفيذ لأن اختبارات التسعير والتسوية الخاصة به لم تكتمل.` });
+const later = (what: string) => ({ tradable: false, blockReason: `${what}: المنتج معرّف بخصائصه، لكنه مغلق للتنفيذ لأنه لا يوجد هنا ربط مع وسيط يدعمه بعد` });
 export const INSTRUMENTS: I[] = [
   i('XNAS', 'AAPL', 'Apple Inc.', 'آبل', 'USD', 230, { isin: 'US0378331005', listingGroup: 'APPLE' }),
   i('XNAS', 'MSFT', 'Microsoft Corp.', 'مايكروسوفت', 'USD', 430, { isin: 'US5949181045' }),
@@ -53,7 +53,7 @@ export const INSTRUMENTS: I[] = [
   i('XSAU', '1120', 'Al Rajhi Bank', 'مصرف الراجحي', 'SAR', 95, { tickSize: '0.1' }),
   i('XDFM', 'EMAAR', 'Emaar Properties', 'إعمار العقارية', 'AED', 9, { tickSize: '0.01' }),
   { mic: 'XNYS', symbol: 'US10Y-DEMO', name: 'US Treasury 10Y (example)', nameAr: 'سند خزانة أمريكي (مثال)', type: 'BOND', currency: 'USD', priceUnit: '0.01', minQty: '1000', lotSize: '1000', spec: { couponPct: 4.25, frequency: 2, maturity: '2036-11-15', dayCount: 'ACT/ACT', quote: 'PERCENT_OF_PAR_CLEAN' }, ...later('السندات') },
-  { mic: 'XNYS', symbol: 'EURUSD', name: 'Euro / US Dollar', nameAr: 'يورو / دولار', type: 'FX', currency: 'USD', tickSize: '0.00001', minQty: '1000', lotSize: '1000', spec: { base: 'EUR', quote: 'USD', settlement: 'T+2', session: '24x5' }, ...later('العملات') },
+  { mic: 'XNYS', symbol: 'EURUSD', name: 'Euro / US Dollar', nameAr: 'يورو / دولار', type: 'FX', currency: 'USD', tickSize: '0.00001', minQty: '1000', lotSize: '1000', simBase: 1.08, spec: { base: 'EUR', quote: 'USD', settlement: 'T+2', session: '24x5' }, ...later('العملات') },
   { mic: 'XNAS', symbol: 'AAPL-C-DEMO', name: 'AAPL call option (example)', nameAr: 'خيار شراء على آبل (مثال)', type: 'OPTION', currency: 'USD', multiplier: '100', spec: { underlying: 'AAPL', right: 'CALL', strike: 250, expiry: '2027-06-18', style: 'AMERICAN', settlement: 'PHYSICAL' }, ...later('الخيارات') },
   { mic: 'XNYS', symbol: 'INDEX-FUT-DEMO', name: 'Equity index future (example)', nameAr: 'عقد آجل على مؤشر (مثال)', type: 'FUTURE', currency: 'USD', multiplier: '50', tickSize: '0.25', spec: { expiry: '2027-03-19', settlement: 'CASH', marginRequired: true }, ...later('العقود الآجلة') },
 ];

@@ -11,12 +11,13 @@ export function seal(key: Buffer, plain: string | Buffer, aad = ''): string {
   const body = Buffer.concat([c.update(plain), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64');
 }
-export function open(key: Buffer, sealed: string, aad = ''): string {
+export const open = (key: Buffer, sealed: string, aad = '') => openBytes(key, sealed, aad).toString('utf8');
+export function openBytes(key: Buffer, sealed: string, aad = ''): Buffer {
   const b = Buffer.from(sealed, 'base64');
   const d = createDecipheriv('aes-256-gcm', key, b.subarray(0, 12));
   d.setAAD(Buffer.from(aad));
   d.setAuthTag(b.subarray(12, 28));
-  return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8');
+  return Buffer.concat([d.update(b.subarray(28)), d.final()]);
 }
 export const safeEqual = (a: string, b: string) => {
   const x = createHash('sha256').update(a).digest();

@@ -1,0 +1,7857 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/api/auth/state": {
+   "get": {
+    "operationId": "AuthController_state",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/setup": {
+   "post": {
+    "operationId": "AuthController_setup",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "email": {
+          "type": "string",
+          "maxLength": 200,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "token",
+         "email",
+         "name",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/login": {
+   "post": {
+    "operationId": "AuthController_login",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 200,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "code": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/invite/accept": {
+   "post": {
+    "operationId": "AuthController_accept",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "token",
+         "name",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/passkey/options": {
+   "post": {
+    "operationId": "AuthController_pkOptions",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/passkey/login": {
+   "post": {
+    "operationId": "AuthController_pkLogin",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "maxLength": 100
+         },
+         "response": {
+          "type": "object",
+          "additionalProperties": {}
+         }
+        },
+        "required": [
+         "id",
+         "response"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/logout": {
+   "post": {
+    "operationId": "AuthController_logout",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/step-up": {
+   "post": {
+    "operationId": "AuthController_stepUp",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "code": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/me": {
+   "get": {
+    "operationId": "MeController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   },
+   "patch": {
+    "operationId": "MeController_patch",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "locale": {
+          "type": "string",
+          "enum": [
+           "ar",
+           "en"
+          ]
+         },
+         "dashboard": {
+          "type": "object",
+          "properties": {
+           "cards": {
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+             "type": "object",
+             "properties": {
+              "id": {
+               "type": "string",
+               "maxLength": 40
+              },
+              "hidden": {
+               "type": "boolean"
+              }
+             },
+             "required": [
+              "id",
+              "hidden"
+             ]
+            }
+           }
+          },
+          "required": [
+           "cards"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/access": {
+   "get": {
+    "operationId": "MeController_access",
+    "parameters": [
+     {
+      "name": "accountId",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mic",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/password": {
+   "post": {
+    "operationId": "MeController_pw",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "current": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         },
+         "next": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "current",
+         "next"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/totp/begin": {
+   "post": {
+    "operationId": "MeController_totpBegin",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/totp/enable": {
+   "post": {
+    "operationId": "MeController_totpEnable",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/totp/disable": {
+   "post": {
+    "operationId": "MeController_totpDisable",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/recovery-codes": {
+   "post": {
+    "operationId": "MeController_codes",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/passkeys/options": {
+   "post": {
+    "operationId": "MeController_pkOptions",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/passkeys": {
+   "post": {
+    "operationId": "MeController_pkAdd",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "response": {
+          "type": "object",
+          "additionalProperties": {}
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "response",
+         "label"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/passkeys/{id}": {
+   "delete": {
+    "operationId": "MeController_pkDel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/sessions": {
+   "get": {
+    "operationId": "MeController_sessions",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/sessions/{ref}": {
+   "delete": {
+    "operationId": "MeController_sessDel",
+    "parameters": [
+     {
+      "name": "ref",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/devices": {
+   "get": {
+    "operationId": "MeController_devices",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   },
+   "post": {
+    "operationId": "MeController_trust",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "label"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/devices/{ref}": {
+   "delete": {
+    "operationId": "MeController_untrust",
+    "parameters": [
+     {
+      "name": "ref",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/me/logins": {
+   "get": {
+    "operationId": "MeController_logins",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/users": {
+   "get": {
+    "operationId": "UsersController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/users/{id}/access": {
+   "get": {
+    "operationId": "UsersController_access",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "accountId",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "mic",
+      "required": true,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/users/{id}/status": {
+   "patch": {
+    "operationId": "UsersController_status",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "enum": [
+           "ACTIVE",
+           "LOCKED",
+           "DISABLED"
+          ]
+         }
+        },
+        "required": [
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/users/{id}": {
+   "delete": {
+    "operationId": "UsersController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/users/{id}/sessions/revoke": {
+   "post": {
+    "operationId": "UsersController_revoke",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/invites": {
+   "get": {
+    "operationId": "UsersController_invites",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   },
+   "post": {
+    "operationId": "UsersController_invite",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string",
+          "maxLength": 200,
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+         },
+         "roleId": {
+          "type": "string"
+         },
+         "hours": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168
+         }
+        },
+        "required": [
+         "email",
+         "roleId",
+         "hours"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/invites/{id}": {
+   "delete": {
+    "operationId": "UsersController_revokeInvite",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/users/{id}/grants": {
+   "post": {
+    "operationId": "UsersController_grant",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "roleId": {
+          "type": "string"
+         },
+         "accounts": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "markets": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "strategies": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "agents": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "expiresAt": {
+          "nullable": true
+         }
+        },
+        "required": [
+         "roleId",
+         "accounts",
+         "markets",
+         "strategies",
+         "agents"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/grants/{id}": {
+   "delete": {
+    "operationId": "UsersController_revokeGrant",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/roles": {
+   "get": {
+    "operationId": "UsersController_roles",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   },
+   "post": {
+    "operationId": "UsersController_createRole",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "permissions": {
+          "maxItems": 80,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "name",
+         "permissions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/roles/{id}": {
+   "put": {
+    "operationId": "UsersController_updateRole",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "permissions": {
+          "maxItems": 80,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         }
+        },
+        "required": [
+         "name",
+         "permissions"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   },
+   "delete": {
+    "operationId": "UsersController_deleteRole",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/security/logins": {
+   "get": {
+    "operationId": "SecurityController_logins",
+    "parameters": [
+     {
+      "name": "email",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/security/lock": {
+   "post": {
+    "operationId": "SecurityController_lock",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "default": "قفل أمني",
+          "type": "string",
+          "maxLength": 200
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/secrets": {
+   "get": {
+    "operationId": "SecurityController_secrets",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   },
+   "post": {
+    "operationId": "SecurityController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "BROKER_READ",
+           "BROKER_TRADE",
+           "MARKET_DATA",
+           "AI",
+           "NOTIFY"
+          ]
+         },
+         "env": {
+          "nullable": true,
+          "type": "string",
+          "enum": [
+           "SIMULATION",
+           "PAPER",
+           "LIVE"
+          ]
+         },
+         "values": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 4000
+          }
+         },
+         "canTransfer": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "name",
+         "kind",
+         "values"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/secrets/{id}/rotate": {
+   "post": {
+    "operationId": "SecurityController_rotate",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "values": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 4000
+          }
+         }
+        },
+        "required": [
+         "values"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/secrets/{id}": {
+   "delete": {
+    "operationId": "SecurityController_revoke",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/audit": {
+   "get": {
+    "operationId": "SecurityController_search",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "action",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "actor",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "accountId",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "traceId",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "env",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "from",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "before",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "take",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/audit/verify": {
+   "get": {
+    "operationId": "SecurityController_verify",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/audit/export": {
+   "get": {
+    "operationId": "SecurityController_export",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "security"
+    ]
+   }
+  },
+  "/api/brokers": {
+   "get": {
+    "operationId": "BrokersController_brokers",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   },
+   "post": {
+    "operationId": "BrokersController_addBroker",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,30}$"
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "nameAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "id",
+         "name",
+         "nameAr"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/brokers/{id}/facts": {
+   "put": {
+    "operationId": "BrokersController_fact",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "key": {
+          "type": "string",
+          "pattern": "^[a-z_]{2,40}$"
+         },
+         "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "DOCUMENTED",
+           "CONFIRMED_FOR_ACCOUNT",
+           "UNVERIFIED",
+           "UNAVAILABLE"
+          ]
+         },
+         "sourceUrl": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "checkedAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "key",
+         "value",
+         "status",
+         "sourceUrl",
+         "checkedAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/brokers/{id}/enabled": {
+   "put": {
+    "operationId": "BrokersController_en",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections": {
+   "get": {
+    "operationId": "BrokersController_connections",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   },
+   "post": {
+    "operationId": "BrokersController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "brokerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "env": {
+          "type": "string",
+          "enum": [
+           "SIMULATION",
+           "PAPER",
+           "LIVE"
+          ]
+         },
+         "method": {
+          "type": "string",
+          "enum": [
+           "REST",
+           "TWS",
+           "MCP",
+           "BROWSER",
+           "MANUAL"
+          ]
+         },
+         "config": {
+          "type": "object",
+          "additionalProperties": {}
+         },
+         "readSecretId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "tradeSecretId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "brokerId",
+         "name",
+         "env",
+         "method"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections/{id}/test": {
+   "post": {
+    "operationId": "BrokersController_test",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections/{id}/import": {
+   "post": {
+    "operationId": "BrokersController_import",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections/{id}/renew": {
+   "post": {
+    "operationId": "BrokersController_renew",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "readSecretId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "tradeSecretId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections/{id}/enabled": {
+   "put": {
+    "operationId": "BrokersController_enabled",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/connections/{id}": {
+   "delete": {
+    "operationId": "BrokersController_del",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts": {
+   "get": {
+    "operationId": "BrokersController_accounts",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/simulation": {
+   "post": {
+    "operationId": "BrokersController_sim",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         },
+         "cash": {
+          "type": "object",
+          "additionalProperties": {
+           "anyOf": [
+            {
+             "type": "string"
+            },
+            {
+             "type": "number"
+            }
+           ]
+          }
+         },
+         "capital": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "tradingHours": {
+          "type": "string",
+          "enum": [
+           "ALWAYS",
+           "EXCHANGE"
+          ]
+         },
+         "fees": {
+          "type": "object",
+          "properties": {
+           "pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5
+           },
+           "perOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "min": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+           }
+          }
+         }
+        },
+        "required": [
+         "name",
+         "currency",
+         "cash",
+         "capital",
+         "tradingHours",
+         "fees"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/valuation": {
+   "get": {
+    "operationId": "BrokersController_valuation",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/equity": {
+   "get": {
+    "operationId": "BrokersController_equity",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "days",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/ledger": {
+   "get": {
+    "operationId": "BrokersController_ledger",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "take",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/reconciliations": {
+   "get": {
+    "operationId": "BrokersController_recs",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/readiness": {
+   "get": {
+    "operationId": "BrokersController_readiness",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/reconcile": {
+   "post": {
+    "operationId": "BrokersController_reconcile",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/adopt": {
+   "post": {
+    "operationId": "BrokersController_adopt",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/enable-trading": {
+   "post": {
+    "operationId": "BrokersController_enable",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "capital": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         }
+        },
+        "required": [
+         "capital"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/enable-live": {
+   "post": {
+    "operationId": "BrokersController_live",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "confirm": {
+          "type": "string",
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "confirm"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/read-only": {
+   "post": {
+    "operationId": "BrokersController_readOnly",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/accounts/{id}/faults": {
+   "put": {
+    "operationId": "BrokersController_faults",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "faults": {
+          "type": "object",
+          "properties": {
+           "rejectNext": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+           },
+           "timeoutAfterSend": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+           },
+           "timeoutBeforeSend": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+           },
+           "down": {
+            "type": "boolean"
+           },
+           "partialPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "duplicateReports": {
+            "type": "boolean"
+           },
+           "holdFills": {
+            "type": "boolean"
+           },
+           "authExpired": {
+            "type": "boolean"
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "required": [
+         "faults"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/portfolios": {
+   "get": {
+    "operationId": "BrokersController_portfolios",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   },
+   "post": {
+    "operationId": "BrokersController_portAdd",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "accountIds": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         }
+        },
+        "required": [
+         "name",
+         "accountIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/portfolios/{id}": {
+   "put": {
+    "operationId": "BrokersController_portSet",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "accountIds": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         }
+        },
+        "required": [
+         "name",
+         "accountIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   },
+   "delete": {
+    "operationId": "BrokersController_portDel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/dashboard": {
+   "get": {
+    "operationId": "BrokersController_dashboard",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "brokers"
+    ]
+   }
+  },
+  "/api/orders": {
+   "get": {
+    "operationId": "OrdersController_list",
+    "parameters": [
+     {
+      "name": "accountId",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "env",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "origin",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "instrumentId",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "from",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "to",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "cursor",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "take",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   },
+   "post": {
+    "operationId": "OrdersController_submit",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "side": {
+          "type": "string",
+          "enum": [
+           "BUY",
+           "SELL"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "MARKET",
+           "LIMIT",
+           "STOP",
+           "STOP_LIMIT"
+          ]
+         },
+         "tif": {
+          "type": "string",
+          "enum": [
+           "DAY",
+           "GTC",
+           "IOC",
+           "FOK"
+          ]
+         },
+         "qty": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "limitPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "stopPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "protective": {
+          "type": "boolean"
+         },
+         "requestId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80
+         },
+         "asDraft": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "accountId",
+         "instrumentId",
+         "side",
+         "type",
+         "tif",
+         "qty",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/export": {
+   "get": {
+    "operationId": "OrdersController_export",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}": {
+   "get": {
+    "operationId": "OrdersController_one",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/preview": {
+   "post": {
+    "operationId": "OrdersController_preview",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "side": {
+          "type": "string",
+          "enum": [
+           "BUY",
+           "SELL"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "MARKET",
+           "LIMIT",
+           "STOP",
+           "STOP_LIMIT"
+          ]
+         },
+         "tif": {
+          "type": "string",
+          "enum": [
+           "DAY",
+           "GTC",
+           "IOC",
+           "FOK"
+          ]
+         },
+         "qty": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "limitPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "stopPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "protective": {
+          "type": "boolean"
+         },
+         "requestId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 80
+         },
+         "asDraft": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "accountId",
+         "instrumentId",
+         "side",
+         "type",
+         "tif",
+         "qty",
+         "requestId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}/approve": {
+   "post": {
+    "operationId": "OrdersController_approve",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}/cancel": {
+   "post": {
+    "operationId": "OrdersController_cancel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "allowProtective": {
+          "default": false,
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}/modify": {
+   "post": {
+    "operationId": "OrdersController_modify",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "qty": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "limitPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "stopPrice": {
+          "nullable": true,
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "allowProtective": {
+          "default": false,
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "qty"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}/refresh": {
+   "post": {
+    "operationId": "OrdersController_refresh",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/orders/{id}/resolve": {
+   "post": {
+    "operationId": "OrdersController_resolve",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "orders"
+    ]
+   }
+  },
+  "/api/halts": {
+   "post": {
+    "operationId": "RiskController_activate",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "scope": {
+          "type": "string",
+          "enum": [
+           "ALL",
+           "BROKER",
+           "ACCOUNT",
+           "MARKET",
+           "STRATEGY",
+           "AGENT"
+          ]
+         },
+         "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "FULL",
+           "REDUCE_ONLY"
+          ]
+         },
+         "reason": {
+          "default": "",
+          "type": "string",
+          "maxLength": 300
+         }
+        },
+        "required": [
+         "scope"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   },
+   "get": {
+    "operationId": "RiskController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/control": {
+   "get": {
+    "operationId": "RiskController_control",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/manual-control": {
+   "post": {
+    "operationId": "RiskController_manualOn",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/manual-control/release": {
+   "post": {
+    "operationId": "RiskController_manualOff",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/halts/{id}/release": {
+   "post": {
+    "operationId": "RiskController_release",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/halts/cancel-pending": {
+   "post": {
+    "operationId": "RiskController_cancel",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "includeProtective": {
+          "default": false,
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/accounts/{id}/limits": {
+   "get": {
+    "operationId": "RiskController_get",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   },
+   "put": {
+    "operationId": "RiskController_set",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "resetTimezone": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "capital": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxOrderValue": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxPositionValue": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxGrossExposure": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxConcentrationPct": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxOpenOrders": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "maxOrdersPerDay": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+         },
+         "maxDailyLoss": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxWeeklyLoss": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxMonthlyLoss": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxDrawdownPct": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxSpreadBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+         },
+         "maxSlippageBps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000
+         },
+         "allowInstruments": {
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "blockInstruments": {
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "tradeFrom": {
+          "nullable": true,
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+         },
+         "tradeTo": {
+          "nullable": true,
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+         },
+         "allowShort": {
+          "type": "boolean"
+         },
+         "allowMargin": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "resetTimezone",
+         "capital",
+         "maxOrderValue",
+         "maxPositionValue",
+         "maxGrossExposure",
+         "maxConcentrationPct",
+         "maxOpenOrders",
+         "maxOrdersPerDay",
+         "maxDailyLoss",
+         "maxWeeklyLoss",
+         "maxMonthlyLoss",
+         "maxDrawdownPct",
+         "maxSpreadBps",
+         "maxSlippageBps",
+         "allowInstruments",
+         "blockInstruments",
+         "tradeFrom",
+         "tradeTo",
+         "allowShort",
+         "allowMargin"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/modes": {
+   "get": {
+    "operationId": "RiskController_modes",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   },
+   "put": {
+    "operationId": "RiskController_setMode",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "mic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "strategyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "mode": {
+          "type": "string",
+          "enum": [
+           "OFF",
+           "MONITOR",
+           "ANALYZE",
+           "SIMULATE",
+           "MANUAL",
+           "APPROVE_EACH",
+           "AUTO"
+          ]
+         }
+        },
+        "required": [
+         "accountId",
+         "mic",
+         "strategyId",
+         "mode"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/modes/{id}": {
+   "delete": {
+    "operationId": "RiskController_delMode",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/mandates": {
+   "get": {
+    "operationId": "RiskController_mandates",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   },
+   "post": {
+    "operationId": "RiskController_grant",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "mic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instrumentIds": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "strategyVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "budget": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxOrderValue": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "maxOrdersPerDay": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+         },
+         "allowedSides": {
+          "minItems": 1,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "BUY",
+            "SELL"
+           ]
+          }
+         }
+        },
+        "required": [
+         "accountId",
+         "mic",
+         "instrumentIds",
+         "strategyVersionId",
+         "budget",
+         "maxOrderValue",
+         "maxOrdersPerDay",
+         "allowedSides"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/mandates/{id}/revoke": {
+   "post": {
+    "operationId": "RiskController_revoke",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "risk"
+    ]
+   }
+  },
+  "/api/exchanges": {
+   "get": {
+    "operationId": "MarketsController_exchanges",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/exchanges/{mic}": {
+   "put": {
+    "operationId": "MarketsController_calendar",
+    "parameters": [
+     {
+      "name": "mic",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "holidays": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "date": {
+             "type": "string",
+             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "name": {
+             "type": "string",
+             "maxLength": 80
+            },
+            "close": {
+             "type": "string",
+             "pattern": "^\\d\\d:\\d\\d$"
+            }
+           },
+           "required": [
+            "date",
+            "name"
+           ]
+          }
+         },
+         "calendarSource": {
+          "type": "string",
+          "maxLength": 500,
+          "format": "uri"
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "holidays",
+         "calendarSource",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/instruments": {
+   "get": {
+    "operationId": "MarketsController_search",
+    "parameters": [
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "mic",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "type",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "ids",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "take",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/quotes": {
+   "get": {
+    "operationId": "MarketsController_quotes",
+    "parameters": [
+     {
+      "name": "env",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "ids",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/instruments/{id}/bars": {
+   "get": {
+    "operationId": "MarketsController_bars",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "count",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "env",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tf",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/instruments/{id}/terms": {
+   "get": {
+    "operationId": "MarketsController_terms",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "qty",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "price",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/connections/{id}/instruments": {
+   "get": {
+    "operationId": "MarketsController_brokerSearch",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/instruments/from-broker": {
+   "post": {
+    "operationId": "MarketsController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "connectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "externalId": {
+          "type": "string",
+          "maxLength": 60
+         },
+         "q": {
+          "type": "string",
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "connectionId",
+         "externalId",
+         "q"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/bars/import": {
+   "post": {
+    "operationId": "MarketsController_csv",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "timeframe": {
+          "type": "string",
+          "enum": [
+           "1m",
+           "5m",
+           "15m",
+           "1h",
+           "1d"
+          ]
+         },
+         "csv": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 8000000
+         },
+         "license": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "instrumentId",
+         "timeframe",
+         "csv",
+         "license"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/data-sources": {
+   "get": {
+    "operationId": "MarketsController_sources",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/data-sources/{id}": {
+   "put": {
+    "operationId": "MarketsController_source",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+         },
+         "pollSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 3600
+         },
+         "maxAgeSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 86400
+         },
+         "subscription": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 60
+         },
+         "fallbackId": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 40
+         }
+        },
+        "required": [
+         "enabled",
+         "priority",
+         "pollSeconds",
+         "maxAgeSeconds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/fx": {
+   "get": {
+    "operationId": "MarketsController_fx",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "post": {
+    "operationId": "MarketsController_setFx",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "base": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         },
+         "quote": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         },
+         "rate": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         }
+        },
+        "required": [
+         "base",
+         "quote",
+         "rate",
+         "source"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/corporate-actions": {
+   "get": {
+    "operationId": "MarketsController_cas",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "post": {
+    "operationId": "MarketsController_ca",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "SPLIT",
+           "DIVIDEND"
+          ]
+         },
+         "ratio": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "amount": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "withholdingPct": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "exDate": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+         },
+         "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+         }
+        },
+        "required": [
+         "instrumentId",
+         "kind",
+         "exDate",
+         "source"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/news": {
+   "get": {
+    "operationId": "MarketsController_news",
+    "parameters": [
+     {
+      "name": "symbol",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "post": {
+    "operationId": "MarketsController_addNews",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300
+         },
+         "body": {
+          "type": "string",
+          "maxLength": 20000
+         },
+         "url": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 500,
+          "format": "uri"
+         },
+         "symbols": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 20
+          }
+         },
+         "publishedAt": {}
+        },
+        "required": [
+         "source",
+         "title",
+         "body",
+         "symbols",
+         "publishedAt"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/watchlists": {
+   "get": {
+    "operationId": "MarketsController_watch",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "post": {
+    "operationId": "MarketsController_watchAdd",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "instrumentIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         }
+        },
+        "required": [
+         "name",
+         "instrumentIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/watchlists/{id}": {
+   "put": {
+    "operationId": "MarketsController_watchSet",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "instrumentIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         }
+        },
+        "required": [
+         "name",
+         "instrumentIds"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "delete": {
+    "operationId": "MarketsController_watchDel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/price-alerts": {
+   "get": {
+    "operationId": "MarketsController_alerts",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   },
+   "post": {
+    "operationId": "MarketsController_alertAdd",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "op": {
+          "type": "string",
+          "enum": [
+           "ABOVE",
+           "BELOW"
+          ]
+         },
+         "price": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         }
+        },
+        "required": [
+         "instrumentId",
+         "op",
+         "price"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/price-alerts/{id}": {
+   "delete": {
+    "operationId": "MarketsController_alertDel",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "markets"
+    ]
+   }
+  },
+  "/api/strategies": {
+   "get": {
+    "operationId": "StrategiesController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   },
+   "post": {
+    "operationId": "StrategiesController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "description": {
+          "type": "string",
+          "maxLength": 1000
+         },
+         "rules": {
+          "type": "object",
+          "additionalProperties": {}
+         }
+        },
+        "required": [
+         "name",
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategies/{id}/versions": {
+   "post": {
+    "operationId": "StrategiesController_version",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "rules": {
+          "type": "object",
+          "additionalProperties": {}
+         }
+        },
+        "required": [
+         "rules"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategies/{id}/copy": {
+   "post": {
+    "operationId": "StrategiesController_copy",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         }
+        },
+        "required": [
+         "name"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategies/{id}/archive": {
+   "patch": {
+    "operationId": "StrategiesController_archive",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "archived": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "archived"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategy-versions/{id}/rollback": {
+   "post": {
+    "operationId": "StrategiesController_rollback",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategy-versions/{id}/approve": {
+   "post": {
+    "operationId": "StrategiesController_approve",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/strategy-versions/{id}/retire": {
+   "post": {
+    "operationId": "StrategiesController_retire",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/backtests": {
+   "post": {
+    "operationId": "StrategiesController_bt",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "versionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instrumentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "bars": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 20000
+         },
+         "source": {
+          "type": "string",
+          "enum": [
+           "SIM",
+           "CSV",
+           "ALPACA"
+          ]
+         },
+         "benchmarkId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "reportCurrency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+         },
+         "params": {
+          "type": "object",
+          "properties": {
+           "initialCash": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+           },
+           "feePct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10
+           },
+           "feePerOrder": {
+            "type": "number",
+            "minimum": 0
+           },
+           "feeMin": {
+            "type": "number",
+            "minimum": 0
+           },
+           "slippageBps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "halfSpreadBps": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+           },
+           "maxParticipationPct": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 100
+           },
+           "trainPct": {
+            "type": "number",
+            "minimum": 10,
+            "maximum": 80
+           },
+           "validatePct": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 80
+           },
+           "lot": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true
+           },
+           "membership": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+             "type": "array",
+             "items": {
+              "anyOf": [
+               {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+               },
+               {
+                "nullable": true,
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+               }
+              ]
+             },
+             "minItems": 2,
+             "maxItems": 2
+            }
+           },
+           "grid": {
+            "type": "object",
+            "additionalProperties": {
+             "minItems": 1,
+             "maxItems": 20,
+             "type": "array",
+             "items": {
+              "type": "number"
+             }
+            }
+           }
+          }
+         }
+        },
+        "required": [
+         "versionId",
+         "instrumentId"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   },
+   "get": {
+    "operationId": "StrategiesController_bts",
+    "parameters": [
+     {
+      "name": "versionId",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/signals": {
+   "get": {
+    "operationId": "StrategiesController_signals",
+    "parameters": [
+     {
+      "name": "accountId",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "strategies"
+    ]
+   }
+  },
+  "/api/ai/providers": {
+   "get": {
+    "operationId": "AiController_providers",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   },
+   "post": {
+    "operationId": "AiController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "OPENAI",
+           "ANTHROPIC",
+           "GEMINI",
+           "COMPATIBLE"
+          ]
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "baseUrl": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 300,
+          "format": "uri"
+         },
+         "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "secretId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instructions": {
+          "default": "",
+          "type": "string",
+          "maxLength": 4000
+         },
+         "maxInputChars": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 400000
+         },
+         "maxOutputTokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 64000
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 600000
+         },
+         "maxAttempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "dailyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "monthlyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "inputUsdPerM": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "outputUsdPerM": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+         },
+         "allowedData": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "PUBLIC_MARKET",
+            "NEWS",
+            "PORTFOLIO"
+           ]
+          }
+         },
+         "allowFallbackFrom": {
+          "type": "boolean"
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kind",
+         "name",
+         "model",
+         "maxInputChars",
+         "maxOutputTokens",
+         "timeoutMs",
+         "maxAttempts",
+         "dailyBudgetUsd",
+         "monthlyBudgetUsd",
+         "inputUsdPerM",
+         "outputUsdPerM",
+         "priority",
+         "allowedData",
+         "allowFallbackFrom",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/ai/providers/{id}": {
+   "put": {
+    "operationId": "AiController_set",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "OPENAI",
+           "ANTHROPIC",
+           "GEMINI",
+           "COMPATIBLE"
+          ]
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "baseUrl": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 300,
+          "format": "uri"
+         },
+         "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+         },
+         "secretId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instructions": {
+          "default": "",
+          "type": "string",
+          "maxLength": 4000
+         },
+         "maxInputChars": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 400000
+         },
+         "maxOutputTokens": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 64000
+         },
+         "timeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 600000
+         },
+         "maxAttempts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+         },
+         "dailyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "monthlyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "inputUsdPerM": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "outputUsdPerM": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+         },
+         "allowedData": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "PUBLIC_MARKET",
+            "NEWS",
+            "PORTFOLIO"
+           ]
+          }
+         },
+         "allowFallbackFrom": {
+          "type": "boolean"
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kind",
+         "name",
+         "model",
+         "maxInputChars",
+         "maxOutputTokens",
+         "timeoutMs",
+         "maxAttempts",
+         "dailyBudgetUsd",
+         "monthlyBudgetUsd",
+         "inputUsdPerM",
+         "outputUsdPerM",
+         "priority",
+         "allowedData",
+         "allowFallbackFrom",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   },
+   "delete": {
+    "operationId": "AiController_del",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/ai/providers/{id}/test": {
+   "post": {
+    "operationId": "AiController_test",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/ai/usage": {
+   "get": {
+    "operationId": "AiController_usage",
+    "parameters": [
+     {
+      "name": "days",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/agents": {
+   "get": {
+    "operationId": "AiController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   },
+   "post": {
+    "operationId": "AiController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "TECHNICAL",
+           "FUNDAMENTAL",
+           "NEWS",
+           "MARKET",
+           "PORTFOLIO",
+           "RISK",
+           "REPORT",
+           "HEALTH",
+           "BROWSER"
+          ]
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "instructions": {
+          "default": "",
+          "type": "string",
+          "maxLength": 4000
+         },
+         "providerId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "accountIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "instrumentIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "tools": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "dailyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "everyMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "ACTIVE",
+           "PAUSED",
+           "ISOLATED"
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "name",
+         "accountIds",
+         "instrumentIds",
+         "tools",
+         "dailyBudgetUsd",
+         "everyMinutes",
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/agents/{id}/runs": {
+   "get": {
+    "operationId": "AiController_runs",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/agents/{id}": {
+   "put": {
+    "operationId": "AiController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "TECHNICAL",
+           "FUNDAMENTAL",
+           "NEWS",
+           "MARKET",
+           "PORTFOLIO",
+           "RISK",
+           "REPORT",
+           "HEALTH",
+           "BROWSER"
+          ]
+         },
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "instructions": {
+          "default": "",
+          "type": "string",
+          "maxLength": 4000
+         },
+         "providerId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "accountIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "instrumentIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "tools": {
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+           "type": "string"
+          }
+         },
+         "dailyBudgetUsd": {
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           }
+          ]
+         },
+         "everyMinutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10080
+         },
+         "status": {
+          "type": "string",
+          "enum": [
+           "ACTIVE",
+           "PAUSED",
+           "ISOLATED"
+          ]
+         }
+        },
+        "required": [
+         "kind",
+         "name",
+         "accountIds",
+         "instrumentIds",
+         "tools",
+         "dailyBudgetUsd",
+         "everyMinutes",
+         "status"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   },
+   "delete": {
+    "operationId": "AiController_remove",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/agents/{id}/run": {
+   "post": {
+    "operationId": "AiController_run",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "ai"
+    ]
+   }
+  },
+  "/api/settings": {
+   "get": {
+    "operationId": "SettingsController_all",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/settings/{key}/preview": {
+   "post": {
+    "operationId": "SettingsController_preview",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "value": {},
+         "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "value"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/settings/{key}": {
+   "put": {
+    "operationId": "SettingsController_set",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "value": {},
+         "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "value"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/settings/{key}/history": {
+   "get": {
+    "operationId": "SettingsController_history",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/settings/{key}/rollback": {
+   "post": {
+    "operationId": "SettingsController_rollback",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "version": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+         }
+        },
+        "required": [
+         "version"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/features": {
+   "get": {
+    "operationId": "SettingsController_features",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/features/{key}": {
+   "put": {
+    "operationId": "SettingsController_flag",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "envs": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "SIMULATION",
+            "PAPER",
+            "LIVE"
+           ]
+          }
+         },
+         "roles": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 60
+          }
+         },
+         "userIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "envs",
+         "roles",
+         "userIds",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/onboarding": {
+   "get": {
+    "operationId": "SettingsController_ob1",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   },
+   "put": {
+    "operationId": "SettingsController_ob2",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "start": {
+          "type": "string",
+          "enum": [
+           "LOCAL",
+           "PAPER",
+           "READ"
+          ]
+         },
+         "accountId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "instrumentId": {
+          "nullable": true,
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "checkedAt": {
+          "nullable": true,
+          "type": "string",
+          "maxLength": 40
+         },
+         "limitsConfirmed": {
+          "type": "boolean"
+         },
+         "reportSeen": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "settings"
+    ]
+   }
+  },
+  "/api/notifications": {
+   "get": {
+    "operationId": "NotificationsController_list",
+    "parameters": [
+     {
+      "name": "unread",
+      "required": false,
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notifications/read": {
+   "post": {
+    "operationId": "NotificationsController_read",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/push/subscribe": {
+   "post": {
+    "operationId": "NotificationsController_sub",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "endpoint": {
+          "type": "string",
+          "maxLength": 1000,
+          "format": "uri"
+         },
+         "keys": {
+          "type": "object",
+          "properties": {
+           "p256dh": {
+            "type": "string",
+            "maxLength": 200
+           },
+           "auth": {
+            "type": "string",
+            "maxLength": 100
+           }
+          },
+          "required": [
+           "p256dh",
+           "auth"
+          ]
+         }
+        },
+        "required": [
+         "endpoint",
+         "keys"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notification-channels": {
+   "get": {
+    "operationId": "NotificationsController_channels",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   },
+   "post": {
+    "operationId": "NotificationsController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "TELEGRAM"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "chatId": {
+              "type": "string",
+              "pattern": "^(-?\\d{3,20}|@\\w{3,40})$"
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            },
+            "required": [
+             "chatId"
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "EMAIL"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "host": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200
+             },
+             "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+             },
+             "secure": {
+              "type": "boolean"
+             },
+             "from": {
+              "type": "string",
+              "format": "email",
+              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+             },
+             "to": {
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "format": "email",
+               "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              }
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            },
+            "required": [
+             "host",
+             "port",
+             "secure",
+             "from",
+             "to"
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "PUSH"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "userIds": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 60
+              }
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            }
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notification-channels/{id}": {
+   "put": {
+    "operationId": "NotificationsController_set",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "oneOf": [
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "TELEGRAM"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "chatId": {
+              "type": "string",
+              "pattern": "^(-?\\d{3,20}|@\\w{3,40})$"
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            },
+            "required": [
+             "chatId"
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "EMAIL"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "host": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200
+             },
+             "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+             },
+             "secure": {
+              "type": "boolean"
+             },
+             "from": {
+              "type": "string",
+              "format": "email",
+              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+             },
+             "to": {
+              "minItems": 1,
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "format": "email",
+               "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              }
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            },
+            "required": [
+             "host",
+             "port",
+             "secure",
+             "from",
+             "to"
+            ]
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         },
+         {
+          "type": "object",
+          "properties": {
+           "kind": {
+            "type": "string",
+            "enum": [
+             "PUSH"
+            ]
+           },
+           "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           "secretId": {
+            "nullable": true,
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "minPriority": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+           },
+           "enabled": {
+            "type": "boolean"
+           },
+           "config": {
+            "type": "object",
+            "properties": {
+             "userIds": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 60
+              }
+             },
+             "locale": {
+              "default": "ar",
+              "type": "string",
+              "enum": [
+               "ar",
+               "en"
+              ]
+             }
+            }
+           }
+          },
+          "required": [
+           "kind",
+           "name",
+           "minPriority",
+           "enabled",
+           "config"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   },
+   "delete": {
+    "operationId": "NotificationsController_del",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notification-channels/{id}/test": {
+   "post": {
+    "operationId": "NotificationsController_test",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notification-templates": {
+   "get": {
+    "operationId": "NotificationsController_tpl",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/notification-templates/{event}": {
+   "put": {
+    "operationId": "NotificationsController_tplSet",
+    "parameters": [
+     {
+      "name": "event",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "titleAr": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "bodyAr": {
+          "type": "string",
+          "maxLength": 1000
+         },
+         "titleEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "bodyEn": {
+          "type": "string",
+          "maxLength": 1000
+         },
+         "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+         }
+        },
+        "required": [
+         "titleAr",
+         "bodyAr",
+         "titleEn",
+         "bodyEn",
+         "priority"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   },
+   "delete": {
+    "operationId": "NotificationsController_tplDel",
+    "parameters": [
+     {
+      "name": "event",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "notifications"
+    ]
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "SystemController_health",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system": {
+   "get": {
+    "operationId": "SystemController_overview",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system/database": {
+   "get": {
+    "operationId": "SystemController_database",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system/database/maintenance": {
+   "post": {
+    "operationId": "SystemController_maintain",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "task": {
+          "type": "string",
+          "enum": [
+           "ANALYZE",
+           "VACUUM",
+           "ARCHIVE"
+          ]
+         }
+        },
+        "required": [
+         "task"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system/archives": {
+   "get": {
+    "operationId": "SystemController_archives",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system/archives/{name}": {
+   "get": {
+    "operationId": "SystemController_archive",
+    "parameters": [
+     {
+      "name": "name",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/system/services/{name}/restart": {
+   "post": {
+    "operationId": "SystemController_restart",
+    "parameters": [
+     {
+      "name": "name",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/jobs": {
+   "get": {
+    "operationId": "SystemController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/jobs/{key}": {
+   "put": {
+    "operationId": "SystemController_update",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "everySec": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 604800
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/jobs/{key}/run": {
+   "post": {
+    "operationId": "SystemController_run",
+    "parameters": [
+     {
+      "name": "key",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/backups": {
+   "get": {
+    "operationId": "SystemController_backupsList",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   },
+   "post": {
+    "operationId": "SystemController_backup",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/backups/{id}/verify": {
+   "post": {
+    "operationId": "SystemController_verify",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/backups/{id}/restore-test": {
+   "post": {
+    "operationId": "SystemController_rt",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/api/reports": {
+   "get": {
+    "operationId": "ReportsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   },
+   "post": {
+    "operationId": "ReportsController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "period": {
+          "anyOf": [
+           {
+            "type": "string",
+            "enum": [
+             "DAILY",
+             "WEEKLY",
+             "MONTHLY",
+             "QUARTERLY",
+             "YEARLY"
+            ]
+           },
+           {
+            "type": "string",
+            "enum": [
+             "CUSTOM"
+            ]
+           }
+          ]
+         },
+         "from": {},
+         "to": {},
+         "filters": {
+          "default": {},
+          "type": "object",
+          "properties": {
+           "accountIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 60
+            }
+           },
+           "env": {
+            "type": "string",
+            "enum": [
+             "SIMULATION",
+             "PAPER",
+             "LIVE"
+            ]
+           },
+           "brokerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "mic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+           },
+           "instrumentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "strategyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           }
+          }
+         },
+         "title": {
+          "type": "string",
+          "maxLength": 120
+         }
+        },
+        "required": [
+         "period"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/api/reports/{id}": {
+   "get": {
+    "operationId": "ReportsController_get",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/api/reports/{id}/file": {
+   "get": {
+    "operationId": "ReportsController_file",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "format",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     },
+     {
+      "name": "locale",
+      "required": false,
+      "in": "query",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/api/report-schedules": {
+   "get": {
+    "operationId": "ReportsController_scheds",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   },
+   "post": {
+    "operationId": "ReportsController_add",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "period": {
+          "type": "string",
+          "enum": [
+           "DAILY",
+           "WEEKLY",
+           "MONTHLY",
+           "QUARTERLY",
+           "YEARLY"
+          ]
+         },
+         "format": {
+          "type": "string",
+          "enum": [
+           "XLSX",
+           "CSV",
+           "PDF"
+          ]
+         },
+         "filters": {
+          "default": {},
+          "type": "object",
+          "properties": {
+           "accountIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 60
+            }
+           },
+           "env": {
+            "type": "string",
+            "enum": [
+             "SIMULATION",
+             "PAPER",
+             "LIVE"
+            ]
+           },
+           "brokerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "mic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+           },
+           "instrumentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "strategyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           }
+          }
+         },
+         "channelIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "name",
+         "period",
+         "format",
+         "channelIds",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/api/report-schedules/{id}": {
+   "put": {
+    "operationId": "ReportsController_set",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+         },
+         "period": {
+          "type": "string",
+          "enum": [
+           "DAILY",
+           "WEEKLY",
+           "MONTHLY",
+           "QUARTERLY",
+           "YEARLY"
+          ]
+         },
+         "format": {
+          "type": "string",
+          "enum": [
+           "XLSX",
+           "CSV",
+           "PDF"
+          ]
+         },
+         "filters": {
+          "default": {},
+          "type": "object",
+          "properties": {
+           "accountIds": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 60
+            }
+           },
+           "env": {
+            "type": "string",
+            "enum": [
+             "SIMULATION",
+             "PAPER",
+             "LIVE"
+            ]
+           },
+           "brokerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "mic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3
+           },
+           "instrumentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           "strategyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           }
+          }
+         },
+         "channelIds": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 60
+          }
+         },
+         "enabled": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "name",
+         "period",
+         "format",
+         "channelIds",
+         "enabled"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   },
+   "delete": {
+    "operationId": "ReportsController_del",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "reports"
+    ]
+   }
+  },
+  "/api/browser": {
+   "get": {
+    "operationId": "BrowserController_all",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/policies": {
+   "put": {
+    "operationId": "BrowserController_policy",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "allowedDomains": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 120
+          }
+         },
+         "allowedActions": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "READ",
+            "DRAFT"
+           ]
+          }
+         },
+         "maxMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+         },
+         "startUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "format": "uri"
+         },
+         "fingerprint": {
+          "default": {},
+          "type": "object",
+          "properties": {
+           "mustContain": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+             "type": "string",
+             "maxLength": 200
+            }
+           },
+           "accountSelector": {
+            "type": "string",
+            "maxLength": 200
+           },
+           "accountText": {
+            "type": "string",
+            "maxLength": 100
+           },
+           "readSelectors": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string",
+             "maxLength": 200
+            }
+           },
+           "draftSelectors": {
+            "type": "object",
+            "additionalProperties": {
+             "type": "string",
+             "maxLength": 200
+            }
+           }
+          }
+         },
+         "sensitiveSelectors": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+           "type": "string",
+           "maxLength": 200
+          }
+         }
+        },
+        "required": [
+         "accountId",
+         "allowedDomains",
+         "allowedActions",
+         "maxMinutes",
+         "startUrl",
+         "sensitiveSelectors"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/accounts/{accountId}/start": {
+   "post": {
+    "operationId": "BrowserController_start",
+    "parameters": [
+     {
+      "name": "accountId",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}/act": {
+   "post": {
+    "operationId": "BrowserController_act",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "READ",
+           "DRAFT",
+           "SUBMIT"
+          ]
+         },
+         "draft": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "string",
+           "maxLength": 100
+          }
+         }
+        },
+        "required": [
+         "action"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}/takeover": {
+   "post": {
+    "operationId": "BrowserController_take",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}/handback": {
+   "post": {
+    "operationId": "BrowserController_back",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}/input": {
+   "post": {
+    "operationId": "BrowserController_input",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string",
+          "enum": [
+           "click",
+           "type",
+           "key",
+           "scroll"
+          ]
+         },
+         "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4000
+         },
+         "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4000
+         },
+         "text": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "key": {
+          "type": "string",
+          "enum": [
+           "Enter",
+           "Tab",
+           "Backspace",
+           "Escape",
+           "ArrowDown",
+           "ArrowUp"
+          ]
+         },
+         "dy": {
+          "type": "number",
+          "minimum": -2000,
+          "maximum": 2000
+         }
+        },
+        "required": [
+         "type"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}/screenshot": {
+   "get": {
+    "operationId": "BrowserController_shot",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  },
+  "/api/browser/sessions/{id}": {
+   "delete": {
+    "operationId": "BrowserController_stop",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "browser"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "Global AI Trading API",
+  "description": "Session cookie authentication. Every changing request needs the header x-gat-csrf: 1 and the panel origin. Sensitive requests answer STEP_UP_REQUIRED until POST /api/auth/step-up.",
+  "version": "0.1.0",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "securitySchemes": {
+   "cookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "gat_session"
+   }
+  },
+  "schemas": {}
+ }
+}

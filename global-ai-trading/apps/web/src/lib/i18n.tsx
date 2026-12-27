@@ -22,7 +22,7 @@ export function I18nProvider({ initial, children }: { initial: Lang; children: R
     return {
       lang, tz, setTz, t,
       setLang: (l) => { document.cookie = `gat_lang=${l};path=/;max-age=31536000;samesite=lax`; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; set(l); },
-      misc: (k) => label(MISC, k, lang), env: (k) => label(ENV, k, lang), status: (k) => label(ORDER_STATUS, k, lang), why: (k) => (REASON[k ?? ''] ? label(REASON, k, lang) : label(MISC, k, lang)),
+      misc: (k) => label(MISC, k, lang), env: (k) => label(ENV, k, lang), status: (k) => label(ORDER_STATUS, k, lang), why: (k) => { const c = REASON[k ?? ''] ? k : (k ?? '').split(':')[0]; return REASON[c ?? ''] ? label(REASON, c, lang) : label(MISC, k, lang); },
       num, money: (x, c, d = 2) => { const n = num(x, d); return n === '—' || !c ? n : `${n} ${c}`; }, pct: (x) => { const n = num(x); return n === '—' ? n : `${n}%`; },
       when: (x, o = 'full') => { const d = date(x); if (!d) return '—'; return new Intl.DateTimeFormat(loc, { timeZone: tz, ...(o === 'time' ? { timeStyle: 'medium' } : o === 'date' ? { dateStyle: 'medium' } : { dateStyle: 'medium', timeStyle: 'short' }), hour12: o === 'date' ? undefined : false } as Intl.DateTimeFormatOptions).format(d); },
       ago: (x) => { const d = date(x); if (!d) return t('لم يحدث بعد', 'never'); const s = Math.round((+d - Date.now()) / 1000), a = Math.abs(s), f = new Intl.RelativeTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en', { numeric: 'auto' }); return a < 60 ? f.format(s, 'second') : a < 3600 ? f.format(Math.round(s / 60), 'minute') : a < 86400 ? f.format(Math.round(s / 3600), 'hour') : f.format(Math.round(s / 86400), 'day'); },

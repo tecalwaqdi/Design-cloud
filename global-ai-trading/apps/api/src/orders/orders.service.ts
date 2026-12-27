@@ -12,6 +12,7 @@ import { D, Decimal, isMultipleOf } from '../domain/decimal.js';
 import { effectiveMode, manualAllowed } from '../domain/modes.js';
 import { canTransition, NOT_SENT } from '../domain/order-state.js';
 import { decide, Principal } from '../domain/permissions.js';
+import { productProblems } from '../domain/products.js';
 import { Halts } from '../halt/halt.service.js';
 import { MarketData, QuoteInfo, toCal } from '../markets/market-data.service.js';
 import { Notifier } from '../notify/notifier.service.js';
@@ -20,8 +21,11 @@ import { OrderQueue } from './queue.service.js';
 
 export interface OrderInput {
   accountId: string; instrumentId: string; side: OrderSide; type: OrderType; tif: TimeInForce; qty: string; limitPrice?: string | null; stopPrice?: string | null;
-  origin?: 'MANUAL' | 'AUTO' | 'PROTECTION'; protective?: boolean; mandateId?: string; signalId?: string; requestId: string; needsApproval?: boolean;
+  origin?: 'MANUAL' | 'AUTO' | 'PROTECTION'; protective?: boolean; mandateId?: string; signalId?: string; requestId: string; needsApproval?: boolean; replacesId?: string;
 }
+export interface Change { qty: string; limitPrice?: string | null; stopPrice?: string | null }
+interface Replacement extends Change { by: string; at: string; traceId: string }
+const REPLACE_TTL_MS = 5 * 60_000;
 export type AccountFull = Account & { connection: BrokerConnection };
 export type InstrumentFull = Instrument & { exchange: Exchange };
 export interface Problem { code: string; detail?: unknown }
@@ -60,6 +64,7 @@ export class Orders {
       add(caps.mics !== '*' && !caps.mics.includes(i.mic), 'MARKET_NOT_SUPPORTED', i.mic);
     }
     add(!i.tradable || !i.exchange.enabled, 'INSTRUMENT_BLOCKED', i.blockReason);
+    for (const c of productProblems(i, o.side, false, new Date().toISOString().slice(0, 10))) add(true, c);
     const q = D(o.qty);
     add(!q.gt(0) || q.lt(D(i.minQty)), 'QTY_BELOW_MIN', i.minQty.toString());
     add(q.gt(0) && !isMultipleOf(q, i.lotSize), 'QTY_NOT_LOT_MULTIPLE', i.lotSize.toString());
@@ -149,7 +154,7 @@ export class Orders {
         const canSend = decide(actor, 'orders:execute', { accountId: a.id, mic: i.mic, strategyId: r.strategyId }).allowed;
         const status: OrderStatus = r.problems.length ? 'BLOCKED' : o.needsApproval || !canSend ? 'PENDING_APPROVAL' : 'QUEUED';
         const row = await tx.order.create({ data: {
-          clientOrderId, accountId: a.id, env: a.env, instrumentId: i.id, side: o.side, type: o.type, tif: o.tif, qty: o.qty, limitPrice: o.limitPrice || null, stopPrice: o.stopPrice || null, protective: !!o.protective, origin: o.origin ?? 'MANUAL', createdBy: actor.id, mandateId: o.mandateId, signalId: o.signalId, traceId, status,
+          clientOrderId, accountId: a.id, env: a.env, instrumentId: i.id, side: o.side, type: o.type, tif: o.tif, qty: o.qty, limitPrice: o.limitPrice || null, stopPrice: o.stopPrice || null, protective: !!o.protective, origin: o.origin ?? 'MANUAL', createdBy: actor.id, mandateId: o.mandateId, signalId: o.signalId, replacesId: o.replacesId, traceId, status,
           statusReason: r.problems[0]?.code, refPrice: q?.price.toString(), refSource: q ? `${q.source}/${q.status}` : null, refAt: q?.at, riskResult: { problems: r.problems, checks: r.risk?.result.checks ?? [] } as unknown as Prisma.InputJsonValue,
           approvedBy: status === 'QUEUED' ? actor.id : null, approvedAt: status === 'QUEUED' ? new Date() : null, events: { create: { status, detail: r.problems.map((p) => p.code).join(', ') || null } } } });
         if (status !== 'BLOCKED' && r.risk) await tx.riskReservation.create({ data: { orderId: row.id, accountId: a.id, instrumentId: i.id, side: o.side, amount: r.risk.amountBase.toFixed(8), qty: o.qty } });
@@ -214,6 +219,55 @@ export class Orders {
       if (uncertain) throw new AppError('CANCEL_UNCONFIRMED', 502, { message: 'لم يؤكد الوسيط الإلغاء. الأمر قد يكون نشطاً.' });
     }
     return this.db.order.findUniqueOrThrow({ where: { id } });
+  }
+
+  /**
+   * Changes an open order. No broker is asked to edit an order in place: the old one is canceled first, and the new one
+   * is created only after the broker confirms the cancel, for what was not filled. So two orders never work together.
+   */
+  async modify(id: string, c: Change, actor: Principal, traceId: string, o: { allowProtective?: boolean } = {}) {
+    const old = await this.db.order.findUnique({ where: { id } });
+    if (!old) throw notFound('order');
+    if (old.protective && !o.allowProtective) throw new AppError('PROTECTIVE_ORDER', 409);
+    if (![...NOT_SENT, 'ACCEPTED', 'PARTIALLY_FILLED'].includes(old.status)) throw new AppError('ORDER_NOT_CHANGEABLE', 409, { status: old.status });
+    if (D(c.qty).lte(D(old.filledQty))) throw new AppError('QTY_NOT_ABOVE_FILLED', 422, { filled: old.filledQty.toString() });
+    const { account: a, instrument: i } = await this.load(old.accountId, old.instrumentId);
+    // Refuse terms that could never be sent before touching the order that works now.
+    const next = this.nextInput(old, c);
+    const bad = this.staticProblems(a, i, next, await this.caps(a), false);
+    if (bad.length) throw new AppError(bad[0].code, 422, bad[0].detail);
+    const plan: Replacement = { qty: c.qty, limitPrice: c.limitPrice ?? null, stopPrice: c.stopPrice ?? null, by: actor.id, at: new Date().toISOString(), traceId };
+    await this.db.order.update({ where: { id }, data: { replacement: plan as unknown as Prisma.InputJsonValue } });
+    await this.audit.log({ traceId, actor: actor.id, action: 'order.change_requested', target: id, accountId: old.accountId, env: old.env, data: { from: { qty: old.qty, limitPrice: old.limitPrice, stopPrice: old.stopPrice }, to: c } });
+    try {
+      const r = await this.cancel(id, actor.id, traceId, o);
+      if (r.status === 'CANCELED') return (await this.replace(id, actor)) ?? r;
+      if (r.status !== 'CANCEL_REQUESTED') { await this.dropReplacement(id, r.status, 'CHANGE_DROPPED: the broker did not accept the cancel'); throw new AppError('ORDER_NOT_CHANGEABLE', 409, { status: r.status }); }
+      return r;
+    } catch (e) {
+      // Also when the broker did not confirm: a new order must not appear later by surprise.
+      await this.dropReplacement(id, old.status, 'CHANGE_DROPPED: the cancel was not confirmed');
+      throw e;
+    }
+  }
+  private nextInput(old: Order, c: Change): OrderInput {
+    const limit = old.type === 'LIMIT' || old.type === 'STOP_LIMIT', stop = old.type === 'STOP' || old.type === 'STOP_LIMIT';
+    return { accountId: old.accountId, instrumentId: old.instrumentId, side: old.side, type: old.type, tif: old.tif, qty: D(c.qty).minus(D(old.filledQty)).toString(), limitPrice: limit ? (c.limitPrice ?? old.limitPrice?.toString()) : null, stopPrice: stop ? (c.stopPrice ?? old.stopPrice?.toString()) : null, origin: 'MANUAL', protective: old.protective, requestId: `replace:${old.id}`, replacesId: old.id };
+  }
+  private async dropReplacement(id: string, status: OrderStatus, detail: string) {
+    const r = await this.db.order.updateMany({ where: { id, replacement: { not: Prisma.DbNull } }, data: { replacement: Prisma.DbNull } });
+    if (r.count) await this.db.orderEvent.create({ data: { orderId: id, status, detail } });
+  }
+  /** Runs once the old order is over. The new order passes every check again, like any other. */
+  async replace(id: string, actor: Principal | null) {
+    const old = await this.db.order.findUniqueOrThrow({ where: { id } }), plan = old.replacement as unknown as Replacement | null;
+    if (!plan) return null;
+    const why = old.status !== 'CANCELED' ? 'the order ended first' : !actor ? 'the person who asked may no longer trade' : Date.now() - Date.parse(plan.at) > REPLACE_TTL_MS ? 'the cancel was confirmed too late' : D(plan.qty).lte(D(old.filledQty)) ? 'nothing was left to send' : null;
+    if (why) { await this.dropReplacement(id, old.status, `CHANGE_DROPPED: ${why}`); return null; }
+    // The new order has a fixed id made from the old one, so a repeated call returns the same order.
+    const o = await this.submit(this.nextInput(old, plan), actor!, plan.traceId);
+    await this.db.order.update({ where: { id }, data: { replacement: Prisma.DbNull } });
+    return o;
   }
 
   async transition(id: string, to: OrderStatus, detail?: string, tx: Tx = this.db, data: Prisma.OrderUpdateInput = {}) {

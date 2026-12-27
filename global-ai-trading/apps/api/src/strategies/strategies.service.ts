@@ -39,18 +39,20 @@ export class Strategies {
     return this.addVersion(v.strategyId, v.rules, actor, traceId);
   }
 
-  async backtest(i: { versionId: string; instrumentId: string; bars?: number; source?: 'SIM' | 'CSV' | 'ALPACA'; benchmarkId?: string; params?: any }, actor: string, traceId: string) {
+  async backtest(i: { versionId: string; instrumentId: string; bars?: number; source?: 'SIM' | 'CSV' | 'ALPACA'; benchmarkId?: string; reportCurrency?: string; params?: any }, actor: string, traceId: string) {
     const v = await this.db.strategyVersion.findUnique({ where: { id: i.versionId } });
     if (!v) throw notFound('version');
     const tf = (v.rules as any).timeframe, n = Math.min(i.bars ?? 1500, 20_000);
     const load = (id: string) => (i.source === 'CSV' ? this.md.bars(id, tf, n, 'SIMULATION', { source: 'CSV', adjusted: true }) : i.source === 'ALPACA' ? this.md.bars(id, tf, n, 'PAPER', { adjusted: true }) : this.md.bars(id, tf, n, 'SIMULATION'));
-    const row = await this.db.backtest.create({ data: { strategyVersionId: v.id, contentHash: v.contentHash, instrumentId: i.instrumentId, params: (i.params ?? {}) as any, status: 'RUNNING', createdBy: actor } });
+    const row = await this.db.backtest.create({ data: { strategyVersionId: v.id, contentHash: v.contentHash, instrumentId: i.instrumentId, params: { ...(i.params ?? {}), source: i.source ?? 'SIM', benchmarkId: i.benchmarkId, reportCurrency: i.reportCurrency } as any, status: 'RUNNING', createdBy: actor } });
     try {
       const data = await load(i.instrumentId);
       const divs = await this.db.corporateAction.findMany({ where: { instrumentId: i.instrumentId, kind: 'DIVIDEND' } });
+      const fx = i.reportCurrency ? await this.fxSeries(i.instrumentId, i.reportCurrency, data.bars, load) : undefined;
       const iso = (l: any[]) => l.map((b) => ({ ...b, at: b.at.toISOString() }));
       const result = await this.quant.backtest({ rules: v.rules, bars: iso(data.bars), benchmark: i.benchmarkId ? iso((await load(i.benchmarkId)).bars) : undefined,
-        params: { ...(i.params ?? {}), dividends: data.adjusted ? [] : divs.map((d) => ({ at: d.exDate.toISOString(), amount: Number(d.amount), withholdingPct: Number(d.withholdingPct) })) } });
+        params: { ...(i.params ?? {}), fx, dividends: data.adjusted ? [] : divs.map((d) => ({ at: d.exDate.toISOString(), amount: Number(d.amount), withholdingPct: Number(d.withholdingPct) })) } });
+      result.assumptions = { ...result.assumptions, reportCurrency: i.reportCurrency ?? null, trainPct: i.params?.trainPct ?? 50, validatePct: i.params?.validatePct ?? 25 };
       result.data = { source: data.source, status: data.status, adjusted: data.adjusted, bars: data.bars.length };
       const done = await this.db.backtest.update({ where: { id: row.id }, data: { status: 'DONE', result } });
       if (v.status === 'DRAFT') await this.db.strategyVersion.updateMany({ where: { id: v.id, status: 'DRAFT' }, data: { status: 'TESTED', testedAt: new Date() } });
@@ -60,6 +62,17 @@ export class Strategies {
       await this.db.backtest.update({ where: { id: row.id }, data: { status: 'FAILED', error: String(e?.detail ?? e?.code ?? e?.message).slice(0, 500) } });
       throw e;
     }
+  }
+  /** One rate per bar, each known at the time of that bar. A single rate of today would hide the currency effect. */
+  private async fxSeries(instrumentId: string, to: string, bars: { at: Date }[], load: (id: string) => Promise<{ bars: { at: Date; close: number }[] }>) {
+    const from = (await this.db.instrument.findUniqueOrThrow({ where: { id: instrumentId } })).currency;
+    if (from === to) return undefined;
+    const l = await this.db.instrument.findMany({ where: { type: 'FX' } }), is = (a: string, b: string) => l.find((x) => (x.spec as any).base === a && (x.spec as any).quote === b);
+    const direct = is(from, to), pair = direct ?? is(to, from), rates = pair ? (await load(pair.id).catch(() => ({ bars: [] }))).bars : [];
+    let k = -1;
+    const out = bars.map((b) => { while (k + 1 < rates.length && rates[k + 1].at <= b.at) k++; return k < 0 ? null : direct ? rates[k].close : 1 / rates[k].close; });
+    if (out.includes(null)) throw new AppError('NO_FX_HISTORY', 409, { from, to });
+    return out as number[];
   }
   async approve(versionId: string, actor: string, traceId: string) {
     const v = await this.db.strategyVersion.findUnique({ where: { id: versionId } });

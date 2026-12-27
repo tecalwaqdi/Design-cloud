@@ -6,6 +6,7 @@ import { AiGateway } from '../ai/gateway.service.js';
 import { Audit } from '../core/audit.service.js';
 import { AppError, notFound } from '../core/errors.js';
 import { Db } from '../core/prisma.service.js';
+import { isDerived, terms } from '../domain/products.js';
 import { Authz } from '../identity/authz.service.js';
 import { Catalog } from '../markets/catalog.service.js';
 import { MarketData } from '../markets/market-data.service.js';
@@ -29,7 +30,9 @@ const CalB = z.object({ holidays: z.array(z.object({ date: z.string().regex(/^\d
 const rules = z.record(z.string(), z.unknown());
 const StratB = z.object({ name: nm, description: z.string().max(1000).optional(), rules });
 const VerB = z.object({ rules }), CopyB = z.object({ name: nm }), ArchB = z.object({ archived: z.boolean() });
-const BtB = z.object({ versionId: id, instrumentId: id, bars: z.number().int().min(100).max(20000).optional(), source: z.enum(['SIM', 'CSV', 'ALPACA']).optional(), benchmarkId: id.optional(), params: z.record(z.string(), z.unknown()).optional() });
+const BtB = z.object({ versionId: id, instrumentId: id, bars: z.number().int().min(100).max(20000).optional(), source: z.enum(['SIM', 'CSV', 'ALPACA']).optional(), benchmarkId: id.optional(), reportCurrency: z.string().regex(/^[A-Z]{3}$/).optional(),
+  params: z.object({ initialCash: z.number().positive(), feePct: z.number().min(0).max(10), feePerOrder: z.number().min(0), feeMin: z.number().min(0), slippageBps: z.number().min(0).max(1000), halfSpreadBps: z.number().min(0).max(1000), maxParticipationPct: z.number().positive().max(100), trainPct: z.number().min(10).max(80), validatePct: z.number().min(5).max(80), lot: z.number().positive(),
+    membership: z.array(z.tuple([z.string().datetime(), z.string().datetime().nullable()])).max(100), grid: z.record(z.string().regex(/^[a-zA-Z0-9.]+$/), z.array(z.number()).min(1).max(20)) }).partial().optional() });
 const ProvB = z.object({ kind: z.enum(['OPENAI', 'ANTHROPIC', 'GEMINI', 'COMPATIBLE']), name: nm, baseUrl: z.string().url().max(300).nullish(), model: z.string().trim().min(1).max(100), secretId: id.nullish(), instructions: z.string().max(4000).default(''), maxInputChars: z.number().int().min(500).max(400000), maxOutputTokens: z.number().int().min(64).max(64000), timeoutMs: z.number().int().min(1000).max(600000), maxAttempts: z.number().int().min(1).max(5), dailyBudgetUsd: zDec, monthlyBudgetUsd: zDec, inputUsdPerM: zDec, outputUsdPerM: zDec, priority: z.number().int().min(1).max(99), allowedData: z.array(z.enum(['PUBLIC_MARKET', 'NEWS', 'PORTFOLIO'])), allowFallbackFrom: z.boolean(), enabled: z.boolean() });
 const AgentB = z.object({ kind: z.enum(AGENT_KINDS), name: nm, instructions: z.string().max(4000).default(''), providerId: id.nullish(), accountIds: idl, instrumentIds: idl, tools: z.array(z.string().refine((t) => t in AGENT_TOOLS)).max(10), dailyBudgetUsd: zDec, everyMinutes: z.number().int().min(0).max(10080), status: z.enum(['ACTIVE', 'PAUSED', 'ISOLATED']) });
 
@@ -44,6 +47,13 @@ export class MarketsController {
     if (!['1m', '5m', '15m', '1h', '1d'].includes(tf)) throw new AppError('VALIDATION', 422, 'tf');
     const b = await this.md.bars(i, tf, Math.min(Math.max(Number(n) || 200, 10), 1000), asEnv(env));
     return { source: b.source, status: b.status, adjusted: b.adjusted, bars: b.bars };
+  }
+  /** Pricing, settlement and risk of a product that is not a plain share. */
+  @Perm('markets:view') @DocQ('qty', 'price') @Get('instruments/:id/terms') async terms(@Param('id') i: string, @Query('qty') qty = '1', @Query('price') price = '1') {
+    const x = await this.db.instrument.findUnique({ where: { id: i } });
+    if (!x || !isDerived(x.type)) throw notFound('terms');
+    if (!zDec.safeParse(qty).success || !zDec.safeParse(price).success) throw new AppError('VALIDATION', 422);
+    return { spec: x.spec, tradable: x.tradable, blockReason: x.blockReason, ...terms(x, qty, price, new Date().toISOString().slice(0, 10)) };
   }
   @Perm('brokers:view') @DocQ('q') @Get('connections/:id/instruments') brokerSearch(@Param('id') i: string, @Query('q') q = '') { return this.cat.brokerSearch(i, q.slice(0, 60)); }
   @Perm('markets:manage') @Doc(AddB) @Post('instruments/from-broker') add(@Body(new Z(AddB)) b: z.infer<typeof AddB>, @C() c: Ctx) { return this.cat.addFromBroker(b.connectionId, b.externalId, b.q, c.principal.id, c.traceId); }

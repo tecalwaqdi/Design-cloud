@@ -642,6 +642,8 @@ model Order {
   refSource     String?
   refAt         DateTime?
   riskResult    Json?
+  replacement   Json? // new terms, used once the broker confirms the cancel
+  replacesId    String?
   traceId       String
   sentAt        DateTime?
   createdAt     DateTime     @default(now())

@@ -74,6 +74,7 @@ export class NotificationsController {
   @Perm('notifications:manage') @Delete('notification-templates/:event') async tplDel(@Param('event') event: string) { await this.db.notificationTemplate.deleteMany({ where: { event } }); return { ok: true }; }
 }
 
+const MaintB = z.object({ task: z.enum(['ANALYZE', 'VACUUM', 'ARCHIVE']) });
 @ApiTags('system') @Controller('api')
 export class SystemController {
   constructor(private sys: SystemService, private jobs: Jobs, private backups: Backups, private db: Db) {}
@@ -81,6 +82,9 @@ export class SystemController {
   @Public() @Get('health') async health() { await this.db.$queryRaw`SELECT 1`; return { ok: true }; }
   @Perm('system:view') @Get('system') overview() { return this.sys.overview(); }
   @Perm('system:view') @Get('system/database') database() { return this.sys.database(); }
+  @Perm('system:manage') @StepUp() @Doc(MaintB) @Post('system/database/maintenance') maintain(@Body(new Z(MaintB)) b: z.infer<typeof MaintB>, @C() c: Ctx) { return this.sys.maintain(b.task, c.principal.id, c.traceId); }
+  @Perm('backups:manage') @Get('system/archives') archives() { return this.sys.archives(); }
+  @Perm('backups:manage') @Get('system/archives/:name') async archive(@Param('name') n: string, @C() c: Ctx, @Res() res: Response) { const b = await this.sys.readArchive(n, c.principal.id, c.traceId); res.setHeader('content-type', 'application/x-ndjson').setHeader('content-disposition', `attachment; filename="${n.replace('.gz.enc', '')}"`).send(b); }
   @Perm('system:manage') @StepUp() @Post('system/services/:name/restart') restart(@Param('name') n: string, @C() c: Ctx) { return this.sys.restart(n, c.principal.id, c.traceId); }
   @Perm('system:view') @Get('jobs') async list() { return { jobs: await this.jobs.list(), runs: await this.jobs.runs() }; }
   @Perm('system:manage') @Doc(JobB) @Put('jobs/:key') update(@Param('key') k: string, @Body(new Z(JobB)) b: z.infer<typeof JobB>, @C() c: Ctx) { return this.jobs.update(k, b, c.principal.id, c.traceId); }

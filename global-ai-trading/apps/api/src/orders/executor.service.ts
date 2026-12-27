@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Order, TradingEnv } from '@prisma/client';
+import { Order, Prisma, TradingEnv } from '@prisma/client';
 import { Books } from '../accounting/books.service.js';
 import { BrokerAuthError, BrokerExecution, BrokerOrder, BrokerRejected } from '../brokers/adapter.js';
 import { Brokers } from '../brokers/registry.service.js';
@@ -7,7 +7,7 @@ import { Audit } from '../core/audit.service.js';
 import { Db, Tx } from '../core/prisma.service.js';
 import { periodStart } from '../domain/calendar.js';
 import { D, ZERO } from '../domain/decimal.js';
-import { AT_BROKER } from '../domain/order-state.js';
+import { AT_BROKER, TERMINAL } from '../domain/order-state.js';
 import { Authz } from '../identity/authz.service.js';
 import { Notifier } from '../notify/notifier.service.js';
 import { Settings } from '../settings/settings.service.js';
@@ -135,10 +135,14 @@ export class Executor {
     if (!(await this.orders.transition(id, to, reason))) return;
     const o = await this.db.order.findUniqueOrThrow({ where: { id } });
     this.orders.changed(o);
+    if (o.replacement) await this.replace(o);
     if (o.mandateId && !o.protective) await this.mandateUsed(o, to === 'FILLED' ? 'نُفّذ' : `${to}${reason ? `: ${reason}` : ''}`);
     if (to === 'FILLED') await this.notify.emit('order.filled', await this.orders.vars(o), { accountId: o.accountId, link: `/orders?id=${id}` });
     if (to === 'REJECTED') await this.notify.emit('order.rejected', await this.orders.vars(o), { accountId: o.accountId, link: `/orders?id=${id}` });
   }
+
+  /** A failure here must not disturb the books. The sweep tries again until the change is too old. */
+  private async replace(o: Order) { try { await this.orders.replace(o.id, await this.authz.principal((o.replacement as any).by)); } catch (e: any) { console.error('replacement order', o.id, e?.message); } }
 
   /** Books executions, each exactly once, then aligns the status with what the broker reports. */
   async applyExecutions(accountId: string, list: BrokerExecution[]) {
@@ -217,6 +221,8 @@ export class Executor {
     const pol = await this.settings.get('execution.policy');
     for (const o of await this.db.order.findMany({ where: { env, status: 'QUEUED', updatedAt: { lt: new Date(Date.now() - 5000) } }, take: 100 })) await push(o.id);
     for (const o of await this.db.order.findMany({ where: { env, status: 'SENDING', sentAt: { lt: new Date(Date.now() - 60_000) } } })) await this.markUnknown(o.id, 'the worker stopped while sending');
+    // A change whose old order is already over, but whose new order was not made because the process stopped.
+    for (const o of await this.db.order.findMany({ where: { env, status: { in: TERMINAL }, replacement: { not: Prisma.DbNull }, updatedAt: { lt: new Date(Date.now() - 5000) } }, take: 100 })) await this.replace(o);
     for (const o of await this.db.order.findMany({ where: { env, status: 'PENDING_APPROVAL', createdAt: { lt: new Date(Date.now() - pol.approvalTtlSec * 1000) } } })) await this.orders.transition(o.id, 'EXPIRED', 'approval deadline passed');
   }
 }
