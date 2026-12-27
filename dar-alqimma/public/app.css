@@ -118,3 +118,10 @@ dialog .foot{display:flex;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;backg
 .pics{grid-template-columns:repeat(2,minmax(0,1fr))}figcaption{font-size:13px}
 .money{grid-template-columns:1fr;gap:6px}.money div{display:flex;justify-content:space-between;align-items:baseline}.grid{gap:12px}.seg button{font-size:14px;padding:0 2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* photo of an added building with its apartment numbers */
+.shot{position:relative;border-radius:var(--r);overflow:hidden;background:var(--line,#ddd)}.shot img{display:block;width:100%;height:auto}.shot+.btn{margin-top:12px}button.drop{width:100%;font:inherit;cursor:pointer}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;background:#fff;color:#22211f;border-radius:99px;padding:3px 9px;font-size:12px;font-weight:600;line-height:1.5;box-shadow:0 1px 5px rgba(0,0,0,.35);text-decoration:none;white-space:nowrap}
+.pin::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,#2f7d5b)}.pin.off{opacity:.25}.pin.cur{outline:3px solid #22211f}a.pin::after{content:"";position:absolute;inset:-9px -4px}
+.pinner{padding:20px}.pinner .shot{cursor:crosshair;touch-action:manipulation;user-select:none;-webkit-user-select:none}.pinner p{margin:6px 0 14px}.pinner .foot{margin-top:14px}#pinLay .pin{pointer-events:none}
+.nums{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px}.nums button{flex:none;min-width:54px;min-height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:#fff;font:inherit;font-weight:600;color:#22211f;cursor:pointer}.nums .set{background:#eceae5;color:#77746d}.nums [aria-pressed=true]{background:#22211f;color:#fff}

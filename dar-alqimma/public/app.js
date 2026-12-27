@@ -44,6 +44,39 @@ function facade(b, hit) {
   }
   return `<div class="wall">${h}</div>`;
 }
+/* Any other building: its first photo, with the numbers the owner placed on it (map.pins: unit id → [x%, y%]).
+   Pins belong to one photo, so a new first photo starts clean. */
+const pinsOf = b => b.map?.photo === b.photos?.[0] ? b.map?.pins || {} : {};
+const spot = ([x, y]) => `left:${+x || 0}%;top:${+y || 0}%`;
+function photoMap(b, hit) {
+  if (!b.photos?.length) return `<button class="drop" data-bedit="${esc(b.id)}">${ico('camera')}<b>أضف صورة المبنى</b><span>تظهر هنا وعليها أرقام الشقق وحالاتها.</span></button>`;
+  const pins = pinsOf(b), us = S.units.filter(u => u.b === b.id), on = us.filter(u => pins[u.id]);
+  return `<div class="shot"><img src="${esc(cover(b))}" alt="${esc(b.name)}">${on.map(u => `<a class="pin ${hit(u) ? '' : 'off'}" href="#unit-${esc(u.id)}" data-s="${st(u)}" aria-label="شقة ${esc(u.no)}، ${ST[st(u)]}" style="${spot(pins[u.id])}">${esc(u.no)}</a>`).join('')}</div>
+    ${us.length ? `<button class="btn quiet wide" data-pins="${esc(b.id)}">${ico('edit')}${on.length ? 'عدّل أماكن الأرقام' : 'ضع أرقام الشقق على الصورة'}</button>` : ''}`;
+}
+function editPins(id) {
+  const b = bld(id); if (!b?.photos?.length) return;
+  const us = sorted(S.units.filter(u => u.b === id)), pins = {}; let cur;
+  for (const u of us) if (pinsOf(b)[u.id]) pins[u.id] = pinsOf(b)[u.id];
+  const next = from => { const i = us.findIndex(u => u.id === from); cur = [...us.slice(i + 1), ...us.slice(0, i + 1)].find(u => !pins[u.id])?.id || ''; };
+  show(`<div class="pinner"><h2>أماكن الشقق</h2><p id="pinTip" role="status"></p><div class="shot"><img src="${esc(cover(b))}" alt="${esc(b.name)}" draggable="false"><div id="pinLay"></div></div>
+    <div class="nums scroll" id="pinNums"></div><div class="foot"><button class="btn dark" id="pinSave">حفظ</button><button class="btn quiet" data-close>إلغاء</button><button class="btn quiet push late" id="pinClear">امسح الكل</button></div></div>`);
+  const paint = () => {
+    const u = unit(cur);
+    $('#pinTip').innerHTML = u ? `المس مكان شقة <b>${esc(u.no)}</b> على الصورة.` : 'وضعت كل الأرقام. لتغيير مكان رقم، اختره من الأسفل ثم المس مكانه الجديد.';
+    $('#pinLay').innerHTML = us.filter(x => pins[x.id]).map(x => `<span class="pin ${x.id === cur ? 'cur' : ''}" data-s="${st(x)}" style="${spot(pins[x.id])}">${esc(x.no)}</span>`).join('');
+    $('#pinNums').innerHTML = us.map(x => `<button data-n="${esc(x.id)}" class="${pins[x.id] ? 'set' : ''}" aria-pressed="${x.id === cur}">${esc(x.no)}</button>`).join('');
+    const at = $('#pinNums [aria-pressed=true]'), box = $('#pinNums'); if (at) box.scrollLeft += at.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientWidth / 2;
+  };
+  $('.shot', D).onclick = e => {
+    if (!cur) return; const q = $('.shot', D).getBoundingClientRect(), pc = (v, a, n) => Math.round(Math.min(97, Math.max(3, (v - a) / n * 100)) * 10) / 10;
+    pins[cur] = [pc(e.clientX, q.left, q.width), pc(e.clientY, q.top, q.height)]; next(cur); paint();
+  };
+  $('#pinNums').onclick = e => { const n = e.target.closest('[data-n]'); if (n) { cur = n.dataset.n; paint(); } };
+  $('#pinClear').onclick = () => { for (const k in pins) delete pins[k]; cur = us[0]?.id; paint(); };
+  $('#pinSave').onclick = async e => { e.target.disabled = true; const now = bld(id); if (now && await run([{ col: 'buildings', id, data: { ...now, map: { photo: b.photos[0], pins } } }], `حُفظت أماكن شقق ${now.name}`)) D.close(); else e.target.disabled = false; };
+  next(''); paint();
+}
 const tile = u => {
   const d = deal(u.id), s = st(u);
   return `<div class="tile" data-s="${s}"><a href="#unit-${esc(u.id)}"><span class="row"><strong>${esc(u.no)}</strong>${tag(u)}</span>
@@ -66,7 +99,7 @@ function unitsBody() {
   };
   const list = buildings().map(group).join('');
   const none = !S.buildings.length ? 'ابدأ بإضافة أول مبنى.' : !all.length ? 'لا توجد شقق في هذا المبنى بعد.' : 'لا توجد شقق مطابقة. غيّر الحالة أو البحث.';
-  el.innerHTML = (b?.facade ? `<div class="split"><div class="sticky">${facade(b, hit)}</div><div>${list || `<p class="empty">${none}</p>`}</div></div>` : list || `<p class="empty">${none}</p>`);
+  el.innerHTML = (b ? `<div class="split"><div class="sticky">${b.facade ? facade(b, hit) : photoMap(b, hit)}</div><div>${list || `<p class="empty">${none}</p>`}</div></div>` : list || `<p class="empty">${none}</p>`);
   $('#counts').innerHTML = [['', 'الكل', all.length], ...Object.entries(ST).map(([k, t]) => [k, t, all.filter(u => st(u) === k).length])]
     .map(([k, t, n]) => `<button data-f="${k}" data-s="${k}" aria-pressed="${F.status === k}"><b>${n}</b>${k ? `<span class="tag" data-s="${k}">${t}</span>` : `<span>${t}</span>`}</button>`).join('');
 }
@@ -203,7 +236,7 @@ function editBuilding(id, vals) {
     try { for (const f of $('#bPics').files) added.push(await upload(f)); } catch (x) { err(x.message); btn.disabled = false; btn.textContent = 'حفظ'; return; }
     const ops = [{ col: 'buildings', id: key, data: { ...(id ? bld(id) : {}), name, address: val('bAddr'), floors, roof: !!val('bRoof'), photos: [...added, ...(b.photos || [])] } }];
     for (let f = 1; f <= floors; f++) for (let i = 1; i <= per; i++) ops.push({ col: 'units', id: `${key}-${f}-${i}`, data: { b: key, no: `${f}${pad(i)}`, floor: f, area: nval('gArea'), rooms: nval('gRooms'), baths: nval('gBaths'), price: nval('gPrice'), facing: '', note: '', status: 'available', photos: [] } });
-    if (await run(ops, id ? `عُدّل ${name}` : `أُضيف ${name}${per ? ` ومعه ${flats(floors * per)}` : ''}`)) { D.close(); if (!id) { F.b = key; F.status = F.q = ''; location.hash = 'units'; draw(true); } }
+    if (await run(ops, id ? `عُدّل ${name}` : `أُضيف ${name}${per ? ` ومعه ${flats(floors * per)}` : ''}`)) { D.close(); if (!id) { F.b = key; F.status = F.q = ''; try { localStorage.b = key; } catch {} location.hash = 'units'; draw(true); } }
     else { btn.disabled = false; btn.textContent = 'حفظ'; }
   };
 }
@@ -287,6 +320,7 @@ document.addEventListener('click', async e => {
   if ('set' in d) setStatus(d.id, d.set);
   else if ('send' in d) send(d.send);
   else if ('edit' in d) editUnit(d.edit || null);
+  else if ('pins' in d) editPins(d.pins);
   else if ('bedit' in d) editBuilding(d.bedit || null);
   else if ('b' in d || 'open' in d) { F.b = d.b ?? d.open; F.status = F.q = ''; try { localStorage.b = F.b; } catch {} if ('open' in d) location.hash = 'units'; draw(true); }
   else if ('f' in d) { F.status = F.status === d.f ? '' : d.f; unitsBody(); $(`[data-f="${d.f}"]`)?.focus({ preventScroll: true }); }

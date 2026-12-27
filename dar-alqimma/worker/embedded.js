@@ -1,6 +1,6 @@
 import app from './index.js';
 import files from './files.gen.js';
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', jpg: 'image/jpeg', png: 'image/png', webmanifest: 'application/manifest+json' };
 const ASSETS = {
   fetch(req) {
     let p = new URL(req.url).pathname; if (p === '/') p = '/index.html';
