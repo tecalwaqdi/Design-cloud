@@ -1,7 +1,7 @@
 import { ALL_SURAHS } from './core'
 /** الكلمة كما في المصحف دون علامات الوقف. الحركات تبقى، لأن «مَلِك» غير «مَلَك» */
 export const wordKey = (w: string) => w.replace(/[\u06D6-\u06DC\u06DE\u06E9]/g, '')
-const bare = (w: string, dagger: string) => w.replace(/\u0670/g, dagger).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+const bare = (w: string, dagger: string) => w.replace(/\u0670/g, dagger).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F2]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
 export type Word = { w: string; n: number; surahs: number[]; keys: string[] }
 let cache: Word[] | null = null
 /** كل كلمات السور المتاحة، الأكثر تكرارًا أولًا */

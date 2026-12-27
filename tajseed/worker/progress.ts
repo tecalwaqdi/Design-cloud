@@ -1,4 +1,4 @@
-import { AYAHS, DAILY, EVENTS, GIFT, LETTERS, WEEKLY, type EventType, goalOf } from '../shared/config'
+import { AYAHS, DAILY, EVENTS, GIFT, LETTERS, WEEKLY, type EventType, goalOf, JOURNEY, journeyOf } from '../shared/config'
 import { type C, type User, need, settings, today, weekStart } from './lib'
 
 /** المحتوى الموجّه لاحتياج معيّن، أو للجميع إن كانت القائمة فارغة */
@@ -18,7 +18,7 @@ async function validRef(c: C, u: User, type: EventType, ref: string) {
   if (type === 'read') return !!AYAHS[+ref] && String(+ref) === ref
   if (type === 'review' || type === 'ayah') { const m = /^([1-9]\d{0,2}):([1-9]\d?)$/.exec(ref); return !!m && +m[2] <= (AYAHS[+m[1]] ?? 0) }
   if (type === 'letter' || type === 'voice') return LETTERS.includes(ref)
-  if (type === 'recite') return true // يُسجَّل من مراجعة المعلم فقط
+  if (type === 'recite' || type === 'game') return true // يُسجَّلان من مسارهما فقط
   if (type === 'lesson' || type === 'sign' || type === 'word') return !!await db.prepare(`SELECT 1 FROM content WHERE id=? AND module=? AND published=1 AND ${forNeed('needs')}`).bind(ref, type === 'lesson' ? 'noorani' : type === 'word' ? 'dict' : 'sign', u.need).first()
   return !!await db.prepare(`SELECT 1 FROM live WHERE id=? AND status='live' AND (class_id IS NULL OR class_id=?)`).bind(ref, u.class_id).first()
 }
@@ -57,18 +57,33 @@ export async function record(c: C, u: User, type: EventType, ref: string) {
   const add = (t: string, r: string, key: string, p: number) =>
     db.prepare('INSERT OR IGNORE INTO events (user_id,type,ref,dkey,points,day) VALUES (?,?,?,?,?,?)').bind(u.id, t, r, key, p, day)
   const first = await add(type, ref, DAILY.includes(type) ? day : '', pts).run()
-  const out = { gained: 0, tasks: [] as string[], badges: [] as string[], points: 0, gift: 0, goal: false, week: false }
+  const out = { gained: 0, tasks: [] as string[], badges: [] as string[], points: 0, gift: 0, goal: false, week: false, chest: false }
   if (!first.meta.changes) return out
   out.gained = pts
+  const before = (await metrics(c, u.id)).task ?? 0
   const bonus = async (t: string, r: string, key: string, p: number) => { const ok = !!(await add(t, r, key, p).run()).meta.changes; if (ok) out.gained += p; return ok }
   const tasks = await dailyTasks(c, u)
   for (const t of tasks) if (t.done >= t.target && await bonus('task', String(t.id), day, t.points)) out.tasks.push(t.title)
   for (const t of await assigned(c, u.id)) if (!t.done_day && t.done >= t.target && (await db.prepare('UPDATE assigned SET done_day=? WHERE id=? AND done_day IS NULL').bind(day, t.id).run()).meta.changes && await bonus('task', 'a' + t.id, '', t.points)) out.tasks.push(t.title)
   const gift = tasks.length > 0 && tasks.filter(t => t.done >= t.target).length >= Math.min(GIFT.tasks, tasks.length) && await bonus('gift', 'day', day, GIFT.points)
+  out.gift = gift ? 1 : 0
   const from = weekStart(), active = await db.prepare('SELECT COUNT(DISTINCT day) n FROM events WHERE user_id=? AND day>=?').bind(u.id, from).first<{ n: number }>()
   if (active!.n >= WEEKLY.days) out.week = await bonus('week', from, '', WEEKLY.points)
   const list = await badgeList(c, u.id)
   for (const b of list.badges) if (!b.earned && b.value >= b.threshold && await bonus('badge', String(b.id), '', b.points)) out.badges.push(b.title)
+  const steps = before + out.tasks.length
+  if (Math.floor(steps / JOURNEY.step) > Math.floor(before / JOURNEY.step)) out.chest = true
+  return totals(c, u, out)
+}
+/** يفتح صندوق المحطة الحالية مرة واحدة */
+export async function openChest(c: C, u: User) {
+  const j = journeyOf(await metrics(c, u.id)); need(j.ready, 'أكمل مهامك لتصل إلى الصندوق.')
+  const r = await c.env.DB.prepare("INSERT OR IGNORE INTO events (user_id,type,ref,points,day) VALUES (?,'chest',?,?,?)").bind(u.id, String(j.stage), JOURNEY.points, today()).run()
+  return totals(c, u, { gained: r.meta.changes ? JOURNEY.points : 0, tasks: [], badges: [], points: 0, gift: 0, goal: false, week: false, chest: false })
+}
+type Out = { gained: number; tasks: string[]; badges: string[]; points: number; gift: number | boolean; goal: boolean; week: boolean; chest: boolean }
+async function totals(c: C, u: User, out: Out) {
+  const db = c.env.DB, day = today(), gift = !!out.gift
   const now = await db.prepare(`SELECT SUM(points) all_,SUM(CASE WHEN day=? THEN points ELSE 0 END) day_,SUM(type='gift') gifts FROM events WHERE user_id=?`).bind(day, u.id).first<{ all_: number; day_: number; gifts: number }>(), goal = goalOf(JSON.parse(u.prefs))
   out.points = now!.all_; out.gift = gift ? now!.gifts : 0; out.goal = now!.day_ >= goal && now!.day_ - out.gained < goal
   return out

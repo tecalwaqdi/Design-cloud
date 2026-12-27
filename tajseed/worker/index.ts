@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { FEATURES, LETTERS, goalOf } from '../shared/config'
+import { FEATURES, LETTERS, goalOf, GAMES, GAME_MIN } from '../shared/config'
 import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today, weekStart } from './lib'
-import { assigned, badgeList, dailyTasks, forNeed, metrics, record } from './progress'
+import { assigned, badgeList, dailyTasks, forNeed, metrics, record, openChest } from './progress'
 import { serveMedia, sweep, uploads } from './media'
 import { family, guardians } from './family'
 import { recite } from './recite'
@@ -158,8 +158,18 @@ app.get('/progress', async c => {
 app.post('/progress', async c => {
   const b = await body(c), u = c.get('user')
   need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403)
-  need(b.type !== 'attend' && b.type !== 'recite', 'هذا التقدّم يُسجَّل وحده.')
+  need(!['attend', 'recite', 'game'].includes(b.type), 'هذا التقدّم يُسجَّل وحده.')
   return c.json(await record(c, u, b.type, String(b.ref ?? '')))
+})
+/* ——— رحلة النور وتحدي الدقيقة ——— */
+app.post('/chest', async c => { const u = c.get('user'); need(u.role === 'student', 'الصندوق لحسابات الطلاب فقط.', 403); return c.json(await openChest(c, u)) })
+app.get('/game', async c => c.json(Object.fromEntries((await c.env.DB.prepare('SELECT game,best FROM game_scores WHERE user_id=?').bind(c.get('user').id).all<any>()).results.map(r => [r.game, r.best]))))
+app.post('/game', async c => {
+  const b = await body(c), u = c.get('user'), game = String(b.game); need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403)
+  need(Object.hasOwn(GAMES, game), 'اللعبة غير موجودة.'); const score = int(b.score, 'النتيجة', 0, 150)
+  const old = await c.env.DB.prepare('SELECT best FROM game_scores WHERE user_id=? AND game=?').bind(u.id, game).first<{ best: number }>()
+  if (score > (old?.best ?? 0)) await c.env.DB.prepare('INSERT INTO game_scores (user_id,game,best,day) VALUES (?1,?2,?3,?4) ON CONFLICT DO UPDATE SET best=MAX(best,?3),day=?4').bind(u.id, game, score, today()).run()
+  return c.json({ best: Math.max(score, old?.best ?? 0), record: score > (old?.best ?? 0) && !!old, gain: score >= GAME_MIN ? await record(c, u, 'game', game) : null })
 })
 /* ——— عباراتي، وتدريب الصوت ——— */
 app.get('/phrases', async c => c.json((await c.env.DB.prepare('SELECT id,text FROM my_phrases WHERE user_id=? ORDER BY id DESC').bind(c.get('user').id).all()).results))

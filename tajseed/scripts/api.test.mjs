@@ -191,3 +191,15 @@ test('البث المباشر: المعلم وحده يبث، والطالب ل�
   await p(s1, 'mycam', { cam: true }); assert.equal((await admin('/live/' + l)).d.people.find(x => x.id === h.rtc[0].user_id).cam, 1)
   await p(admin, 'host', { status: 'ended' }); const e = (await s1('/live/' + l)).d; assert.equal(e.cast, null); assert.equal(e.rtc, null)
 })
+
+test('رحلة النور وتحدي الدقيقة: مصابيح من المهام، وصندوق مرة واحدة، وأفضل نتيجة', async () => {
+  const c = client(); await reg(c, 'student6', { need: 'deaf' }); const play = (game, score) => c('/game', 'POST', { game, score })
+  assert.equal((await play('x', 5)).s, 400); assert.equal((await play('gap', 151)).s, 400); assert.equal((await play('gap', -1)).s, 400); assert.equal((await t1('/game', 'POST', { game: 'gap', score: 5 })).s, 403); assert.equal((await c('/progress', 'POST', { type: 'game', ref: 'gap' })).s, 400)
+  assert.equal((await play('gap', 2)).d.gain, null); const a = (await play('gap', 9)).d; assert.equal(a.record, true); assert.ok(a.gain.gained >= 10); assert.ok(a.gain.tasks.includes('العب تحدي الدقيقة'))
+  const b = (await play('gap', 4)).d; assert.equal(b.best, 9); assert.equal(b.record, false); assert.equal(b.gain.gained, 0); assert.equal((await c('/game')).d.gap, 9)
+  assert.equal((await c('/chest', 'POST', {})).s, 400); assert.equal((await t1('/chest', 'POST', {})).s, 403)
+  const p = (type, ref) => c('/progress', 'POST', { type, ref }).then(r => r.d); let hit = 0; const all = []
+  for (const [t, r] of [['read', '1'], ['ayah', '112:1'], ['ayah', '112:2'], ['letter', 'ب'], ['letter', 'ت'], ['voice', 'ر'], ...[1, 2, 3, 4].map(i => ['review', '112:' + i]), ['review', '1:1']]) { const g = await p(t, r); hit += g.chest ? 1 : 0; all.push(...g.tasks) }
+  const m = (await c('/achievements')).d.metrics; assert.ok(m.task >= 5, `مهام: ${m.task}`); assert.equal(hit, 1)
+  const o = await c('/chest', 'POST', {}); assert.equal(o.s, 200); assert.equal(o.d.gained, 30); assert.equal(o.d.points, m.points + 30); assert.equal((await c('/chest', 'POST', {})).s, 400); assert.equal((await c('/achievements')).d.metrics.chest, 1)
+})

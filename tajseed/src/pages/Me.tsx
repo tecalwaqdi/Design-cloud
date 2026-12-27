@@ -8,9 +8,10 @@ import { MyFamily } from './Family'
 import { FeatureToggles, NeedPicker } from './Public'
 import { SoundBox } from '../sound'
 import { HostCast, Viewer } from './Cast'
+import { JourneyStrip } from './Play'
 
 const pts = (n: number) => count(n, 'نقطة واحدة', 'نقطتان', 'نقاط', 'نقطة'), days = (n: number) => count(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا')
-const WHERE: Record<string, string> = { read: '/tilawah', review: '/hifz', ayah: '/hifz', letter: '/makhraj', voice: '/voice', lesson: '/noorani', sign: '/sign', word: '/dict', recite: '/recite', attend: '/live' }
+const WHERE: Record<string, string> = { read: '/tilawah', review: '/hifz', ayah: '/hifz', letter: '/makhraj', voice: '/voice', lesson: '/noorani', sign: '/sign', word: '/dict', recite: '/recite', attend: '/live', game: '/game' }
 const TYPE_ZONE = (t: string) => ZONE[WHERE[t]?.slice(1)] ?? ZONE.tilawah
 function Task({ t, own }: { t: any; own?: boolean }) {
   const z = TYPE_ZONE(t.event_type), ok = own ? !!t.done_day : t.done >= t.target, done = Math.min(t.done, t.target)
@@ -19,7 +20,7 @@ function Task({ t, own }: { t: any; own?: boolean }) {
 /** أقسام الطالب حسب احتياجه */
 function useZones() {
   const { has, me } = useApp()
-  return ['tilawah', 'hifz', 'recite', 'noorani', 'sign', 'dict', 'voice', 'makhraj', 'aac', 'live', 'enrich', 'suggestions'].filter(k => k === 'sign' || k === 'dict' ? has('sign') : k === 'voice' ? has('voice') : k === 'makhraj' ? has('articulation') : k === 'aac' ? has('aac') : me.modules.includes(k as any))
+  return ['tilawah', 'hifz', 'game', 'recite', 'noorani', 'sign', 'dict', 'voice', 'makhraj', 'aac', 'live', 'enrich', 'suggestions'].filter(k => k === 'sign' || k === 'dict' ? has('sign') : k === 'voice' ? has('voice') : k === 'makhraj' ? has('articulation') : k === 'aac' ? has('aac') : k === 'game' ? me.modules.includes('hifz') : me.modules.includes(k as any))
 }
 const Tiles = ({ list }: { list: string[] }) => <div className="zones">{list.map(k => <Link key={k} to={'/' + k} className="zone"><Icon n={ZONE[k].icon} size={32} /><span><strong>{ZONE[k].label}</strong><small>{ZONE[k].hint}</small></span></Link>)}</div>
 export function Learn() { return <div className="stack"><Head title="ماذا تتعلم الآن؟" text="اختر قسمًا وابدأ" /><Tiles list={useZones()} /></div> }
@@ -34,6 +35,7 @@ export function Home() {
       <Link className="go" to={go[0]}><small>{go[1]}</small><strong>{go[2]}</strong>{ayah && <span className="quran">{ayah}</span>}<span className="btn big full">{d.live?.status === 'live' ? 'ادخل الحلقة' : d.replies.length ? 'شاهد الرد' : s ? 'أكمل الآن' : 'ابدأ الآن'}<Icon n="next" /></span></Link>
       {news.map(n => <div className="notice" key={n.id}><Icon n="megaphone" /><div><strong>{n.title}</strong>{n.body && <p>{n.body}</p>}</div></div>)}
       {d.cheers.length > 0 && <section className="cheers">{d.cheers.map((c: any) => <CheerCard key={c.id} c={c} />)}<Btn icon="heart" disabled={act.busy} onClick={() => act.run(async () => { await api('/cheers/seen', 'POST', {}); await q.load() })}>شكرًا</Btn></section>}
+      <JourneyStrip m={d.metrics} />
       {d.tasks.length + d.assigned.length > 0 && <section><div className="row between"><h2>مهام اليوم</h2>{need > 0 && <span className="muted">{Math.min(done, need)} من {need}</span>}</div>
         <ul className="quests">{d.assigned.map((t: any) => <Task key={'a' + t.id} t={t} own />)}{(all ? open : open.slice(0, 3)).map((t: any) => <Task key={t.id} t={t} />)}</ul>{!all && open.length > 3 && <button type="button" className="link" onClick={() => setAll(true)}>كل المهام ({open.length})</button>}
         {need > 0 && <Link className="giftrow" to="/achievements"><Emblem icon={next[1]} on={done >= need} size={26} /><span className="grow"><strong>{done >= need ? 'أخذت وسام اليوم' : `وسام «${next[0]}» ينتظرك`}</strong><small>{done >= need ? 'شاهد أوسمتك' : `أنجز ${need} مهام اليوم لتأخذه`}</small></span><Icon n="next" /></Link>}</section>}

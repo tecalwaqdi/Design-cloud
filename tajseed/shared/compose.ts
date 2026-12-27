@@ -24,7 +24,7 @@ export function compose(cell: string): Part[] {
   return out
 }
 /** علامات الرسم العثماني لا يدعمها خط الواجهة؛ تُعرض بخط المصحف */
-export const uthmani = (s: string) => /[\u0653\u0670\u0671\u06D6-\u06ED]/.test(s)
+export const uthmani = (s: string) => /[\u0653\u0670\u0671\u06D6-\u06ED\u08F0-\u08F2]/.test(s)
 export const voweled = (parts: Part[]) => parts.some(p => p.marks.some(m => m !== 'maddah'))
 /** حرف الرسم في صفحة المخارج */
 export const baseLetter = (l: string) => 'أإؤئآٱ'.includes(l) ? 'ء' : l === 'ة' ? 'ت' : l === 'ى' ? 'ا' : l

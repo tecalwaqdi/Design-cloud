@@ -19,11 +19,11 @@ export type Feature = keyof typeof FEATURES
 export type Module = keyof typeof MODULES
 export const EVENTS = {
   read: 'قراءة سورة', review: 'مراجعة آية', ayah: 'إتقان آية', letter: 'إتقان مخرج حرف', voice: 'تدريب صوت حرف',
-  lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', word: 'معرفة كلمة بالإشارة', recite: 'تسميع مقبول', attend: 'حضور حلقة',
+  lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', word: 'معرفة كلمة بالإشارة', recite: 'تسميع مقبول', attend: 'حضور حلقة', game: 'لعب تحدي الدقيقة',
 } as const
 export type EventType = keyof typeof EVENTS
 /** أحداث تُحتسب مرة كل يوم؛ وما عداها مرة واحدة فقط */
-export const DAILY: EventType[] = ['read', 'review', 'voice']
+export const DAILY: EventType[] = ['read', 'review', 'voice', 'game']
 export const LETTERS = [...'ءابتثجحخدذرزسشصضطظعغفقكلمنهوي']
 /** عدد آيات السور المتاحة: الفاتحة وجزء عمّ */
 export const AYAHS: Record<number, number> = {
@@ -51,3 +51,16 @@ export const GIFT = { tasks: 3, points: 20 }, WEEKLY = { days: 5, points: 50 }
 export const ITEMS: [string, string][] = [['هلال', 'moon'], ['نجمة', 'star'], ['نخلة', 'palm'], ['زهرة', 'flower'], ['مصباح', 'lamp'], ['كتاب', 'tilawah'], ['قلم', 'pen'], ['مفتاح', 'key'], ['قارب', 'boat'], ['جبل', 'mountain'], ['شمس', 'sun'], ['تاج', 'crown']]
 export const CHEERS = { star: 'أحسنت', heart: 'أنا فخور بك', strong: 'استمر، أنت قوي', light: 'ما شاء الله', up: 'محاولة رائعة' } as const
 export type CheerKind = keyof typeof CHEERS
+
+/* ——— رحلة النور ——— */
+/** كل مهمة منجزة تضيء مصباحًا، وبعد كل خمسة مصابيح صندوق */
+export const JOURNEY = { step: 5, points: 30 }
+export const STAGES: [string, string][] = [['البستان', 'flower'], ['الواحة', 'palm'], ['الجبل', 'mountain'], ['البحر', 'boat'], ['القمر', 'moon'], ['الشمس', 'sun']]
+/** المحطة الحالية: أول محطة لم يُفتح صندوقها */
+export function journeyOf(m: Record<string, number>) {
+  const steps = m.task ?? 0, stage = m.chest ?? 0, lit = Math.min(JOURNEY.step, Math.max(0, steps - stage * JOURNEY.step))
+  return { stage, lit, ready: lit === JOURNEY.step, name: STAGES[stage % STAGES.length][0], icon: STAGES[stage % STAGES.length][1] }
+}
+/** أقل نتيجة تُحتسب لعبًا، حتى لا تُنال النقاط بفتح اللعبة فقط */
+export const GAMES = { gap: 'الكلمة الناقصة', order: 'رتّب الآية', makhraj: 'من أين يخرج؟', sign: 'الإشارة والكلمة' } as const, GAME_MIN = 3
+export type Game = keyof typeof GAMES

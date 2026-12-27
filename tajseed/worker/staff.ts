@@ -172,7 +172,7 @@ staff.get('/reports', async c => {
   if (q.need) { w.push('u.need=?'); a.push(q.need) }
   const W = w.join(' AND '), db = c.env.DB
   const [days, types, needs, rows] = await db.batch<any>([
-    db.prepare(`SELECT e.day,COUNT(DISTINCT e.user_id) students,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.type NOT IN ('task','badge','gift','week') AND e.day BETWEEN ? AND ? GROUP BY e.day`).bind(...a, from, to),
+    db.prepare(`SELECT e.day,COUNT(DISTINCT e.user_id) students,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.type NOT IN ('task','badge','gift','week','chest') AND e.day BETWEEN ? AND ? GROUP BY e.day`).bind(...a, from, to),
     db.prepare(`SELECT e.type,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.day BETWEEN ? AND ? GROUP BY e.type`).bind(...a, from, to),
     db.prepare(`SELECT u.need,COUNT(DISTINCT u.id) students,COUNT(DISTINCT e.user_id) active FROM users u LEFT JOIN events e ON e.user_id=u.id AND e.day BETWEEN ? AND ? WHERE ${W} GROUP BY u.need`).bind(from, to, ...a),
     db.prepare(`SELECT u.id,u.name,u.need,k.name class_name,COALESCE(SUM(e.points),0) points,COUNT(DISTINCT e.day) days,

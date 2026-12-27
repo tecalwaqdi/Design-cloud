@@ -12,7 +12,7 @@ export type Need = { key: string; label: string; description: string; icon: stri
 export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin' | 'parent'; need: string; prefs: { features?: Partial<Record<Feature, boolean>>; goal?: number }; grade: string; class_id: number | null; must_change: boolean }
 export type Boot = { settings: Record<string, string>; user: User | null; needs: Need[]; news: { id: number; title: string; body: string }[]; needsSetup: boolean }
 export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string; captions: string; clips?: string }
-export type Gain = { gained: number; tasks: string[]; badges: string[]; points: number; gift: number; goal: boolean; week: boolean }
+export type Gain = { gained: number; tasks: string[]; badges: string[]; points: number; gift: number; goal: boolean; week: boolean; chest: boolean }
 
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let r: Response
@@ -61,6 +61,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (g.goal) out.push({ art: 'sun', title: 'أكملت هدف اليوم', text: 'أحسنت. كل ما تفعله الآن زيادة جميلة.' })
     if (g.gift) out.push({ art: ITEMS[g.gift - 1]?.[1] ?? 'star', title: g.gift <= ITEMS.length ? `وسام جديد: ${ITEMS[g.gift - 1][0]}` : 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام اليوم، فأخذت هذا الوسام.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
     if (g.week) out.push({ art: 'trophy', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
+    if (g.chest) out.push({ art: 'gift', title: 'وصلت إلى الصندوق', text: 'أضأت كل مصابيح المحطة. افتح الصندوق من رحلة النور.' })
     if (b.n > a.n) out.push({ art: 'star', level: b.n, title: `مستوى ${b.name}`, text: 'نورك يكبر مع كل آية وكل حرف.' })
     if (g.badges.length) out.push({ art: 'medal', title: g.badges.length > 1 ? 'شارات جديدة' : 'شارة جديدة', text: g.badges.join('، ') })
     if (out.length) { setParty(x => [...x, ...out]); buzz([100, 60, 200]) }
@@ -98,7 +99,7 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.LampDesk, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.Lightbulb, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, video: L.Video, 'video-off': L.VideoOff, screen: L.ScreenShare, 'screen-off': L.ScreenShareOff, swap: L.SwitchCamera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
@@ -119,7 +120,7 @@ export const ZONE: Record<string, { icon: string; label: string; hint: string }>
   tilawah: { icon: 'tilawah', label: 'التلاوة', hint: 'اقرأ السور' }, hifz: { icon: 'hifz', label: 'الحفظ', hint: 'احفظ آية آية' }, recite: { icon: 'recite', label: 'التسميع', hint: 'سمّع لمعلمك' },
   noorani: { icon: 'noorani', label: 'النورانية', hint: 'الحروف والحركات' }, voice: { icon: 'voice', label: 'تدريب الصوت', hint: 'درّب صوتك' }, makhraj: { icon: 'articulation', label: 'مخارج الحروف', hint: 'من أين يخرج الحرف؟' },
   sign: { icon: 'sign', label: 'التفسير بالإشارة', hint: 'شاهد وافهم' }, dict: { icon: 'dict', label: 'قاموس الإشارة', hint: 'كلمة وإشارتها' }, aac: { icon: 'aac', label: 'لوحة التواصل', hint: 'قل ما تريد' },
-  live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
+  live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, journey: { icon: 'rocket', label: 'رحلة النور', hint: 'أضئ الطريق' }, game: { icon: 'clock', label: 'تحدي الدقيقة', hint: 'العب وتعلّم' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }
 export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
