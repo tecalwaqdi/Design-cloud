@@ -35,3 +35,8 @@
   code { direction: ltr; unicode-bidi: isolate; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+
+/* Hidden text for screen readers is absolutely placed: without this it escapes a scrolling box and widens the page. */
+@layer base { .overflow-x-auto, .overflow-y-auto, .overflow-auto { position: relative; } }
+/* A one-column grid must not grow with its content, or a phone page widens. */
+@layer base { .grid { grid-template-columns: minmax(0, 1fr); } }

@@ -10,7 +10,7 @@ import { useI18n } from '@/lib/i18n';
 export default function Page() {
   const { t } = useI18n(), { account, accounts, pick, can } = usePanel();
   return <><PageHead title={t('الحسابات والمحافظ', 'Accounts and portfolios')}>{can('accounts:manage') && <Link href="/start"><Button kind="primary">{t('حساب جديد', 'New account')}</Button></Link>}</PageHead>
-    {!account ? <Card><Empty>{t('لا توجد حسابات بعد.', 'No accounts yet.')}</Empty></Card> : <div className="grid items-start gap-5 xl:grid-cols-[300px_1fr]"><Card title={t('الحسابات', 'Accounts')}><ul className="space-y-1">{accounts.map((a) => <li key={a.id}><button onClick={() => pick(a.id)} aria-current={a.id === account.id} className={`w-full rounded-md px-3 py-2 text-start ${a.id === account.id ? 'bg-accent-wash' : 'hover:bg-sunk'}`}><b className="block">{a.name}</b><span className="flex items-center gap-2 text-sm"><EnvBadge env={a.env} />{a.baseCurrency}</span></button></li>)}</ul></Card><Detail key={account.id} a={account} /></div>}
+    {!account ? <Card><Empty>{t('لا توجد حسابات بعد.', 'No accounts yet.')}</Empty></Card> : <div className="grid items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)]"><Card title={t('الحسابات', 'Accounts')}><ul className="space-y-1">{accounts.map((a) => <li key={a.id}><button onClick={() => pick(a.id)} aria-current={a.id === account.id} className={`w-full rounded-md px-3 py-2 text-start ${a.id === account.id ? 'bg-accent-wash' : 'hover:bg-sunk'}`}><b className="block">{a.name}</b><span className="flex items-center gap-2 text-sm"><EnvBadge env={a.env} />{a.baseCurrency}</span></button></li>)}</ul></Card><Detail key={account.id} a={account} /></div>}
     <div className="mt-5"><Portfolios /></div></>;
 }
 function Detail({ a }: { a: Acc }) {
