@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { FEATURES, type Feature } from '../../shared/config'
+import { Scene } from '../fun'
 import { ALL_SURAHS, Btn, Check, Field, Icon, Logo, type Need, api, useAct, useApp } from '../core'
 
 const Top = ({ children }: { children?: React.ReactNode }) => { const { settings } = useApp(); return <div className="pubtop"><Link to="/" className="brand"><Logo />{settings.name}</Link><div className="row">{children}</div></div> }
@@ -29,8 +30,8 @@ export function Landing() {
       <section className="hero"><div className="stack"><h1>{settings.slogan || settings.name}</h1>
         <p style={{ fontSize: '1.2rem' }}>أخبرنا كيف تتعلم، فتفتح لك المنصة الواجهة التي تناسبك: بالإشارة، أو بالصوت، أو باللمس، أو بالخط الكبير.</p>
         <div className="row"><Link className="btn big" to={`/register?need=${n?.key ?? ''}`}>أنشئ حسابك<Icon n="next" /></Link></div></div>
-        {n && <Preview n={n} />}</section>
-      <section className="stack"><h2>اختر حالتك وشاهد كيف تتغير الواجهة</h2><div className="needs">{list.map(x => <button key={x.key} type="button" className={'need' + (x.key === n?.key ? ' on' : '')} aria-pressed={x.key === n?.key} onClick={() => setK(x.key)}><span className="ico"><Icon n={x.icon} size={26} /></span><span><strong>{x.label}</strong><small>{x.description}</small></span></button>)}</div></section>
+        <Scene day={.8} gifts={11} label="مشهد ينمو كلما تعلّم الطالب" /></section>
+      <section className="stack"><h2>اختر حالتك وشاهد كيف تتغير الواجهة</h2><div className="pickshow"><div className="needs">{list.map(x => <button key={x.key} type="button" className={'need' + (x.key === n?.key ? ' on' : '')} aria-pressed={x.key === n?.key} onClick={() => setK(x.key)}><span className="ico"><Icon n={x.icon} size={26} /></span><span><strong>{x.label}</strong><small>{x.description}</small></span></button>)}</div>{n && <Preview n={n} />}</div></section>
     </main></div>
 }
 

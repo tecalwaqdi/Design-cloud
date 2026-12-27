@@ -2,7 +2,8 @@ import { Hono } from 'hono'
 import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite } from '../shared/config'
 import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
 import { dropMedia, mediaRoutes, playable, sweep } from './media'
-import { badgeList } from './progress'
+import { assigned, badgeList } from './progress'
+import { sendCheer } from './family'
 
 export const staff = new Hono<Env>()
 staff.use(async (c, next) => { need(isStaff(c.get('user')), 'هذه الصفحة للإدارة والمعلمين.', 403); await next() })
@@ -134,8 +135,16 @@ staff.get('/students/:id', async c => {
     c.env.DB.prepare('SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day').bind(s.id, today(-29)),
     c.env.DB.prepare('SELECT letter,level FROM voice_letters WHERE user_id=? AND level>1 ORDER BY level DESC,letter').bind(s.id)])
   const g = await c.env.DB.prepare('SELECT u.name FROM guardians g JOIN users u ON u.id=g.parent_id WHERE g.student_id=?').bind(s.id).all<{ name: string }>()
-  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, voice: voice.results, today: today() })
+  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, voice: voice.results, assigned: await assigned(c, s.id), today: today() })
 })
+staff.post('/students/:id/cheers', async c => { await student(c); return sendCheer(c) })
+staff.post('/students/:id/tasks', async c => {
+  const s = await student(c), b = await body(c); need(String(b.event_type) in EVENTS, 'اختر نوع المهمة.')
+  need((await c.env.DB.prepare('SELECT COUNT(*) n FROM assigned WHERE student_id=? AND done_day IS NULL').bind(s.id).first<{ n: number }>())!.n < 5, 'لديه 5 مهام خاصة لم تُنجز. احذف واحدة أولًا حتى لا تتراكم عليه.')
+  await c.env.DB.prepare('INSERT INTO assigned (student_id,teacher_id,title,event_type,target,points) VALUES (?,?,?,?,?,?)').bind(s.id, c.get('user').id, str(b.title, 'المهمة', 120), b.event_type, int(b.target, 'العدد', 1, 50), int(b.points, 'النقاط', 0, 100)).run()
+  await audit(c, 'مهمة خاصة', s.name); return c.json({ ok: true })
+})
+staff.delete('/students/:id/tasks/:task', async c => { const s = await student(c); await c.env.DB.prepare('DELETE FROM assigned WHERE id=? AND student_id=?').bind(c.req.param('task'), s.id).run(); return c.json({ ok: true }) })
 staff.post('/students/:id/evaluations', async c => {
   const s = await student(c), b = await body(c), g = (k: string, l: string) => b[k] === '' || b[k] == null ? null : int(b[k], l, 1, 5)
   const v = [g('tilawah', 'التلاوة'), g('hifz', 'الحفظ'), g('makhraj', 'المخارج'), g('noorani', 'النورانية')], note = str(b.note, 'الملاحظة', 1000, false)
@@ -163,7 +172,7 @@ staff.get('/reports', async c => {
   if (q.need) { w.push('u.need=?'); a.push(q.need) }
   const W = w.join(' AND '), db = c.env.DB
   const [days, types, needs, rows] = await db.batch<any>([
-    db.prepare(`SELECT e.day,COUNT(DISTINCT e.user_id) students,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.type NOT IN ('task','badge') AND e.day BETWEEN ? AND ? GROUP BY e.day`).bind(...a, from, to),
+    db.prepare(`SELECT e.day,COUNT(DISTINCT e.user_id) students,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.type NOT IN ('task','badge','gift','week') AND e.day BETWEEN ? AND ? GROUP BY e.day`).bind(...a, from, to),
     db.prepare(`SELECT e.type,COUNT(*) n FROM events e JOIN users u ON u.id=e.user_id WHERE ${W} AND e.day BETWEEN ? AND ? GROUP BY e.type`).bind(...a, from, to),
     db.prepare(`SELECT u.need,COUNT(DISTINCT u.id) students,COUNT(DISTINCT e.user_id) active FROM users u LEFT JOIN events e ON e.user_id=u.id AND e.day BETWEEN ? AND ? WHERE ${W} GROUP BY u.need`).bind(from, to, ...a),
     db.prepare(`SELECT u.id,u.name,u.need,k.name class_name,COALESCE(SUM(e.points),0) points,COUNT(DISTINCT e.day) days,

@@ -35,3 +35,19 @@ export function contrastWithWhite(hex: string) {
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4)
   return 1.05 / (.2126 * v[0] + .7152 * v[1] + .0722 * v[2] + .05)
 }
+
+/* ——— التحفيز ——— */
+/** مستويات النور: الاسم، والنقاط التي يبدأ عندها */
+export const LEVELS: [string, number][] = [['شمعة', 0], ['فانوس', 60], ['قنديل', 150], ['مصباح', 300], ['نجمة', 500], ['هلال', 800], ['قمر', 1200], ['بدر', 1800], ['فجر', 2600], ['شمس', 3800]]
+export function levelOf(points: number) {
+  const i = LEVELS.findLastIndex(l => points >= l[1]), next = LEVELS[i + 1]
+  return { n: i + 1, name: LEVELS[i][0], from: LEVELS[i][1], next: next?.[0], to: next?.[1] }
+}
+export const GOALS = [15, 30, 60]
+export const goalOf = (prefs: { goal?: number }) => GOALS.includes(prefs.goal!) ? prefs.goal! : 30
+/** عدد المهام التي تفتح هدية اليوم، وأيام تحدي الأسبوع */
+export const GIFT = { tasks: 3, points: 20 }, WEEKLY = { days: 5, points: 50 }
+/** كل هدية تضيف شيئًا إلى مشهد الطالب بهذا الترتيب */
+export const ITEMS = ['نخلة', 'زهور', 'فانوس', 'جدول ماء', 'شجرة', 'سحابة', 'خيمة', 'قبة', 'جسر', 'منارة', 'هلال', 'نجوم']
+export const CHEERS = { star: 'أحسنت', heart: 'أنا فخور بك', strong: 'استمر، أنت قوي', light: 'ما شاء الله', up: 'محاولة رائعة' } as const
+export type CheerKind = keyof typeof CHEERS

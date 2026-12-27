@@ -32,12 +32,12 @@ export function Recorder({ sign, reply, onClip, max = 180 }: { sign: boolean; re
 export type Touch = { wrong: number; words: number; hard: number[] }
 export function TouchRecite({ s, from, to, onDone }: { s: number; from: number; to: number; onDone: (t: Touch) => void }) {
   const sr = ALL_SURAHS.find(x => x.id === s)!, make = (k: number) => { const w = sr.ayahs[k - 1].split(' '), other = shuffle([...new Set(sr.ayahs.flatMap(a => a.split(' ')))].filter(x => !w.includes(x))).slice(0, 2); return shuffle([...w, ...other]).map((w, id) => ({ w, id })) }
-  const [n, setN] = useState(from), [pool, setPool] = useState(() => make(from)), [put, setPut] = useState<string[]>([]), [no, setNo] = useState(-1), t = useRef<Touch>({ wrong: 0, words: 0, hard: [] }), { toast } = useApp(), words = sr.ayahs[n - 1].split(' ')
+  const [n, setN] = useState(from), [pool, setPool] = useState(() => make(from)), [put, setPut] = useState<string[]>([]), [no, setNo] = useState(-1), t = useRef<Touch>({ wrong: 0, words: 0, hard: [] }), { toast, pop } = useApp(), words = sr.ayahs[n - 1].split(' ')
   const tap = (p: { w: string; id: number }) => {
     if (p.w !== words[put.length]) { t.current.wrong++; if (!t.current.hard.includes(n)) t.current.hard.push(n); setNo(p.id); return toast('ليست الكلمة التالية. خذ وقتك وجرّب غيرها.', true) }
     const x = [...put, p.w]; setNo(-1); t.current.words++
     if (x.length < words.length) { setPut(x); return setPool(pool.filter(y => y.id !== p.id)) }
-    if (n === to) return onDone({ ...t.current }); setN(n + 1); setPut([]); setPool(make(n + 1))
+    pop(); if (n === to) return onDone({ ...t.current }); setN(n + 1); setPut([]); setPool(make(n + 1))
   }
   return <div className="stack tight"><p className="row between"><strong>الآية {n}: المس كلماتها بالترتيب</strong><span className="num muted">{n - from + 1} من {to - from + 1}</span></p><div className="target quran" aria-label="الآية كما رتبتها" aria-live="polite">{put.join(' ')}</div><div className="words">{pool.map(p => <button key={p.id} type="button" className={'word' + (no === p.id ? ' no' : '')} onClick={() => tap(p)}>{p.w}</button>)}</div></div>
 }

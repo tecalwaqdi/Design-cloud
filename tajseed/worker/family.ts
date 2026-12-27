@@ -1,8 +1,15 @@
 import { Hono } from 'hono'
-import { type C, type Env, type User, body, need, str, tempPassword, throttle, today, visible } from './lib'
+import { CHEERS } from '../shared/config'
+import { type C, type Env, type User, body, need, str, tempPassword, throttle, plus, today, visible, weekStart } from './lib'
 import { dailyTasks, metrics } from './progress'
-import { plus, weekStart } from './recite'
 
+/** بطاقة تشجيع من معلم أو ولي أمر. تحقق من الصلاحية قبل الاستدعاء */
+export async function sendCheer(c: C) {
+  const b = await body(c), u = c.get('user'); need(Object.hasOwn(CHEERS, String(b.kind)), 'اختر البطاقة.')
+  await throttle(c, 'cheer:' + u.id, 200, 86400)
+  await c.env.DB.prepare('INSERT INTO cheers (student_id,from_id,kind,note) VALUES (?,?,?,?)').bind(Number(c.req.param('id')), u.id, b.kind, str(b.note, 'الرسالة', 150, false)).run()
+  return c.json({ ok: true })
+}
 const now = () => Math.floor(Date.now() / 1000)
 
 /* ——— من جهة الطالب ——— */
@@ -49,4 +56,5 @@ family.get('/children/:id', async c => {
     c.env.DB.prepare(`SELECT ref FROM events WHERE user_id=? AND type='ayah' AND day BETWEEN ? AND ?`).bind(id, start, end)])])
   return c.json({ student: { id, name: s!.name, need: s!.need, grade: s!.grade, class_name: s!.class_name }, back, start, end, today: today(), cur, prev, metrics: all, tasks, evaluations: rest[0].results, badges: rest[1].results, live: rest[2].results, ayahs: rest[3].results.map(r => r.ref) })
 })
+family.post('/children/:id/cheers', async c => { need(await c.env.DB.prepare(`SELECT 1 FROM users u WHERE u.id=? AND u.role='student' AND ${visible(c)}`).bind(c.req.param('id')).first(), 'الطالب غير موجود.', 404); return sendCheer(c) })
 family.delete('/children/:id', async c => { await c.env.DB.prepare('DELETE FROM guardians WHERE parent_id=? AND student_id=?').bind(c.get('user').id, c.req.param('id')).run(); return c.json({ ok: true }) })

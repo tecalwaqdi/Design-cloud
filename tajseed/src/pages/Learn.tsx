@@ -47,7 +47,7 @@ export function Tilawah() {
 }
 
 function AyahTrainer({ s, n, onDone, onClose, play }: { s: Surah; n: number; onDone: () => void; onClose: () => void; play?: () => void }) {
-  const text = s.ayahs[n - 1], words = text.split(' '), { toast } = useApp()
+  const text = s.ayahs[n - 1], words = text.split(' '), { toast, pop } = useApp()
   const [stage, setStage] = useState<'look' | 'gap' | 'order'>('look')
   const [gap, setGap] = useState(() => ({ i: 0, opts: [] as string[] })), [wrong, setWrong] = useState<string[]>([]), [pool, setPool] = useState<{ w: string; id: number }[]>([]), [put, setPut] = useState<string[]>([])
   const h = useRef<HTMLHeadingElement>(null); useEffect(() => { h.current?.focus() }, [stage, n])
@@ -57,9 +57,9 @@ function AyahTrainer({ s, n, onDone, onClose, play }: { s: Surah; n: number; onD
     <div className="steps" aria-hidden>{['look', 'gap', 'order'].map((x, i, a) => <i key={x} className={i <= a.indexOf(stage) ? 'on' : ''} />)}</div>
     {stage === 'look' && <><p className="quran" data-quran style={{ textAlign: 'center' }}>{text}</p><div className="row" style={{ justifyContent: 'center' }}>{play && <Btn kind="quiet" icon="play" onClick={play}>استمع</Btn>}<Btn kind="big" onClick={startGap}>اختبر نفسك<Icon n="next" /></Btn></div></>}
     {stage === 'gap' && <><p className="quran" data-quran style={{ textAlign: 'center' }}>{words.map((w, i) => i === gap.i ? <span key={i}><span className="gap" role="img" aria-label="كلمة ناقصة">ــــ</span> </span> : w + ' ')}</p>
-      <div className="words">{gap.opts.map(w => <button key={w} type="button" className={'word' + (wrong.includes(w) ? ' no' : '')} disabled={wrong.includes(w)} onClick={() => { if (w === words[gap.i]) startOrder(); else { setWrong([...wrong, w]); toast('ليست هذه الكلمة. جرّب غيرها.', true) } }}>{w}</button>)}</div></>}
+      <div className="words">{gap.opts.map(w => <button key={w} type="button" className={'word' + (wrong.includes(w) ? ' no' : '')} disabled={wrong.includes(w)} onClick={() => { if (w === words[gap.i]) { pop(); startOrder() } else { setWrong([...wrong, w]); toast('ليست هذه الكلمة. جرّب غيرها.', true) } }}>{w}</button>)}</div></>}
     {stage === 'order' && <><div className="target quran" aria-label="الآية كما رتبتها" aria-live="polite">{put.join(' ')}</div>
-      <div className="words">{pool.map(p => <button key={p.id} type="button" className="word" onClick={() => { if (p.w !== words[put.length]) return toast('ليست الكلمة التالية. جرّب غيرها.', true); const nx = [...put, p.w]; setPut(nx); setPool(pool.filter(x => x.id !== p.id)); if (nx.length === words.length) onDone() }}>{p.w}</button>)}</div></>}
+      <div className="words">{pool.map(p => <button key={p.id} type="button" className="word" onClick={() => { if (p.w !== words[put.length]) return toast('ليست الكلمة التالية. جرّب غيرها.', true); const nx = [...put, p.w]; setPut(nx); setPool(pool.filter(x => x.id !== p.id)); if (nx.length === words.length) { pop(); onDone() } }}>{p.w}</button>)}</div></>}
   </section>
 }
 export function Hifz() {

@@ -1,5 +1,5 @@
-import { AYAHS, DAILY, EVENTS, LETTERS, type EventType } from '../shared/config'
-import { type C, type User, need, settings, today } from './lib'
+import { AYAHS, DAILY, EVENTS, GIFT, LETTERS, WEEKLY, type EventType, goalOf } from '../shared/config'
+import { type C, type User, need, settings, today, weekStart } from './lib'
 
 /** المحتوى الموجّه لاحتياج معيّن، أو للجميع إن كانت القائمة فارغة */
 export const forNeed = (col: string) => `(${col}='[]' OR EXISTS (SELECT 1 FROM json_each(${col}) WHERE json_each.value=?))`
@@ -7,8 +7,9 @@ export const forNeed = (col: string) => `(${col}='[]' OR EXISTS (SELECT 1 FROM j
 export async function streak(c: C, uid: number) {
   const { results } = await c.env.DB.prepare('SELECT DISTINCT day FROM events WHERE user_id=? ORDER BY day DESC LIMIT 400').bind(uid).all<{ day: string }>()
   const days = new Set(results.map(r => r.day))
-  let i = days.has(today()) ? 0 : -1, n = 0
-  while (days.has(today(i))) { n++; i-- }
+  // يوم راحة واحد كل أسبوع لا يقطع السلسلة، فالطالب قد يمرض أو يتعب
+  let i = days.has(today()) ? 0 : -1, n = 0, since = 7
+  for (;; i--, since++) { if (days.has(today(i))) n++; else if (since >= 7 && days.has(today(i - 1))) since = -1; else break }
   return n
 }
 
@@ -56,11 +57,23 @@ export async function record(c: C, u: User, type: EventType, ref: string) {
   const add = (t: string, r: string, key: string, p: number) =>
     db.prepare('INSERT OR IGNORE INTO events (user_id,type,ref,dkey,points,day) VALUES (?,?,?,?,?,?)').bind(u.id, t, r, key, p, day)
   const first = await add(type, ref, DAILY.includes(type) ? day : '', pts).run()
-  const out = { gained: 0, tasks: [] as string[], badges: [] as string[] }
+  const out = { gained: 0, tasks: [] as string[], badges: [] as string[], points: 0, gift: 0, goal: false, week: false }
   if (!first.meta.changes) return out
   out.gained = pts
-  for (const t of await dailyTasks(c, u)) if (t.done >= t.target && (await add('task', String(t.id), day, t.points).run()).meta.changes) { out.gained += t.points; out.tasks.push(t.title) }
-  for (const b of (await badgeList(c, u.id)).badges) if (!b.earned && b.value >= b.threshold && (await add('badge', String(b.id), '', b.points).run()).meta.changes) { out.gained += b.points; out.badges.push(b.title) }
+  const bonus = async (t: string, r: string, key: string, p: number) => { const ok = !!(await add(t, r, key, p).run()).meta.changes; if (ok) out.gained += p; return ok }
+  const tasks = await dailyTasks(c, u)
+  for (const t of tasks) if (t.done >= t.target && await bonus('task', String(t.id), day, t.points)) out.tasks.push(t.title)
+  for (const t of await assigned(c, u.id)) if (!t.done_day && t.done >= t.target && (await db.prepare('UPDATE assigned SET done_day=? WHERE id=? AND done_day IS NULL').bind(day, t.id).run()).meta.changes && await bonus('task', 'a' + t.id, '', t.points)) out.tasks.push(t.title)
+  const gift = tasks.length > 0 && tasks.filter(t => t.done >= t.target).length >= Math.min(GIFT.tasks, tasks.length) && await bonus('gift', 'day', day, GIFT.points)
+  const from = weekStart(), active = await db.prepare('SELECT COUNT(DISTINCT day) n FROM events WHERE user_id=? AND day>=?').bind(u.id, from).first<{ n: number }>()
+  if (active!.n >= WEEKLY.days) out.week = await bonus('week', from, '', WEEKLY.points)
+  const list = await badgeList(c, u.id)
+  for (const b of list.badges) if (!b.earned && b.value >= b.threshold && await bonus('badge', String(b.id), '', b.points)) out.badges.push(b.title)
+  const now = await db.prepare(`SELECT SUM(points) all_,SUM(CASE WHEN day=? THEN points ELSE 0 END) day_,SUM(type='gift') gifts FROM events WHERE user_id=?`).bind(day, u.id).first<{ all_: number; day_: number; gifts: number }>(), goal = goalOf(JSON.parse(u.prefs))
+  out.points = now!.all_; out.gift = gift ? now!.gifts : 0; out.goal = now!.day_ >= goal && now!.day_ - out.gained < goal
   return out
 }
-
+/** المهام الخاصة: المفتوحة، وما أُنجز اليوم */
+export async function assigned(c: C, uid: number) {
+  return (await c.env.DB.prepare(`SELECT a.id,a.title,a.event_type,a.target,a.points,a.done_day,t.name teacher,(SELECT COUNT(*) FROM events e WHERE e.user_id=a.student_id AND e.type=a.event_type AND e.created_at>=a.created_at) done FROM assigned a LEFT JOIN users t ON t.id=a.teacher_id WHERE a.student_id=? AND (a.done_day IS NULL OR a.done_day=?) ORDER BY a.id`).bind(uid, today()).all<any>()).results
+}

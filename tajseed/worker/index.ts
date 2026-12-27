@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { FEATURES, LETTERS } from '../shared/config'
-import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today } from './lib'
-import { badgeList, dailyTasks, forNeed, metrics, record } from './progress'
+import { FEATURES, LETTERS, goalOf } from '../shared/config'
+import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today, weekStart } from './lib'
+import { assigned, badgeList, dailyTasks, forNeed, metrics, record } from './progress'
 import { serveMedia, sweep, uploads } from './media'
 import { family, guardians } from './family'
 import { recite } from './recite'
@@ -66,10 +66,11 @@ app.post('/auth/setup', async c => {
   need(r, 'سبق إعداد المنصة.', 409); await signIn(c, r!.id)
   return c.json({ ok: true })
 })
-async function readPrefs(v: any) {
-  const f: Record<string, boolean> = {}
+async function readPrefs(v: any, old = '{}') {
+  const f: Record<string, boolean> = {}, goal = goalOf('goal' in (v ?? {}) ? v : JSON.parse(old))
+  if (v && !('features' in v)) return JSON.stringify({ ...JSON.parse(old), goal })
   for (const k of Object.keys(FEATURES)) if (typeof v?.features?.[k] === 'boolean') f[k] = v.features[k]
-  return JSON.stringify({ features: f })
+  return JSON.stringify({ features: f, goal })
 }
 async function validNeed(c: C, v: unknown) {
   const r = await c.env.DB.prepare('SELECT key FROM needs WHERE key=? AND enabled=1').bind(String(v ?? '')).first<{ key: string }>()
@@ -121,7 +122,7 @@ app.patch('/me', async c => {
   const b = await body(c), u = c.get('user')
   await c.env.DB.prepare('UPDATE users SET name=?,grade=?,need=?,prefs=?,class_id=? WHERE id=?').bind(
     'name' in b ? str(b.name, 'الاسم', 80) : u.name, 'grade' in b ? str(b.grade, 'الصف', 60, false) : u.grade,
-    'need' in b && b.need !== u.need ? await validNeed(c, b.need) : u.need, 'prefs' in b ? await readPrefs(b.prefs) : u.prefs,
+    'need' in b && b.need !== u.need ? await validNeed(c, b.need) : u.need, 'prefs' in b ? await readPrefs(b.prefs, u.prefs) : u.prefs,
     b.class_code ? await classByCode(c, b.class_code) : u.class_id, u.id).run()
   return c.json({ ok: true })
 })
@@ -137,14 +138,17 @@ app.post('/me/password', async c => {
 
 app.get('/home', async c => {
   const u = c.get('user')
-  const [last, week, sign, live, rep] = await c.env.DB.batch<any>([
+  const [last, week, sign, live, rep, cheers, pts] = await c.env.DB.batch<any>([
     c.env.DB.prepare(`SELECT type,ref FROM events WHERE user_id=? AND type IN ('read','review','ayah') ORDER BY id DESC LIMIT 1`).bind(u.id),
     c.env.DB.prepare(`SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day`).bind(u.id, today(-6)),
     c.env.DB.prepare(`SELECT id,title,url,ref FROM content WHERE module='sign' AND published=1 AND ${forNeed('needs')} AND CAST(id AS TEXT) NOT IN (SELECT ref FROM events WHERE user_id=? AND type='sign') ORDER BY sort,id LIMIT 1`).bind(u.need, u.id),
     c.env.DB.prepare(`SELECT id,title,starts_at,duration,status,mode FROM live WHERE status!='ended' AND (class_id IS NULL OR class_id=?) AND starts_at>? ORDER BY status='live' DESC,starts_at LIMIT 1`).bind(u.class_id, new Date(Date.now() - 6 * 3600_000).toISOString()),
-    c.env.DB.prepare('SELECT status,surah FROM recitations WHERE student_id=? AND seen=0 ORDER BY id DESC').bind(u.id)])
-  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: sign.results[0] ?? null, live: live.results[0] ?? null, replies: rep.results })
+    c.env.DB.prepare('SELECT status,surah FROM recitations WHERE student_id=? AND seen=0 ORDER BY id DESC').bind(u.id),
+    c.env.DB.prepare(`SELECT h.id,h.kind,h.note,f.name,f.role FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? AND h.seen=0 ORDER BY h.id DESC LIMIT 5`).bind(u.id),
+    c.env.DB.prepare('SELECT COALESCE(SUM(points),0) n FROM events WHERE user_id=? AND day=?').bind(u.id, today())])
+  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: sign.results[0] ?? null, live: live.results[0] ?? null, replies: rep.results, cheers: cheers.results, points: pts.results[0].n, goal: goalOf(JSON.parse(u.prefs)), assigned: await assigned(c, u.id) })
 })
+app.post('/cheers/seen', async c => { await c.env.DB.prepare('UPDATE cheers SET seen=1 WHERE student_id=? AND seen=0').bind(c.get('user').id).run(); return c.json({ ok: true }) })
 app.get('/progress', async c => {
   const { results } = await c.env.DB.prepare(`SELECT type,ref,day FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson','sign','word','review','read')`).bind(c.get('user').id).all<any>()
   const out: Record<string, string[]> = { ayah: [], letter: [], lesson: [], sign: [], word: [], reviewToday: [], readToday: [] }, d = today()
@@ -187,7 +191,8 @@ app.get('/content/:module', async c => {
 app.get('/achievements', async c => {
   const u = c.get('user'), r = await badgeList(c, u.id)
   const ev = await c.env.DB.prepare('SELECT tilawah,hifz,makhraj,noorani,note,created_at FROM evaluations WHERE student_id=? ORDER BY id DESC LIMIT 5').bind(u.id).all()
-  return c.json({ ...r, evaluations: ev.results })
+  const [ch, wk] = await c.env.DB.batch<any>([c.env.DB.prepare('SELECT h.id,h.kind,h.note,f.name,h.created_at FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? ORDER BY h.id DESC LIMIT 12').bind(u.id), c.env.DB.prepare('SELECT DISTINCT day FROM events WHERE user_id=? AND day>=?').bind(u.id, weekStart())])
+  return c.json({ ...r, evaluations: ev.results, cheers: ch.results, week: wk.results.map(x => x.day), start: weekStart(), today: today() })
 })
 app.get('/suggestions', async c => c.json((await c.env.DB.prepare('SELECT id,kind,body,status,reply,created_at FROM suggestions WHERE user_id=? ORDER BY id DESC').bind(c.get('user').id).all()).results))
 app.post('/suggestions', async c => {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { type EventType } from '../../shared/config'
 import { Btn, Empty, Field, Head, Icon, Modal, Wait, api, count, surahName, useAct, useApp, useLoad, when } from '../core'
+import { CheerForm } from '../fun'
 import { EvalRow } from './Me'
 import { type Rec, RecCard } from './Recite'
 
@@ -36,6 +37,7 @@ export function Child() {
       {rows.length ? <table className="wk"><thead><tr><th>ماذا تعلّم؟</th><th>هذا الأسبوع</th><th>الذي قبله</th></tr></thead><tbody>{rows.map(([k, l]) => <tr key={k}><td>{l}</td><td className="num"><strong>{d.cur.types[k] ?? 0}</strong></td><td className="num muted">{d.prev.types[k] ?? 0}</td></tr>)}</tbody></table> : <p className="muted">لا نشاط في هذا الأسبوع ولا الذي قبله.</p>}
       {by.length > 0 && <p><strong>حفظ من: </strong>{by.map(([s, n]) => `${surahName(s)} (${count(n, 'آية', 'آيتان', 'آيات', 'آية')})`).join('، ')}</p>}{d.badges.length > 0 && <p className="row">{d.badges.map((b: any) => <span className="chip gold" key={b.title}><Icon n="achievements" size={18} />{b.title}</span>)}</p>}
       {back === 0 && <p className="notice"><Icon n="suggestions" />{tip(d.cur, recs.data)}</p>}</section>
+    <CheerForm path={`/parent/children/${id}/cheers`} name={d.student.name.split(' ')[0]} />
     <div className="grid2"><section className="card"><h2>مهام اليوم</h2>{d.tasks.length ? <ul>{d.tasks.map((t: any) => <li className="task" key={t.id}><span className={'tick num' + (t.done >= t.target ? ' done' : '')} role="img" aria-label={t.done >= t.target ? 'أنجزها' : `أنجز ${t.done} من ${t.target}`}>{t.done >= t.target ? <Icon n="check" /> : `${t.done}/${t.target}`}</span><span className="grow">{t.title}</span></li>)}</ul> : <p className="muted">لا مهام اليوم.</p>}</section>
       <section className="card stack"><h2>الحلقات القادمة</h2>{d.live.length ? d.live.map((l: any) => <div key={l.starts_at}><strong>{l.title}</strong><p className="muted">{when(l.starts_at)}</p></div>) : <p className="muted">لا حلقات محددة الآن.</p>}<h2>منذ البداية</h2><p className="row"><span className="chip">{count(d.metrics.ayah ?? 0, 'آية متقنة', 'آيتان متقنتان', 'آيات متقنة', 'آية متقنة')}</span><span className="chip gold"><Icon n="flame" size={18} />{d.metrics.streak ? `${dayN(d.metrics.streak)} متتالية` : 'لا سلسلة الآن'}</span></p></section></div>
     <section className="card"><h2>تقييم المعلم</h2>{d.evaluations.length ? d.evaluations.map((e: any) => <EvalRow key={e.id} e={e} />) : <p className="muted">لا تقييم بعد.</p>}</section>

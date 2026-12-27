@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { AYAHS } from '../shared/config'
 import { localMedia, resolveMedia } from '../shared/embed'
-import { type C, type Env, type User, audit, body, int, isStaff, need, str, throttle, today, visible } from './lib'
+import { type C, type Env, type User, audit, body, int, isStaff, need, str, throttle, visible } from './lib'
 import { dropMedia } from './media'
 import { record } from './progress'
 
@@ -58,7 +58,3 @@ recite.delete('/:id', async c => {
   await dropMedia(c, [r.url, r.reply_url].filter(Boolean)); if (u.role === 'admin') await audit(c, 'حذف تسميع', r.student)
   return c.json({ ok: true })
 })
-
-/** بداية الأسبوع: الأحد */
-export const weekStart = (o = 0) => { const d = new Date(today() + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - d.getUTCDay() + o * 7); return d.toISOString().slice(0, 10) }
-export const plus = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10)

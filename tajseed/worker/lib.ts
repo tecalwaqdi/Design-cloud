@@ -81,3 +81,6 @@ export const audit = (c: C, action: string, target = '') =>
 export async function body(c: { req: { json: () => Promise<unknown> } }): Promise<any> {
   const b = await c.req.json(); need(b && typeof b === 'object' && !Array.isArray(b), 'الطلب غير صالح.'); return b
 }
+/** بداية الأسبوع: الأحد */
+export const weekStart = (o = 0) => { const d = new Date(today() + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - d.getUTCDay() + o * 7); return d.toISOString().slice(0, 10) }
+export const plus = (day: string, n: number) => new Date(Date.parse(day) + n * 864e5).toISOString().slice(0, 10)

@@ -166,3 +166,15 @@ test('ضعف السمع والنطق: تدريب الصوت، وعباراتي،
   await sig({ hand: true, message: 'عندي سؤال' }); await sig({ hand: true, reaction: 'ok' }); assert.equal((await who()).message, 'عندي سؤال', 'التفاعل لا يمسح الرسالة'); await host({ clear: sid }); assert.equal((await who()).message, '')
   await host({ status: 'ended' }); assert.equal((await admin('/live/' + l)).d.caption, '')
 })
+test('التحفيز: مهمة خاصة، وهدية، وهدف، وتشجيع', async () => {
+  const c = client(); await reg(c, 'student4', { need: 'none' }); const code = (await admin('/staff/t/classes')).d.find(x => x.id === k1).code; await c('/me', 'PATCH', { class_code: code, prefs: { goal: 15 } })
+  assert.equal((await c('/boot')).d.user.prefs.goal, 15); await c('/me', 'PATCH', { prefs: { features: { flash: true } } }); const pf = (await c('/boot')).d.user.prefs; assert.equal(pf.goal, 15, 'لا يضيع الهدف'); await c('/me', 'PATCH', { prefs: { goal: 30 } }); assert.equal((await c('/boot')).d.user.prefs.features.flash, true); await c('/me', 'PATCH', { prefs: { goal: 15 } })
+  const sid = (await admin('/staff/users')).d.find(x => x.email === mail('student4')).id, T = `/staff/students/${sid}`, task = { title: 'أتقن آية من الإخلاص', event_type: 'ayah', target: 1, points: 25 }
+  assert.equal((await t2(T + '/tasks', 'POST', task)).s, 404); assert.equal((await c(T + '/tasks', 'POST', task)).s, 403); assert.equal((await t1(T + '/tasks', 'POST', { ...task, event_type: 'x' })).s, 400); assert.equal((await t1(T + '/tasks', 'POST', task)).s, 200)
+  assert.equal((await c('/home')).d.assigned[0].done, 0)
+  const p = (type, ref) => c('/progress', 'POST', { type, ref }).then(r => r.d), a = await p('ayah', '112:1'); assert.ok(a.tasks.includes(task.title)); assert.equal(a.goal, true); assert.equal(a.gift, 0)
+  assert.equal((await p('ayah', '112:2')).tasks.includes(task.title), false, 'لا تُحتسب مرتين'); await p('read', '1'); await p('letter', 'ب'); const g = await p('letter', 'ت'); assert.equal(g.gift, 1); assert.equal(g.goal, false); assert.equal((await p('letter', 'ث')).gift, 0)
+  const h = (await c('/home')).d; assert.equal(h.metrics.points, (await c('/achievements')).d.metrics.points); assert.equal(h.points, h.metrics.points); assert.equal(h.metrics.gift, 1)
+  assert.equal((await t2(T + '/cheers', 'POST', { kind: 'star' })).s, 404); assert.equal((await t1(T + '/cheers', 'POST', { kind: 'x' })).s, 400); assert.equal((await t1(T + '/cheers', 'POST', { kind: 'star', note: 'رائع' })).s, 200); assert.equal((await p1(`/parent/children/${sid}/cheers`, 'POST', { kind: 'heart' })).s, 404)
+  assert.equal((await c('/home')).d.cheers[0].note, 'رائع'); await c('/cheers/seen', 'POST', {}); assert.equal((await c('/home')).d.cheers.length, 0); assert.equal((await c('/achievements')).d.cheers.length, 1)
+})

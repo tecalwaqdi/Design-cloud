@@ -63,7 +63,7 @@ function Lesson({ c, onDone, onClose }: { c: Content; onDone: () => void; onClos
 
 type Q = { kind: 'see' | 'build' | 'hear'; a: string; opts: string[] }
 function Test({ c, cells, clips, play, onDone, onClose }: { c: Content; cells: string[]; clips: Record<string, string>; play: (s: string) => void; onDone: () => void; onClose: () => void }) {
-  const N = 6, { toast } = useApp(), uniq = [...new Set(cells)], heard = uniq.filter(x => clips[x] && resolveMedia(clips[x])?.kind === 'audio')
+  const N = 6, { toast, pop } = useApp(), uniq = [...new Set(cells)], heard = uniq.filter(x => clips[x] && resolveMedia(clips[x])?.kind === 'audio')
   const [qs] = useState<Q[]>(() => Array.from({ length: N }, (_, i) => {
     const kinds: Q['kind'][] = ['see', 'build', ...(heard.length ? ['hear' as const] : [])], kind = kinds[i % kinds.length], a = shuffle(kind === 'hear' ? heard : uniq)[0]
     // الأقرب شبهًا أولًا، ليكون التمييز حقيقيًا
@@ -71,7 +71,7 @@ function Test({ c, cells, clips, play, onDone, onClose }: { c: Content; cells: s
     return { kind, a, opts: shuffle([a, ...shuffle(uniq.filter(x => x !== a)).sort((x, y) => near(y) - near(x)).slice(0, 3)]) }
   })), [n, setN] = useState(0), [show, setShow] = useState(true), q = qs[n], h = useRef<HTMLHeadingElement>(null)
   useEffect(() => { h.current?.focus() }, [n])
-  const pick = (x: string) => { if (x !== q.a) { setShow(true); return toast(q.kind === 'hear' ? 'ليست هذه. استمع مرة أخرى.' : 'ليست هذه. انظر مرة أخرى.', true) } if (n + 1 === N) onDone(); else { setN(n + 1); setShow(true) } }
+  const pick = (x: string) => { if (x !== q.a) { setShow(true); return toast(q.kind === 'hear' ? 'ليست هذه. استمع مرة أخرى.' : 'ليست هذه. انظر مرة أخرى.', true) } pop(); if (n + 1 === N) onDone(); else { setN(n + 1); setShow(true) } }
   return <section className={'card stack' + (uthmani(c.data) ? ' qf' : '')}><div className="row between"><h2 ref={h} tabIndex={-1}>{q.kind === 'see' ? (show ? 'انظر إلى البطاقة وتذكرها' : 'أي بطاقة رأيت؟') : q.kind === 'build' ? 'ركّب الأجزاء: ما البطاقة؟' : 'استمع: ما البطاقة؟'}</h2><Btn kind="quiet sm" onClick={onClose}>رجوع إلى {c.title}</Btn></div>
     <div className="steps" role="img" aria-label={`السؤال ${n + 1} من ${N}`}>{qs.map((_, i) => <i key={i} className={i <= n ? 'on' : ''} />)}</div>
     {q.kind === 'see' && show && <><div className="flash">{q.a}</div><Btn kind="big" onClick={() => setShow(false)}>أخفِ البطاقة</Btn></>}
