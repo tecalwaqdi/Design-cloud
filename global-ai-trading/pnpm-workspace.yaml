@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - prisma
+  - '@swc/core'
+  - '@nestjs/core'
+  - esbuild
+  - sharp
+  - msgpackr-extract
+  - unrs-resolver

@@ -1,0 +1,1062 @@
+// apps/api is the ONLY owner of database migrations (section 03).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TradingEnv {
+  SIMULATION
+  PAPER
+  LIVE
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  QUEUED
+  SENDING
+  ACCEPTED
+  PARTIALLY_FILLED
+  FILLED
+  CANCEL_REQUESTED
+  CANCELED
+  REJECTED
+  EXPIRED
+  BLOCKED
+  UNKNOWN
+}
+
+enum OrderSide {
+  BUY
+  SELL
+}
+
+enum OrderType {
+  MARKET
+  LIMIT
+  STOP
+  STOP_LIMIT
+}
+
+enum TimeInForce {
+  DAY
+  GTC
+  IOC
+  FOK
+}
+
+// ───────────── Identity (19, 20, 21) ─────────────
+model User {
+  id            String               @id @default(cuid())
+  email         String               @unique
+  name          String
+  passwordHash  String
+  locale        String               @default("ar")
+  isOwner       Boolean              @default(false)
+  status        String               @default("ACTIVE") // ACTIVE | LOCKED | DISABLED
+  lockedUntil   DateTime?
+  failedLogins  Int                  @default(0)
+  totpSecretEnc String?
+  totpEnabled   Boolean              @default(false)
+  totpLastStep  Int                  @default(0)
+  dashboard     Json                 @default("{}")
+  createdAt     DateTime             @default(now())
+  sessions      Session[]
+  grants        RoleGrant[]
+  recoveryCodes RecoveryCode[]
+  passkeys      WebAuthnCredential[]
+  devices       TrustedDevice[]
+}
+
+model Session {
+  id         String    @id // sha256 of the cookie token
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip         String
+  userAgent  String
+  deviceId   String?
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  stepUpAt   DateTime?
+  revokedAt  DateTime?
+  challenge  String?
+
+  @@index([userId])
+}
+
+model TrustedDevice {
+  id         String    @id // sha256 of the device cookie
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+}
+
+model LoginEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String
+  ip        String
+  userAgent String
+  result    String
+  at        DateTime @default(now())
+
+  @@index([email, at])
+  @@index([ip, at])
+}
+
+model RecoveryCode {
+  id     String    @id @default(cuid())
+  userId String
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hash   String
+  usedAt DateTime?
+}
+
+model WebAuthnCredential {
+  id         String   @id
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey  Bytes
+  counter    BigInt
+  transports String[]
+  label      String
+  createdAt  DateTime @default(now())
+}
+
+model Invite {
+  id         String    @id @default(cuid())
+  email      String
+  roleId     String
+  tokenHash  String    @unique
+  createdBy  String
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+}
+
+model Role {
+  id          String      @id @default(cuid())
+  key         String      @unique
+  name        String
+  system      Boolean     @default(false)
+  permissions String[]
+  grants      RoleGrant[]
+}
+
+model RoleGrant {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId     String
+  role       Role      @relation(fields: [roleId], references: [id])
+  // "*" or explicit ids. An empty list means NO access to that dimension.
+  accounts   String[]  @default([])
+  markets    String[]  @default([])
+  strategies String[]  @default([])
+  agents     String[]  @default([])
+  expiresAt  DateTime?
+  grantedBy  String
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@index([userId])
+}
+
+model ServiceIdentity {
+  id          String    @id // e.g. svc:executor-SIMULATION
+  permissions String[]
+  createdAt   DateTime  @default(now())
+  disabledAt  DateTime?
+}
+
+// ───────────── Vault (22) ─────────────
+model Secret {
+  id              String      @id @default(cuid())
+  name            String
+  kind            String // BROKER_READ | BROKER_TRADE | MARKET_DATA | AI | NOTIFY
+  env             TradingEnv?
+  allowedServices String[]
+  ciphertext      String
+  keyVersion      Int         @default(1)
+  version         Int         @default(1)
+  hint            String // non sensitive label such as field names
+  canTransfer     Boolean     @default(false)
+  createdBy       String
+  createdAt       DateTime    @default(now())
+  rotatedAt       DateTime?
+  lastUsedAt      DateTime?
+  lastTestAt      DateTime?
+  lastTestResult  String?
+  disabledAt      DateTime?
+}
+
+// ───────────── Brokers and accounts (05, 06) ─────────────
+model BrokerProfile {
+  id          String             @id // SIM | ALPACA | IBKR | DERAYAH | DERAYAH_GLOBAL | custom
+  name        String
+  nameAr      String
+  adapterKey  String
+  facts       Json // list of {key,value,status,sourceUrl,checkedAt}
+  enabled     Boolean            @default(true)
+  updatedAt   DateTime           @updatedAt
+  connections BrokerConnection[]
+}
+
+model BrokerConnection {
+  id            String        @id @default(cuid())
+  brokerId      String
+  broker        BrokerProfile @relation(fields: [brokerId], references: [id])
+  name          String
+  env           TradingEnv
+  method        String // LOCAL | REST | TWS | MCP | BROWSER | MANUAL
+  config        Json          @default("{}")
+  readSecretId  String?
+  tradeSecretId String?
+  status        String        @default("NEW") // NEW | OK | DEGRADED | AUTH_EXPIRED | DISABLED | DELETED
+  statusReason  String?
+  capabilities  Json?
+  lastTestAt    DateTime?
+  lastSyncAt    DateTime?
+  createdAt     DateTime      @default(now())
+  accounts      Account[]
+}
+
+model Account {
+  id               String           @id @default(cuid())
+  connectionId     String
+  connection       BrokerConnection @relation(fields: [connectionId], references: [id])
+  env              TradingEnv
+  externalId       String
+  identityHash     String // broker + external id: detects the same account linked twice
+  duplicateOfId    String?
+  name             String
+  kind             String           @default("INDIVIDUAL")
+  baseCurrency     String
+  readOnly         Boolean          @default(true)
+  frozen           Boolean          @default(false)
+  frozenReason     String?
+  tradingHours     String           @default("EXCHANGE") // EXCHANGE | ALWAYS (simulation only)
+  feeModel         Json             @default("{}")
+  liveEnabledAt    DateTime?
+  liveEnabledBy    String?
+  lastReconciledAt DateTime?
+  lastReconcileOk  Boolean?
+  createdAt        DateTime         @default(now())
+  archivedAt       DateTime?
+  cash             CashBalance[]
+  positions        Position[]
+  orders           Order[]
+  limits           RiskLimits?
+
+  @@index([identityHash])
+}
+
+model Portfolio {
+  id         String   @id @default(cuid())
+  name       String
+  accountIds String[]
+  createdAt  DateTime @default(now())
+}
+
+// ───────────── Markets and instruments (08) ─────────────
+model Exchange {
+  mic                String       @id
+  code               String
+  name               String
+  nameAr             String
+  country            String
+  region             String
+  timezone           String
+  currency           String
+  open               String // local HH:mm
+  close              String
+  breaks             Json         @default("[]")
+  weekend            Int[] // 0=Sunday
+  holidays           Json         @default("[]") // [{date,name,close?}]
+  calendarSource     String
+  calendarVerifiedAt DateTime?
+  settlementDays     Int          @default(1)
+  enabled            Boolean      @default(true)
+  instruments        Instrument[]
+}
+
+model Instrument {
+  id           String             @id @default(cuid())
+  mic          String
+  exchange     Exchange           @relation(fields: [mic], references: [mic])
+  symbol       String
+  name         String
+  nameAr       String?
+  type         String // STOCK | ETF | BOND | FX | OPTION | FUTURE | CRYPTO
+  currency     String
+  isin         String?
+  lotSize      Decimal            @default(1) @db.Decimal(24, 8)
+  minQty       Decimal            @default(1) @db.Decimal(24, 8)
+  tickSize     Decimal            @default(0.01) @db.Decimal(24, 8)
+  priceUnit    Decimal            @default(1) @db.Decimal(24, 8) // 0.01 when quoted in pence etc.
+  multiplier   Decimal            @default(1) @db.Decimal(24, 8)
+  spec         Json               @default("{}") // product specific: strike, expiry, coupon...
+  tradable     Boolean            @default(true)
+  blockReason  String?
+  simBase      Float?
+  listingGroup String? // links dual listings of the same issuer
+  brokerIds    BrokerInstrument[]
+  positions    Position[]
+  orders       Order[]
+
+  @@unique([mic, symbol, type])
+  @@index([symbol])
+}
+
+model BrokerInstrument {
+  brokerId     String
+  instrumentId String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+  externalId   String
+
+  @@id([brokerId, instrumentId])
+}
+
+// ───────────── Market data (09) ─────────────
+model DataSource {
+  id            String    @id // SIM | ALPACA_IEX | CSV
+  name          String
+  connectionId  String?
+  priority      Int
+  fallbackId    String?
+  pollSeconds   Int       @default(15)
+  maxAgeSeconds Int       @default(60)
+  subscription  String?
+  enabled       Boolean   @default(true)
+  lastOkAt      DateTime?
+  lastError     String?
+}
+
+model Quote {
+  instrumentId String
+  sourceId     String
+  price        Decimal  @db.Decimal(24, 8)
+  bid          Decimal? @db.Decimal(24, 8)
+  ask          Decimal? @db.Decimal(24, 8)
+  status       String // REALTIME | DELAYED | HISTORICAL | SIMULATED
+  at           DateTime
+  receivedAt   DateTime @default(now())
+
+  @@id([instrumentId, sourceId])
+}
+
+model Bar {
+  instrumentId String
+  sourceId     String
+  timeframe    String
+  at           DateTime
+  open         Decimal  @db.Decimal(24, 8)
+  high         Decimal  @db.Decimal(24, 8)
+  low          Decimal  @db.Decimal(24, 8)
+  close        Decimal  @db.Decimal(24, 8)
+  adjClose     Decimal? @db.Decimal(24, 8)
+  volume       Decimal  @db.Decimal(24, 8)
+  license      String?
+
+  @@id([instrumentId, sourceId, timeframe, at])
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  source      String
+  title       String
+  body        String
+  url         String?
+  symbols     String[]
+  publishedAt DateTime
+  receivedAt  DateTime @default(now())
+  suspicious  Boolean  @default(false)
+  flags       String[]
+}
+
+model Watchlist {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  instrumentIds String[]
+}
+
+model PriceAlert {
+  id           String    @id @default(cuid())
+  userId       String
+  instrumentId String
+  op           String // ABOVE | BELOW
+  price        Decimal   @db.Decimal(24, 8)
+  triggeredAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+// ───────────── Accounting (10) ─────────────
+model CashBalance {
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  currency  String
+  total     Decimal  @db.Decimal(24, 8)
+  settled   Decimal  @db.Decimal(24, 8)
+  updatedAt DateTime @updatedAt
+
+  @@id([accountId, currency])
+}
+
+model Position {
+  accountId    String
+  account      Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  instrumentId String
+  instrument   Instrument @relation(fields: [instrumentId], references: [id])
+  qty          Decimal    @db.Decimal(24, 8)
+  avgCost      Decimal    @db.Decimal(24, 8) // in instrument currency, per unit, includes fees
+  avgFx        Decimal    @db.Decimal(24, 10) // currency -> account base at acquisition
+  realized     Decimal    @default(0) @db.Decimal(24, 8) // asset effect, instrument currency
+  realizedFx   Decimal    @default(0) @db.Decimal(24, 8) // fx effect, account base currency
+  openedAt     DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@id([accountId, instrumentId])
+}
+
+model LedgerEntry {
+  id           String    @id @default(cuid())
+  accountId    String
+  kind         String // DEPOSIT | TRADE | COMMISSION | DIVIDEND | WITHHOLDING | FEE | FX | SPLIT | ADJUST
+  currency     String
+  amount       Decimal   @db.Decimal(24, 8)
+  instrumentId String?
+  executionId  String?
+  settlesAt    DateTime?
+  settled      Boolean   @default(true)
+  note         String?
+  at           DateTime  @default(now())
+  dedupeKey    String    @unique
+
+  @@index([accountId, at])
+}
+
+model FxRate {
+  base   String
+  quote  String
+  rate   Decimal  @db.Decimal(24, 10)
+  source String
+  status String
+  at     DateTime
+
+  @@id([base, quote])
+}
+
+model EquitySnapshot {
+  id        String   @id @default(cuid())
+  accountId String
+  currency  String
+  equity    Decimal  @db.Decimal(24, 8)
+  cash      Decimal  @db.Decimal(24, 8)
+  at        DateTime @default(now())
+
+  @@index([accountId, at])
+}
+
+model CorporateAction {
+  id             String    @id @default(cuid())
+  instrumentId   String
+  kind           String // SPLIT | DIVIDEND
+  ratio          Decimal?  @db.Decimal(24, 8)
+  amount         Decimal?  @db.Decimal(24, 8)
+  withholdingPct Decimal   @default(0) @db.Decimal(8, 4)
+  exDate         DateTime
+  source         String
+  appliedAt      DateTime?
+
+  @@unique([instrumentId, kind, exDate])
+}
+
+// ───────────── Strategies and mandates (13, 14) ─────────────
+model Strategy {
+  id          String            @id @default(cuid())
+  name        String
+  description String            @default("")
+  educational Boolean           @default(false)
+  archivedAt  DateTime?
+  createdBy   String
+  createdAt   DateTime          @default(now())
+  versions    StrategyVersion[]
+}
+
+model StrategyVersion {
+  id          String    @id @default(cuid())
+  strategyId  String
+  strategy    Strategy  @relation(fields: [strategyId], references: [id])
+  version     Int
+  rules       Json
+  contentHash String
+  status      String    @default("DRAFT") // DRAFT | TESTED | APPROVED | RETIRED
+  testedAt    DateTime?
+  approvedAt  DateTime?
+  approvedBy  String?
+  createdBy   String
+  createdAt   DateTime  @default(now())
+  mandates    Mandate[]
+
+  @@unique([strategyId, version])
+}
+
+model OperatingMode {
+  id         String   @id @default(cuid())
+  accountId  String   @default("*")
+  mic        String   @default("*")
+  strategyId String   @default("*")
+  mode       String // OFF | MONITOR | ANALYZE | SIMULATE | MANUAL | APPROVE_EACH | AUTO
+  updatedBy  String
+  updatedAt  DateTime @updatedAt
+
+  @@unique([accountId, mic, strategyId])
+}
+
+model Mandate {
+  id                String          @id @default(cuid())
+  ownerId           String
+  ownerName         String
+  accountId         String
+  brokerId          String
+  env               TradingEnv
+  mic               String
+  instrumentIds     String[]
+  strategyVersionId String
+  strategyVersion   StrategyVersion @relation(fields: [strategyVersionId], references: [id])
+  contentHash       String
+  budget            Decimal         @db.Decimal(24, 8)
+  maxOrderValue     Decimal         @db.Decimal(24, 8)
+  maxOrdersPerDay   Int
+  currency          String
+  allowedSides      String[]
+  status            String          @default("ACTIVE") // ACTIVE | SUSPENDED | REVOKED
+  statusReason      String?
+  approvedAt        DateTime        @default(now())
+  revokedAt         DateTime?
+  revokedBy         String?
+  orders            Order[]
+
+  @@index([accountId, status])
+}
+
+model Signal {
+  id                String   @id @default(cuid())
+  mandateId         String?
+  strategyVersionId String
+  accountId         String
+  instrumentId      String
+  side              String
+  barAt             DateTime
+  reason            Json
+  outcome           String // ORDERED | RECORDED_ONLY | PENDING_APPROVAL | BLOCKED | STALE
+  detail            String?
+  orderId           String?
+  createdAt         DateTime @default(now())
+  dedupeKey         String   @unique
+}
+
+// ───────────── Risk (15) ─────────────
+model RiskLimits {
+  accountId           String   @id
+  account             Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  currency            String
+  resetTimezone       String   @default("Asia/Riyadh")
+  capital             Decimal  @db.Decimal(24, 8)
+  maxOrderValue       Decimal  @db.Decimal(24, 8)
+  maxPositionValue    Decimal  @db.Decimal(24, 8)
+  maxGrossExposure    Decimal  @db.Decimal(24, 8)
+  maxConcentrationPct Decimal  @db.Decimal(8, 4)
+  maxOpenOrders       Int
+  maxOrdersPerDay     Int
+  maxDailyLoss        Decimal  @db.Decimal(24, 8)
+  maxWeeklyLoss       Decimal  @db.Decimal(24, 8)
+  maxMonthlyLoss      Decimal  @db.Decimal(24, 8)
+  maxDrawdownPct      Decimal  @db.Decimal(8, 4)
+  maxSpreadBps        Int
+  maxSlippageBps      Int
+  allowInstruments    String[]
+  blockInstruments    String[]
+  tradeFrom           String? // HH:mm in resetTimezone
+  tradeTo             String?
+  allowShort          Boolean  @default(false)
+  allowMargin         Boolean  @default(false)
+  version             Int      @default(1)
+  approvedBy          String
+  updatedAt           DateTime @updatedAt
+}
+
+model RiskReservation {
+  orderId      String    @id
+  accountId    String
+  instrumentId String
+  side         OrderSide
+  amount       Decimal   @db.Decimal(24, 8) // base currency, remaining
+  qty          Decimal   @db.Decimal(24, 8)
+  createdAt    DateTime  @default(now())
+
+  @@index([accountId])
+}
+
+// ───────────── Orders (16) ─────────────
+model Order {
+  id            String       @id @default(cuid())
+  clientOrderId String       @unique
+  accountId     String
+  account       Account      @relation(fields: [accountId], references: [id])
+  env           TradingEnv
+  instrumentId  String
+  instrument    Instrument   @relation(fields: [instrumentId], references: [id])
+  side          OrderSide
+  type          OrderType
+  tif           TimeInForce
+  qty           Decimal      @db.Decimal(24, 8)
+  limitPrice    Decimal?     @db.Decimal(24, 8)
+  stopPrice     Decimal?     @db.Decimal(24, 8)
+  protective    Boolean      @default(false)
+  status        OrderStatus  @default(DRAFT)
+  statusReason  String?
+  origin        String // MANUAL | AUTO | PROTECTION
+  createdBy     String
+  mandateId     String?
+  mandate       Mandate?     @relation(fields: [mandateId], references: [id])
+  signalId      String?
+  approvedBy    String?
+  approvedAt    DateTime?
+  brokerOrderId String?
+  filledQty     Decimal      @default(0) @db.Decimal(24, 8)
+  avgFillPrice  Decimal?     @db.Decimal(24, 8)
+  commission    Decimal      @default(0) @db.Decimal(24, 8)
+  refPrice      Decimal?     @db.Decimal(24, 8)
+  refSource     String?
+  refAt         DateTime?
+  riskResult    Json?
+  traceId       String
+  sentAt        DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  events        OrderEvent[]
+  executions    Execution[]
+
+  @@index([accountId, status])
+  @@index([createdAt])
+}
+
+model OrderEvent {
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status  OrderStatus
+  detail  String?
+  data    Json?
+  at      DateTime    @default(now())
+
+  @@index([orderId, at])
+}
+
+model Execution {
+  id             String   @id @default(cuid())
+  accountId      String
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id])
+  brokerExecId   String
+  qty            Decimal  @db.Decimal(24, 8)
+  price          Decimal  @db.Decimal(24, 8)
+  commission     Decimal  @db.Decimal(24, 8)
+  currency       String
+  fxToBase       Decimal  @db.Decimal(24, 10)
+  realizedAsset  Decimal  @default(0) @db.Decimal(24, 8)
+  realizedFxBase Decimal  @default(0) @db.Decimal(24, 8)
+  at             DateTime
+
+  @@unique([accountId, brokerExecId])
+}
+
+model Reconciliation {
+  id         String    @id @default(cuid())
+  accountId  String
+  ok         Boolean
+  diffs      Json
+  trigger    String
+  resolvedBy String?
+  resolvedAt DateTime?
+  at         DateTime  @default(now())
+
+  @@index([accountId, at])
+}
+
+// ───────────── Local broker simulator: its own books, reached only through the adapter (18) ─────────────
+model SimAccount {
+  id        String   @id
+  currency  String
+  cash      Json // {USD: "100000"}
+  faults    Json     @default("{}")
+  createdAt DateTime @default(now())
+}
+
+model SimOrder {
+  id            String      @id @default(cuid())
+  simAccountId  String
+  clientOrderId String
+  instrumentId  String
+  side          OrderSide
+  type          OrderType
+  tif           TimeInForce
+  qty           Decimal     @db.Decimal(24, 8)
+  limitPrice    Decimal?    @db.Decimal(24, 8)
+  stopPrice     Decimal?    @db.Decimal(24, 8)
+  filledQty     Decimal     @default(0) @db.Decimal(24, 8)
+  status        String      @default("OPEN") // OPEN | FILLED | CANCELED | REJECTED | EXPIRED
+  reason        String?
+  createdAt     DateTime    @default(now())
+  fills         SimFill[]
+
+  @@unique([simAccountId, clientOrderId])
+}
+
+model SimFill {
+  id         String   @id @default(cuid())
+  simOrderId String
+  simOrder   SimOrder @relation(fields: [simOrderId], references: [id], onDelete: Cascade)
+  qty        Decimal  @db.Decimal(24, 8)
+  price      Decimal  @db.Decimal(24, 8)
+  commission Decimal  @db.Decimal(24, 8)
+  at         DateTime @default(now())
+}
+
+model SimPosition {
+  simAccountId String
+  instrumentId String
+  qty          Decimal @db.Decimal(24, 8)
+
+  @@id([simAccountId, instrumentId])
+}
+
+// ───────────── Halt (30) ─────────────
+model Halt {
+  id          String    @id @default(cuid())
+  scope       String // ALL | BROKER | ACCOUNT | MARKET | STRATEGY | AGENT
+  targetId    String    @default("*")
+  kind        String    @default("FULL") // FULL | REDUCE_ONLY
+  cause       String // MANUAL | LOSS_LIMIT | CLI | WATCHDOG | RESTORE | SECURITY_LOCK
+  reason      String
+  activatedBy String
+  activatedAt DateTime  @default(now())
+  releasedBy  String?
+  releasedAt  DateTime?
+  result      Json?
+
+  @@index([releasedAt])
+}
+
+// ───────────── AI and agents (11, 12) ─────────────
+model AiProvider {
+  id                String    @id @default(cuid())
+  kind              String // OPENAI | ANTHROPIC | GEMINI | COMPATIBLE
+  name              String
+  baseUrl           String?
+  model             String
+  secretId          String?
+  instructions      String    @default("")
+  maxInputChars     Int       @default(20000)
+  maxOutputTokens   Int       @default(1500)
+  timeoutMs         Int       @default(60000)
+  maxAttempts       Int       @default(2)
+  dailyBudgetUsd    Decimal   @db.Decimal(12, 4)
+  monthlyBudgetUsd  Decimal   @db.Decimal(12, 4)
+  inputUsdPerM      Decimal   @db.Decimal(12, 4)
+  outputUsdPerM     Decimal   @db.Decimal(12, 4)
+  priority          Int       @default(1)
+  allowedData       String[] // PUBLIC_MARKET | NEWS | PORTFOLIO
+  allowFallbackFrom Boolean   @default(false)
+  enabled           Boolean   @default(true)
+  lastTestAt        DateTime?
+  lastTestResult    String?
+}
+
+model AiUsage {
+  id           String   @id @default(cuid())
+  providerId   String
+  agentId      String?
+  inputTokens  Int
+  outputTokens Int
+  costUsd      Decimal  @db.Decimal(12, 6)
+  ok           Boolean
+  error        String?
+  at           DateTime @default(now())
+
+  @@index([providerId, at])
+}
+
+model Agent {
+  id             String     @id @default(cuid())
+  kind           String // TECHNICAL | FUNDAMENTAL | NEWS | MARKET | PORTFOLIO | RISK | REPORT | HEALTH | BROWSER
+  name           String
+  instructions   String     @default("")
+  providerId     String?
+  accountIds     String[]
+  instrumentIds  String[]
+  tools          String[]
+  dailyBudgetUsd Decimal    @default(1) @db.Decimal(12, 4)
+  everyMinutes   Int        @default(0)
+  status         String     @default("ACTIVE") // ACTIVE | PAUSED | ISOLATED
+  createdAt      DateTime   @default(now())
+  lastRunAt      DateTime?
+  runs           AgentRun[]
+}
+
+model AgentRun {
+  id        String    @id @default(cuid())
+  agentId   String
+  agent     Agent     @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  status    String // RUNNING | OK | FAILED
+  method    String // CALC | LLM
+  output    Json?
+  error     String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+}
+
+// ───────────── Research (17) ─────────────
+model Backtest {
+  id                String   @id @default(cuid())
+  strategyVersionId String
+  contentHash       String
+  instrumentId      String
+  params            Json
+  result            Json?
+  status            String // RUNNING | DONE | FAILED
+  error             String?
+  createdBy         String
+  createdAt         DateTime @default(now())
+}
+
+// ───────────── Settings, features (23) ─────────────
+model Setting {
+  key       String   @id
+  value     Json
+  version   Int      @default(1)
+  updatedBy String
+  updatedAt DateTime @updatedAt
+}
+
+model SettingVersion {
+  id      String   @id @default(cuid())
+  key     String
+  version Int
+  value   Json
+  by      String
+  at      DateTime @default(now())
+
+  @@unique([key, version])
+}
+
+model FeatureFlag {
+  key     String       @id
+  label   String
+  envs    TradingEnv[]
+  roles   String[]
+  userIds String[]
+  enabled Boolean      @default(true)
+}
+
+// ───────────── Notifications (24) ─────────────
+model NotificationChannel {
+  id             String    @id @default(cuid())
+  kind           String // TELEGRAM | EMAIL | PUSH
+  name           String
+  config         Json
+  secretId       String?
+  minPriority    Int       @default(1)
+  enabled        Boolean   @default(true)
+  lastTestAt     DateTime?
+  lastTestResult String?
+}
+
+model NotificationTemplate {
+  event    String @id
+  titleAr  String
+  bodyAr   String
+  titleEn  String
+  bodyEn   String
+  priority Int    @default(2)
+}
+
+model Notification {
+  id         String                 @id @default(cuid())
+  event      String
+  priority   Int
+  title      String
+  body       String
+  titleEn    String                 @default("")
+  bodyEn     String                 @default("")
+  link       String?
+  accountId  String?
+  readAt     DateTime?
+  at         DateTime               @default(now())
+  deliveries NotificationDelivery[]
+
+  @@index([at])
+}
+
+model NotificationDelivery {
+  id             String       @id @default(cuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channelId      String
+  status         String // PENDING | SENT | FAILED
+  attempts       Int          @default(0)
+  error          String?
+  updatedAt      DateTime     @updatedAt
+}
+
+model PushSubscription {
+  endpoint  String   @id
+  userId    String
+  keys      Json
+  createdAt DateTime @default(now())
+}
+
+// ───────────── Jobs, operations (25, 26, 27, 28) ─────────────
+model JobDefinition {
+  key        String    @id
+  label      String
+  labelAr    String
+  everySec   Int
+  enabled    Boolean   @default(true)
+  retrySafe  Boolean   @default(true)
+  lastRunAt  DateTime?
+  nextRunAt  DateTime?
+  lastStatus String?
+  lastError  String?
+  lastMs     Int?
+}
+
+model JobRun {
+  id        String    @id @default(cuid())
+  key       String
+  trigger   String
+  status    String // RUNNING | OK | FAILED | SKIPPED
+  error     String?
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+  ms        Int?
+
+  @@index([key, startedAt])
+}
+
+model ServiceHeartbeat {
+  service            String    @id
+  at                 DateTime
+  startedAt          DateTime
+  info               Json
+  restartRequestedAt DateTime?
+}
+
+model SystemMetric {
+  id   String   @id @default(cuid())
+  at   DateTime @default(now())
+  data Json
+
+  @@index([at])
+}
+
+model Backup {
+  id                String    @id @default(cuid())
+  file              String
+  sizeBytes         BigInt
+  sha256            String
+  trigger           String
+  createdAt         DateTime  @default(now())
+  verifiedAt        DateTime?
+  verifyOk          Boolean?
+  restoreTestedAt   DateTime?
+  restoreTestResult Json?
+  prunedAt          DateTime?
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  title     String
+  period    String
+  from      DateTime
+  to        DateTime
+  filters   Json
+  data      Json
+  createdBy String
+  createdAt DateTime @default(now())
+}
+
+model ReportSchedule {
+  id         String    @id @default(cuid())
+  name       String
+  period     String // DAILY | WEEKLY | MONTHLY | QUARTERLY | YEARLY
+  format     String // XLSX | CSV | PDF
+  filters    Json      @default("{}")
+  channelIds String[]
+  enabled    Boolean   @default(true)
+  nextRunAt  DateTime
+  lastRunAt  DateTime?
+}
+
+// ───────────── Browser control (07) ─────────────
+model BrowserPolicy {
+  id                 String   @id @default(cuid())
+  accountId          String   @unique
+  allowedDomains     String[]
+  allowedActions     String[] // READ | DRAFT  (SUBMIT requires verified permission)
+  maxMinutes         Int      @default(15)
+  startUrl           String
+  fingerprint        Json     @default("{}")
+  submitVerified     Boolean  @default(false)
+  sensitiveSelectors String[]
+}
+
+model BrowserSession {
+  id        String    @id @default(cuid())
+  policyId  String
+  accountId String
+  status    String // RUNNING | NEEDS_OWNER | OWNER_CONTROL | STOPPED | EXPIRED | FAILED
+  reason    String?
+  startedBy String
+  startedAt DateTime  @default(now())
+  expiresAt DateTime
+  endedAt   DateTime?
+}
+
+// ───────────── Onboarding (02), audit (29) ─────────────
+model Onboarding {
+  userId    String   @id
+  step      Int      @default(1)
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt
+}
+
+model AuditEvent {
+  seq       BigInt      @id @default(autoincrement())
+  at        DateTime    @default(now())
+  traceId   String
+  actor     String
+  action    String
+  target    String?
+  accountId String?
+  env       TradingEnv?
+  data      Json
+  prevHash  String
+  hash      String      @unique
+
+  @@index([at])
+  @@index([traceId])
+  @@index([accountId, at])
+}

@@ -1,0 +1,23 @@
+/** Default bilingual texts. Owners can edit them in the panel. {name} marks a value. Priority 1 low … 4 urgent. */
+export const TEMPLATES: Record<string, { ar: [string, string]; en: [string, string]; p: number }> = {
+  'order.filled': { ar: ['تم تنفيذ أمر', '{side} {qty} {symbol} بسعر {price} — {account}'], en: ['Order filled', '{side} {qty} {symbol} at {price} — {account}'], p: 2 },
+  'order.rejected': { ar: ['رُفض أمر', '{side} {qty} {symbol}: {reason} — {account}'], en: ['Order rejected', '{side} {qty} {symbol}: {reason} — {account}'], p: 3 },
+  'order.unknown': { ar: ['أمر مجهول الحالة: تدخلك مطلوب', 'تعذّر التأكد من {side} {qty} {symbol}. جُمّد الحساب {account} ولن يُعاد الإرسال تلقائياً.'], en: ['Order state unknown: action needed', 'Could not confirm {side} {qty} {symbol}. {account} is frozen and nothing will be resent.'], p: 4 },
+  'order.approval': { ar: ['صفقة تنتظر موافقتك', '{side} {qty} {symbol} — {account}'], en: ['Trade awaiting your approval', '{side} {qty} {symbol} — {account}'], p: 3 },
+  'mandate.used': { ar: ['استخدام التفويض', '{side} {qty} {symbol} وفق التفويض — النتيجة: {result}'], en: ['Mandate used', '{side} {qty} {symbol} under your mandate — result: {result}'], p: 1 },
+  'mandate.suspended': { ar: ['عُلّق التفويض', '{reason} — {account}'], en: ['Mandate suspended', '{reason} — {account}'], p: 3 },
+  'halt.activated': { ar: ['تم تفعيل الإيقاف', 'النطاق: {scope}. السبب: {reason}'], en: ['Stop activated', 'Scope: {scope}. Reason: {reason}'], p: 4 },
+  'risk.loss_limit': { ar: ['بلوغ حد الخسارة', '{limit}: {actual} من {max} {currency}. مُنعت زيادة المخاطر في {account}.'], en: ['Loss limit reached', '{limit}: {actual} of {max} {currency}. Risk increases are blocked on {account}.'], p: 4 },
+  'reconcile.diff': { ar: ['اختلاف في المطابقة', '{count} اختلاف في {account}. الحساب مجمّد حتى المراجعة.'], en: ['Reconciliation difference', '{count} difference(s) on {account}. The account is frozen until reviewed.'], p: 4 },
+  'broker.auth_expired': { ar: ['انتهت مصادقة الوسيط', '{name}: جدّد المصادقة لدى الوسيط ثم طابق الحساب.'], en: ['Broker sign-in expired', '{name}: renew it with the broker, then reconcile.'], p: 4 },
+  'broker.down': { ar: ['تعذّر الاتصال بالوسيط', '{name}: {reason}'], en: ['Broker unreachable', '{name}: {reason}'], p: 3 },
+  'browser.needs_owner': { ar: ['جلسة المتصفح تحتاجك', '{reason} — {account}'], en: ['Browser session needs you', '{reason} — {account}'], p: 4 },
+  'price.alert': { ar: ['تنبيه سعر', '{symbol} بلغ {price}'], en: ['Price alert', '{symbol} reached {price}'], p: 2 },
+  'security.new_device': { ar: ['دخول من جهاز غير موثوق', '{email} من {ip}'], en: ['Sign-in from an untrusted device', '{email} from {ip}'], p: 2 },
+  'security.login_locked': { ar: ['قُفل الدخول مؤقتاً', 'محاولات فاشلة متكررة على {email} من {ip}'], en: ['Sign-in locked temporarily', 'Repeated failures on {email} from {ip}'], p: 4 },
+  'system.alert': { ar: ['تنبيه السيرفر', '{detail}'], en: ['Server alert', '{detail}'], p: 3 },
+  'backup.failed': { ar: ['فشل النسخ الاحتياطي', '{detail}'], en: ['Backup failed', '{detail}'], p: 3 },
+  'report.ready': { ar: ['تقرير جاهز', '{title}'], en: ['Report ready', '{title}'], p: 1 },
+  'agent.insight': { ar: ['ملاحظة من وكيل', '{agent}: {summary}'], en: ['Agent note', '{agent}: {summary}'], p: 1 },
+  'channel.test': { ar: ['رسالة اختبار', 'قناة الإشعارات تعمل.'], en: ['Test message', 'This notification channel works.'], p: 1 },
+};
