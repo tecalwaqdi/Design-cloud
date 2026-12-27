@@ -5,7 +5,7 @@ import { type C, type Env, type User, audit, body, int, isStaff, need, str, thro
 import { dropMedia } from './media'
 import { record } from './progress'
 
-const COLS = `r.id,r.student_id,r.surah,r.from_ayah,r.to_ayah,r.url,r.status,r.reply,r.reply_url,r.marks,r.reviewed_at,r.seen,r.created_at,u.name student,u.need,t.name teacher`
+const COLS = `r.id,r.student_id,r.surah,r.from_ayah,r.to_ayah,r.url,r.touch,r.note,r.status,r.reply,r.reply_url,r.marks,r.reviewed_at,r.seen,r.created_at,u.name student,u.need,t.name teacher`
 const FROM = 'FROM recitations r JOIN users u ON u.id=r.student_id LEFT JOIN users t ON t.id=r.reviewer_id'
 export const recite = new Hono<Env>()
 
@@ -30,9 +30,12 @@ recite.get('/', async c => {
 recite.post('/', async c => {
   const u = c.get('user'), b = await body(c); need(u.role === 'student', 'التسميع لحسابات الطلاب.', 403)
   const n = AYAHS[+b.surah]; need(n, 'اختر السورة.')
-  const from = int(b.from, 'من آية', 1, n), to = int(b.to, 'إلى آية', from, n), url = await ownClip(c, b.url)
+  const from = int(b.from, 'من آية', 1, n), to = int(b.to, 'إلى آية', from, n), note = str(b.note, 'رسالتك للمعلم', 300, false)
+  // تسميع باللمس: رتّب الطالب الكلمات من ذاكرته، بلا صوت ولا كاميرا
+  const touch = b.touch ? JSON.stringify({ wrong: int(b.touch.wrong, 'المحاولات', 0, 9999), words: int(b.touch.words, 'الكلمات', 1, 9999), hard: Array.isArray(b.touch.hard) ? b.touch.hard.slice(0, 40).map((x: unknown) => int(x, 'الآية', from, to)) : [] }) : ''
+  const url = touch ? '' : await ownClip(c, b.url)
   await throttle(c, 'recite:' + u.id, 20, 86400)
-  return c.json(await c.env.DB.prepare('INSERT INTO recitations (student_id,surah,from_ayah,to_ayah,url) VALUES (?,?,?,?,?) RETURNING id').bind(u.id, +b.surah, from, to, url).first())
+  return c.json(await c.env.DB.prepare('INSERT INTO recitations (student_id,surah,from_ayah,to_ayah,url,touch,note) VALUES (?,?,?,?,?,?,?) RETURNING id').bind(u.id, +b.surah, from, to, url, touch, note).first())
 })
 recite.post('/:id/review', async c => {
   const u = c.get('user'); need(isStaff(u), 'هذا الإجراء للمعلم.', 403)

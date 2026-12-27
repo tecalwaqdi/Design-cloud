@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LETTERS } from '../../shared/config'
 import { ALL_SURAHS, Btn, type Content, Empty, Head, Icon, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
+import { Scope, SoundBox, snd, sound } from '../sound'
 import { useDict } from './Dict'
 import { Mouth, ZONES, type Zone, letterInfo } from '../letters'
 
@@ -17,12 +18,12 @@ export function useSurah() {
 }
 /** مشغّل واحد للصفحة: آية أو السورة متتابعة */
 function usePlayer(s: Surah) {
-  const { settings, toast } = useApp(), a = useRef<HTMLAudioElement | null>(null), [cur, setCur] = useState(0), [slow, setSlow] = useState(true)
-  const stop = () => { a.current?.pause(); a.current = null; setCur(0) }
-  const play = (n: number, chain = false) => {
-    a.current?.pause(); const el = new Audio(settings[slow ? 'reciter_teach' : 'reciter_murattal'] + pad(s.id) + pad(n) + '.mp3'); a.current = el; setCur(n)
-    const fail = () => { if (a.current === el) { stop(); toast('تعذّر تشغيل التلاوة. تأكد من الإنترنت ثم حاول مرة أخرى.', true) } }
-    el.onended = () => { if (a.current === el) chain && n < s.ayahs.length ? play(n + 1, true) : stop() }; el.onerror = fail; el.play().catch(e => e.name !== 'AbortError' && fail())
+  const { settings, toast, has } = useApp(), a = useRef<HTMLAudioElement | null>(null), wait = useRef(0), [cur, setCur] = useState(0), [slow, setSlow] = useState(true)
+  const stop = () => { clearTimeout(wait.current); a.current?.pause(); a.current = null; setCur(0) }
+  const play = (n: number, chain = false, plain = false) => {
+    clearTimeout(wait.current); a.current?.pause(); const tuned = has('clarity'), el = sound(settings[slow ? 'reciter_teach' : 'reciter_murattal'] + pad(s.id) + pad(n) + '.mp3', tuned, plain); a.current = el; setCur(n); let left = tuned ? snd().repeat - 1 : 0
+    const fail = () => { if (a.current !== el) return; if (tuned && !plain) return play(n, chain, true); stop(); toast('تعذّر تشغيل التلاوة. تأكد من الإنترنت ثم حاول مرة أخرى.', true) }
+    el.onended = () => { if (a.current !== el) return; if (left-- > 0) wait.current = window.setTimeout(() => el.play().catch(() => stop()), 700); else chain && n < s.ayahs.length ? play(n + 1, true, plain) : stop() }; el.onerror = fail; el.play().catch(e => e.name !== 'AbortError' && fail())
   }
   useEffect(() => stop, [s.id]) // eslint-disable-line
   return { cur, play, stop, slow, setSlow: (v: boolean) => { stop(); setSlow(v) } }
@@ -35,10 +36,11 @@ export function Tilawah() {
   return <div className="stack"><Head title="التلاوة" text={audio ? 'اقرأ بعينك واستمع، والآية المسموعة تُظلَّل لك.' : 'اقرأ السورة آية آية، ثم سجّل قراءتك.'} />
     <div className="card row between"><SurahPick list={list} value={s.id} onChange={set} />
       {audio && <div className="row"><Btn icon={pl.cur ? 'pause' : 'play'} onClick={() => pl.cur ? pl.stop() : pl.play(1, true)}>{pl.cur ? 'أوقف' : 'استمع للسورة'}</Btn><Btn kind={pl.slow ? 'on' : 'quiet'} aria-pressed={pl.slow} icon="slow" onClick={() => pl.setSlow(!pl.slow)}>تلاوة تعليمية</Btn></div>}</div>
+    {audio && <SoundBox />}
     {sg.map(v => <section className="card stack" key={v.id}><h2>{v.title}</h2><Video url={v.url} title={v.title} captions={v.captions} /></section>)}
     <article className="card"><div className="row between"><h2>سورة {s.name}</h2><span className="chip plain">{s.type}</span></div>{dict.any && <p className="muted small">المس الكلمة التي تحتها خط لترى إشارتها.</p>}
       <ol>{s.ayahs.map((t, i) => <li key={i} className={'ayah' + (pl.cur === i + 1 ? ' playing' : '')}><span className="mark" aria-label={`الآية ${i + 1}`}>{ar(i + 1)}</span><p className="quran" data-quran>{dict.text(t)}</p>
-        {audio && <div className="acts"><Btn kind="quiet sm" icon={pl.cur === i + 1 ? 'pause' : 'play'} aria-label={`${pl.cur === i + 1 ? 'أوقف' : 'استمع إلى'} الآية ${i + 1}`} onClick={() => pl.cur === i + 1 ? pl.stop() : pl.play(i + 1)}>{pl.cur === i + 1 ? 'أوقف' : 'استمع'}</Btn></div>}</li>)}</ol></article>
+        {audio && <div className="acts"><Btn kind="quiet sm" icon={pl.cur === i + 1 ? 'pause' : 'play'} aria-label={`${pl.cur === i + 1 ? 'أوقف' : 'استمع إلى'} الآية ${i + 1}`} onClick={() => pl.cur === i + 1 ? pl.stop() : pl.play(i + 1)}>{pl.cur === i + 1 ? 'أوقف' : 'استمع'}</Btn>{pl.cur === i + 1 && has('clarity') && <Scope />}</div>}</li>)}</ol></article>
     <div className="row"><Btn kind="big" icon="check" disabled={read} onClick={async () => { if (await log('read', s.id)) prog.load() }}>{read ? 'قرأتها اليوم' : 'أتممت قراءة السورة'}</Btn><Link className="btn quiet" to={`/hifz?s=${s.id}`}><Icon n="hifz" />احفظها</Link></div>
     {mean.length > 0 && <section className="card stack"><h2>معنى السورة</h2>{mean.map(m => <div key={m.id} className="stack tight"><h3>{m.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}>{m.body}</p>{m.url && <Video url={m.url} title={m.title} captions={m.captions} />}</div>)}</section>}
     {dict.sheet}</div>
@@ -66,6 +68,7 @@ export function Hifz() {
   useEffect(() => { setN(0); setSeen([]) }, [s.id])
   return <div className="stack"><Head title="الحفظ" text="انظر إلى الآية، ثم اختبر نفسك بالكلمة الناقصة وترتيب الكلمات. الاختبار كله باللمس." />
     <div className="card stack"><div className="row between"><SurahPick list={list} value={s.id} onChange={set} /><strong className="num">أتقنت {total} من {s.ayahs.length}</strong></div><div className="bar" role="img" aria-label={`أتقنت ${total} من ${s.ayahs.length}`}><i style={{ width: `${total / s.ayahs.length * 100}%` }} /></div>{total > 0 && me.modules.includes('recite') && <div><Link className="btn quiet sm" to={`/recite?s=${s.id}`}><Icon n="recite" />سمّعها لمعلمك</Link></div>}</div>
+    {has('audio') && !n && <SoundBox />}
     {n > 0 ? <AyahTrainer key={n} s={s} n={n} onClose={() => { setN(0); pl.stop() }} play={has('audio') ? () => pl.play(n) : undefined} onDone={async () => { await log('ayah', `${s.id}:${n}`); prog.load(); setN(n < s.ayahs.length ? n + 1 : 0); scrollTo(0, 0) }} /> :
       <Wait q={prog}><article className="card"><div className="row between"><h2>سورة {s.name}</h2><Btn kind={hide ? 'on sm' : 'quiet sm'} icon={hide ? 'eye' : 'eye-off'} aria-pressed={hide} onClick={() => { setHide(!hide); setSeen([]) }}>أخفِ الآيات وتذكّر</Btn></div>
         <ol>{s.ayahs.map((t, i) => { const k = i + 1, h = hide && !seen.includes(k); return <li key={k} className={'ayah' + (pl.cur === k ? ' playing' : '')}><span className={'mark' + (done(k) ? ' done' : '')} aria-label={`الآية ${k}${done(k) ? '، أتقنتها' : ''}`}>{done(k) ? <Icon n="check" size={18} /> : ar(k)}</span><p className={'quran' + (h ? ' hid' : '')} aria-hidden={h} data-quran>{t}</p>
@@ -74,7 +77,7 @@ export function Hifz() {
   </div>
 }
 
-function Mirror() {
+export function Mirror() {
   const v = useRef<HTMLVideoElement>(null), st = useRef<MediaStream | null>(null), [on, setOn] = useState(false), { toast } = useApp()
   const off = () => { st.current?.getTracks().forEach(t => t.stop()); st.current = null; setOn(false) }
   const live = useRef(true); useEffect(() => { live.current = true; return () => { live.current = false; st.current?.getTracks().forEach(t => t.stop()) } }, [])

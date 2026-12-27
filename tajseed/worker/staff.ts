@@ -128,12 +128,13 @@ async function student(c: C) {
 }
 staff.get('/students/:id', async c => {
   const s = await student(c)
-  const [done, evs, days] = await c.env.DB.batch<any>([
+  const [done, evs, days, voice] = await c.env.DB.batch<any>([
     c.env.DB.prepare(`SELECT type,ref FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson')`).bind(s.id),
     c.env.DB.prepare('SELECT e.*,t.name teacher FROM evaluations e LEFT JOIN users t ON t.id=e.teacher_id WHERE student_id=? ORDER BY e.id DESC LIMIT 30').bind(s.id),
-    c.env.DB.prepare('SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day').bind(s.id, today(-29))])
+    c.env.DB.prepare('SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day').bind(s.id, today(-29)),
+    c.env.DB.prepare('SELECT letter,level FROM voice_letters WHERE user_id=? AND level>1 ORDER BY level DESC,letter').bind(s.id)])
   const g = await c.env.DB.prepare('SELECT u.name FROM guardians g JOIN users u ON u.id=g.parent_id WHERE g.student_id=?').bind(s.id).all<{ name: string }>()
-  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, today: today() })
+  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, voice: voice.results, today: today() })
 })
 staff.post('/students/:id/evaluations', async c => {
   const s = await student(c), b = await body(c), g = (k: string, l: string) => b[k] === '' || b[k] == null ? null : int(b[k], l, 1, 5)

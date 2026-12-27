@@ -5,22 +5,25 @@ export const MODULES = {
 export const FEATURES = {
   sign: ['لغة الإشارة', 'التفسير بالإشارة وقاموس الكلمات، والتسميع بالكاميرا'],
   audio: ['الصوت', 'مشغّلات التلاوة في كل الصفحات'],
+  clarity: ['وضوح الصوت', 'سرعة وتكرار وتقوية، والصوت في الأذن التي تختارها'],
+  voice: ['تدريب الصوت', 'تمارين النفَس والمد ونطق الحروف، وترى شكل صوتك'],
   articulation: ['مخارج الحروف', 'قسم المخارج برسم الفم والمرآة'],
   aac: ['لوحة التواصل', 'عبارات جاهزة تُعرض بخط كبير أو تُنطق'],
   narration: ['قراءة الصفحة', 'زر يقرأ محتوى الصفحة صوتيًا'],
   bigText: ['خط كبير', 'تكبير كل النصوص والأزرار'],
   highContrast: ['تباين عالٍ', 'خلفية سوداء ونص أبيض وأصفر'],
+  flash: ['تنبيه بالضوء', 'وميض هادئ حول الشاشة مع كل رسالة'],
   haptics: ['تنبيه بالاهتزاز', 'اهتزاز الجوال عند النجاح أو الخطأ'],
 } as const
 export type Feature = keyof typeof FEATURES
 export type Module = keyof typeof MODULES
 export const EVENTS = {
-  read: 'قراءة سورة', review: 'مراجعة آية', ayah: 'إتقان آية', letter: 'إتقان مخرج حرف',
+  read: 'قراءة سورة', review: 'مراجعة آية', ayah: 'إتقان آية', letter: 'إتقان مخرج حرف', voice: 'تدريب صوت حرف',
   lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', word: 'معرفة كلمة بالإشارة', recite: 'تسميع مقبول', attend: 'حضور حلقة',
 } as const
 export type EventType = keyof typeof EVENTS
 /** أحداث تُحتسب مرة كل يوم؛ وما عداها مرة واحدة فقط */
-export const DAILY: EventType[] = ['read', 'review']
+export const DAILY: EventType[] = ['read', 'review', 'voice']
 export const LETTERS = [...'ءابتثجحخدذرزسشصضطظعغفقكلمنهوي']
 /** عدد آيات السور المتاحة: الفاتحة وجزء عمّ */
 export const AYAHS: Record<number, number> = {

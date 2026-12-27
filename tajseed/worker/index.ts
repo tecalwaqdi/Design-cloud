@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { FEATURES } from '../shared/config'
+import { FEATURES, LETTERS } from '../shared/config'
 import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today } from './lib'
 import { badgeList, dailyTasks, forNeed, metrics, record } from './progress'
 import { serveMedia, sweep, uploads } from './media'
@@ -157,6 +157,22 @@ app.post('/progress', async c => {
   need(b.type !== 'attend' && b.type !== 'recite', 'هذا التقدّم يُسجَّل وحده.')
   return c.json(await record(c, u, b.type, String(b.ref ?? '')))
 })
+/* ——— عباراتي، وتدريب الصوت ——— */
+app.get('/phrases', async c => c.json((await c.env.DB.prepare('SELECT id,text FROM my_phrases WHERE user_id=? ORDER BY id DESC').bind(c.get('user').id).all()).results))
+app.post('/phrases', async c => {
+  const u = c.get('user'), text = str((await body(c)).text, 'العبارة', 200)
+  const n = await c.env.DB.prepare('SELECT COUNT(*) n FROM my_phrases WHERE user_id=?').bind(u.id).first<{ n: number }>()
+  need(n!.n < 60, 'لديك 60 عبارة. احذف عبارة لا تحتاجها أولًا.')
+  await c.env.DB.prepare('INSERT OR IGNORE INTO my_phrases (user_id,text) VALUES (?,?)').bind(u.id, text).run(); return c.json({ ok: true })
+})
+app.delete('/phrases/:id', async c => { await c.env.DB.prepare('DELETE FROM my_phrases WHERE id=? AND user_id=?').bind(c.req.param('id'), c.get('user').id).run(); return c.json({ ok: true }) })
+app.get('/voice', async c => c.json((await c.env.DB.prepare('SELECT letter,level,day FROM voice_letters WHERE user_id=?').bind(c.get('user').id).all()).results))
+app.post('/voice', async c => {
+  const u = c.get('user'), b = await body(c), level = int(b.level, 'التقدير', 1, 3), letter = String(b.letter ?? '')
+  need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403); need(LETTERS.includes(letter), 'اختر الحرف.')
+  await c.env.DB.prepare('INSERT INTO voice_letters (user_id,letter,level,day) VALUES (?1,?2,?3,?4) ON CONFLICT DO UPDATE SET level=?3,day=?4').bind(u.id, letter, level, today()).run()
+  return c.json(await record(c, u, 'voice', letter))
+})
 app.get('/media/:file', serveMedia)
 app.route('/upload', uploads)
 app.route('/recite', recite)
@@ -199,22 +215,24 @@ app.get('/live/:id', async c => {
     await c.env.DB.prepare('INSERT INTO live_people (live_id,user_id,seen_at) VALUES (?1,?2,?3) ON CONFLICT DO UPDATE SET seen_at=?3').bind(l.id, u.id, now).run()
     await record(c, u, 'attend', String(l.id))
   }
-  const me = await c.env.DB.prepare('SELECT hand,reaction FROM live_people WHERE live_id=? AND user_id=?').bind(l.id, u.id).first()
+  const me = await c.env.DB.prepare('SELECT hand,reaction,message FROM live_people WHERE live_id=? AND user_id=?').bind(l.id, u.id).first()
   // أسماء الحاضرين وإشاراتهم للمعلم فقط
-  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction FROM live_people p JOIN users u ON u.id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.hand DESC,u.name').bind(l.id, now - 20).all()).results : []
-  return c.json({ id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, url: host || l.status === 'live' ? l.url : '', board: l.board, host, me, people })
+  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction,p.message FROM live_people p JOIN users u ON u.id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.message!=\'\' DESC,p.hand DESC,u.name').bind(l.id, now - 20).all()).results : []
+  return c.json({ id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, url: host || l.status === 'live' ? l.url : '', board: l.board, caption: l.caption, host, me, people })
 })
 app.post('/live/:id/signal', async c => {
   const { l, host, u } = await room(c), b = await body(c); need(!host && l.status === 'live', 'الحلقة ليست مباشرة الآن.')
   const reaction = ['', 'ok', 'repeat', 'slow'].includes(b.reaction) ? b.reaction : ''
-  await c.env.DB.prepare('INSERT INTO live_people (live_id,user_id,hand,reaction,seen_at) VALUES (?1,?2,?3,?4,?5) ON CONFLICT DO UPDATE SET hand=?3,reaction=?4,seen_at=?5').bind(l.id, u.id, b.hand ? 1 : 0, reaction, Math.floor(Date.now() / 1000)).run()
+  await c.env.DB.prepare('INSERT INTO live_people (live_id,user_id,hand,reaction,seen_at,message) VALUES (?1,?2,?3,?4,?5,COALESCE(?6,\'\')) ON CONFLICT DO UPDATE SET hand=?3,reaction=?4,seen_at=?5,message=COALESCE(?6,message)').bind(l.id, u.id, b.hand ? 1 : 0, reaction, Math.floor(Date.now() / 1000), 'message' in b ? str(b.message, 'رسالتك', 200, false) : null).run()
   return c.json({ ok: true })
 })
 app.post('/live/:id/host', async c => {
   const { l, host } = await room(c), b = await body(c); need(host, 'هذا الإجراء للمعلم.', 403)
   if ('board' in b) await c.env.DB.prepare('UPDATE live SET board=? WHERE id=?').bind(str(b.board, 'نص السبورة', 1000, false), l.id).run()
+  if ('caption' in b) await c.env.DB.prepare('UPDATE live SET caption=? WHERE id=?').bind(str(b.caption, 'النص', 400, false), l.id).run()
+  if (b.status === 'ended') await c.env.DB.batch([c.env.DB.prepare(`UPDATE live SET caption='' WHERE id=?`).bind(l.id), c.env.DB.prepare(`UPDATE live_people SET message='' WHERE live_id=?`).bind(l.id)])
   if (['scheduled', 'live', 'ended'].includes(b.status)) await c.env.DB.prepare('UPDATE live SET status=? WHERE id=?').bind(b.status, l.id).run()
-  if (b.clear) await c.env.DB.prepare(`UPDATE live_people SET hand=0,reaction='' WHERE live_id=?${b.clear === true ? '' : ' AND user_id=' + int(b.clear, 'الطالب', 1, 1e12)}`).bind(l.id).run()
+  if (b.clear) await c.env.DB.prepare(`UPDATE live_people SET hand=0,reaction='',message='' WHERE live_id=?${b.clear === true ? '' : ' AND user_id=' + int(b.clear, 'الطالب', 1, 1e12)}`).bind(l.id).run()
   return c.json({ ok: true })
 })
 

@@ -3,6 +3,7 @@ import type { Feature, Module } from '../shared/config'
 import { MAX_UPLOAD, PART, UPLOAD_TYPES, resolveMedia } from '../shared/embed'
 import quran from '../shared/quran.json'
 import * as L from 'lucide-react'
+import { route } from './sound'
 
 export type Need = { key: string; label: string; description: string; icon: string; modules: Module[]; features: Feature[]; enabled: number }
 export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin' | 'parent'; need: string; prefs: { features?: Partial<Record<Feature, boolean>> }; grade: string; class_id: number | null; must_change: boolean }
@@ -19,7 +20,7 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
   return j
 }
 
-type Ctx = Boot & { reload: () => Promise<void>; toast: (t: string, bad?: boolean) => void; has: (f: Feature) => boolean; me: Need; log: (type: string, ref: string | number) => Promise<Gain | null> }
+type Ctx = Boot & { reload: () => Promise<void>; toast: (t: string, bad?: boolean) => void; has: (f: Feature) => boolean; me: Need; log: (type: string, ref: string | number) => Promise<Gain | null>; gain: (g: Gain) => void; flash: () => void }
 export const isStaff = (u: User | null) => u?.role === 'admin' || u?.role === 'teacher'
 const AppCtx = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppCtx)
@@ -43,16 +44,20 @@ export function Provider({ children }: { children: ReactNode }) {
   if (err && !boot) return <main className="public"><Empty title="تعذّر فتح المنصة" text={err}><Btn onClick={reload}>حاول مرة أخرى</Btn></Empty></main>
   if (!boot) return <p className="empty" role="status">جارٍ التحميل…</p>
   const buzz = (p: number | number[]) => has('haptics') && navigator.vibrate?.(p)
+  // نبضة واحدة هادئة؛ الوميض المتكرر يؤذي بعض المستخدمين
+  const flash = () => { if (!has('flash')) return; const d = document.documentElement; d.removeAttribute('data-flash'); void d.offsetWidth; d.setAttribute('data-flash', ''); setTimeout(() => d.removeAttribute('data-flash'), 1500) }
+  const gain = (g: Gain) => {
+    if (g.gained) { toast(`+${g.gained} نقطة`); buzz(120); flash() }
+    g.tasks.forEach(t => toast(`أنجزت مهمة: ${t}`)); g.badges.forEach(b => { toast(`شارة جديدة: ${b}`); buzz([100, 60, 200]) })
+  }
   const log: Ctx['log'] = async (type, ref) => {
     if (u?.role !== 'student') return null
     try {
       const g = await api<Gain>('/progress', 'POST', { type, ref: String(ref) })
-      if (g.gained) { toast(`+${g.gained} نقطة`); buzz(120) }
-      g.tasks.forEach(t => toast(`أنجزت مهمة: ${t}`)); g.badges.forEach(b => { toast(`شارة جديدة: ${b}`); buzz([100, 60, 200]) })
-      return g
+      gain(g); return g
     } catch (e: any) { toast(e.message, true); return null }
   }
-  return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]) }, has, me: me!, log }}>
+  return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]); flash() }, has, me: me!, log, gain, flash }}>
     {children}
     <div className="toasts" ref={box} popover="manual" role="status" aria-live="polite">{toasts.map(t => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'alert' : 'check'} />{t.t}</div>)}</div>
   </AppCtx.Provider>
@@ -77,7 +82,7 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
@@ -115,12 +120,14 @@ export function speak(text: string) {
 const fixLength = (e: React.SyntheticEvent<HTMLMediaElement>) => { const m = e.currentTarget; if (m.duration !== Infinity) return; const back = () => { if (m.duration === Infinity) return; m.removeEventListener('durationchange', back); m.currentTime = 0 }; m.addEventListener('durationchange', back); m.currentTime = 1e7 }
 /** مقطع يعمل داخل المنصة دائمًا: ملف مرفوع، أو منصة خارجية في إطار لا يفتح نوافذ ولا ينقل الصفحة */
 export function Video({ url, title, captions, vref }: { url: string; title: string; captions?: string; vref?: RefObject<HTMLMediaElement | null> }) {
-  const m = resolveMedia(url), own = useRef<HTMLMediaElement>(null), v = (vref ?? own) as RefObject<any>, [rate, setRate] = useState(1), [loop, setLoop] = useState(false)
+  const m = resolveMedia(url), own = useRef<HTMLMediaElement>(null), v = (vref ?? own) as RefObject<any>, [rate, setRate] = useState(1), [loop, setLoop] = useState(false), tuned = useApp().has('clarity')
+  // التهيئة لملفات المنصة فقط؛ الملف الخارجي قد يمنعها فينقطع صوته
+  const tune = tuned && m?.src.startsWith('/api/') ? (e: React.SyntheticEvent<HTMLMediaElement>) => route(e.currentTarget) : undefined
   if (!m) return <p className="notice bad"><Icon n="alert" />لا يمكن عرض هذا المقطع داخل المنصة. أخبر معلمك.</p>
   if (m.kind === 'image') return <img src={m.src} alt={title} style={{ maxWidth: '100%', borderRadius: 16, display: 'block', marginInline: 'auto' }} />
-  if (m.kind === 'audio') return <audio ref={v} onLoadedMetadata={fixLength} src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
+  if (m.kind === 'audio') return <audio ref={v} onPlay={tune} onLoadedMetadata={fixLength} src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
   if (m.kind === 'frame') return <iframe className="video" title={title} src={m.src} sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-  return <div className="stack tight"><video ref={v} onLoadedMetadata={fixLength} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
+  return <div className="stack tight"><video ref={v} onPlay={tune} onLoadedMetadata={fixLength} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
     <div className="row" role="group" aria-label="سرعة المقطع">{[[.5, 'أبطأ'], [.75, 'بطيء'], [1, 'عادي']].map(([r, l]) => <Btn key={r} kind={rate === r ? 'on sm' : 'quiet sm'} aria-pressed={rate === r} onClick={() => { setRate(r as number); v.current!.playbackRate = r as number }}>{l}</Btn>)}<Btn kind={loop ? 'on sm' : 'quiet sm'} icon="repeat" aria-pressed={loop} onClick={() => setLoop(!loop)}>كرّر</Btn></div></div>
 }
 
@@ -146,7 +153,7 @@ export function useRecorder(onDone: (b: Blob) => void, o: { video?: boolean; aud
     r.ondataavailable = e => parts.push(e.data); r.onstop = () => { free(); if (dead.current) return; setOn(false); setReady(false); done.current(new Blob(parts, { type: r.mimeType.split(';')[0] })) }
     rec.current = r; r.start(1000); setOn(true)
   }
-  return { on, ready, secs, open, go, close, start: async () => { if (await open()) go() }, stop }
+  return { on, ready, secs, stream: st.current ?? undefined, open, go, close, start: async () => { if (await open()) go() }, stop }
 }
 /** رفع مجزّأ حتى 500 ميجابايت */
 export async function upload(file: Blob & { name?: string }, onProgress: (p: number) => void = () => {}, priv = false) {

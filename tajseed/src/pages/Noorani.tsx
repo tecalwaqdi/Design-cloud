@@ -4,8 +4,9 @@ import { LETTERS } from '../../shared/config'
 import { resolveMedia } from '../../shared/embed'
 import { Btn, type Content, Empty, Head, Icon, Video, Wait, shuffle, useApp, useLoad, useRecorder } from '../core'
 import { Mouth, letterInfo } from '../letters'
+import { Compare, Scope, SoundBox, sound } from '../sound'
 
-const clipsOf = (c: Content): Record<string, string> => { try { return JSON.parse(c.clips || '{}') } catch { return {} } }
+export const clipsOf = (c: Content): Record<string, string> => { try { return JSON.parse(c.clips || '{}') } catch { return {} } }
 const COLOR: Partial<Record<Haraka, string>> = { fatha: 'var(--lips)', fathatan: 'var(--lips)', dagger: 'var(--lips)', kasra: 'var(--jawf)', kasratan: 'var(--jawf)', damma: 'var(--tongue)', dammatan: 'var(--tongue)', shadda: 'var(--throat)' }
 
 /** شكل الشفتين من الأمام مع كل حركة */
@@ -15,14 +16,14 @@ const Lips = ({ kind }: { kind: 'open' | 'spread' | 'round' }) => {
 }
 
 /** البطاقة مفككة: الحرف، ثم حركته، وشكل الشفتين معها */
-function Parts({ cell }: { cell: string }) {
+export function Parts({ cell }: { cell: string }) {
   const parts = compose(cell)
   return <ul className="parts">{parts.map((p, i) => <li key={i}><span className="pletter">{p.letter}</span><span><strong>{p.name}</strong>{p.madd && <small>حرف مد: أطل الصوت</small>}{p.silent && <small>يُكتب ولا يُنطق وحده</small>}
     {p.marks.map(m => { const h = HARAKAT[m]; return <span key={m} className="pmark"><b style={{ color: COLOR[m] }} aria-hidden>{'ـ' + h.mark}</b><span><strong>{h.name}</strong><small>{h.look}</small></span>{h.lips && <Lips kind={h.lips} />}</span> })}</span></li>)}</ul>
 }
 
 /** الإيقاع: كتل بطول المقاطع تضيء بالتتابع، ومعها اهتزاز لمن فعّله */
-function Rhythm({ cell }: { cell: string }) {
+export function Rhythm({ cell }: { cell: string }) {
   const r = rhythm(compose(cell)), { has } = useApp(), [at, setAt] = useState(-1), ts = useRef<number[]>([])
   const stop = () => { ts.current.forEach(clearTimeout); ts.current = [] }
   useEffect(() => { stop(); setAt(-1); return stop }, [cell])
@@ -31,14 +32,14 @@ function Rhythm({ cell }: { cell: string }) {
 }
 
 function Lesson({ c, onDone, onClose }: { c: Content; onDone: () => void; onClose: () => void }) {
-  const { has, toast } = useApp(), cells = c.data.split(/\s+/).filter(Boolean), clips = clipsOf(c), audio = has('audio'), [i, setI] = useState(0), [seen, setSeen] = useState(new Set([0])), [auto, setAuto] = useState(false), [test, setTest] = useState(false), [mine, setMine] = useState('')
+  const { has, toast } = useApp(), cells = c.data.split(/\s+/).filter(Boolean), clips = clipsOf(c), audio = has('audio'), [i, setI] = useState(0), [seen, setSeen] = useState(new Set([0])), [auto, setAuto] = useState(false), [test, setTest] = useState(false), [mine, setMine] = useState(''), [blob, setBlob] = useState<Blob>()
   const cell = cells[i], clip = clips[cell], m = clip ? resolveMedia(clip) : null, first = compose(cell)[0], letter = first && baseLetter(first.letter), el = useRef<HTMLAudioElement | null>(null), autoRef = useRef(auto); autoRef.current = auto
-  const rec = useRecorder(b => setMine(URL.createObjectURL(b)))
+  const rec = useRecorder(b => { setBlob(b); setMine(URL.createObjectURL(b)) })
   const go = (n: number) => { setI(n); setSeen(s => new Set(s).add(n)) }
-  const play = (src: string, end?: () => void) => { el.current?.pause(); const a = new Audio(src); el.current = a; a.onended = () => { if (el.current === a) end?.() }; a.onerror = () => { if (el.current === a) { setAuto(false); toast('تعذّر تشغيل الصوت.', true) } }; a.play().catch(e => { if (el.current === a && e.name !== 'AbortError') { setAuto(false); toast('تعذّر تشغيل الصوت.', true) } }) }
+  const play = (src: string, end?: () => void) => { el.current?.pause(); const a = sound(src, has('clarity'), !/^(\/api\/|blob:)/.test(src)); el.current = a; a.onended = () => { if (el.current === a) end?.() }; a.onerror = () => { if (el.current === a) { setAuto(false); toast('تعذّر تشغيل الصوت.', true) } }; a.play().catch(e => { if (el.current === a && e.name !== 'AbortError') { setAuto(false); toast('تعذّر تشغيل الصوت.', true) } }) }
   useEffect(() => () => { el.current?.pause(); el.current = null }, [])
   useEffect(() => () => { if (mine) URL.revokeObjectURL(mine) }, [mine])
-  useEffect(() => { setMine(''); el.current?.pause() }, [i])
+  useEffect(() => { setMine(''); setBlob(undefined); el.current?.pause() }, [i])
   // العرض المتتابع: ينتظر نهاية الصوت إن وُجد، وإلا ينتقل بعد مهلة كافية للنظر
   useEffect(() => {
     if (!auto) { el.current?.pause(); return }
@@ -53,8 +54,9 @@ function Lesson({ c, onDone, onClose }: { c: Content; onDone: () => void; onClos
       {m?.kind === 'video' && <Video key={clip} url={clip} title={`نطق ${cell}`} />}
       <div className="row">{audio && m?.kind === 'audio' && <><Btn icon="play" onClick={() => { setAuto(false); play(m.src) }}>استمع</Btn><Btn kind="quiet" icon="repeat" onClick={() => { setAuto(false); let n = 0; const again = () => { if (n++ < 3) play(m.src, () => setTimeout(() => el.current && again(), 700)) }; again() }}>كررها 3 مرات</Btn></>}<Btn kind={auto ? 'on' : 'quiet'} icon={auto ? 'pause' : 'play'} aria-pressed={auto} onClick={() => setAuto(!auto)}>{auto ? 'أوقف العرض' : 'اعرض الدرس كله'}</Btn></div>
       {voweled(compose(cell)) && <Rhythm cell={cell} />}
-      {audio && has('articulation') && <div className="stack tight"><h3>سجّل صوتك وقارن</h3><div className="row"><Btn kind={rec.on ? 'bad' : 'quiet'} icon={rec.on ? 'stop' : 'mic'} onClick={rec.on ? rec.stop : () => { setAuto(false); el.current?.pause(); rec.start() }}>{rec.on ? 'أوقف التسجيل' : 'سجّل'}</Btn>{mine && !rec.on && <Btn kind="quiet" icon="play" onClick={() => play(mine)}>صوتي</Btn>}{mine && !rec.on && m?.kind === 'audio' && <Btn kind="quiet" icon="wave" onClick={() => play(m.src, () => play(mine))}>المعلم ثم أنا</Btn>}</div><small className="muted">تسجيلك يبقى في جهازك ولا يُرسل.</small></div>}</section>
+      {audio && has('articulation') && <div className="stack tight"><h3>سجّل صوتك وقارن</h3><div className="row"><Btn kind={rec.on ? 'bad' : 'quiet'} icon={rec.on ? 'stop' : 'mic'} onClick={rec.on ? rec.stop : () => { setAuto(false); el.current?.pause(); rec.start() }}>{rec.on ? 'أوقف التسجيل' : 'سجّل'}</Btn>{mine && !rec.on && <Btn kind="quiet" icon="play" onClick={() => play(mine)}>صوتي</Btn>}{mine && !rec.on && m?.kind === 'audio' && <Btn kind="quiet" icon="wave" onClick={() => play(m.src, () => play(mine))}>المعلم ثم أنا</Btn>}</div>{rec.on && rec.stream && <Scope stream={rec.stream} />}{!rec.on && <Compare teacher={m?.kind === 'audio' && m.src.startsWith('/api/') ? m.src : undefined} mine={blob} />}<small className="muted">تسجيلك يبقى في جهازك ولا يُرسل.</small></div>}</section>
       <section className="card stack"><h2>كيف تتكوّن؟</h2><Parts cell={cell} />{letter && LETTERS.includes(letter) && <><h3>مخرج حرف {letter}: {letterInfo(letter).place}</h3><Mouth letter={letter} /></>}</section></div>
+    {audio && Object.keys(clips).length > 0 && <SoundBox />}
     <section className="stack tight"><h2>بطاقات الدرس</h2><div className="cells">{cells.map((x, k) => <button key={k} type="button" className={'cell' + (k === i ? ' on' : seen.has(k) ? ' seen' : '')} aria-pressed={k === i} onClick={() => { setAuto(false); go(k); scrollTo({ top: 0, behavior: 'smooth' }) }}>{x}</button>)}</div></section>
     <div><Btn kind="big" onClick={() => { setAuto(false); el.current?.pause(); setTest(true); scrollTo(0, 0) }}>اختبر نفسك في الدرس<Icon n="next" /></Btn></div></div>
 }
