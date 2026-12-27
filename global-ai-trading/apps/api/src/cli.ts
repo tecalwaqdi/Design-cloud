@@ -29,9 +29,16 @@ const HELP = `Usage: cli <command>
   seed                 Add missing reference data.
   openapi <file>       Write the API description.`;
 
+let piped: string[] | undefined;
 async function ask(q: string, hidden = false) {
+  if (!process.stdin.isTTY) {
+    // Piped answers arrive together, so they are read once and used line by line.
+    if (!piped) { let t = ''; for await (const c of process.stdin) t += c; piped = t.split(/\r?\n/); if (piped[piped.length - 1] === '') piped.pop(); }
+    if (!piped.length) throw new Error(`No answer was given to: ${q}`);
+    console.log(q); return piped.shift()!.trim();
+  }
   const out = new Writable({ write(b, _e, cb) { if (!hidden || String(b).includes(q)) process.stdout.write(b); cb(); } });
-  const rl = createInterface({ input: process.stdin, output: out, terminal: process.stdin.isTTY });
+  const rl = createInterface({ input: process.stdin, output: out, terminal: true });
   const a = await rl.question(q); rl.close(); if (hidden) process.stdout.write('\n');
   return a.trim();
 }

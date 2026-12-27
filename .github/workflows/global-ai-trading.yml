@@ -1,0 +1,58 @@
+name: global-ai-trading
+on:
+  push: { paths: ["global-ai-trading/**", ".github/workflows/global-ai-trading.yml"] }
+  pull_request: { paths: ["global-ai-trading/**"] }
+permissions: { contents: read }
+concurrency: { group: "gat-${{ github.ref }}", cancel-in-progress: true }
+defaults: { run: { working-directory: global-ai-trading } }
+# No job holds a broker key, and nothing here deploys. Tests never leave the runner.
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: global-ai-trading/pnpm-lock.yaml }
+      - uses: astral-sh/setup-uv@v5
+      - run: pnpm install --frozen-lockfile
+      - run: (cd services/quant && uv sync --frozen)
+      - run: docker compose -f docker-compose.dev.yml up -d --wait
+      - run: sudo apt-get install -y -qq postgresql-client-16
+      - run: pnpm --filter @gat/api build && pnpm --filter @gat/api typecheck
+      - run: pnpm --filter @gat/api test
+      - run: (cd services/quant && uv run pytest -q)
+      - run: pnpm audit --prod --audit-level high
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: global-ai-trading/pnpm-lock.yaml }
+      - uses: astral-sh/setup-uv@v5
+      - run: pnpm install --frozen-lockfile
+      - run: (cd services/quant && uv sync --frozen --no-dev)
+      - run: docker compose -f docker-compose.dev.yml up -d --wait
+      - run: pnpm -r build
+      - run: npm install -g playwright@1.63 && playwright install --with-deps chromium
+      - run: pnpm --filter @gat/browser-worker test
+      - run: pnpm --filter @gat/web typecheck && pnpm --filter @gat/web test
+      - run: NODE_PATH=$(npm root -g) SHOTS=$RUNNER_TEMP node apps/web/e2e/run.mjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: "${{ runner.temp }}/fail*.png" }
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./scripts/server.sh staging init staging.localhost
+      - run: timeout 1200 ./scripts/server.sh staging up
+      - run: curl -fsk --resolve staging.localhost:8444:127.0.0.1 https://staging.localhost:8444/api/health
+      - if: failure()
+        run: ./scripts/server.sh staging logs

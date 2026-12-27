@@ -5,7 +5,7 @@ export const ORIGIN = process.env.ORIGIN ?? 'http://localhost:3000', SHOTS = pro
 /** A signed-in page that fails the test on any script error or unexpected console error. */
 export async function open(o = {}) {
   const { expect: _expected, ...rest } = o;
-  const b = await chromium.launch(), ctx = await b.newContext({ locale: 'ar', viewport: { width: 1360, height: 860 }, deviceScaleFactor: Number(process.env.SCALE ?? 1), storageState: process.env.STATE, ...rest }), errors = [];
+  const b = await chromium.launch(), ctx = await b.newContext({ ignoreHTTPSErrors: process.env.INSECURE_TLS === '1', locale: 'ar', viewport: { width: 1360, height: 860 }, deviceScaleFactor: Number(process.env.SCALE ?? 1), storageState: process.env.STATE, ...rest }), errors = [];
   const watch = (p) => { p.setDefaultTimeout(12_000); p.on('pageerror', (e) => errors.push(`${p.url()} ${e.message}`)); p.on('console', (m) => m.type() === 'error' && !(o.expect ?? []).some((x) => x.test(`${m.text()} ${m.location().url}`)) && errors.push(`${p.url()} ${m.text()} ${m.location().url}`)); return p; };
   return { b, ctx, errors, watch, page: watch(await ctx.newPage()) };
 }

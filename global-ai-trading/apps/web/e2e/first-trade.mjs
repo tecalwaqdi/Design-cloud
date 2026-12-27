@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 export const ORIGIN = process.env.ORIGIN ?? 'http://localhost:3000', SHOTS = process.env.SHOTS;
 export const OWNER = { email: 'owner@example.com', password: 'Demo-owner-2027x', name: 'مالك تجريبي' };
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const b = await chromium.launch(), ctx = await b.newContext({ locale: 'ar', viewport: { width: 1360, height: 860 }, deviceScaleFactor: Number(process.env.SCALE ?? 1) }), p = await ctx.newPage(), errors = [];
+const b = await chromium.launch(), ctx = await b.newContext({ ignoreHTTPSErrors: process.env.INSECURE_TLS === '1', locale: 'ar', viewport: { width: 1360, height: 860 }, deviceScaleFactor: Number(process.env.SCALE ?? 1) }), p = await ctx.newPage(), errors = [];
 p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/401|422|409|403/.test(m.text()) && errors.push(m.text()));
 p.setDefaultTimeout(15_000);
 const shot = (n) => SHOTS && p.waitForTimeout(500).then(() => p.screenshot({ path: `${SHOTS}/${n}.png` }));

@@ -133,3 +133,19 @@ it('a stop does not wait behind a burst of orders', async () => {
   expect(await a.db.order.count({ where: { accountId: acc.id, status: 'QUEUED' } })).toBe(0);
   await clear();
 }, 60_000);
+it('restores a backup from the server, keeps the old database and sends nothing again', async () => {
+  const acc = await simAccount(a), i = await instrument(a, 'AAPL'), o = await a.orders.submit(input(acc.id, i.id), a.owner, trace());
+  await run(['owner-recover'], {}, 'A-new-passw0rd-here!\n');
+  const file = (await run(['backup'])).out.trim().split(/\s/)[0];
+  expect((await run(['restore', file], {}, 'A-new-passw0rd-here!\n')).code).toBe(1); // one answer is missing
+  expect((await run(['restore', file], {}, 'wrong\nRESTORE\n')).out).toContain('Wrong password');
+  await a.db.user.updateMany({ data: { name: 'after the backup' } });
+  const r = await run(['restore', file], {}, 'A-new-passw0rd-here!\nRESTORE\n');
+  expect(r.out).toContain('Restored. Not sent again: 1');
+  const keep = /kept as (\S+)\./.exec(r.out)![1];
+  await a.db.$disconnect();
+  expect((await a.db.user.findFirstOrThrow()).name).toBe('Owner');
+  expect((await a.db.order.findUniqueOrThrow({ where: { id: o.id } })).status).toBe('BLOCKED');
+  expect(existsSync(HALT)).toBe(true); expect(await a.db.halt.count({ where: { releasedAt: null } })).toBeGreaterThan(0);
+  await a.db.$executeRawUnsafe(`DROP DATABASE "${keep}" WITH (FORCE)`);
+}, 90_000);

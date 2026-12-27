@@ -1,0 +1,124 @@
+# Staging and production. Use ./scripts/server.sh, which chooses the environment file and the project name.
+# Only Nginx is reachable from outside. PostgreSQL and Redis have no route to the internet at all.
+x-hard: &hard
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:mode=1777"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: "10m", max-file: "5" } }
+x-node: &node
+  <<: *hard
+  image: ${IMAGE_PREFIX:-gat}/api:${VERSION:-local}
+  environment: &env
+    DEPLOY_ENV: ${DEPLOY_ENV:?}
+    APP_ORIGIN: ${APP_ORIGIN:?}
+    TRUST_PROXY: "1"
+    DATABASE_URL: postgresql://gat:${POSTGRES_PASSWORD:?}@postgres:5432/gat
+    REDIS_URL: redis://:${REDIS_PASSWORD:?}@redis:6379
+    MASTER_KEY_FILE: /run/gat/master.key
+    INTERNAL_TOKEN: ${INTERNAL_TOKEN:?}
+    EMERGENCY_TOKEN: ${EMERGENCY_TOKEN:?}
+    SETUP_TOKEN: ${SETUP_TOKEN:-}
+    QUANT_URL: http://quant:8000
+    BROWSER_URL: http://browser:4100
+    HALT_FILE: /state/HALT
+    BACKUP_DIR: /state/backups
+    AUDIT_ANCHOR_FILE: /state/audit-anchor.log
+    VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+    VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+  volumes: ["${STATE_DIR:?}/state:/state", "${STATE_DIR:?}/master.key:/run/gat/master.key:ro"]
+  networks: [core, out]
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: gat, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?}", POSTGRES_DB: gat }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    networks: [core]
+    shm_size: 128m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U gat"], interval: 5s, retries: 30 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly yes --maxmemory-policy noeviction --requirepass \"$$REDIS_PASSWORD\""]
+    environment: { REDIS_PASSWORD: "${REDIS_PASSWORD:?}" }
+    volumes: ["redisdata:/data"]
+    networks: [core]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"], interval: 5s, retries: 30 }
+  migrate:
+    <<: *node
+    build: { context: ., dockerfile: deploy/Dockerfile, target: api }
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    restart: "no"
+    depends_on: { postgres: { condition: service_healthy } }
+  api:
+    <<: *node
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy }, quant: { condition: service_healthy } }
+    networks: { core: {}, out: {}, edge: {} }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, retries: 12, start_period: 20s }
+  worker:
+    <<: *node
+    command: ["node", "dist/worker.js"]
+    depends_on: { api: { condition: service_healthy } }
+  # Real money needs this separate process. It never starts by itself: ./scripts/server.sh production live-worker
+  worker-live:
+    <<: *node
+    profiles: [live]
+    command: ["node", "dist/worker.js"]
+    environment: { <<: *env, GAT_WORKER_ENVS: LIVE }
+    depends_on: { api: { condition: service_healthy } }
+  # Independent of the panel: it can stop trading even without the API, Redis or the database.
+  watchdog:
+    <<: *node
+    command: ["node", "dist/watchdog.js"]
+    environment: { <<: *env, API_HOST: api, WATCHDOG_HOST: 0.0.0.0, WATCHDOG_TELEGRAM_TOKEN: "${WATCHDOG_TELEGRAM_TOKEN:-}", WATCHDOG_TELEGRAM_CHAT: "${WATCHDOG_TELEGRAM_CHAT:-}" }
+    ports: ["127.0.0.1:${WATCHDOG_PORT:-4200}:4200"]
+  quant:
+    <<: *hard
+    image: ${IMAGE_PREFIX:-gat}/quant:${VERSION:-local}
+    build: { context: ., dockerfile: deploy/Dockerfile, target: quant }
+    environment: { INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}" }
+    networks: [core]
+    healthcheck: { test: ["CMD", ".venv/bin/python", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8000/health',timeout=3)"], interval: 10s, retries: 12 }
+  # Reaches allowed websites and the API, never the database, Redis or any key.
+  browser:
+    restart: unless-stopped
+    image: ${IMAGE_PREFIX:-gat}/browser:${VERSION:-local}
+    build: { context: ., dockerfile: deploy/Dockerfile, target: browser }
+    environment: { INTERNAL_TOKEN: "${INTERNAL_TOKEN:?}" }
+    init: true
+    shm_size: 512m
+    mem_limit: 1536m
+    cap_drop: [ALL]
+    cap_add: [SYS_CHROOT] # Chromium's own sandbox needs it
+    security_opt: ["no-new-privileges:true", "seccomp=./deploy/seccomp-chromium.json"]
+    networks: [out]
+  web:
+    <<: *hard
+    image: ${IMAGE_PREFIX:-gat}/web:${VERSION:-local}
+    build: { context: ., dockerfile: deploy/Dockerfile, target: web }
+    tmpfs: ["/tmp:mode=1777", "/app/apps/web/.next/cache:mode=1777"]
+    networks: [edge]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 10s, retries: 12 }
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    environment: { SITE_HOST: "${SITE_HOST:?}", PUBLIC_PORT: "${PUBLIC_PORT:-}", NGINX_ENVSUBST_FILTER: "SITE_HOST|PUBLIC_PORT" }
+    ports: ["${HTTP_BIND:-80}:8080", "${HTTPS_BIND:-443}:8443"]
+    volumes: ["./deploy/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro", "${STATE_DIR:?}/certs:/etc/nginx/certs:ro", "${STATE_DIR:?}/acme:/var/www/acme:ro"]
+    networks: [edge, front]
+    depends_on: { api: { condition: service_healthy }, web: { condition: service_healthy } }
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health"], interval: 10s, retries: 6 }
+
+networks:
+  core: { internal: true }
+  edge: { internal: true }
+  out: {}
+  front: {}
+volumes: { pgdata: {}, redisdata: {} }
