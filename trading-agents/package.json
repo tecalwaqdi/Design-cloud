@@ -1,0 +1,9 @@
+{
+  "name": "trading-agents",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "backtest": "node scripts/backtest.js"
+  }
+}
