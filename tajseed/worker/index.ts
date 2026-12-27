@@ -74,7 +74,7 @@ async function readPrefs(v: any, old = '{}') {
 }
 async function validNeed(c: C, v: unknown) {
   const r = await c.env.DB.prepare('SELECT key FROM needs WHERE key=? AND enabled=1').bind(String(v ?? '')).first<{ key: string }>()
-  need(r, 'اختر نوع الاحتياج من القائمة.'); return r!.key
+  need(r, 'اختر نوع الطالب أولًا.'); return r!.key
 }
 async function classByCode(c: C, code: unknown) {
   const s = str(code, 'رمز الفصل', 20, false); if (!s) return null

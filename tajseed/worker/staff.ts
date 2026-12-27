@@ -87,8 +87,8 @@ staff.get('/users', async c => {
 })
 const userFields = async (c: C, b: Row) => {
   need(['student', 'teacher', 'admin', 'parent'].includes(String(b.role)) && ['active', 'pending', 'disabled'].includes(String(b.status)), 'الدور أو الحالة غير صحيحة.')
-  need((await needKeys(c)).includes(String(b.need)), 'اختر نوع الاحتياج.')
-  return [str(b.name, 'الاسم', 80), email(b.email), b.role, b.status, b.need, str(b.grade, 'الصف', 60, false), optId(b.class_id)]
+  need(b.role !== 'student' || (await needKeys(c)).includes(String(b.need)), 'اختر نوع الطالب.')
+  return [str(b.name, 'الاسم', 80), email(b.email), b.role, b.status, b.role === 'student' ? b.need : 'none', str(b.grade, 'الصف', 60, false), optId(b.class_id)]
 }
 /** أبناء ولي الأمر كما اختارهم المدير */
 async function setChildren(c: C, id: number, b: Row) {

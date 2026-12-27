@@ -7,9 +7,9 @@ if (setup.s !== 200) { const l = await a('/auth/login', 'POST', { email: 'admin@
 await client()('/auth/register', 'POST', { role: 'teacher', name: 'معلم تجريبي', email: 'teacher@example.test', password: pw, consent: true })
 const t = (await a('/staff/users')).d.find(u => u.email === 'teacher@example.test'); await a('/staff/users/' + t.id, 'PUT', { ...t, status: 'active' })
 await a('/staff/t/classes', 'POST', { name: 'فصل تجريبي', code: 'demo', teacher_id: t.id })
-const keys = ['deaf', 'hoh', 'mute', 'deafmute', 'blind', 'lowvision', 'none']
-for (const k of keys) await client()('/auth/register', 'POST', { name: `طالب تجريبي ${keys.indexOf(k) + 1}`, email: `${k}@example.test`, password: pw, need: k, class_code: 'demo', consent: true })
-const sc = client(); await sc('/auth/login', 'POST', { email: 'deaf@example.test', password: pw }); const { code } = (await sc('/me/guardians/code', 'POST', {})).d
+const keys = ['deafmute', 'lowsense', 'deafmute2', 'lowsense2']
+for (const k of keys) await client()('/auth/register', 'POST', { name: `طالب تجريبي ${keys.indexOf(k) + 1}`, email: `${k}@example.test`, password: pw, need: k.replace('2', ''), class_code: 'demo', consent: true })
+const sc = client(); await sc('/auth/login', 'POST', { email: 'deafmute@example.test', password: pw }); const { code } = (await sc('/me/guardians/code', 'POST', {})).d
 const pc = client(); await pc('/auth/register', 'POST', { role: 'parent', name: 'ولي أمر تجريبي', email: 'parent@example.test', password: pw, consent: true }); await pc('/parent/link', 'POST', { code })
 const tm = client(); await tm('/auth/login', 'POST', { email: 'teacher@example.test', password: pw })
 const k = (await tm('/staff/myclasses')).d[0]; await tm('/staff/t/live', 'POST', { title: 'مراجعة سورة الإخلاص', class_id: k.id, starts_at: new Date(Date.now() + 864e5).toISOString(), duration: 30 })

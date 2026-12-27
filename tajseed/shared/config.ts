@@ -47,7 +47,7 @@ export const GOALS = [15, 30, 60]
 export const goalOf = (prefs: { goal?: number }) => GOALS.includes(prefs.goal!) ? prefs.goal! : 30
 /** عدد المهام التي تفتح هدية اليوم، وأيام تحدي الأسبوع */
 export const GIFT = { tasks: 3, points: 20 }, WEEKLY = { days: 5, points: 50 }
-/** كل هدية تضيف شيئًا إلى مشهد الطالب بهذا الترتيب */
-export const ITEMS = ['نخلة', 'زهور', 'فانوس', 'جدول ماء', 'شجرة', 'سحابة', 'خيمة', 'قبة', 'جسر', 'منارة', 'هلال', 'نجوم']
+/** كل هدية تفتح لوحة من النقاط بهذا الترتيب: الاسم ورسمه في src/dots.tsx */
+export const ITEMS: [string, string][] = [['هلال', 'crescent'], ['نجمة', 'star'], ['نخلة', 'palm'], ['قبة', 'dome'], ['فانوس', 'lamp'], ['كتاب', 'book'], ['قلم', 'pen'], ['زهرة', 'flower'], ['منارة', 'minaret'], ['قارب', 'boat'], ['جبل', 'mountain'], ['شمس', 'sun']]
 export const CHEERS = { star: 'أحسنت', heart: 'أنا فخور بك', strong: 'استمر، أنت قوي', light: 'ما شاء الله', up: 'محاولة رائعة' } as const
 export type CheerKind = keyof typeof CHEERS

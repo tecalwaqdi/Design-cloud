@@ -2,11 +2,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import '@fontsource-variable/readex-pro'
-import '@fontsource-variable/baloo-bhaijaan-2'
+import '@fontsource-variable/kufam'
 import '@fontsource/amiri-quran'
 import './app.css'
 import { MODULES, type Module } from '../shared/config'
-import { Btn, Icon, Logo, Modal, Provider, api, ZONE, isStaff, speak, useApp, useZone } from './core'
+import { Icon, Logo, Modal, Provider, SIZES, api, isStaff, speak, useAct, useApp, useZone } from './core'
 import { Landing, Login, Register, Setup } from './pages/Public'
 import { Enrich, Hifz, Makhraj, Sign, Tilawah } from './pages/Learn'
 import { Voice } from './pages/Voice'
@@ -30,7 +30,7 @@ const ADMIN: { path: string; label: string; icon: string; el: React.ComponentTyp
   { path: 'content', label: 'المحتوى', icon: 'content', el: adm('ContentAdmin'), teacher: 'المحتوى', group: 'التعليم' },
   { path: 'tasks', label: 'المهام اليومية', icon: 'tasks', el: adm('Tasks'), group: 'التعليم' },
   { path: 'badges', label: 'الشارات', icon: 'achievements', el: adm('Badges'), group: 'التعليم' },
-  { path: 'needs', label: 'واجهات الاحتياجات', icon: 'sliders', el: adm('Needs'), group: 'المنصة' },
+  { path: 'needs', label: 'أنواع الطلاب', icon: 'sliders', el: adm('Needs'), group: 'المنصة' },
   { path: 'announcements', label: 'الإعلانات', icon: 'megaphone', el: adm('Announcements'), group: 'المنصة' },
   { path: 'settings', label: 'الإعدادات', icon: 'settings', el: adm('SettingsPage'), group: 'المنصة' },
   { path: 'audit', label: 'سجل الإدارة', icon: 'history', el: adm('Audit'), group: 'المنصة' }]
@@ -48,8 +48,9 @@ function useStudentNav(): Item[] {
   for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
   return out
 }
-function Narrator() {
-  const { toast } = useApp(), [on, setOn] = useState(false), loc = useLocation()
+/** أدوات السمع والبصر في مكان ثابت أعلى كل صفحة */
+export function Tools() {
+  const { toast, has, size, setSize, user, reload } = useApp(), act = useAct(), [on, setOn] = useState(false), loc = useLocation(), i = SIZES.findIndex(x => x >= size - .01)
   useEffect(() => () => { window.speechSynthesis?.cancel(); setOn(false) }, [loc.pathname])
   const read = () => {
     if (on) { speechSynthesis.cancel(); return setOn(false) }
@@ -59,23 +60,26 @@ function Narrator() {
     if (!speak(out.filter(Boolean).join('، '))) return toast('القراءة الصوتية غير متاحة في هذا المتصفح.', true)
     setOn(true); const t = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(t); setOn(false) } }, 500)
   }
-  return <div className="fab noprint"><Btn kind="gold big" icon={on ? 'pause' : 'speaker'} onClick={read}>{on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'}</Btn></div>
+  const dark = has('highContrast'), student = user?.role === 'student'
+  if (!has('bigText') && !has('narration')) return null
+  return <div className="tools noprint" role="group" aria-label="أدوات القراءة">{has('bigText') && <><button type="button" aria-label="صغّر الخط" disabled={i <= 0} onClick={() => setSize(SIZES[i - 1])}><span className="aa s">أ</span><Icon n="minus" size={18} /></button><button type="button" aria-label="كبّر الخط" disabled={i >= SIZES.length - 1} onClick={() => setSize(SIZES[i + 1])}><span className="aa">أ</span><Icon n="plus" size={18} /></button>{student && <button type="button" aria-label="ألوان ليلية بتباين عالٍ" aria-pressed={dark} disabled={act.busy} onClick={() => act.run(async () => { await api('/me', 'PATCH', { prefs: { features: { ...user!.prefs.features, highContrast: !dark } } }); await reload() })}><Icon n="contrast" size={26} /></button>}</>}{has('narration') && <button type="button" aria-label={on ? 'أوقف القراءة' : 'اقرأ لي الصفحة'} aria-pressed={on} onClick={read}><Icon n={on ? 'pause' : 'speaker'} size={28} /></button>}</div>
 }
 function Shell({ items, home }: { items: Item[]; home: string }) {
-  const { user, settings, has, reload } = useApp(), zone = useZone(), student = items.some(i => i.tab), [more, setMore] = useState(false), loc = useLocation(), main = useRef<HTMLElement>(null), first = useRef(true)
+  const { user, settings, needs, me, setView, reload } = useApp(), zone = useZone(), student = items.some(i => i.tab), [more, setMore] = useState(false), loc = useLocation(), main = useRef<HTMLElement>(null), first = useRef(true), staff = isStaff(user), admin = loc.pathname.startsWith('/admin')
   useEffect(() => { setMore(false); scrollTo(0, 0); if (first.current) first.current = false; else main.current?.focus({ preventScroll: true }) }, [loc.pathname])
   const out = async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await reload() }
-  const link = (i: Item) => <NavLink key={i.to} to={i.to} end={i.to === home} className="nav" style={ZONE[i.to.slice(1)] ? { '--c': ZONE[i.to.slice(1)].c } as React.CSSProperties : undefined}><span className="nico"><Icon n={i.icon} size={20} /></span>{i.label}</NavLink>
+  const link = (i: Item) => <NavLink key={i.to} to={i.to} end={i.to === home} className="nav"><Icon n={i.icon} />{i.label}</NavLink>
   const tabs = student ? items.filter(i => i.tab) : items.slice(0, 4), inLearn = !!zone && !tabs.some(i => i.to === '/' + zone)
-  const foot = <>{isStaff(user) && <NavLink to={home === '/' ? '/admin' : '/view'} className="nav"><Icon n="eye" />{home === '/' ? 'لوحة الإدارة' : 'عاين واجهة الطالب'}</NavLink>}<NavLink to={isStaff(user) ? '/admin/profile' : '/profile'} className="nav"><Icon n="user" />حسابي</NavLink><button type="button" className="nav" onClick={out}><Icon n="logout" />خروج</button></>
-  const list = (k: string) => items.map((i, n) => <div key={k + i.to}>{i.group && i.group !== items[n - 1]?.group && <p className="muted small" style={{ padding: '.8rem .8rem .2rem' }}>{i.group}</p>}{link(i)}</div>)
-  return <div className="shell"><a className="skip" href="#main">انتقل إلى المحتوى</a>
-    <nav className="side" aria-label="الأقسام"><Link className="brand" to={home}><Logo />{settings.name}</Link>{list('s')}<div style={{ marginTop: 'auto', paddingTop: '1rem' }}>{foot}</div></nav>
-    <div className="top"><Link className="brand" to={home}><Logo size={32} />{settings.name}</Link></div>
-    <main className="main" data-zone={zone || undefined} id="main" ref={main} tabIndex={-1} style={{ outline: 'none', boxShadow: 'none', ...(zone && !has('highContrast') ? { '--brand': ZONE[zone].c } : {}) } as React.CSSProperties}>{user!.must_change && <p className="notice" style={{ marginBottom: '1.25rem' }}><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={isStaff(user) ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
-    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={26} />{SHORT[i.label] ?? i.label}</NavLink>)}{student && !isStaff(user) ? <NavLink to="/profile"><Icon n="user" size={26} />حسابي</NavLink> : <button type="button" onClick={() => setMore(true)}><Icon n="more" size={26} />المزيد</button>}</nav>
-    {more && <Modal title="كل الأقسام" onClose={() => setMore(false)}><nav>{list('m')}{foot}</nav></Modal>}
-    {has('narration') && <Narrator />}</div>
+  const foot = <>{staff && <NavLink to={home === '/' ? '/admin' : '/view'} className="nav"><Icon n="eye" />{home === '/' ? 'لوحة الإدارة' : 'عاين واجهة الطالب'}</NavLink>}<NavLink to={staff ? '/admin/profile' : '/profile'} className="nav"><Icon n="user" />حسابي</NavLink><button type="button" className="nav" onClick={out}><Icon n="logout" />خروج</button></>
+  const list = (k: string) => items.map((i, n) => <div key={k + i.to}>{i.group && i.group !== items[n - 1]?.group && <p className="ngroup">{i.group}</p>}{link(i)}</div>)
+  return <div className={'shell' + (admin ? ' admin' : '')}><a className="skip" href="#main">انتقل إلى المحتوى</a>
+    <nav className="side" aria-label="الأقسام"><Link className="brand" to={home}><Logo />{settings.name}</Link>{list('s')}<div className="nfoot">{foot}</div></nav>
+    <main className="main" id="main" ref={main} tabIndex={-1}>
+      <div className="top noprint"><Link className="brand" to={home}><Logo size={30} />{settings.name}</Link><Tools /></div>
+      {staff && !admin && <div className="peekbar noprint" role="group" aria-label="الواجهة التي تعاينها">{needs.map(n => <button key={n.key} type="button" aria-pressed={me.key === n.key} onClick={() => setView(n.key)}>{n.label}</button>)}</div>}
+      {user!.must_change && <p className="notice"><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={staff ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
+    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={28} />{SHORT[i.label] ?? i.label}</NavLink>)}{student && !staff ? <NavLink to="/profile"><Icon n="user" size={28} />حسابي</NavLink> : <button type="button" onClick={() => setMore(true)}><Icon n="more" size={28} />المزيد</button>}</nav>
+    {more && <Modal title="كل الأقسام" onClose={() => setMore(false)}><nav>{list('m')}{foot}</nav></Modal>}</div>
 }
 function App() {
   const { user } = useApp(), student = useStudentNav()

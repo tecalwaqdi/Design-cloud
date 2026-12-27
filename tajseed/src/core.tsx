@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { type Feature, GIFT, ITEMS, type Module, WEEKLY, levelOf } from '../shared/config'
+import { type Feature, GIFT, ITEMS, MODULES, type Module, WEEKLY, levelOf } from '../shared/config'
 import { Link, useLocation } from 'react-router-dom'
 import { Celebrate, type Party } from './fun'
+import { Dots, ZONE_ART } from './dots'
 import { MAX_UPLOAD, PART, UPLOAD_TYPES, resolveMedia } from '../shared/embed'
 import quran from '../shared/quran.json'
 import * as L from 'lucide-react'
@@ -22,28 +23,32 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
   return j
 }
 
-type Ctx = Boot & { reload: () => Promise<void>; toast: (t: string, bad?: boolean) => void; has: (f: Feature) => boolean; me: Need; log: (type: string, ref: string | number) => Promise<Gain | null>; gain: (g: Gain) => void; flash: () => void; pop: () => void }
+type Ctx = Boot & { reload: () => Promise<void>; toast: (t: string, bad?: boolean) => void; has: (f: Feature) => boolean; me: Need; log: (type: string, ref: string | number) => Promise<Gain | null>; gain: (g: Gain) => void; flash: () => void; pop: () => void; size: number; setSize: (n: number) => void; setView: (k: string) => void }
+/** للإدارة وولي الأمر: كل الأقسام بلا تهيئة */
+const PLAIN: Need = { key: 'none', label: 'الواجهة المعتادة', description: '', icon: 'user', modules: Object.keys(MODULES) as Module[], features: [], enabled: 1 }
+export const SIZES = [1, 1.2, 1.4, 1.6]
 export const isStaff = (u: User | null) => u?.role === 'admin' || u?.role === 'teacher'
 const AppCtx = createContext<Ctx>(null!)
 export const useApp = () => useContext(AppCtx)
 
 export function Provider({ children }: { children: ReactNode }) {
   const [boot, setBoot] = useState<Boot>(), [err, setErr] = useState(''), [toasts, setToasts] = useState<{ id: number; t: string; bad?: boolean }[]>([])
-  const [party, setParty] = useState<Party[]>([]), [star, setStar] = useState(0)
+  const [party, setParty] = useState<Party[]>([]), [star, setStar] = useState(0), [size, setSize_] = useState(() => +(localStorage.getItem('tj-size') ?? 0)), [view, setView] = useState('')
+  const path = useLocation().pathname, setSize = (n: number) => { localStorage.setItem('tj-size', String(n)); setSize_(n) }
   const n = useRef(0), box = useRef<HTMLDivElement>(null)
   // الطبقة العليا، حتى تظهر الرسائل فوق النوافذ المنبثقة
   useEffect(() => { const b = box.current; if (!b?.showPopover) return; if (b.matches(':popover-open')) b.hidePopover(); if (toasts.length) b.showPopover() }, [toasts])
   const reload = useCallback(async () => { try { setBoot(await api<Boot>('/boot')); setErr('') } catch (e: any) { setErr(e.message) } }, [])
   useEffect(() => { reload() }, [reload])
   const toast = useCallback((t: string, bad?: boolean) => { const id = ++n.current; setToasts(x => [...x.slice(-2), { id, t, bad }]); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 5000) }, [])
-  const u = boot?.user, me = boot && (boot.needs.find(x => x.key === (u?.need ?? 'none')) ?? boot.needs[0])
-  const has = (f: Feature) => !!me && (u?.prefs.features?.[f] ?? me.features.includes(f))
-  const contrast = has('highContrast'), big = has('bigText'), color = boot?.settings.color, name = boot?.settings.name
+  const u = boot?.user, preview = isStaff(u ?? null) && !path.startsWith('/admin'), me = boot && (boot.needs.find(x => x.key === (preview ? view : u?.role === 'student' ? u.need : '')) ?? (preview || u?.role === 'student' ? boot.needs[0] : PLAIN))
+  const has = (f: Feature) => !!me && ((preview ? undefined : u?.prefs.features?.[f]) ?? me.features.includes(f))
+  const contrast = has('highContrast'), big = has('bigText'), color = boot?.settings.color, name = boot?.settings.name, key = me?.key, scale = !u || big ? size || (big ? 1.2 : 1) : 1
   useEffect(() => {
     const d = document.documentElement
-    d.toggleAttribute('data-contrast', contrast); d.toggleAttribute('data-big', big)
-    if (color) d.style.setProperty('--brand', color); if (name) document.title = name
-  }, [contrast, big, color, name])
+    d.toggleAttribute('data-contrast', contrast); d.toggleAttribute('data-big', big); d.style.setProperty('--scale', String(scale)); d.dataset.need = key ?? 'none'
+    if (color) d.style.setProperty('--house', color); if (name) document.title = name
+  }, [contrast, big, color, name, key, scale])
   if (err && !boot) return <main className="public"><Empty title="تعذّر فتح المنصة" text={err}><Btn onClick={reload}>حاول مرة أخرى</Btn></Empty></main>
   if (!boot) return <p className="empty" role="status">جارٍ التحميل…</p>
   const buzz = (p: number | number[]) => has('haptics') && navigator.vibrate?.(p)
@@ -53,11 +58,11 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!g.gained) return
     toast(`+${g.gained} نقطة`); buzz(120); flash(); g.tasks.forEach(t => toast(`أنجزت مهمة: ${t}`))
     const a = levelOf(g.points - g.gained), b = levelOf(g.points), out: Party[] = []
-    if (g.goal) out.push({ icon: 'sun', title: 'أشرقت شمس يومك', text: 'وصلت إلى هدفك اليوم. كل ما تفعله الآن زيادة جميلة.' })
-    if (g.gift) out.push({ icon: 'gift', gifts: g.gift, title: 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام، فأُضيف إلى مشهدك: ${ITEMS[g.gift - 1]}.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
-    if (g.week) out.push({ icon: 'trophy', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
-    if (b.n > a.n) out.push({ icon: 'star', level: b.n, title: `مستوى جديد: ${b.name}`, text: 'نورك يكبر مع كل آية وكل حرف.' })
-    if (g.badges.length) out.push({ icon: 'medal', title: g.badges.length > 1 ? 'شارات جديدة' : 'شارة جديدة', text: g.badges.join('، ') })
+    if (g.goal) out.push({ art: me?.key === 'deafmute' ? 'hand' : 'eye', title: 'اكتملت نقاط اليوم', text: 'أضأت الرسم كله. كل ما تفعله الآن زيادة جميلة.' })
+    if (g.gift) out.push({ art: ITEMS[g.gift - 1]?.[1] ?? 'star', title: g.gift <= ITEMS.length ? `لوحة جديدة: ${ITEMS[g.gift - 1][0]}` : 'هدية اليوم', text: g.gift <= ITEMS.length ? `أنجزت ${GIFT.tasks} مهام اليوم، فانضمت إلى لوحاتك.` : `أنجزت ${GIFT.tasks} مهام، ونلت ${GIFT.points} نقطة.` })
+    if (g.week) out.push({ art: 'sun', title: 'أتممت تحدي الأسبوع', text: `تعلّمت ${WEEKLY.days} أيام هذا الأسبوع، ونلت ${WEEKLY.points} نقطة.` })
+    if (b.n > a.n) out.push({ art: 'star', level: b.n, title: `مستوى ${b.name}`, text: 'نورك يكبر مع كل آية وكل حرف.' })
+    if (g.badges.length) out.push({ art: 'star', title: g.badges.length > 1 ? 'شارات جديدة' : 'شارة جديدة', text: g.badges.join('، ') })
     if (out.length) { setParty(x => [...x, ...out]); buzz([100, 60, 200]) }
   }
   const log: Ctx['log'] = async (type, ref) => {
@@ -67,8 +72,8 @@ export function Provider({ children }: { children: ReactNode }) {
       gain(g); return g
     } catch (e: any) { toast(e.message, true); return null }
   }
-  return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]); flash() }, has, me: me!, log, gain, flash, pop: () => setStar(x => x + 1) }}>
-    {children}{star > 0 && <div key={star} className="pop" aria-hidden><Icon n="star" size={110} /></div>}
+  return <AppCtx.Provider value={{ ...boot, reload, toast: (t, bad) => { toast(t, bad); if (bad) buzz([60, 60, 60]); flash() }, has, me: me!, log, gain, flash, pop: () => setStar(x => x + 1), size: scale, setSize, setView }}>
+    {children}{star > 0 && <div key={star} className="pop" aria-hidden><i /></div>}
     {party[0] && <Celebrate key={party.length} p={party[0]} more={party.length - 1} onClose={() => setParty(x => x.slice(1))} />}
     <div className="toasts" ref={box} popover="manual" role="status" aria-live="polite">{toasts.map(t => <div key={t.id} className={'toast' + (t.bad ? ' bad' : '')}><Icon n={t.bad ? 'alert' : 'check'} />{t.t}</div>)}</div>
   </AppCtx.Provider>
@@ -93,11 +98,11 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
-export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={2.2} /> }
+export const Icon = ({ n, size = 22 }: { n: string; size?: number }) => { const I = ICONS[n as IconName] ?? L.User; return <I size={size} aria-hidden strokeWidth={2.5} strokeLinecap="butt" strokeLinejoin="miter" /> }
 
 export function Btn({ kind = '', icon, children, ...p }: { kind?: string; icon?: string } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type="button" {...p} className={'btn ' + kind}>{icon && <Icon n={icon} />}{children}</button>
@@ -105,23 +110,25 @@ export function Btn({ kind = '', icon, children, ...p }: { kind?: string; icon?:
 export const Empty = ({ title, text, children, icon = 'content' }: { title: string; text?: string; children?: ReactNode; icon?: string }) => <div className="empty"><Icon n={icon} size={36} /><h3>{title}</h3>{text && <p>{text}</p>}{children}</div>
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
 export const Check = ({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) => <label className="check"><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} /><span>{label}{hint && <small>{hint}</small>}</span></label>
-export function Modal({ title, onClose, children, plain }: { title: string; onClose: () => void; children: ReactNode; plain?: boolean }) {
+export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null); useEffect(() => { r.current?.showModal() }, [])
-  return <dialog ref={r} className="modal" aria-label={title} onCancel={e => { e.preventDefault(); onClose() }}><div className="stack">{!plain && <div className="row between nowrap"><h2>{title}</h2><Btn kind="quiet sm" onClick={onClose} aria-label="إغلاق"><Icon n="x" /></Btn></div>}{children}</div></dialog>
+  return <dialog ref={r} className="modal" aria-label={title} onCancel={e => { e.preventDefault(); onClose() }}><div className="stack"><div className="row between nowrap"><h2>{title}</h2><Btn kind="quiet sm" onClick={onClose} aria-label="إغلاق"><Icon n="x" /></Btn></div>{children}</div></dialog>
 }
 /** لكل قسم لونه وأيقونته، ليعرف الطالب أين هو دون قراءة */
-export const ZONE: Record<string, { c: string; icon: string; label: string; hint: string }> = {
-  tilawah: { c: '#0B7A4F', icon: 'tilawah', label: 'التلاوة', hint: 'اقرأ السور' }, hifz: { c: '#6A46C2', icon: 'hifz', label: 'الحفظ', hint: 'احفظ آية آية' }, recite: { c: '#B8326A', icon: 'recite', label: 'التسميع', hint: 'سمّع لمعلمك' },
-  noorani: { c: '#B04A00', icon: 'noorani', label: 'النورانية', hint: 'الحروف والحركات' }, voice: { c: '#0F6C9C', icon: 'voice', label: 'تدريب الصوت', hint: 'درّب صوتك' }, makhraj: { c: '#8B3FA0', icon: 'articulation', label: 'مخارج الحروف', hint: 'من أين يخرج الحرف؟' },
-  sign: { c: '#2459C4', icon: 'sign', label: 'التفسير بالإشارة', hint: 'شاهد وافهم' }, dict: { c: '#7A5200', icon: 'dict', label: 'قاموس الإشارة', hint: 'كلمة وإشارتها' }, aac: { c: '#00707A', icon: 'aac', label: 'لوحة التواصل', hint: 'قل ما تريد' },
-  live: { c: '#C0352B', icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { c: '#4C6A14', icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, achievements: { c: '#8A5600', icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { c: '#3F5F73', icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
+export const ZONE: Record<string, { icon: string; label: string; hint: string }> = {
+  tilawah: { icon: 'tilawah', label: 'التلاوة', hint: 'اقرأ السور' }, hifz: { icon: 'hifz', label: 'الحفظ', hint: 'احفظ آية آية' }, recite: { icon: 'recite', label: 'التسميع', hint: 'سمّع لمعلمك' },
+  noorani: { icon: 'noorani', label: 'النورانية', hint: 'الحروف والحركات' }, voice: { icon: 'voice', label: 'تدريب الصوت', hint: 'درّب صوتك' }, makhraj: { icon: 'articulation', label: 'مخارج الحروف', hint: 'من أين يخرج الحرف؟' },
+  sign: { icon: 'sign', label: 'التفسير بالإشارة', hint: 'شاهد وافهم' }, dict: { icon: 'dict', label: 'قاموس الإشارة', hint: 'كلمة وإشارتها' }, aac: { icon: 'aac', label: 'لوحة التواصل', hint: 'قل ما تريد' },
+  live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }
-export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  const z = useZone(), parent = useApp().user?.role === 'parent'
-  return <header className={'head' + (z ? ' zoned' : '')}>{z && <span className="zico"><Icon n={ZONE[z].icon} size={34} /></span>}<div className="grow"><h1>{title}</h1>{text && <p>{text}</p>}</div>{children}{z && z !== 'achievements' && <Link className="btn quiet sm backbtn" to={parent ? '/' : '/learn'}><Icon n="back" /><span>الأقسام</span></Link>}</header>
+/** عند الطالب: حقل لوني بعرض الشاشة ورسم من النقاط. وفي الإدارة: عنوان وخط */
+export function Head({ title, text, children, art }: { title: string; text?: string; children?: ReactNode; art?: string }) {
+  const z = useZone(), { user } = useApp(), field = !useLocation().pathname.startsWith('/admin'), a = art ?? ZONE_ART[z]
+  return <header className={'head' + (field ? ' field' : '')}>{field && a && <Dots art={a} n={24} />}{z && z !== 'achievements' && field && <Link className="up1" to={user?.role === 'parent' ? '/' : '/learn'}><Icon n="back" size={26} />الأقسام</Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{children && <div className="row">{children}</div>}</header>
 }
-export const Logo = ({ size = 40 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden><g fill="var(--brand)"><rect x="8" y="8" width="32" height="32" rx="3" /><rect x="8" y="8" width="32" height="32" rx="3" transform="rotate(45 24 24)" /></g><path d="M12 24c4-6 8-8.5 12-8.5S32 18 36 24c-4 6-8 8.5-12 8.5S16 30 12 24Z" fill="var(--brand-ink)" /><circle cx="24" cy="24" r="5" fill="#F2A71B" stroke="var(--brand)" /></svg>
+/** ثلاث نقاط معيّنة كنقاط الثاء */
+export const Logo = ({ size = 34 }: { size?: number }) => <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden><path d="M20 1 29.500 10.500 20 20 10.500 10.500Z" fill="#FFCF1A" stroke="#12100E" strokeWidth="1.500" /><path d="M10 19 19.500 28.500 10 38 .5 28.500Z" fill="#1A2C9C" /><path d="M30 19 39.500 28.500 30 38 20.500 28.500Z" fill="#C8281A" /></svg>
 
 export type Surah = (typeof quran)[number]
 export const ALL_SURAHS: Surah[] = quran
@@ -146,7 +153,7 @@ export function Video({ url, title, captions, vref }: { url: string; title: stri
   // التهيئة لملفات المنصة فقط؛ الملف الخارجي قد يمنعها فينقطع صوته
   const tune = tuned && m?.src.startsWith('/api/') ? (e: React.SyntheticEvent<HTMLMediaElement>) => route(e.currentTarget) : undefined
   if (!m) return <p className="notice bad"><Icon n="alert" />لا يمكن عرض هذا المقطع داخل المنصة. أخبر معلمك.</p>
-  if (m.kind === 'image') return <img src={m.src} alt={title} style={{ maxWidth: '100%', borderRadius: 16, display: 'block', marginInline: 'auto' }} />
+  if (m.kind === 'image') return <img src={m.src} alt={title} style={{ maxWidth: '100%', display: 'block', marginInline: 'auto' }} />
   if (m.kind === 'audio') return <audio ref={v} onPlay={tune} onLoadedMetadata={fixLength} src={m.src} controls controlsList="nodownload" preload="none" aria-label={title} style={{ width: '100%' }} />
   if (m.kind === 'frame') return <iframe className="video" title={title} src={m.src} sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
   return <div className="stack tight"><video ref={v} onPlay={tune} onLoadedMetadata={fixLength} className="video" src={m.src} controls playsInline preload="metadata" loop={loop} controlsList="nodownload" aria-label={title}>{captions && <track kind="captions" srcLang="ar" label="العربية" src={captions} default />}</video>
