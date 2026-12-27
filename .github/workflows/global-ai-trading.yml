@@ -20,7 +20,12 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: (cd services/quant && uv sync --frozen)
       - run: docker compose -f docker-compose.dev.yml up -d --wait
-      - run: sudo apt-get install -y -qq postgresql-client-16
+      # The same major version as the server: a newer pg_restore writes settings that PostgreSQL 16 refuses.
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-16
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
       - run: pnpm --filter @gat/api build && pnpm --filter @gat/api typecheck
       - run: pnpm --filter @gat/api test
       - run: (cd services/quant && uv run pytest -q)
