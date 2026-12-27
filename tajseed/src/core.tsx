@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { capture, refused } from './capture'
 import { type Feature, GIFT, ITEMS, MODULES, type Module, WEEKLY, levelOf } from '../shared/config'
 import { Link, useLocation } from 'react-router-dom'
 import { Celebrate, type Party } from './fun'
@@ -170,10 +171,10 @@ export function useRecorder(onDone: (b: Blob) => void, o: { video?: boolean; aud
   useEffect(() => { if (!on) return; const t0 = Date.now(), t = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); setSecs(s); if (s >= max) stop() }, 250); return () => clearInterval(t) }, [on, max])
   const open = async (video = !!o.video) => {
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: !video || o.audio !== false, video: video && { facingMode: 'user', width: { ideal: 960 }, frameRate: { ideal: 30 } } })
+      const s = await capture({ audio: !video || o.audio !== false, video: video && { facingMode: 'user', width: { ideal: 960 }, frameRate: { ideal: 30 } } })
       if (dead.current) { s.getTracks().forEach(t => t.stop()); return false }
       free(); st.current = s; setSecs(0); setReady(true); if (o.preview?.current) o.preview.current.srcObject = s; return true
-    } catch { toast(video ? 'لم تعمل الكاميرا. اسمح بها من إعدادات المتصفح.' : 'لم يعمل الميكروفون. اسمح به من إعدادات المتصفح.', true); return false }
+    } catch (e) { toast(refused(e, video ? 'الكاميرا' : 'الميكروفون'), true); return false }
   }
   const go = () => {
     const s = st.current; if (!s) return

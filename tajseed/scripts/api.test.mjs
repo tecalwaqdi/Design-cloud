@@ -59,9 +59,9 @@ test('المحتوى يصل لمن وُجّه إليه، والروابط آمن
   assert.equal((await t2('/staff/t/content/' + r.d.id, 'PUT', c)).s, 409); assert.equal((await t2('/staff/t/content/' + r.d.id, 'DELETE')).s, 404); assert.equal((await t1('/staff/t/content/' + r.d.id, 'DELETE')).s, 200)
 })
 test('الحلقة: الحضور بعد البدء، والإشارات للمعلم فقط', async () => {
-  const l = { title: 'حلقة', class_id: k1, starts_at: new Date().toISOString(), duration: 30, url: 'https://meet.example.test/a' }
+  const l = { title: 'حلقة', class_id: k1, starts_at: new Date().toISOString(), duration: 30 }
   assert.equal((await t2('/staff/t/live', 'POST', l)).s, 400); const i = (await t1('/staff/t/live', 'POST', l)).d.id
-  assert.equal((await s1('/live/' + i)).d.url, ''); assert.equal((await s2('/live/' + i)).s, 404); assert.equal((await s1(`/live/${i}/host`, 'POST', { status: 'live' })).s, 403)
+  assert.equal('url' in (await s1('/live/' + i)).d, false); assert.equal((await s2('/live/' + i)).s, 404); assert.equal((await s1(`/live/${i}/host`, 'POST', { status: 'live' })).s, 403)
   await t1(`/live/${i}/host`, 'POST', { status: 'live', board: 'بسم الله' }); const r = await s1('/live/' + i); assert.equal(r.d.board, 'بسم الله'); assert.deepEqual(r.d.people, [])
   await s1(`/live/${i}/signal`, 'POST', { hand: true, reaction: 'repeat' }); const h = (await t1('/live/' + i)).d.people; assert.equal(h.length, 1); assert.equal(h[0].hand, 1)
   assert.equal((await t1('/staff/reports')).d.types.attend, 1); await t1(`/live/${i}/host`, 'POST', { status: 'ended' })

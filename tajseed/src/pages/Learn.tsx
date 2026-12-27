@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { capture, refused } from '../capture'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LETTERS } from '../../shared/config'
 import { ALL_SURAHS, Btn, type Content, Empty, Head, Icon, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
@@ -81,7 +82,7 @@ export function Mirror() {
   const v = useRef<HTMLVideoElement>(null), st = useRef<MediaStream | null>(null), [on, setOn] = useState(false), { toast } = useApp()
   const off = () => { st.current?.getTracks().forEach(t => t.stop()); st.current = null; setOn(false) }
   const live = useRef(true); useEffect(() => { live.current = true; return () => { live.current = false; st.current?.getTracks().forEach(t => t.stop()) } }, [])
-  const start = async () => { try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); if (!live.current) return s.getTracks().forEach(t => t.stop()); st.current = s; setOn(true); v.current!.srcObject = s } catch { toast('لم تعمل الكاميرا. اسمح بها من إعدادات المتصفح.', true) } }
+  const start = async () => { try { const s = await capture({ video: { facingMode: 'user' } }); if (!live.current) return s.getTracks().forEach(t => t.stop()); st.current = s; setOn(true); v.current!.srcObject = s } catch (e) { toast(refused(e, 'الكاميرا'), true) } }
   return <div className="stack tight"><video ref={v} className="video" autoPlay playsInline muted hidden={!on} style={{ transform: 'scaleX(-1)' }} aria-label="صورتك في المرآة" /><Btn kind="quiet" icon="camera" onClick={on ? off : start}>{on ? 'أغلق المرآة' : 'افتح المرآة وقارن فمك بالرسم'}</Btn><small className="muted">الصورة تبقى في جهازك. لا تُسجَّل ولا تُرسل.</small></div>
 }
 export function Makhraj() {

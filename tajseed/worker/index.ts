@@ -238,7 +238,7 @@ app.get('/live/:id', async c => {
   const cast = l.status === 'live' && l.cast_info && (host || now - l.cast_at < 75) ? JSON.parse(l.cast_info) : null
   const rtc = !cast ? null : host ? cast.by !== u.id ? [] : (await c.env.DB.prepare("SELECT user_id,oid,offer FROM live_rtc WHERE live_id=? AND cast_id=? AND answer=''").bind(l.id, cast.id).all()).results
     : await c.env.DB.prepare('SELECT oid,answer FROM live_rtc WHERE live_id=? AND user_id=? AND cast_id=?').bind(l.id, u.id, cast.id).first()
-  return c.json({ cast, rtc, id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, url: host || l.status === 'live' ? l.url : '', board: l.board, caption: l.caption, host, me, people })
+  return c.json({ cast, rtc, id: l.id, title: l.title, description: l.description, teacher: l.teacher, starts_at: l.starts_at, duration: l.duration, mode: l.mode, status: l.status, board: l.board, caption: l.caption, host, me, people })
 })
 app.post('/live/:id/signal', async c => {
   const { l, host, u } = await room(c), b = await body(c); need(!host && l.status === 'live', 'الحلقة ليست مباشرة الآن.')

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Btn, Icon, ar, useApp } from './core'
+import { capture, playbackSession, refused } from './capture'
 
 /* ——— الصوت المهيأ لضعيف السمع: تقوية ووضوح وأذن وسرعة وتكرار ——— */
 export type Snd = { rate: number; repeat: number; boost: number; clear: boolean; ear: 'both' | 'right' | 'left' }
@@ -24,7 +25,7 @@ export function audioCtx() {
     g = { input: ctx.createGain(), hp: f('highpass', 20), mid: f('peaking', 2500), high: f('highshelf', 4000), gain: ctx.createGain(), pan: ctx.createStereoPanner(), out: ctx.createAnalyser() }
     g.input.channelCount = 1; g.input.channelCountMode = 'explicit' // قناة واحدة حتى لا يضيع شيء عند اختيار أذن
     g.input.connect(g.hp).connect(g.mid).connect(g.high).connect(g.gain).connect(comp).connect(g.pan).connect(ctx.destination); comp.connect(g.out); apply()
-    const s = (navigator as any).audioSession; if (s) try { s.type = 'playback' } catch { /* متصفح أقدم */ } // الآيفون: يعمل مع زر الصامت
+    playbackSession()
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {})
   return ctx
@@ -92,6 +93,6 @@ export function useMeter() {
   const { toast } = useApp(), [stream, set] = useState<MediaStream>(), st = useRef<MediaStream | undefined>(undefined), dead = useRef(false)
   const stop = () => { st.current?.getTracks().forEach(t => t.stop()); st.current = undefined; set(undefined) }
   useEffect(() => { dead.current = false; return () => { dead.current = true; st.current?.getTracks().forEach(t => t.stop()) } }, [])
-  const start = async () => { try { audioCtx(); const s = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false } }); if (dead.current) { s.getTracks().forEach(t => t.stop()); return false } st.current = s; set(s); return true } catch { toast('لم يعمل الميكروفون. اسمح به من إعدادات المتصفح.', true); return false } }
+  const start = async () => { try { audioCtx(); const s = await capture({ audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false } }); if (dead.current) { s.getTracks().forEach(t => t.stop()); return false } st.current = s; set(s); return true } catch (e) { toast(refused(e, 'الميكروفون'), true); return false } }
   return { stream, start, stop }
 }
