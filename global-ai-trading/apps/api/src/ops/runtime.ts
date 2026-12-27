@@ -34,7 +34,7 @@ export function registerJobs(app: INestApplicationContext, envs: TradingEnv[]) {
   jobs.register('news.fetch', () => g(Catalog).fetchFeeds());
   jobs.register('risk.monitor', () => g(RiskMonitor).run());
   jobs.register('books.settle', async () => { await g(Books).settle(); await g(Catalog).applyDueActions(); });
-  jobs.register('accounts.reconcile', async () => each(await accounts(), (a) => g(Reconciler).run(a.id, 'SCHEDULE', randomUUID())));
+  jobs.register('accounts.reconcile', async () => each(await accounts(), (a) => g(Reconciler).run(a.id, 'schedule', randomUUID())));
   jobs.register('agents.run', () => g(Agents).runDue());
   jobs.register('notifications.send', () => g(Sender).run());
   jobs.register('reports.schedule', () => g(Reports).runSchedules());

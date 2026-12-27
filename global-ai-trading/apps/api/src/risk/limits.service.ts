@@ -52,6 +52,18 @@ export class RiskLimitsService {
 export class ModesService {
   constructor(private db: Db, private audit: Audit) {}
   list() { return this.db.operatingMode.findMany({ orderBy: { updatedAt: 'desc' } }); }
+  /** Manual control: a cap over everything, so no automatic order is sent until it is lifted. It can only make things stricter. */
+  async manualOn(actor: string, traceId: string) {
+    const all = { accountId: '*', mic: '*', strategyId: '*' };
+    const cur = await this.db.operatingMode.findUnique({ where: { accountId_mic_strategyId: all } });
+    if (cur && MODES.indexOf(cur.mode as Mode) <= MODES.indexOf('MANUAL')) return cur;
+    return this.set({ ...all, mode: 'MANUAL' }, actor, traceId);
+  }
+  async manualOff(actor: string, traceId: string) {
+    const cur = await this.db.operatingMode.findUnique({ where: { accountId_mic_strategyId: { accountId: '*', mic: '*', strategyId: '*' } } });
+    if (cur?.mode === 'MANUAL') await this.remove(cur.id, actor, traceId);
+    return { ok: true };
+  }
   /** The strictest matching row wins, so a wide AUTO row never overrides a narrow restriction. */
   async set(i: { accountId: string; mic: string; strategyId: string; mode: Mode }, actor: string, traceId: string) {
     if (!MODES.includes(i.mode)) throw new AppError('BAD_MODE', 422);

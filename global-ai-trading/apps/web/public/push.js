@@ -1,0 +1,3 @@
+// Shows a push message. The message holds only a title, a short text and a path inside the panel.
+self.addEventListener('push', (e) => { let d = {}; try { d = e.data.json(); } catch { /* empty */ } e.waitUntil(self.registration.showNotification(d.title || 'Global AI Trading', { body: d.body || '', icon: '/icon.svg', data: { link: d.link } })); });
+self.addEventListener('notificationclick', (e) => { e.notification.close(); const l = String((e.notification.data || {}).link || '/'); let u; try { u = new URL(l, self.location.origin); } catch { u = new URL('/', self.location.origin); } if (u.origin !== self.location.origin) u = new URL('/', self.location.origin); e.waitUntil(self.clients.openWindow(u.href)); });

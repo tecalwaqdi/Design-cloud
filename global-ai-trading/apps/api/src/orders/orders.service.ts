@@ -123,7 +123,7 @@ export class Orders {
       account: { id: a.id, name: a.name, broker: a.connection.brokerId, env: a.env, currency: a.baseCurrency },
       instrument: { id: i.id, symbol: i.symbol, name: i.name, mic: i.mic, exchange: i.exchange.name, currency: i.currency, lotSize: i.lotSize, tickSize: i.tickSize },
       session: s, quote: q && { ...q, price: q.price.toString(), bid: q.bid?.toString() ?? null, ask: q.ask?.toString() ?? null },
-      estimate: r.risk && { notional: r.risk.native.toFixed(2), fee: r.risk.fee.toFixed(2), feeSource: a.env === 'SIMULATION' ? 'نموذج رسوم المحاكاة في إعدادات الحساب' : 'لا يرسل الوسيط تقديراً مسبقاً للرسوم', currency: i.currency, fxRate: r.risk.fx.toFixed(6), totalBase: r.risk.amountBase.toFixed(2), baseCurrency: a.baseCurrency, fxCost: i.currency === a.baseCurrency ? '0.00' : null, cashAfter: signed ? D(cash?.total).plus(signed).toFixed(2) : null },
+      estimate: r.risk && { notional: r.risk.native.toFixed(2), fee: r.risk.fee.toFixed(2), feeSourceKey: a.env === 'SIMULATION' ? 'SIM_MODEL' : 'BROKER_NONE', feeSource: a.env === 'SIMULATION' ? 'نموذج رسوم المحاكاة في إعدادات الحساب' : 'لا يرسل الوسيط تقديراً مسبقاً للرسوم', currency: i.currency, fxRate: r.risk.fx.toFixed(6), totalBase: r.risk.amountBase.toFixed(2), baseCurrency: a.baseCurrency, fxCost: i.currency === a.baseCurrency ? '0.00' : null, cashAfter: signed ? D(cash?.total).plus(signed).toFixed(2) : null },
       supported: { orderTypes: caps.orderTypes, tifs: caps.tifs, brokerHeldProtection: caps.brokerHeldProtection },
     };
   }

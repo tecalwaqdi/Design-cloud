@@ -176,6 +176,10 @@ export class RiskController {
     return this.halts.activate({ ...b, reason: b.reason || 'إيقاف يدوي', cause: 'MANUAL' }, c.principal.id, c.traceId);
   }
   @Perm('risk:view') @Get('halts') async list() { return { state: await this.halts.state({}), active: await this.db.halt.findMany({ where: { releasedAt: null }, orderBy: { activatedAt: 'desc' } }), history: await this.db.halt.findMany({ where: { releasedAt: { not: null } }, orderBy: { activatedAt: 'desc' }, take: 30 }), atBroker: await this.db.order.findMany({ where: { status: { in: ['SENDING', 'ACCEPTED', 'PARTIALLY_FILLED', 'CANCEL_REQUESTED', 'UNKNOWN'] } }, include: { instrument: { select: { symbol: true, mic: true } }, account: { select: { name: true } } }, orderBy: { createdAt: 'desc' }, take: 200 }) }; }
+  /** What every screen shows at the top. */
+  @Perm('dashboard:view') @Get('control') async control() { const m = await this.db.operatingMode.findUnique({ where: { accountId_mic_strategyId: { accountId: '*', mic: '*', strategyId: '*' } } }); return { halt: await this.halts.state({}), partial: await this.db.halt.count({ where: { releasedAt: null, scope: { not: 'ALL' } } }), manual: m?.mode === 'MANUAL', globalMode: m?.mode ?? null, mandates: await this.db.mandate.count({ where: { status: 'ACTIVE' } }) }; }
+  @Perm('halt:activate') @Post('manual-control') manualOn(@C() c: Ctx) { return this.modesS.manualOn(c.principal.id, c.traceId); }
+  @Perm('modes:manage') @StepUp() @Post('manual-control/release') manualOff(@C() c: Ctx) { return this.modesS.manualOff(c.principal.id, c.traceId); }
   @Perm('halt:release') @StepUp() @Post('halts/:id/release') release(@Param('id') i: string, @C() c: Ctx) { return this.halts.release(i, c.principal.id, c.traceId); }
   @Perm('orders:cancel') @Doc(CancelAllB) @Post('halts/cancel-pending') cancel(@Body(new Z(CancelAllB)) b: z.infer<typeof CancelAllB>, @C() c: Ctx) {
     const s = accountScope(c.principal, 'orders:cancel');

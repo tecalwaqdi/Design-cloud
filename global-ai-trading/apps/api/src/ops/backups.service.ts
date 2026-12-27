@@ -53,7 +53,7 @@ export class Backups {
       return { ...v, sizeBytes: Number(v.sizeBytes) };
     } catch (e: any) {
       await rm(tmp, { force: true });
-      await this.notify.emit('backup.failed', { detail: String(e?.message).slice(0, 200) }, { link: '/database' });
+      await this.notify.emit('backup.failed', { detail: String(e?.message).slice(0, 200) }, { link: '/system' });
       throw new AppError('BACKUP_FAILED', 500, String(e?.message).slice(0, 300));
     }
   }
@@ -78,7 +78,7 @@ export class Backups {
     if (!b) throw notFound('backup');
     let ok = false;
     try { ok = (await sha(b.file)) === b.sha256 && (await this.withPlain(b.file, async (p) => { await finished(spawn('pg_restore', ['--list', p], { stdio: ['ignore', 'ignore', 'pipe'] }), 'pg_restore'); return true; })); } catch { ok = false; }
-    if (!ok) await this.notify.emit('backup.failed', { detail: `النسخة ${basename(b.file)} تالفة أو مفقودة` }, { link: '/database' });
+    if (!ok) await this.notify.emit('backup.failed', { detail: `النسخة ${basename(b.file)} تالفة أو مفقودة` }, { link: '/system' });
     return this.db.backup.update({ where: { id }, data: { verifiedAt: new Date(), verifyOk: ok } });
   }
 
