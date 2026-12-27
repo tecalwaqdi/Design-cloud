@@ -4,22 +4,25 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, build_all
 VO = os.path.join(ROOT, 'assets', 'inspection', 'vo.mp3')
 CTA = os.path.join(ROOT, 'assets', 'inspection', 'vo_cta.mp3')  # «ابدأ ترخيصك بثقة… اطلب تقريرك مع الشاطر» (client pick: «رخّص منشأتك» kept mispronouncing)
-VO_PARTS = [(VO, 0.0, 27.37, 0.25), (CTA, 0.0, 3.866, 27.63)]  # speech starts at 0.03 s in the take
+HOOK = os.path.join(ROOT, 'assets', 'inspection', 'vo_hook.mp3')  # «نشاطك جاهز… بس الرخصة واقفة؟» (client: don't limit to hotels)
+WHEN = os.path.join(ROOT, 'assets', 'inspection', 'vo_when.wav')  # «ويُطلب في خدمات كثيرة: …» (1.05× tempo)
+D = 0.85  # everything after the new «when» line moves by D
+VO_PARTS = [(HOOK, 0.0, 3.25, 0.45), (VO, 3.95, 13.2, 4.2), (WHEN, 0.0, 6.34, 13.45), (VO, 18.7, 27.37, 18.95 + D), (CTA, 0.0, 3.866, 27.63 + D)]  # speech starts at 0.03 s in the take
 # music_a (downbeats 16.31 ± 2.0025k): intro 8.28 s ending on a downbeat, restart → drop (16.31) at 24.30 on «مبناك سليم»;
 # jump 24.32 → 44.34 at 32.31 so the resolve (48.35) lands at 36.32
-MUSIC_PARTS = [(8.35, 16.31, 0.0), (0.29, 24.32, 7.96), (44.34, 50.0, 31.99)]  # drop 23.98 on «مبناك سليم», resolve 36.00
+MUSIC_PARTS = [(7.5, 16.31, 0.0), (0.29, 24.32, 8.81), (44.34, 50.0, 32.84)]  # drop 24.83, resolve 36.85 (shifted by D)  # drop 23.98 on «مبناك سليم», resolve 36.00
 VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 A = lambda v: v + 0.25
-T = dict(funduq=A(0.08), jahiz=A(2.0), rukhsa=A(3.08), waqfa=A(3.56), taqrir=A(5.52), wathiqa=A(7.76),
-         salama=A(9.36), halatu=A(10.4), tatamiduha=A(11.84), fanadiq=A(15.92), mabani=A(16.6), idariya=A(17.76),
-         ay=A(18.88), yataakhar=A(21.12), mashruak=A(22.04), drop=A(23.726), taqrirak=A(24.84), shater=A(26.48),
-         rakhis=27.66, otlub=29.59, card=32.6, final=36.0)
-CUTS = (4.45, 13.45, 19.0, 23.8, 27.5)
+T = dict(funduq=0.53, jahiz=1.13, rukhsa=2.53, waqfa=2.93, taqrir=A(5.52), wathiqa=A(7.76),
+         salama=A(9.36), halatu=A(10.4), tatamiduha=A(11.84), fanadiq=15.25, mabani=16.39, idariya=17.95,
+         ay=A(18.88) + D, yataakhar=A(21.12) + D, mashruak=A(22.04) + D, drop=A(23.726) + D, taqrirak=A(24.84) + D, shater=A(26.48) + D,
+         rakhis=27.66 + D, otlub=29.59 + D, card=32.6 + D, final=36.0 + D)
+CUTS = (4.45, 13.45, 19.0 + D, 23.8 + D, 27.5 + D)
 CUES = [
     (S('bass_impact.wav'), 0.3, -10, 1.0, 0),
     (S('riser.wav'), 0.2, -16, 1.2, 0),
     (S('whoosh_3.wav'), T['rukhsa'] - 0.2, -12, None, 0),
-    (S('bass_impact.wav'), T['waqfa'], -7, 1.2, 0), (S('record_scratch.mp3'), T['waqfa'] - 0.05, -14, 0.5, 0),
+    (S('bass_impact.wav'), T['waqfa'] + 0.82, -7, 1.2, 0), (S('record_scratch.mp3'), T['waqfa'] + 0.8, -14, 0.5, 0),  # after «واقفة» ends (masked the word)
     (S('whoosh_4.wav'), T['taqrir'] - 0.25, -11, None, 0),
     (L('sfx_paper.mp3'), T['wathiqa'] - 0.3, -7, None, 0),
     *[(S('soft_pop.wav'), T[k] - 0.05, -8, None, 0) for k in ('salama', 'halatu', 'tatamiduha')],
@@ -40,4 +43,4 @@ CUES = [
 if __name__ == '__main__':
     from cuefix import tame
     CUES[:] = tame(CUES, VO_PARTS)
-    build_all('inspection', VO_PARTS, MUSIC_PARTS, CUES, 37.8)
+    build_all('inspection', VO_PARTS, MUSIC_PARTS, CUES, 37.8 + D)

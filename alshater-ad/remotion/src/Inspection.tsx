@@ -21,18 +21,21 @@ import { Watermark } from './watermark';
    ============================================================================================ */
 const A = (v: number) => +(v + 0.25).toFixed(3);
 export const IT = {
-  funduq: A(0.08), mabnak: A(1.04), jahiz: A(2.0), rukhsa: A(3.08), waqfa: A(3.56),
+  // hook re-recorded (vo_hook.mp3 at 0.45 s): «نشاطك جاهز… بس الرخصة واقفة؟» (client: not limited to hotels/commercial buildings)
+  funduq: 0.53, mabnak: 0.53, jahiz: 1.13, rukhsa: 2.53, waqfa: 2.93,
   sabab: A(4.373), taqrir: A(5.52), muayana: A(6.08), wathiqa: A(7.76), salama: A(9.36), halatu: A(10.4), tatamiduha: A(11.84), amana: A(12.64),
-  yutlab: A(13.36), tarkhis: A(13.84), munshaat: A(14.4), kabira: A(14.96), fanadiq: A(15.92), mabani: A(16.6), idariya: A(17.76),
-  ay: A(18.88), naqs: A(19.36), tarkhisak: A(20.52), yataakhar: A(21.12), mashruak: A(22.04), yantadhir: A(22.76),
-  mabnak2: A(23.726), salim: A(24.08), taqrirak: A(24.84), jahiz2: A(25.52), ma3: A(26.32), shater: A(26.48),
-  // CTA re-recorded as «ابدأ ترخيصك بثقة» (vo_cta.mp3 from 0 s at 27.63 s): «رخّص منشأتك» was mispronounced
-  rakhis: 27.66, munshaatak: 28.11, bithiqa: 28.79, otlub: 29.59, taqrirak2: 29.95, shater2: 30.75, end: 31.55,
-  card: 32.6,
-  final: 36.0,
+  // «ويُطلب في خدمات كثيرة: تراخيص البناء، والقرارات المساحية، وترخيص الأنشطة التجارية» (vo_when.wav at 13.45 s, 1.05× tempo)
+  yutlab: 13.5, khadamat: 14.03, kathira: 14.45, fanadiq: 15.25, mabani: 16.39, idariya: 17.95,
+  // everything after the new «when» line is shifted by +0.85 s
+  ay: A(18.88) + 0.85, naqs: A(19.36) + 0.85, tarkhisak: A(20.52) + 0.85, yataakhar: A(21.12) + 0.85, mashruak: A(22.04) + 0.85, yantadhir: A(22.76) + 0.85,
+  mabnak2: A(23.726) + 0.85, salim: A(24.08) + 0.85, taqrirak: A(24.84) + 0.85, jahiz2: A(25.52) + 0.85, ma3: A(26.32) + 0.85, shater: A(26.48) + 0.85,
+  // CTA «ابدأ ترخيصك بثقة» (vo_cta.mp3 from 0 s)
+  rakhis: 27.66 + 0.85, munshaatak: 28.11 + 0.85, bithiqa: 28.79 + 0.85, otlub: 29.59 + 0.85, taqrirak2: 29.95 + 0.85, shater2: 30.75 + 0.85, end: 31.55 + 0.85,
+  card: 32.6 + 0.85,
+  final: 36.0 + 0.85,
 };
-export const INSPECTION_DURATION = s2f(37.8);
-export const ICUTS = { idea: s2f(4.45), when: s2f(13.45), problem: s2f(19.0), solution: s2f(23.8), cta: s2f(27.5) };
+export const INSPECTION_DURATION = s2f(37.8 + 0.85);
+export const ICUTS = { idea: s2f(4.45), when: s2f(13.45), problem: s2f(19.0 + 0.85), solution: s2f(23.8 + 0.85), cta: s2f(27.5 + 0.85) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
@@ -99,7 +102,7 @@ const Hook: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={0} size={84} color="#fff">فندقك أو مبناك التجاري</Line>
+        <Line at={0} size={100} color="#fff">نشاطك</Line>
         <Line at={s2f(IT.jahiz) - 4} size={84} color={C.mint}>جاهز…</Line>
       </div>
       <div style={{ position: 'absolute', left: 120, top: 620 }}>
@@ -195,16 +198,16 @@ const BuildingCard: React.FC<{ kind: 0 | 1 | 2 }> = ({ kind }) => (
 const When: React.FC = () => {
   const f = useCurrentFrame();
   const cards = [
-    { t: IT.fanadiq, w: 'الفنادق', k: 0 as const },
-    { t: IT.mabani, w: 'المباني التجارية', k: 1 as const },
-    { t: IT.idariya, w: 'والإدارية', k: 2 as const },
+    { t: IT.fanadiq, w: 'تراخيص البناء', k: 0 as const, fs: 72 },
+    { t: IT.mabani, w: 'والقرارات المساحية', k: 1 as const, fs: 64 },
+    { t: IT.idariya, w: 'وترخيص الأنشطة التجارية', k: 2 as const, fs: 52 },
   ];
   return (
     <AbsoluteFill style={{ background: PAPER }}>
       <AbsoluteFill style={{ backgroundImage: 'linear-gradient(rgba(8,24,84,0.05) 2px, transparent 2px), linear-gradient(90deg, rgba(8,24,84,0.05) 2px, transparent 2px)', backgroundSize: '60px 60px' }} />
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={s2f(IT.yutlab) - 4} size={60} color={GREEN}>ويُطلب لترخيص</Line>
-        <Line at={s2f(IT.munshaat) - 4} size={96} color={NAVY}>المنشآت الكبيرة</Line>
+        <Line at={s2f(IT.yutlab) - 4} size={60} color={GREEN}>ويُطلب في</Line>
+        <Line at={s2f(IT.khadamat) - 4} size={96} color={NAVY}>خدمات كثيرة:</Line>
       </div>
       <div style={{ position: 'absolute', top: 640, right: PAD, left: PAD, display: 'flex', flexDirection: 'column', gap: 36 }}>
         {cards.map((c, i) => {
@@ -213,7 +216,7 @@ const When: React.FC = () => {
           return (
             <div key={i} style={{ height: 250, borderRadius: 36, background: '#fff', boxShadow: '0 20px 44px rgba(8,24,84,0.14)', display: 'flex', alignItems: 'center', gap: 40, padding: '0 44px', direction: 'rtl', borderRight: `14px solid ${i === 1 ? NAVY : GREEN}`, opacity: f >= at ? 1 : 0, transform: `translateX(${(1 - p) * 300}px)` }}>
               <BuildingCard kind={c.k} />
-              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 76, color: NAVY }}>{c.w}</span>
+              <span style={{ fontFamily: AR, fontWeight: 800, fontSize: c.fs, color: NAVY }}>{c.w}</span>
             </div>
           );
         })}
