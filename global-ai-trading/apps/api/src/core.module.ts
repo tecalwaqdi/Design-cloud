@@ -2,6 +2,7 @@ import { Global, Module } from '@nestjs/common';
 import { Books } from './accounting/books.service.js';
 import { Reconciler } from './accounting/reconcile.service.js';
 import { Connections } from './brokers/connections.service.js';
+import { BrokerStreams } from './brokers/streams.service.js';
 import { Brokers } from './brokers/registry.service.js';
 import { Audit } from './core/audit.service.js';
 import { Db } from './core/prisma.service.js';
@@ -41,7 +42,7 @@ import { RiskLimitsService, ModesService, RiskMonitor } from './risk/limits.serv
 import { Features } from './settings/features.service.js';
 import { Onboarding } from './settings/onboarding.service.js';
 
-const services = [Db, RedisBus, Audit, Vault, Settings, Seed, Notifier, Auth, Authz, Halts, Fx, MarketData, Brokers, Books, Risk, OrderQueue, Orders, Executor, Reconciler, Connections, Quant, Strategies, Mandates, StrategyRunner,
+const services = [Db, RedisBus, Audit, Vault, Settings, Seed, Notifier, Auth, Authz, Halts, Fx, MarketData, Brokers, BrokerStreams, Books, Risk, OrderQueue, Orders, Executor, Reconciler, Connections, Quant, Strategies, Mandates, StrategyRunner,
   Agents, AiGateway, Directory, BrowserService, AuditQuery, CancelPending, Users, Catalog, Sender, Backups, Jobs, SystemService, Reports, RiskLimitsService, ModesService, RiskMonitor, Features, Onboarding];
 @Global()
 @Module({ providers: services, exports: services })

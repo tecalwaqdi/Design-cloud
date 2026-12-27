@@ -1,3 +1,5 @@
+import { WebSocketServer } from 'ws';
+import { BrokerStreams } from '../src/brokers/streams.service.js';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Books } from '../src/accounting/books.service.js';
 import { Reconciler } from '../src/accounting/reconcile.service.js';
@@ -69,6 +71,24 @@ describe('Alpaca Paper through the whole platform (local stand-in, no outside co
     expect((await a.get(Reconciler).run(acc.id, 'test', trace())).ok).toBe(true);
     expect((await a.get(Books).valuation(acc.id)).positions).toMatchObject([{ qty: '6' }]);
     expect(JSON.stringify((await a.db.auditEvent.findMany()).map((e) => e.data))).not.toContain('very-secret-value');
+  });
+  it('the broker stream only wakes a check over REST, and false news changes nothing', async () => {
+    const srv = new WebSocketServer({ port: 0, host: '127.0.0.1' }), seen: any[] = [], socks: any[] = [];
+    srv.on('connection', (w) => { socks.push(w); w.on('message', (m) => { const x = JSON.parse(String(m)); seen.push(x); if (x.action === 'auth') w.send(JSON.stringify({ stream: 'authorization', data: { action: 'authenticate', status: x.key ? 'authorized' : 'unauthorized' } })); }); });
+    await new Promise((ok) => srv.once('listening', ok));
+    const streams = a.get(BrokerStreams), until = async (f: () => unknown) => { for (let n = 0; n < 60 && !(await f()); n++) await new Promise((ok) => setTimeout(ok, 50)); return f(); };
+    let asked = 0; await streams.start(async (id) => { asked++; await a.exec.syncAccount(id); }, `ws://127.0.0.1:${(srv.address() as any).port}`, 200);
+    await until(() => seen.some((x) => x.action === 'listen'));
+    expect(Object.values(streams.status())).toEqual(['LIVE']);
+    fake.mode = 'partial'; const o = await sendNow(a, input(acc.id, aapl.id, { qty: '4' })); fake.finish(o.brokerOrderId!); fake.mode = '';
+    for (let n = 0; n < 5; n++) socks[0].send(Buffer.from(JSON.stringify({ stream: 'trade_updates', data: { event: 'fill', order: { id: o.brokerOrderId } } })));
+    expect(await until(async () => (await a.db.order.findUniqueOrThrow({ where: { id: o.id } })).status === 'FILLED')).toBe(true);
+    expect(asked).toBe(1);
+    const before = await a.db.execution.count(); socks[0].send(JSON.stringify({ stream: 'trade_updates', data: { event: 'fill', qty: '999999', order: { id: 'made-up' } } }));
+    await until(() => asked === 2); expect(await a.db.execution.count()).toBe(before);
+    socks[0].terminate(); await until(() => Object.values(streams.status())[0] === 'DOWN'); expect(Object.values(streams.status())).toEqual(['DOWN']);
+    streams.onModuleDestroy(); srv.close();
+    await sendNow(a, input(acc.id, aapl.id, { side: 'SELL', qty: '4' }));
   });
   it('an answer lost after sending is settled from the broker and sent once', async () => {
     fake.mode = 'drop'; const n = fake.hits.filter((h) => h.method === 'POST').length;

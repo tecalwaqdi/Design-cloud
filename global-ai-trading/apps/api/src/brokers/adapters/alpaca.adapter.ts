@@ -57,7 +57,7 @@ export class AlpacaPaperAdapter implements BrokerAdapter {
   }
 
   async capabilities(): Promise<Capabilities> {
-    return { read: true, trade: true, cancel: true, nativeReplace: false, streaming: false, orderTypes: ['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT'], tifs: ['DAY', 'GTC', 'IOC', 'FOK'], instrumentTypes: ['STOCK', 'ETF'], mics: Object.values(ALPACA_MIC), brokerHeldProtection: true, fractional: false,
+    return { read: true, trade: true, cancel: true, nativeReplace: false, streaming: true, orderTypes: ['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT'], tifs: ['DAY', 'GTC', 'IOC', 'FOK'], instrumentTypes: ['STOCK', 'ETF'], mics: Object.values(ALPACA_MIC), brokerHeldProtection: true, fractional: false,
       notes: ['حساب Paper فقط: عنوان الاتصال ثابت في الكود', 'الكسور غير مفعّلة في هذا الموصل'] };
   }
   async test() {
