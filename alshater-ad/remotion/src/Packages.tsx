@@ -9,7 +9,7 @@ import { Mark, Wordmark } from './logo';
 import { IcPhone } from './icons';
 
 /* «باقات قسم التقنية والتطوير» v2 (client: one design per service, ordered tiers, light & clean, no prices).
-   Series of 4 stories (1080×1920): website · store · app · systems. Each has 3 cumulative tiers 01 → 02 → 03.
+   Series of 4 posts (1080×1350), tiers side by side (client: «الباقات جنب بعض»): website · store · app · systems. Each has 3 cumulative tiers 01 → 02 → 03.
    A tab bar on top shows the whole series and highlights the current service. Features: no counts, durations
    or guarantees (not in client material) — every tier ends with «عرض سعر مخصص». */
 const NAVY = C.navy, GREEN = C.green, MINT = C.mint;
@@ -30,25 +30,25 @@ export const SERVICES: Service[] = [
   {
     key: 'web', tab: 'موقع إلكتروني', title: 'باقات المواقع الإلكترونية', lead: 'موقع يعرّف بنشاطك ويكسب ثقة عملائك', icon: P.globe,
     tiers: [
-      { name: 'الأساسية', sub: 'انطلاقة رقمية لنشاطك', feats: ['موقع تعريفي بصفحات أساسية', 'تصميم متجاوب مع الجوال', 'ألوان وهوية نشاطك', 'ربط واتساب وحسابات التواصل'] },
-      { name: 'المتقدمة', sub: 'موقع متكامل يعرض خدماتك', feats: ['كل مزايا الأساسية', 'صفحات أكثر لخدماتك', 'تهيئة لمحركات البحث SEO', 'نموذج تواصل وطلب خدمة'] },
+      { name: 'الأساسية', sub: 'انطلاقة رقمية لنشاطك', feats: ['موقع تعريفي لنشاطك', 'تصميم متجاوب مع الجوال', 'ألوان وهوية نشاطك', 'ربط حسابات التواصل'] },
+      { name: 'المتقدمة', sub: 'موقع متكامل يعرض خدماتك', feats: ['كل مزايا الأساسية', 'صفحات أكثر لخدماتك', 'تهيئة محركات البحث', 'نموذج تواصل وطلب خدمة'] },
       { name: 'الاحترافية', sub: 'حضور رقمي يميّزك عن منافسيك', feats: ['كل مزايا المتقدمة', 'تصميم مخصص بالكامل', 'لوحة تحكم بالمحتوى', 'ربط مع أنظمتك الحالية'] },
     ],
   },
   {
     key: 'store', tab: 'متجر إلكتروني', title: 'باقات المتاجر الإلكترونية', lead: 'متجر جاهز يستقبل طلباتك على مدار الساعة', icon: P.cart,
     tiers: [
-      { name: 'الأساسية', sub: 'ابدأ البيع أونلاين', feats: ['متجر إلكتروني جاهز', 'لوحة تحكم بالمنتجات والطلبات', 'تصميم متجاوب مع الجوال', 'ربط بوابة دفع'] },
-      { name: 'المتقدمة', sub: 'متجر يكبر مع مبيعاتك', feats: ['كل مزايا الأساسية', 'إعداد خيارات الشحن', 'كوبونات وعروض ترويجية', 'تهيئة لمحركات البحث SEO'] },
-      { name: 'الاحترافية', sub: 'متجر بهويتك وتجربة مميزة', feats: ['كل مزايا المتقدمة', 'واجهة متجر مخصصة', 'تقارير المبيعات والأداء', 'ربط مع نظام المخزون'] },
+      { name: 'الأساسية', sub: 'ابدأ البيع أونلاين', feats: ['متجر إلكتروني جاهز', 'لوحة تحكم بالطلبات', 'تصميم متجاوب مع الجوال', 'ربط بوابة دفع'] },
+      { name: 'المتقدمة', sub: 'متجر يكبر مع مبيعاتك', feats: ['كل مزايا الأساسية', 'إعداد خيارات الشحن', 'كوبونات وعروض ترويجية', 'تهيئة محركات البحث'] },
+      { name: 'الاحترافية', sub: 'متجر بهويتك وتجربة مميزة', feats: ['كل مزايا المتقدمة', 'واجهة متجر مخصصة', 'تقارير المبيعات', 'ربط مع نظام المخزون'] },
     ],
   },
   {
     key: 'app', tab: 'تطبيق جوال', title: 'باقات تطبيقات الجوال', lead: 'تطبيقك في جوال عميلك بلمسة واحدة', icon: P.mobile,
     tiers: [
-      { name: 'الأساسية', sub: 'تطبيق يعرّف بنشاطك', feats: ['تطبيق جوال لنشاطك', 'واجهة سهلة الاستخدام', 'أندرويد وآيفون', 'ربط واتساب وحسابات التواصل'] },
+      { name: 'الأساسية', sub: 'تطبيق يعرّف بنشاطك', feats: ['تطبيق جوال لنشاطك', 'واجهة سهلة الاستخدام', 'أندرويد وآيفون', 'ربط حسابات التواصل'] },
       { name: 'المتقدمة', sub: 'تطبيق يتفاعل مع عملائك', feats: ['كل مزايا الأساسية', 'حسابات للمستخدمين', 'إشعارات فورية', 'لوحة تحكم بالمحتوى'] },
-      { name: 'الاحترافية', sub: 'تطبيق مبني على فكرتك', feats: ['كل مزايا المتقدمة', 'مزايا مخصصة لفكرتك', 'ربط مع موقعك أو نظامك', 'رفع التطبيق على المتاجر'] },
+      { name: 'الاحترافية', sub: 'تطبيق مبني على فكرتك', feats: ['كل مزايا المتقدمة', 'مزايا مخصصة لفكرتك', 'ربط مع موقعك', 'رفعه على المتاجر'] },
     ],
   },
   {
@@ -73,95 +73,87 @@ const Tick: React.FC<{ on: boolean; plus?: boolean }> = ({ on, plus }) => (
 );
 
 const Tabs: React.FC<{ active: string }> = ({ active }) => (
-  <div style={{ display: 'flex', direction: 'rtl', gap: 10, background: '#fff', borderRadius: 99, padding: 8, boxShadow: '0 6px 20px rgba(8,24,84,0.06)', border: `1.5px solid ${LINE}` }}>
+  <div style={{ display: 'flex', direction: 'rtl', gap: 6, background: '#fff', borderRadius: 99, padding: 6, boxShadow: '0 6px 20px rgba(8,24,84,0.06)', border: `1.5px solid ${LINE}` }}>
     {SERVICES.map((s) => {
       const on = s.key === active;
-      return (
-        <div key={s.key} style={{ padding: '12px 26px 18px', borderRadius: 99, background: on ? NAVY : 'transparent', fontFamily: AR, fontWeight: 800, fontSize: 27, color: on ? '#fff' : MUTED, whiteSpace: 'nowrap' }}>{s.tab}</div>
-      );
+      return <div key={s.key} style={{ padding: '9px 22px 14px', borderRadius: 99, background: on ? NAVY : 'transparent', fontFamily: AR, fontWeight: 800, fontSize: 23, color: on ? '#fff' : MUTED, whiteSpace: 'nowrap' }}>{s.tab}</div>;
     })}
   </div>
 );
 
-const TierCard: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, featured }) => {
+/* one column — tiers sit side by side, RTL: 01 right, 02 (featured, raised) middle, 03 left */
+const TierCol: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, featured }) => {
   const ink = featured ? '#fff' : INK;
   const sub = featured ? '#b9c6ec' : MUTED;
   return (
-    <div style={{ position: 'relative', direction: 'rtl', background: featured ? `linear-gradient(150deg, #0f2470, ${NAVY})` : '#fff', borderRadius: 36, padding: '30px 38px 28px', boxShadow: featured ? '0 26px 60px rgba(8,24,84,0.28)' : '0 10px 34px rgba(8,24,84,0.07)', border: featured ? 'none' : `1.5px solid ${LINE}` }}>
+    <div style={{ position: 'relative', flex: 1, direction: 'rtl', display: 'flex', flexDirection: 'column', background: featured ? `linear-gradient(165deg, #12297a, ${NAVY})` : '#fff', borderRadius: 30, padding: featured ? '40px 18px 24px' : '30px 18px 24px', marginTop: featured ? 0 : 34, boxShadow: featured ? '0 26px 60px rgba(8,24,84,0.3)' : '0 10px 30px rgba(8,24,84,0.07)', border: featured ? 'none' : `1.5px solid ${LINE}` }}>
       {featured && (
-        <div style={{ position: 'absolute', top: -20, left: 38, background: MINT, color: NAVY, fontFamily: AR, fontWeight: 800, fontSize: 24, padding: '6px 22px 11px', borderRadius: 99 }}>نوصي بها</div>
+        <div style={{ position: 'absolute', top: -19, left: '50%', transform: 'translateX(-50%)', background: MINT, color: NAVY, fontFamily: AR, fontWeight: 800, fontSize: 22, padding: '5px 22px 10px', borderRadius: 99, whiteSpace: 'nowrap' }}>نوصي بها</div>
       )}
-      {/* header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
-        <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 30, color: featured ? NAVY : '#fff', background: featured ? MINT : GREEN, width: 70, height: 70, borderRadius: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, direction: 'ltr' }}>{String(n).padStart(2, '0')}</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 46, color: ink, lineHeight: 1.2 }}>الباقة {t.name}</div>
-          <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 27, color: sub, marginTop: 4 }}>{t.sub}</div>
-        </div>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
+        <div style={{ fontFamily: EN, fontWeight: 700, fontSize: 26, color: featured ? NAVY : '#fff', background: featured ? MINT : GREEN, width: 58, height: 58, borderRadius: 18, display: 'flex', alignItems: 'center', justifyContent: 'center', direction: 'ltr' }}>{String(n).padStart(2, '0')}</div>
+        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 22, color: sub, marginTop: 14 }}>الباقة</div>
+        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 42, color: ink, lineHeight: 1.15 }}>{t.name}</div>
+        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 21, color: sub, marginTop: 8, lineHeight: 1.45, minHeight: 62 }}>{t.sub}</div>
       </div>
-      <div style={{ height: 1.5, background: featured ? 'rgba(255,255,255,0.12)' : LINE, margin: '22px 0 18px' }} />
-      {/* features 2×2 */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px 26px' }}>
+      <div style={{ height: 1.5, background: featured ? 'rgba(255,255,255,0.14)' : LINE, margin: '16px 0 16px' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         {t.feats.map((f, i) => {
           const inherit = n > 1 && i === 0;
           return (
-            <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+            <div key={f} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
               <Tick on={featured} plus={inherit} />
-              <span style={{ fontFamily: AR, fontWeight: inherit ? 800 : 700, fontSize: 28, lineHeight: 1.45, color: inherit ? (featured ? MINT : GREEN) : ink }}>{f}</span>
+              <span style={{ fontFamily: AR, fontWeight: inherit ? 800 : 700, fontSize: 24, lineHeight: 1.45, color: inherit ? (featured ? MINT : GREEN) : ink }}>{f}</span>
             </div>
           );
         })}
       </div>
-      {/* price row */}
-      <div style={{ marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: featured ? 'rgba(255,255,255,0.07)' : PAGE, borderRadius: 20, padding: '12px 22px 18px' }}>
-        <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 30, color: featured ? '#fff' : INK }}>عرض سعر مخصص لنشاطك</span>
-        <span style={{ fontFamily: AR, fontWeight: 700, fontSize: 25, color: featured ? MINT : GREEN }}>تواصل معنا</span>
+      <div style={{ flex: 1, minHeight: 18 }} />
+      <div style={{ textAlign: 'center', borderRadius: 16, padding: '10px 8px 15px', background: featured ? MINT : PAGE, border: featured ? 'none' : `1.5px dashed ${LINE}` }}>
+        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 23, color: featured ? NAVY : INK }}>عرض سعر مخصص</div>
       </div>
     </div>
   );
 };
 
-const PackagesStory: React.FC<{ s: Service }> = ({ s }) => (
+const PackagesPost: React.FC<{ s: Service }> = ({ s }) => (
   <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
-    {/* soft brand shapes */}
-    <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', right: -420, top: -460, background: 'radial-gradient(circle, rgba(111,227,174,0.35), rgba(111,227,174,0) 65%)' }} />
-    <div style={{ position: 'absolute', width: 900, height: 900, borderRadius: '50%', left: -480, bottom: -420, background: 'radial-gradient(circle, rgba(8,24,84,0.12), rgba(8,24,84,0) 65%)' }} />
-    <div style={{ position: 'absolute', right: -140, bottom: 260, opacity: 0.05 }}><Mark size={560} mono={NAVY} /></div>
-
+    <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', right: -380, top: -420, background: 'radial-gradient(circle, rgba(111,227,174,0.38), rgba(111,227,174,0) 65%)' }} />
+    <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', left: -440, bottom: -380, background: 'radial-gradient(circle, rgba(8,24,84,0.12), rgba(8,24,84,0) 65%)' }} />
     {/* logo */}
-    <div style={{ position: 'absolute', top: 64, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 18, direction: 'ltr' }}>
-      <Mark size={82} arrowColor={NAVY} />
-      <div style={{ filter: 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' }}><Wordmark width={250} /></div>
+    <div style={{ position: 'absolute', top: 44, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, direction: 'ltr' }}>
+      <Mark size={64} arrowColor={NAVY} />
+      <div style={{ filter: 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' }}><Wordmark width={200} /></div>
     </div>
     {/* tabs */}
-    <div style={{ position: 'absolute', top: 190, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}><Tabs active={s.key} /></div>
+    <div style={{ position: 'absolute', top: 138, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}><Tabs active={s.key} /></div>
     {/* title */}
-    <div style={{ position: 'absolute', top: 310, left: 60, right: 60, direction: 'rtl', display: 'flex', alignItems: 'center', gap: 26 }}>
-      <div style={{ width: 112, height: 112, borderRadius: 32, background: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxShadow: '0 14px 30px rgba(8,24,84,0.25)' }}><Ic d={s.icon} color={MINT} size={62} /></div>
+    <div style={{ position: 'absolute', top: 232, left: 0, right: 0, direction: 'rtl', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20 }}>
+      <div style={{ width: 86, height: 86, borderRadius: 26, background: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 26px rgba(8,24,84,0.25)' }}><Ic d={s.icon} color={MINT} size={48} /></div>
       <div>
-        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 66, color: INK, lineHeight: 1.2 }}>{s.title}</div>
-        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 31, color: MUTED, marginTop: 6 }}>{s.lead}</div>
+        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 56, color: INK, lineHeight: 1.2 }}>{s.title}</div>
+        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 26, color: MUTED, marginTop: 4 }}>{s.lead}</div>
       </div>
     </div>
-    {/* tiers */}
-    <div style={{ position: 'absolute', top: 500, left: 56, right: 56, display: 'flex', flexDirection: 'column', gap: 34 }}>
-      {s.tiers.map((t, i) => <TierCard key={t.name} t={t} n={i + 1} featured={i === 1} />)}
+    {/* three tiers side by side */}
+    <div style={{ position: 'absolute', top: 410, left: 34, right: 34, height: 740, display: 'flex', direction: 'rtl', gap: 16, alignItems: 'stretch' }}>
+      {s.tiers.map((t, i) => <TierCol key={t.name} t={t} n={i + 1} featured={i === 1} />)}
     </div>
     {/* CTA */}
-    <div style={{ position: 'absolute', bottom: 64, left: 56, right: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'rtl', background: NAVY, borderRadius: 34, padding: '22px 36px 28px', boxShadow: '0 18px 44px rgba(8,24,84,0.3)' }}>
+    <div style={{ position: 'absolute', bottom: 44, left: 34, right: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'rtl', background: NAVY, borderRadius: 28, padding: '16px 28px 20px', boxShadow: '0 16px 40px rgba(8,24,84,0.28)' }}>
       <div>
-        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 40, color: '#fff' }}>اطلب عرضك الآن</div>
-        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 24, color: '#b9c6ec', marginTop: 2 }}>قسم التقنية والتطوير</div>
+        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 34, color: '#fff' }}>اطلب عرضك الآن</div>
+        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 21, color: '#b9c6ec' }}>قسم التقنية والتطوير</div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#fff', borderRadius: 99, padding: '12px 28px 14px' }}>
-        <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 40, color: NAVY, letterSpacing: 1.5, direction: 'ltr' }}>{TECH_PHONE}</span>
-        <IcPhone size={40} color={GREEN} sw={4.5} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff', borderRadius: 99, padding: '10px 24px 12px' }}>
+        <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 34, color: NAVY, letterSpacing: 1.5, direction: 'ltr' }}>{TECH_PHONE}</span>
+        <IcPhone size={34} color={GREEN} sw={4.5} />
       </div>
     </div>
   </AbsoluteFill>
 );
 
-export const PackagesWeb: React.FC = () => <PackagesStory s={SERVICES[0]} />;
-export const PackagesStore: React.FC = () => <PackagesStory s={SERVICES[1]} />;
-export const PackagesApp: React.FC = () => <PackagesStory s={SERVICES[2]} />;
-export const PackagesSys: React.FC = () => <PackagesStory s={SERVICES[3]} />;
+export const PackagesWeb: React.FC = () => <PackagesPost s={SERVICES[0]} />;
+export const PackagesStore: React.FC = () => <PackagesPost s={SERVICES[1]} />;
+export const PackagesApp: React.FC = () => <PackagesPost s={SERVICES[2]} />;
+export const PackagesSys: React.FC = () => <PackagesPost s={SERVICES[3]} />;

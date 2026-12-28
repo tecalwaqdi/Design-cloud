@@ -29,10 +29,10 @@ export const Root: React.FC = () => (
     <Still id="SoftwareStory" component={SoftwareStory} width={1080} height={1920} />
     <Still id="WhatsappTechSquare" component={WhatsappTechSquare} width={1080} height={1080} />
     <Still id="WhatsappTechPhone" component={WhatsappTechPhone} width={1080} height={1920} />
-    <Still id="PackagesWeb" component={PackagesWeb} width={1080} height={1920} />
-    <Still id="PackagesStore" component={PackagesStore} width={1080} height={1920} />
-    <Still id="PackagesApp" component={PackagesApp} width={1080} height={1920} />
-    <Still id="PackagesSys" component={PackagesSys} width={1080} height={1920} />
+    <Still id="PackagesWeb" component={PackagesWeb} width={1080} height={1350} />
+    <Still id="PackagesStore" component={PackagesStore} width={1080} height={1350} />
+    <Still id="PackagesApp" component={PackagesApp} width={1080} height={1350} />
+    <Still id="PackagesSys" component={PackagesSys} width={1080} height={1350} />
     <Still id="SoftwarePost" component={SoftwarePost} width={1080} height={1350} />
   </>
 );
