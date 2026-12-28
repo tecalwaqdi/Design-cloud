@@ -86,7 +86,7 @@ const TierCol: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, fe
   const ink = featured ? '#fff' : INK;
   const sub = featured ? '#b9c6ec' : MUTED;
   return (
-    <div style={{ position: 'relative', flex: 1, direction: 'rtl', display: 'flex', flexDirection: 'column', background: featured ? `linear-gradient(165deg, #12297a, ${NAVY})` : '#fff', borderRadius: 30, padding: featured ? '40px 18px 24px' : '30px 18px 24px', marginTop: featured ? 0 : 34, boxShadow: featured ? '0 26px 60px rgba(8,24,84,0.3)' : '0 10px 30px rgba(8,24,84,0.07)', border: featured ? 'none' : `1.5px solid ${LINE}` }}>
+    <div style={{ position: 'relative', flex: 1, direction: 'rtl', display: 'flex', flexDirection: 'column', background: featured ? `linear-gradient(165deg, #12297a, ${NAVY})` : '#fff', borderRadius: 30, padding: featured ? '40px 18px 24px' : '30px 18px 24px', marginTop: featured ? -18 : 0, marginBottom: featured ? -18 : 0, boxShadow: featured ? '0 26px 60px rgba(8,24,84,0.3)' : '0 10px 30px rgba(8,24,84,0.07)', border: featured ? 'none' : `1.5px solid ${LINE}` }}>
       {featured && (
         <div style={{ position: 'absolute', top: -19, left: '50%', transform: 'translateX(-50%)', background: MINT, color: NAVY, fontFamily: AR, fontWeight: 800, fontSize: 22, padding: '5px 22px 10px', borderRadius: 99, whiteSpace: 'nowrap' }}>نوصي بها</div>
       )}
@@ -97,7 +97,7 @@ const TierCol: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, fe
         <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 21, color: sub, marginTop: 8, lineHeight: 1.45, minHeight: 62 }}>{t.sub}</div>
       </div>
       <div style={{ height: 1.5, background: featured ? 'rgba(255,255,255,0.14)' : LINE, margin: '16px 0 16px' }} />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, flex: 1 }}>
         {t.feats.map((f, i) => {
           const inherit = n > 1 && i === 0;
           return (
@@ -108,7 +108,7 @@ const TierCol: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, fe
           );
         })}
       </div>
-      <div style={{ flex: 1, minHeight: 18 }} />
+      <div style={{ height: 22 }} />
       <div style={{ textAlign: 'center', borderRadius: 16, padding: '10px 8px 15px', background: featured ? MINT : PAGE, border: featured ? 'none' : `1.5px dashed ${LINE}` }}>
         <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 23, color: featured ? NAVY : INK }}>عرض سعر مخصص</div>
       </div>
@@ -120,36 +120,34 @@ const PackagesPost: React.FC<{ s: Service }> = ({ s }) => (
   <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
     <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', right: -380, top: -420, background: 'radial-gradient(circle, rgba(111,227,174,0.38), rgba(111,227,174,0) 65%)' }} />
     <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', left: -440, bottom: -380, background: 'radial-gradient(circle, rgba(8,24,84,0.12), rgba(8,24,84,0) 65%)' }} />
-    {/* logo */}
-    <div style={{ position: 'absolute', top: 44, left: 0, right: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 14, direction: 'ltr' }}>
-      <Mark size={64} arrowColor={NAVY} />
-      <div style={{ filter: 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' }}><Wordmark width={200} /></div>
-    </div>
-    {/* tabs */}
-    <div style={{ position: 'absolute', top: 138, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}><Tabs active={s.key} /></div>
-    {/* title */}
-    <div style={{ position: 'absolute', top: 232, left: 0, right: 0, direction: 'rtl', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 20 }}>
-      <div style={{ width: 86, height: 86, borderRadius: 26, background: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 26px rgba(8,24,84,0.25)' }}><Ic d={s.icon} color={MINT} size={48} /></div>
-      <div>
-        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 56, color: INK, lineHeight: 1.2 }}>{s.title}</div>
-        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 26, color: MUTED, marginTop: 4 }}>{s.lead}</div>
+    {/* cards take only the height of their content; free space is spread evenly between the blocks */}
+    <AbsoluteFill style={{ padding: '50px 34px 44px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, direction: 'ltr' }}>
+        <Mark size={70} arrowColor={NAVY} />
+        <div style={{ filter: 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' }}><Wordmark width={220} /></div>
       </div>
-    </div>
-    {/* three tiers side by side */}
-    <div style={{ position: 'absolute', top: 410, left: 34, right: 34, height: 740, display: 'flex', direction: 'rtl', gap: 16, alignItems: 'stretch' }}>
-      {s.tiers.map((t, i) => <TierCol key={t.name} t={t} n={i + 1} featured={i === 1} />)}
-    </div>
-    {/* CTA */}
-    <div style={{ position: 'absolute', bottom: 44, left: 34, right: 34, display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'rtl', background: NAVY, borderRadius: 28, padding: '16px 28px 20px', boxShadow: '0 16px 40px rgba(8,24,84,0.28)' }}>
-      <div>
-        <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 34, color: '#fff' }}>اطلب عرضك الآن</div>
-        <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 21, color: '#b9c6ec' }}>قسم التقنية والتطوير</div>
+      <Tabs active={s.key} />
+      <div style={{ direction: 'rtl', display: 'flex', alignItems: 'center', gap: 22 }}>
+        <div style={{ width: 100, height: 100, borderRadius: 30, background: NAVY, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 12px 26px rgba(8,24,84,0.25)' }}><Ic d={s.icon} color={MINT} size={56} /></div>
+        <div>
+          <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 62, color: INK, lineHeight: 1.2 }}>{s.title}</div>
+          <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 29, color: MUTED, marginTop: 4 }}>{s.lead}</div>
+        </div>
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff', borderRadius: 99, padding: '10px 24px 12px' }}>
-        <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 34, color: NAVY, letterSpacing: 1.5, direction: 'ltr' }}>{TECH_PHONE}</span>
-        <IcPhone size={34} color={GREEN} sw={4.5} />
+      <div style={{ alignSelf: 'stretch', display: 'flex', direction: 'rtl', gap: 16, alignItems: 'stretch', paddingTop: 20 }}>
+        {s.tiers.map((t, i) => <TierCol key={t.name} t={t} n={i + 1} featured={i === 1} />)}
       </div>
-    </div>
+      <div style={{ alignSelf: 'stretch', display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'rtl', background: NAVY, borderRadius: 28, padding: '16px 28px 20px', boxShadow: '0 16px 40px rgba(8,24,84,0.28)' }}>
+        <div>
+          <div style={{ fontFamily: AR, fontWeight: 800, fontSize: 36, color: '#fff' }}>اطلب عرضك الآن</div>
+          <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 22, color: '#b9c6ec' }}>قسم التقنية والتطوير</div>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff', borderRadius: 99, padding: '10px 24px 12px' }}>
+          <span style={{ fontFamily: EN, fontWeight: 700, fontSize: 36, color: NAVY, letterSpacing: 1.5, direction: 'ltr' }}>{TECH_PHONE}</span>
+          <IcPhone size={36} color={GREEN} sw={4.5} />
+        </div>
+      </div>
+    </AbsoluteFill>
   </AbsoluteFill>
 );
 
