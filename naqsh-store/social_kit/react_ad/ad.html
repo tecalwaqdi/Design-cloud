@@ -55,65 +55,65 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#F4
 <script>
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),eOut=x=>1-Math.pow(1-x,3),
 eBack=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
-const SC=[['s1',0,3.0],['s2',3.0,5.6],['s3',5.6,7.0],['s5',16.6,20.4],['s6',20.4,24.6]];
+const SC=[['s1',0,3.2],['s2',3.2,7.0],['s3',7.0,8.2],['s5',15.45,19.6],['s6',19.6,25.0]];
 const items=[],sfx=[];
 function add(sc,html,o){const d=document.createElement('div');d.className='it '+(o.cls||'');d.innerHTML=html;if(o.style)d.style.cssText+=o.style;
  document.getElementById(sc).appendChild(d);const it=Object.assign({el:d,kind:'pop',dur:.34,rot:0,wig:0,fl:0},o);items.push(it);
  if(o.sfx!==null)sfx.push([o.t0,o.sfx||({pop:'pop',slam:'slam',rise:'tick'}[it.kind])]);return it}
 function line(sc,words,y,font,color,t0,step,o={}){const c=document.createElement('div');c.className='it';c.style.cssText=`display:flex;gap:${o.gap||28}px;direction:rtl;align-items:center;transform:translate(540px,${y}px) translate(-50%,-50%)`;
  document.getElementById(sc).appendChild(c);words.forEach((w,k)=>{const sp=document.createElement('span');sp.style.cssText=`display:inline-block;font:${w.f||font};color:${w.c||color}`;sp.textContent=w.t||w;c.appendChild(sp);
- const it={el:sp,inline:1,kind:w.kind||o.kind||'pop',dur:w.dur||.34,rot:0,wig:0,fl:0,t0:t0+k*step};items.push(it);sfx.push([it.t0,it.kind==='slam'?'slam':'pop'])});return c}
+ const it={el:sp,inline:1,kind:w.kind||o.kind||'pop',dur:w.dur||.34,rot:0,wig:0,fl:0,t0:o.times?o.times[k]:t0+k*step};items.push(it);sfx.push([it.t0,it.kind==='slam'?'slam':'pop'])});return c}
 const T=(s,t,f,c)=>`<span style="font:${f};color:${c}">${t}</span>`;
 // S1
-line('s1',['تدوّر','على','خاتم'],620,'800 118px Alx','#2B1A12',.15,.25);
-add('s1',T(0,'يشبهك؟','700 250px Kufi','#9E2318'),{x:540,y:860,t0:1.0,kind:'slam',dur:.4});
-add('s1','<span class="emo" style="font-size:190px">🤔</span>',{x:540,y:1230,t0:1.65,wig:9,fl:14});
-add('s1',T(0,'خلّنا نساعدك','700 54px Alx','#2E6B4A'),{x:540,y:1440,t0:2.1,kind:'rise'});
+line('s1',['تدوّر','على','خاتم'],620,'800 118px Alx','#2B1A12',.3,0,{times:[.3,.62,.82]});
+add('s1',T(0,'يشبهك؟','700 250px Kufi','#9E2318'),{x:540,y:860,t0:1.56,kind:'slam',dur:.3});
+add('s1','<span class="emo" style="font-size:190px">🤔</span>',{x:540,y:1230,t0:1.9,wig:9,fl:14});
+add('s1',T(0,'خلّنا نساعدك','700 60px Alx','#2E6B4A'),{x:540,y:1440,t0:2.29,kind:'rise'});
 // S2
-add('s2',T(0,'كل مكان تروحه…','800 96px Alx','#2B1A12'),{x:540,y:480,t0:3.1});
-add('s2','<span class="hl" style="font:800 120px Alx;color:#fff"><i style="background:#D9822B"></i>نفس الخواتم</span>',{x:540,y:640,t0:3.45});
-for(let k=0;k<3;k++)add('s2','<svg width="230" height="253"><use href="#grey"/></svg>',{x:260+k*280,y:980,t0:3.7+k*.12,sfx:k?null:'pop'});
-add('s2','<span class="emo" style="font-size:170px">😴</span>',{x:540,y:1350,t0:4.55,wig:6});
-add('s2',T(0,'مليت؟','800 84px Alx','#9E2318'),{x:540,y:1540,t0:4.85,kind:'rise'});
+add('s2',T(0,'كل مكان تروحه…','800 96px Alx','#2B1A12'),{x:540,y:480,t0:3.27});
+add('s2','<span class="hl" style="font:800 120px Alx;color:#fff"><i style="background:#D9822B"></i>نفس الخواتم</span>',{x:540,y:640,t0:4.44});
+for(let k=0;k<3;k++)add('s2','<svg width="230" height="253"><use href="#grey"/></svg>',{x:260+k*280,y:980,t0:3.6+k*.12,sfx:k?null:'pop'});
+add('s2','<span class="emo" style="font-size:170px">😴</span>',{x:540,y:1350,t0:5.84,wig:6});
+add('s2',T(0,'ملّيت؟','800 84px Alx','#9E2318'),{x:540,y:1540,t0:6.2,kind:'rise'});
 // S3
-add('s3',T(0,'طيب','900 190px Alx','#F4EDE1'),{x:540,y:700,t0:5.7,kind:'slam',dur:.22});
-add('s3',T(0,'شف هذا','900 190px Alx','#E2B866'),{x:540,y:930,t0:5.95,kind:'slam',dur:.22});
-add('s3','<span class="emo" style="font-size:230px">👀</span>',{x:540,y:1280,t0:6.25,wig:5});
+add('s3',T(0,'طيب','900 190px Alx','#F4EDE1'),{x:540,y:700,t0:7.02,kind:'slam',dur:.22});
+add('s3',T(0,'شف هذا','900 190px Alx','#E2B866'),{x:540,y:930,t0:7.57,kind:'slam',dur:.22});
+add('s3','<span class="emo" style="font-size:230px">👀</span>',{x:540,y:1280,t0:7.85,wig:5});
 // S4 rings
 const R=[
- {img:'70',name:'الملـــــــك',full:'خاتم الملك',stone:'عقيق يماني أحمر',price:299,e:'😍',b:'يا زينه!',bg:'radial-gradient(ellipse at 50% 46%,#8a1a12 0%,#4d0b07 55%,#1c0403 100%)',nc:'#e2553f'},
- {img:'53',name:'العســــــل',full:'خاتم العسل',stone:'عقيق يماني عسلي',price:199,e:'🤤',b:'لونه عسل!',bg:'radial-gradient(ellipse at 50% 46%,#c8741f 0%,#7a3d0c 55%,#2e1503 100%)',nc:'#ffc46b'},
- {img:'33',name:'البلّـــــــور',full:'خاتم البلّور',stone:'عقيق يماني مشجّر',price:199,e:'🤯',b:'شف التفاصيل!',bg:'radial-gradient(ellipse at 50% 46%,#5f735c 0%,#33402f 55%,#121811 100%)',nc:'#c3dcb9'},
- {img:'61',name:'الشبكــــــة',full:'خاتم الشبكة',stone:'عقيق يماني أسود',price:169,e:'😎',b:'هيبة!',bg:'radial-gradient(ellipse at 50% 46%,#3b3b47 0%,#1d1d25 55%,#08080b 100%)',nc:'#d9b26a'}];
-const RS=7.0,RD=2.4,rings=[];
-R.forEach((r,i)=>{const s=RS+i*RD,id='r'+i,d=document.createElement('div');d.className='sc';d.id=id;d.style.background=r.bg;
+ {img:'70',name:'الملـــــــك',full:'خاتم الملك',stone:'عقيق يماني أحمر',price:299,e:'😍',b:'يا زينه!',bg:'radial-gradient(ellipse at 50% 46%,#8a1a12 0%,#4d0b07 55%,#1c0403 100%)',nc:'#e2553f',s:8.2,e2:10.25,st:9.33},
+ {img:'53',name:'العســــــل',full:'خاتم العسل',stone:'عقيق يماني عسلي',price:199,e:'🤤',b:'لونه عسل!',bg:'radial-gradient(ellipse at 50% 46%,#c8741f 0%,#7a3d0c 55%,#2e1503 100%)',nc:'#ffc46b',s:10.25,e2:12.0,st:11.02},
+ {img:'33',name:'البلّـــــــور',full:'خاتم البلّور',stone:'عقيق يماني مشجّر',price:199,e:'🤯',b:'شف التفاصيل!',bg:'radial-gradient(ellipse at 50% 46%,#5f735c 0%,#33402f 55%,#121811 100%)',nc:'#c3dcb9',s:12.0,e2:13.85,st:12.81},
+ {img:'61',name:'الشبكــــــة',full:'خاتم الشبكة',stone:'عقيق يماني أسود',price:169,e:'😎',b:'هيبة!',bg:'radial-gradient(ellipse at 50% 46%,#3b3b47 0%,#1d1d25 55%,#08080b 100%)',nc:'#d9b26a',s:13.85,e2:15.45,st:14.75}];
+const rings=[];
+R.forEach((r,i)=>{const s=r.s,id='r'+i,d=document.createElement('div');d.className='sc';d.id=id;d.style.background=r.bg;
  d.innerHTML=`<div class="name" style="color:${r.nc}">${r.name}</div><img class="ring" src="../campaign5/rings_cutout/${r.img}.png">`;
- document.getElementById('rings').appendChild(d);SC.push([id,s,s+RD]);rings.push({d,s,name:d.querySelector('.name'),img:d.querySelector('img')});
+ document.getElementById('rings').appendChild(d);SC.push([id,s,r.e2]);rings.push({d,s,e:r.e2,name:d.querySelector('.name'),img:d.querySelector('img')});
  sfx.push([s,'whoosh']);
- add(id,`<span class="chip">${r.stone}</span>`,{x:540,y:250,t0:s+.25,kind:'rise'});
- add(id,`<div class="stick"><div class="e">${r.e}</div><div class="b">${r.b}</div></div>`,{x:720,y:400,t0:s+.6,wig:5});
- add(id,`<span class="title">${r.full}</span>`,{x:540,y:1500,t0:s+.85,kind:'rise'});
- add(id,`<span class="price">${r.price} <small>ر.س</small></span>`,{x:540,y:1660,t0:s+1.05,sfx:'ding'});
+ add(id,`<span class="title">${r.full}</span>`,{x:540,y:1500,t0:s+.08,kind:'rise'});
+ add(id,`<span class="chip">${r.stone}</span>`,{x:540,y:250,t0:s+.3,kind:'rise',sfx:null});
+ add(id,`<div class="stick"><div class="e">${r.e}</div><div class="b">${r.b}</div></div>`,{x:720,y:400,t0:r.st,wig:5});
+ add(id,`<span class="price">${r.price} <small>ر.س</small></span>`,{x:540,y:1660,t0:r.st+.32,sfx:'ding'});
 });
 // S5
-line('s5',['ليش',{t:'نقش؟',f:'700 190px Kufi',c:'#9E2318',kind:'slam',dur:.3}],430,'800 120px Alx','#2B1A12',16.7,.22);
-for(let k=0;k<5;k++)add('s5','<span class="emo" style="font-size:92px">⭐</span>',{x:780-k*120,y:640,t0:17.2+k*.09,sfx:k?null:'pop'});
-['عقيق يماني طبيعي','حلق منقوش بتفاصيل فخمة','الصورة للخاتم نفسه','توصيل لكل مناطق المملكة'].forEach((tx,k)=>
- add('s5',`<div class="row"><div class="ck"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 25 L20 35 L39 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${tx}</div>`,{x:540,y:860+k*170,t0:17.75+k*.5,kind:'rise'}));
-add('s5','<img src="../campaign5/rings_cutout/70.png" style="height:380px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35))">',{x:870,y:1700,t0:19.6,rot:-14,fl:10,sfx:null});
+line('s5',['ليش',{t:'نقش؟',f:'700 190px Kufi',c:'#9E2318',kind:'slam',dur:.3}],430,'800 120px Alx','#2B1A12',15.5,0,{times:[15.5,15.75]});
+for(let k=0;k<5;k++)add('s5','<span class="emo" style="font-size:92px">⭐</span>',{x:780-k*120,y:640,t0:15.95+k*.07,sfx:k?null:'pop'});
+[['عقيق يماني طبيعي',16.29],['حلق منقوش بتفاصيل فخمة',17.28],['الصورة للخاتم نفسه',17.75],['توصيل لكل مناطق المملكة',18.1]].forEach(([tx,t0],k)=>
+ add('s5',`<div class="row"><div class="ck"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 25 L20 35 L39 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${tx}</div>`,{x:540,y:860+k*170,t0,kind:'rise'}));
+add('s5','<img src="../campaign5/rings_cutout/70.png" style="height:380px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35))">',{x:870,y:1700,t0:18.7,rot:-14,fl:10,sfx:null});
 // S6
-add('s6',T(0,'من الأخير','800 110px Alx','#F4EDE1'),{x:600,y:420,t0:20.5});
-add('s6','<span class="emo" style="font-size:130px">😎</span>',{x:200,y:410,t0:20.8,wig:6});
-add('s6',T(0,'اختر خاتمك','900 170px Alx','#E2B866'),{x:540,y:700,t0:21.25,kind:'slam',dur:.32});
-add('s6',T(0,'قبل ما يخلص ⏳','800 88px Alx','#F4EDE1'),{x:540,y:900,t0:21.65,kind:'rise'});
-R.forEach((r,k)=>add('s6',`<img src="../campaign5/rings_cutout/${r.img}.png" style="height:250px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))">`,{x:180+k*240,y:1180,t0:22.0+k*.1,rot:(k%2?8:-8),fl:8,sfx:k?null:'pop'}));
-add('s6','<div style="display:flex;align-items:center;gap:22px"><svg width="120" height="120"><use href="#mark"/></svg><span style="font:700 120px Kufi;color:#E2B866">نقش</span></div>',{x:540,y:1450,t0:22.5,kind:'rise'});
-const btn=add('s6','<span class="btn">naqshring.com</span>',{x:540,y:1650,t0:22.8,sfx:'ding'});
+add('s6',T(0,'من الأخير','800 110px Alx','#F4EDE1'),{x:600,y:420,t0:19.68});
+add('s6','<span class="emo" style="font-size:130px">😎</span>',{x:200,y:410,t0:19.95,wig:6});
+add('s6',T(0,'اختر خاتمك','900 170px Alx','#E2B866'),{x:540,y:700,t0:20.37,kind:'slam',dur:.3});
+add('s6',T(0,'قبل ما يخلص ⏳','800 88px Alx','#F4EDE1'),{x:540,y:900,t0:21.15,kind:'rise'});
+R.forEach((r,k)=>add('s6',`<img src="../campaign5/rings_cutout/${r.img}.png" style="height:250px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))">`,{x:180+k*240,y:1180,t0:21.45+k*.09,rot:(k%2?8:-8),fl:8,sfx:k?null:'pop'}));
+add('s6','<div style="display:flex;align-items:center;gap:22px"><svg width="120" height="120"><use href="#mark"/></svg><span style="font:700 120px Kufi;color:#E2B866">نقش</span></div>',{x:540,y:1450,t0:22.09,kind:'rise'});
+const btn=add('s6','<span class="btn">naqshring.com</span>',{x:540,y:1650,t0:22.71,sfx:'ding'});
 // generic
 const ul=document.querySelector('#ul path'),UL=ul.getTotalLength();ul.style.strokeDasharray=UL;
 const sp=document.querySelectorAll('#scrib path')[0],SL=2400;sp.style.strokeDasharray=SL;
-sfx.push([3.0,'whoosh'],[5.6,'whoosh'],[16.6,'whoosh'],[20.4,'whoosh'],[4.3,'scribble'],[5.7,'boom'],[7.0,'boom']);
-window.SFX=sfx;window.TOTAL=24.6;
+sfx.push([3.2,'whoosh'],[7.0,'whoosh'],[15.45,'whoosh'],[19.6,'whoosh'],[5.0,'scribble'],[7.02,'boom'],[8.2,'boom']);
+window.SFX=sfx;window.TOTAL=25.0;
 window.render=function(t){
  for(const [id,a,b] of SC)document.getElementById(id).style.display=(t>=a&&t<b)?'block':'none';
  for(const it of items){const p=seg(t,it.t0,it.dur);let s=1,o=1,dy=0;
@@ -122,21 +122,21 @@ window.render=function(t){
   let sh=0;if(it.kind==='slam'&&p>.6&&p<1)sh=(Math.random()-.5)*0;
   it.el.style.opacity=p<=0?0:o;it.el.style.transform=it.inline?`translateY(${dy}px) rotate(${r}deg) scale(${Math.max(s,0)})`:`translate(${it.x+sh}px,${it.y+dy}px) translate(-50%,-50%) rotate(${r}deg) scale(${Math.max(s,0)})`}
  // underline
- const up=seg(t,1.3,.45);ul.parentNode.style.transform='translate(540px,1010px) translate(-50%,-50%)';ul.style.strokeDashoffset=UL*(1-eOut(up));
+ const up=seg(t,1.8,.45);ul.parentNode.style.transform='translate(540px,1010px) translate(-50%,-50%)';ul.style.strokeDashoffset=UL*(1-eOut(up));
  // highlight wipe
- document.querySelectorAll('.hl i').forEach(i=>i.style.transform=`scaleX(${eOut(seg(t,3.55,.35))})`);
+ document.querySelectorAll('.hl i').forEach(i=>i.style.transform=`scaleX(${eOut(seg(t,4.5,.35))})`);
  // scribble
  const sv=document.getElementById('scrib');sv.style.transform='translate(540px,990px) translate(-50%,-50%)';
- document.querySelectorAll('#scrib path').forEach(p=>{p.style.strokeDasharray=SL;p.style.strokeDashoffset=SL*(1-eOut(seg(t,4.3,.55)))});
+ document.querySelectorAll('#scrib path').forEach(p=>{p.style.strokeDasharray=SL;p.style.strokeDashoffset=SL*(1-eOut(seg(t,5.0,.55)))});
  // rings
- for(const g of rings){const lt=t-g.s;if(lt<0||lt>=RD)continue;const p=seg(lt,0,.5);
+ for(const g of rings){const lt=t-g.s;if(lt<0||t>=g.e)continue;const p=seg(lt,0,.5);
   const sc=.5+.5*eBack(p),rot=-16*(1-eOut(p))+Math.sin(lt*1.5)*2.2,fy=Math.sin(lt*2)*10;
   g.img.style.transform=`translate(540px,${880+fy}px) translate(-50%,-50%) rotate(${rot}deg) scale(${sc})`;
   g.name.style.transform=`translateY(${775}px) translateX(${70-lt*55}px)`;g.name.style.opacity=eOut(seg(lt,0,.3))}
  // cta pulse
- if(t>23.3){const k=1+Math.sin((t-23.3)*6)*.035;btn.el.style.transform+=` scale(${k})`}
+ if(t>23.2){const k=1+Math.sin((t-23.2)*6)*.035;btn.el.style.transform+=` scale(${k})`}
  // flash on cuts
- let f=0;for(const c of [5.6,7.0,9.4,11.8,14.2,16.6,20.4]){if(t>=c&&t<c+.16)f=Math.max(f,.85*(1-(t-c)/.16))}
+ let f=0;for(const c of [7.0,8.2,10.25,12.0,13.85,15.45,19.6]){if(t>=c&&t<c+.16)f=Math.max(f,.85*(1-(t-c)/.16))}
  document.getElementById('flash').style.opacity=f;
 };
 </script></body></html>
