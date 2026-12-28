@@ -1,0 +1,142 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Alx;src:url(fonts/Alexandria.ttf);font-weight:100 900}
+@font-face{font-family:Kufi;src:url(../../logo/fonts/reem-kufi-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Emo;src:local('Noto Color Emoji'),url(/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#F4EDE1;font-family:Alx;color:#2B1A12}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.paper{background:#F4EDE1;background-image:linear-gradient(rgba(43,26,18,.055) 2px,transparent 2px),linear-gradient(90deg,rgba(43,26,18,.055) 2px,transparent 2px);background-size:72px 72px}
+.dark{background:radial-gradient(ellipse at 50% 45%,#3a2418 0%,#180e09 60%,#0a0604 100%)}
+.it{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+.emo{font-family:Emo;line-height:1}
+.brand{position:absolute;top:96px;left:0;right:0;text-align:center;font:600 30px Alx;letter-spacing:.06em;color:rgba(43,26,18,.45)}
+.hl{position:relative;display:inline-block;padding:0 18px}
+.hl i{position:absolute;inset:18% -4px 8% -4px;border-radius:14px;z-index:-1;transform-origin:100% 50%}
+.chip{font:600 40px Alx;padding:14px 34px;border-radius:60px;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.28);color:#fff6e6;backdrop-filter:blur(2px)}
+.stick{display:flex;align-items:center;gap:18px;direction:rtl}
+.stick .e{width:150px;height:150px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font:96px Emo;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.stick .b{font:800 46px Alx;background:#fff;color:#2B1A12;padding:16px 30px;border-radius:40px 40px 6px 40px;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+.price{font:800 64px Alx;padding:16px 52px;border-radius:80px;background:linear-gradient(180deg,#F6DB93,#C8A052);color:#2B1A12;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.price small{font:600 34px Alx}
+.title{font:800 76px Alx;color:#fff6e6;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+.row{display:flex;align-items:center;gap:26px;font:700 62px Alx;color:#2B1A12;direction:rtl}
+.row .ck{width:84px;height:84px;border-radius:50%;background:#2E6B4A;display:flex;align-items:center;justify-content:center}
+.btn{font:700 58px Alx;direction:ltr;padding:24px 70px;border-radius:90px;background:linear-gradient(180deg,#F6DB93,#C8A052);color:#2B1A12;box-shadow:0 16px 40px rgba(200,160,82,.35)}
+.name{position:absolute;left:-200px;right:-200px;top:0;text-align:center;font-weight:900;font-size:215px;line-height:1;white-space:nowrap}
+.ring{position:absolute;left:0;top:0;height:820px;filter:drop-shadow(0 40px 50px rgba(0,0,0,.55))}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7b4"/><stop offset=".45" stop-color="#d4ac5c"/><stop offset="1" stop-color="#8c6627"/></linearGradient>
+<radialGradient id="stone" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="#f07a52"/><stop offset=".42" stop-color="#a82c16"/><stop offset="1" stop-color="#3a0905"/></radialGradient>
+<symbol id="mark" viewBox="0 0 200 200"><path d="M28 92 A72 72 0 0 0 172 92" fill="none" stroke="url(#gold)" stroke-width="22" stroke-linecap="round"/>
+<ellipse cx="100" cy="52" rx="34" ry="27" fill="url(#gold)"/><ellipse cx="100" cy="52" rx="27" ry="20.5" fill="url(#stone)"/>
+<path d="M84 45 Q100 35 116 45" fill="none" stroke="rgba(255,236,214,.75)" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="grey" viewBox="0 0 200 220"><ellipse cx="100" cy="150" rx="70" ry="58" fill="none" stroke="#b9b2a6" stroke-width="20"/><ellipse cx="100" cy="72" rx="62" ry="48" fill="#cfc8bb"/><ellipse cx="100" cy="72" rx="46" ry="34" fill="#a9a194"/></symbol>
+</defs></svg>
+
+<!-- S1 -->
+<div class="sc paper" id="s1"><div class="brand">نقش · NAQSH</div>
+<svg class="it" id="ul" width="640" height="80" viewBox="0 0 640 80"><path d="M20 50 C160 20 330 70 620 30" fill="none" stroke="#C8A052" stroke-width="16" stroke-linecap="round"/></svg>
+</div>
+<!-- S2 -->
+<div class="sc paper" id="s2"><div class="brand">نقش · NAQSH</div>
+<svg class="it" id="scrib" width="900" height="420" viewBox="0 0 900 420"><path d="M40 120 L860 80 M60 300 L840 140 M30 220 C300 160 600 360 870 260 M80 380 L820 40" fill="none" stroke="#2B1A12" stroke-width="14" stroke-linecap="round"/></svg>
+</div>
+<!-- S3 -->
+<div class="sc dark" id="s3"></div>
+<!-- S4 rings -->
+<div id="rings"></div>
+<!-- S5 -->
+<div class="sc paper" id="s5"><div class="brand">نقش · NAQSH</div></div>
+<!-- S6 -->
+<div class="sc dark" id="s6"></div>
+<div id="flash"></div>
+<script>
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),eOut=x=>1-Math.pow(1-x,3),
+eBack=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const SC=[['s1',0,3.0],['s2',3.0,5.6],['s3',5.6,7.0],['s5',16.6,20.4],['s6',20.4,24.6]];
+const items=[],sfx=[];
+function add(sc,html,o){const d=document.createElement('div');d.className='it '+(o.cls||'');d.innerHTML=html;if(o.style)d.style.cssText+=o.style;
+ document.getElementById(sc).appendChild(d);const it=Object.assign({el:d,kind:'pop',dur:.34,rot:0,wig:0,fl:0},o);items.push(it);
+ if(o.sfx!==null)sfx.push([o.t0,o.sfx||({pop:'pop',slam:'slam',rise:'tick'}[it.kind])]);return it}
+function line(sc,words,y,font,color,t0,step,o={}){const c=document.createElement('div');c.className='it';c.style.cssText=`display:flex;gap:${o.gap||28}px;direction:rtl;align-items:center;transform:translate(540px,${y}px) translate(-50%,-50%)`;
+ document.getElementById(sc).appendChild(c);words.forEach((w,k)=>{const sp=document.createElement('span');sp.style.cssText=`display:inline-block;font:${w.f||font};color:${w.c||color}`;sp.textContent=w.t||w;c.appendChild(sp);
+ const it={el:sp,inline:1,kind:w.kind||o.kind||'pop',dur:w.dur||.34,rot:0,wig:0,fl:0,t0:t0+k*step};items.push(it);sfx.push([it.t0,it.kind==='slam'?'slam':'pop'])});return c}
+const T=(s,t,f,c)=>`<span style="font:${f};color:${c}">${t}</span>`;
+// S1
+line('s1',['تدوّر','على','خاتم'],620,'800 118px Alx','#2B1A12',.15,.25);
+add('s1',T(0,'يشبهك؟','700 250px Kufi','#9E2318'),{x:540,y:860,t0:1.0,kind:'slam',dur:.4});
+add('s1','<span class="emo" style="font-size:190px">🤔</span>',{x:540,y:1230,t0:1.65,wig:9,fl:14});
+add('s1',T(0,'خلّنا نساعدك','700 54px Alx','#2E6B4A'),{x:540,y:1440,t0:2.1,kind:'rise'});
+// S2
+add('s2',T(0,'كل مكان تروحه…','800 96px Alx','#2B1A12'),{x:540,y:480,t0:3.1});
+add('s2','<span class="hl" style="font:800 120px Alx;color:#fff"><i style="background:#D9822B"></i>نفس الخواتم</span>',{x:540,y:640,t0:3.45});
+for(let k=0;k<3;k++)add('s2','<svg width="230" height="253"><use href="#grey"/></svg>',{x:260+k*280,y:980,t0:3.7+k*.12,sfx:k?null:'pop'});
+add('s2','<span class="emo" style="font-size:170px">😴</span>',{x:540,y:1350,t0:4.55,wig:6});
+add('s2',T(0,'مليت؟','800 84px Alx','#9E2318'),{x:540,y:1540,t0:4.85,kind:'rise'});
+// S3
+add('s3',T(0,'طيب','900 190px Alx','#F4EDE1'),{x:540,y:700,t0:5.7,kind:'slam',dur:.22});
+add('s3',T(0,'شف هذا','900 190px Alx','#E2B866'),{x:540,y:930,t0:5.95,kind:'slam',dur:.22});
+add('s3','<span class="emo" style="font-size:230px">👀</span>',{x:540,y:1280,t0:6.25,wig:5});
+// S4 rings
+const R=[
+ {img:'70',name:'الملـــــــك',full:'خاتم الملك',stone:'عقيق يماني أحمر',price:299,e:'😍',b:'يا زينه!',bg:'radial-gradient(ellipse at 50% 46%,#8a1a12 0%,#4d0b07 55%,#1c0403 100%)',nc:'#e2553f'},
+ {img:'53',name:'العســــــل',full:'خاتم العسل',stone:'عقيق يماني عسلي',price:199,e:'🤤',b:'لونه عسل!',bg:'radial-gradient(ellipse at 50% 46%,#c8741f 0%,#7a3d0c 55%,#2e1503 100%)',nc:'#ffc46b'},
+ {img:'33',name:'البلّـــــــور',full:'خاتم البلّور',stone:'عقيق يماني مشجّر',price:199,e:'🤯',b:'شف التفاصيل!',bg:'radial-gradient(ellipse at 50% 46%,#5f735c 0%,#33402f 55%,#121811 100%)',nc:'#c3dcb9'},
+ {img:'61',name:'الشبكــــــة',full:'خاتم الشبكة',stone:'عقيق يماني أسود',price:169,e:'😎',b:'هيبة!',bg:'radial-gradient(ellipse at 50% 46%,#3b3b47 0%,#1d1d25 55%,#08080b 100%)',nc:'#d9b26a'}];
+const RS=7.0,RD=2.4,rings=[];
+R.forEach((r,i)=>{const s=RS+i*RD,id='r'+i,d=document.createElement('div');d.className='sc';d.id=id;d.style.background=r.bg;
+ d.innerHTML=`<div class="name" style="color:${r.nc}">${r.name}</div><img class="ring" src="../campaign5/rings_cutout/${r.img}.png">`;
+ document.getElementById('rings').appendChild(d);SC.push([id,s,s+RD]);rings.push({d,s,name:d.querySelector('.name'),img:d.querySelector('img')});
+ sfx.push([s,'whoosh']);
+ add(id,`<span class="chip">${r.stone}</span>`,{x:540,y:250,t0:s+.25,kind:'rise'});
+ add(id,`<div class="stick"><div class="e">${r.e}</div><div class="b">${r.b}</div></div>`,{x:720,y:400,t0:s+.6,wig:5});
+ add(id,`<span class="title">${r.full}</span>`,{x:540,y:1500,t0:s+.85,kind:'rise'});
+ add(id,`<span class="price">${r.price} <small>ر.س</small></span>`,{x:540,y:1660,t0:s+1.05,sfx:'ding'});
+});
+// S5
+line('s5',['ليش',{t:'نقش؟',f:'700 190px Kufi',c:'#9E2318',kind:'slam',dur:.3}],430,'800 120px Alx','#2B1A12',16.7,.22);
+for(let k=0;k<5;k++)add('s5','<span class="emo" style="font-size:92px">⭐</span>',{x:780-k*120,y:640,t0:17.2+k*.09,sfx:k?null:'pop'});
+['عقيق يماني طبيعي','حلق منقوش بتفاصيل فخمة','الصورة للخاتم نفسه','توصيل لكل مناطق المملكة'].forEach((tx,k)=>
+ add('s5',`<div class="row"><div class="ck"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M10 25 L20 35 L39 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${tx}</div>`,{x:540,y:860+k*170,t0:17.75+k*.5,kind:'rise'}));
+add('s5','<img src="../campaign5/rings_cutout/70.png" style="height:380px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.35))">',{x:870,y:1700,t0:19.6,rot:-14,fl:10,sfx:null});
+// S6
+add('s6',T(0,'من الأخير','800 110px Alx','#F4EDE1'),{x:600,y:420,t0:20.5});
+add('s6','<span class="emo" style="font-size:130px">😎</span>',{x:200,y:410,t0:20.8,wig:6});
+add('s6',T(0,'اختر خاتمك','900 170px Alx','#E2B866'),{x:540,y:700,t0:21.25,kind:'slam',dur:.32});
+add('s6',T(0,'قبل ما يخلص ⏳','800 88px Alx','#F4EDE1'),{x:540,y:900,t0:21.65,kind:'rise'});
+R.forEach((r,k)=>add('s6',`<img src="../campaign5/rings_cutout/${r.img}.png" style="height:250px;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))">`,{x:180+k*240,y:1180,t0:22.0+k*.1,rot:(k%2?8:-8),fl:8,sfx:k?null:'pop'}));
+add('s6','<div style="display:flex;align-items:center;gap:22px"><svg width="120" height="120"><use href="#mark"/></svg><span style="font:700 120px Kufi;color:#E2B866">نقش</span></div>',{x:540,y:1450,t0:22.5,kind:'rise'});
+const btn=add('s6','<span class="btn">naqshring.com</span>',{x:540,y:1650,t0:22.8,sfx:'ding'});
+// generic
+const ul=document.querySelector('#ul path'),UL=ul.getTotalLength();ul.style.strokeDasharray=UL;
+const sp=document.querySelectorAll('#scrib path')[0],SL=2400;sp.style.strokeDasharray=SL;
+sfx.push([3.0,'whoosh'],[5.6,'whoosh'],[16.6,'whoosh'],[20.4,'whoosh'],[4.3,'scribble'],[5.7,'boom'],[7.0,'boom']);
+window.SFX=sfx;window.TOTAL=24.6;
+window.render=function(t){
+ for(const [id,a,b] of SC)document.getElementById(id).style.display=(t>=a&&t<b)?'block':'none';
+ for(const it of items){const p=seg(t,it.t0,it.dur);let s=1,o=1,dy=0;
+  if(it.kind==='pop'){s=eBack(p);o=cl(p*4)}else if(it.kind==='slam'){s=2.3-1.3*eOut(p);o=cl(p*3)}else{dy=70*(1-eOut(p));o=eOut(p)}
+  const r=it.rot+(it.wig?Math.sin((t-it.t0)*7)*it.wig*cl(p):0); if(it.fl)dy+=Math.sin((t-it.t0)*2.4)*it.fl;
+  let sh=0;if(it.kind==='slam'&&p>.6&&p<1)sh=(Math.random()-.5)*0;
+  it.el.style.opacity=p<=0?0:o;it.el.style.transform=it.inline?`translateY(${dy}px) rotate(${r}deg) scale(${Math.max(s,0)})`:`translate(${it.x+sh}px,${it.y+dy}px) translate(-50%,-50%) rotate(${r}deg) scale(${Math.max(s,0)})`}
+ // underline
+ const up=seg(t,1.3,.45);ul.parentNode.style.transform='translate(540px,1010px) translate(-50%,-50%)';ul.style.strokeDashoffset=UL*(1-eOut(up));
+ // highlight wipe
+ document.querySelectorAll('.hl i').forEach(i=>i.style.transform=`scaleX(${eOut(seg(t,3.55,.35))})`);
+ // scribble
+ const sv=document.getElementById('scrib');sv.style.transform='translate(540px,990px) translate(-50%,-50%)';
+ document.querySelectorAll('#scrib path').forEach(p=>{p.style.strokeDasharray=SL;p.style.strokeDashoffset=SL*(1-eOut(seg(t,4.3,.55)))});
+ // rings
+ for(const g of rings){const lt=t-g.s;if(lt<0||lt>=RD)continue;const p=seg(lt,0,.5);
+  const sc=.5+.5*eBack(p),rot=-16*(1-eOut(p))+Math.sin(lt*1.5)*2.2,fy=Math.sin(lt*2)*10;
+  g.img.style.transform=`translate(540px,${880+fy}px) translate(-50%,-50%) rotate(${rot}deg) scale(${sc})`;
+  g.name.style.transform=`translateY(${775}px) translateX(${70-lt*55}px)`;g.name.style.opacity=eOut(seg(lt,0,.3))}
+ // cta pulse
+ if(t>23.3){const k=1+Math.sin((t-23.3)*6)*.035;btn.el.style.transform+=` scale(${k})`}
+ // flash on cuts
+ let f=0;for(const c of [5.6,7.0,9.4,11.8,14.2,16.6,20.4]){if(t>=c&&t<c+.16)f=Math.max(f,.85*(1-(t-c)/.16))}
+ document.getElementById('flash').style.opacity=f;
+};
+</script></body></html>
