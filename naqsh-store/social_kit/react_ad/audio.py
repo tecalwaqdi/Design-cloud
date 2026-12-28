@@ -1,5 +1,5 @@
 import numpy as np, json, wave
-SR=44100; T=25.0; n=int(SR*T); out=np.zeros(n)
+SR=44100; T=25.6; n=int(SR*T); out=np.zeros(n)
 rng=np.random.default_rng(7)
 def env(L,a=.002,d=.2):
     t=np.arange(L)/SR; return np.minimum(1,t/a)*np.exp(-t/d)
@@ -37,12 +37,12 @@ bpm=118; b=60/bpm
 bnotes=[55,55,65.4,49]
 t=0;k=0
 while t<T-.5:
-    drop = 7.0<=t<8.2
+    drop = 7.2<=t<8.55
     if not drop:
-        if k%4 in (0,2) or t>=8.2 and k%2==0: put(kick(),t,.9)
+        if k%4 in (0,2) or t>=8.55 and k%2==0: put(kick(),t,.9)
         if k%4 in (1,3): put(clap(),t,.5)
         put(hat(),t+b/2,.8)
-        if t>=8.2 and k%2==0: put(bass(bnotes[(k//4)%4],b*1.8),t,.8)
+        if t>=8.55 and k%2==0: put(bass(bnotes[(k//4)%4],b*1.8),t,.8)
     t+=b;k+=1
 beat=out.copy(); out[:]=0
 for tt,kind in json.load(open('sfx.json')):
@@ -51,7 +51,7 @@ for tt,kind in json.load(open('sfx.json')):
 
 fx=out.copy()
 import subprocess
-raw=subprocess.run(['ffmpeg','-v','error','-i','vo_take2.mp3','-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True).stdout
+raw=subprocess.run(['ffmpeg','-v','error','-i','vo_v2.mp3','-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True).stdout
 vo=np.frombuffer(raw,np.int16).astype(np.float32)/32768
 v=np.zeros(n); off=int(.25*SR); v[off:off+len(vo)]=vo[:n-off]
 v/=np.max(np.abs(v))
