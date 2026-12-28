@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition, Still } from 'remotion';
+import { WhatsappTechPhone, WhatsappTechSquare } from './WhatsappBg';
 import { AlshaterAd, DURATION } from './Ad';
 import { SoftwarePost, SoftwareStory } from './Software';
 import { BALADY_DURATION, BaladyAd } from './Balady';
@@ -25,6 +26,8 @@ export const Root: React.FC = () => (
     <Composition id="LaunchAd" component={LaunchAd} durationInFrames={LAUNCH_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="InspectionAd" component={InspectionAd} durationInFrames={INSPECTION_DURATION} fps={30} width={1080} height={1920} />
     <Still id="SoftwareStory" component={SoftwareStory} width={1080} height={1920} />
+    <Still id="WhatsappTechSquare" component={WhatsappTechSquare} width={1080} height={1080} />
+    <Still id="WhatsappTechPhone" component={WhatsappTechPhone} width={1080} height={1920} />
     <Still id="SoftwarePost" component={SoftwarePost} width={1080} height={1350} />
   </>
 );
