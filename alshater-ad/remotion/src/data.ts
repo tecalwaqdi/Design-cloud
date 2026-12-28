@@ -32,6 +32,11 @@ export const CONTACT = {
     { name: 'المركز الرئيسي', addr: 'جدة، حي البوادي شارع الخطيب التبريزي', phones: ['0534445343', '0559090438'] },
     { name: 'فرع مشرفة', addr: 'جدة، حي مشرفة طريق المدينة مركز الشعلة الدور الثاني', phones: ['0530040696', '0534978419'] },
   ],
+  // department lines (client, Dec 2026) — used on the new-departments launch video card
+  departments: [
+    { name: 'التقنية والتطوير البرمجي', phones: ['0533646402'] },
+    { name: 'التسويق الرقمي', phones: ['0537373572'] },
+  ],
   hours: 'من الأحد إلى الخميس، من 10 ص إلى 10 م',
   web: 'alshater.sa',
   social: '@alshater.jeddah', // Instagram + TikTok (X is @alshater_jeddah)

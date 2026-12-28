@@ -12,7 +12,9 @@ const TITLE = 34;
 const ADDR = 27;
 const INDENT = 52;
 
-export const ContactCard: React.FC<{ card: number; up: number; top: number }> = ({ card, up, top }) => {
+export type CardSection = { name: string; addr?: string; phones: string[]; icon?: 'pin' | 'gov' | 'phone' };
+/** `sections` overrides the default branches list (e.g. department numbers in the launch video). «الإدارة العامة» is always last. */
+export const ContactCard: React.FC<{ card: number; up: number; top: number; sections?: CardSection[] }> = ({ card, up, top, sections: custom }) => {
   const f = useCurrentFrame();
   if (f < card - 4) return null;
   const fade = (k: number) => {
@@ -23,8 +25,11 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number }> = 
     <span style={{ fontFamily: EN, fontWeight: 700, fontSize: size, color, letterSpacing: 1.5, direction: 'ltr', unicodeBidi: 'isolate' }}>{n}</span>
   );
   const divider = (m = '16px 0') => <div style={{ height: 2, background: 'rgba(111,227,174,0.28)', margin: m }} />;
+  const icon = { pin: IcPin, gov: IcGov, phone: IcPhone };
   const sections = [
-    ...CONTACT.branches.map((b) => ({ Icon: IcPin, name: b.name, addr: b.addr as string | undefined, phones: b.phones })),
+    ...(custom
+      ? custom.map((c) => ({ Icon: icon[c.icon ?? 'phone'], name: c.name, addr: c.addr, phones: c.phones }))
+      : CONTACT.branches.map((b) => ({ Icon: IcPin, name: b.name, addr: b.addr as string | undefined, phones: b.phones }))),
     { Icon: IcGov, name: 'الإدارة العامة', addr: undefined as string | undefined, phones: [CONTACT.customer] },
   ];
   return (

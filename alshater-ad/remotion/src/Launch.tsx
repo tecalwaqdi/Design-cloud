@@ -9,6 +9,7 @@ import { AR, BrandBg, C, EN, Grain, Range, back, clamp, ease, easeInOut, lerp, s
 import { Mark, Wordmark } from './logo';
 import { IcDoc, IcGlobe, IcGov, IcPhone } from './icons';
 import { ContactCard } from './contact';
+import { CONTACT } from './data';
 import { Line, Tag } from './AnnualEditorial';
 import { Watermark } from './watermark';
 
@@ -360,7 +361,7 @@ const Cta: React.FC = () => {
           </div>
         </AbsoluteFill>
       )}
-      <ContactCard card={card} up={up} top={1060} />
+      <ContactCard card={card} up={up} top={1060} sections={CONTACT.departments} />
     </AbsoluteFill>
   );
 };
