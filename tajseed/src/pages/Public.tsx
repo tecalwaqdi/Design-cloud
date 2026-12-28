@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { FEATURES, type Feature } from '../../shared/config'
+import { FEATURES, OWN, type Feature } from '../../shared/config'
 import { Rosette } from '../motif'
 import { Install } from '../install'
 import { Btn, Check, Field, Icon, Logo, type Need, api, useAct, useApp } from '../core'
@@ -37,8 +37,8 @@ export function NeedPicker({ value, onChange }: { value: string; onChange: (k: s
   const list = useApp().needs.filter(n => n.enabled)
   return <fieldset className="needs"><legend className="sr">نوع الطالب</legend>{list.map(x => <label key={x.key} className="need" data-type={x.key}><input type="radio" name="need" required checked={value === x.key} onChange={() => onChange(x.key)} /><Icon n={x.icon} size={30} /><span><strong>{x.label}</strong><small>{x.description}</small></span></label>)}</fieldset>
 }
-export const FeatureToggles = ({ n, over, onChange }: { n: Need; over: Partial<Record<Feature, boolean>>; onChange: (o: Partial<Record<Feature, boolean>>) => void }) =>
-  <div className="grid2" style={{ gap: '0 1.5rem' }}>{(Object.keys(FEATURES) as Feature[]).map(f => <Check key={f} label={FEATURES[f][0]} hint={FEATURES[f][1]} checked={over[f] ?? n.features.includes(f)} onChange={v => onChange({ ...over, [f]: v })} />)}</div>
+export const FeatureToggles = ({ n, own, over, onChange }: { n: Need; own?: boolean; over: Partial<Record<Feature, boolean>>; onChange: (o: Partial<Record<Feature, boolean>>) => void }) =>
+  <div className="grid2" style={{ gap: '0 1.5rem' }}>{(Object.keys(FEATURES) as Feature[]).filter(f => !own || (f !== 'highContrast' && f in OWN && (!OWN[f] || n.features.includes(OWN[f]!)))).map(f => <Check key={f} label={FEATURES[f][0]} hint={FEATURES[f][1]} checked={over[f] ?? n.features.includes(f)} onChange={v => onChange({ ...over, [f]: v })} />)}</div>
 
 
 export function Register() {

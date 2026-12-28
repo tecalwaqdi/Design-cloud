@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
-import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite, TOPICS } from '../shared/config'
+import { EVENT_FEATURE, AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite, TOPICS } from '../shared/config'
 import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
 import { dropMedia, mediaRoutes, playable, sweep } from './media'
-import { assigned, badgeList } from './progress'
+import { allows, assigned, badgeList } from './progress'
 import { sendCheer } from './family'
 
 export const staff = new Hono<Env>()
@@ -140,7 +140,7 @@ staff.get('/students/:id', async c => {
 })
 staff.post('/students/:id/cheers', async c => { await student(c); return sendCheer(c) })
 staff.post('/students/:id/tasks', async c => {
-  const s = await student(c), b = await body(c); need(String(b.event_type) in EVENTS, 'اختر نوع المهمة.')
+  const s = await student(c), b = await body(c); need(String(b.event_type) in EVENTS, 'اختر نوع المهمة.'); need(await allows(c, s, EVENT_FEATURE[b.event_type]), 'هذه المهمة ليست ضمن واجهة هذا الطالب.')
   need((await c.env.DB.prepare('SELECT COUNT(*) n FROM assigned WHERE student_id=? AND done_day IS NULL').bind(s.id).first<{ n: number }>())!.n < 5, 'لديه 5 مهام خاصة لم تُنجز. احذف واحدة أولًا حتى لا تتراكم عليه.')
   await c.env.DB.prepare('INSERT INTO assigned (student_id,teacher_id,title,event_type,target,points) VALUES (?,?,?,?,?,?)').bind(s.id, c.get('user').id, str(b.title, 'المهمة', 120), b.event_type, int(b.target, 'العدد', 1, 50), int(b.points, 'النقاط', 0, 100)).run()
   await audit(c, 'مهمة خاصة', s.name); return c.json({ ok: true })

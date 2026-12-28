@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { holdMic, refused } from '../capture'
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
-import { type Feature, GIFT, GOALS, ITEMS, WEEKLY, goalOf, levelOf } from '../../shared/config'
+import { EVENT_FEATURE, type Feature, GIFT, GOALS, ITEMS, WEEKLY, goalOf, levelOf } from '../../shared/config'
 import { CheerCard, LevelBar } from '../fun'
 import { Siraj } from '../siraj'
 import { Install } from '../install'
@@ -26,8 +26,8 @@ export function useZones() {
   return GROUPS.flatMap(g => g[1]).filter(k => k === 'sign' || k === 'dict' || k === 'say' ? has('sign') && filled.includes(k === 'sign' ? 'sign' : 'dict') : k === 'voice' ? has('voice') : k === 'makhraj' ? has('articulation') : k === 'game' ? me.modules.includes('hifz') : k === 'journey' || (me.modules.includes(k as any) && (k !== 'enrich' || filled.includes(k))))
 }
 export function Learn() {
-  const z = useZones()
-  return <div className="stack learn"><Head title="تعلّم" />{GROUPS.map(([g, all]) => { const l = all.filter(k => z.includes(k)); return l.length > 0 && <section key={g}><h2>{g}</h2><div className="zones" style={{ ['--n' as any]: l.length }}>{l.map(k => <Link key={k} to={'/' + k} className="zone"><Icon n={ZONE[k].icon} size={30} /><strong>{ZONE[k].label}</strong></Link>)}</div></section> })}</div>
+  const z = useZones(), { has } = useApp()
+  return <div className="stack learn"><Head title="تعلّم" />{GROUPS.map(([g, all]) => { const l = all.filter(k => z.includes(k)); return l.length > 0 && <section key={g}><h2>{g === 'الحروف والصوت' && !has('voice') ? 'الحروف' : g}</h2><div className="zones" style={{ ['--n' as any]: l.length }}>{l.map(k => <Link key={k} to={'/' + k} className="zone"><Icon n={ZONE[k].icon} size={30} /><strong>{ZONE[k].label}</strong></Link>)}</div></section> })}</div>
 }
 /** إعلان واحد في كل مرة، ويختفي حين يغلقه الطالب */
 function News() {
@@ -72,10 +72,9 @@ export function Aac() {
 }
 
 /** شارة لا يستطيع الطالب بلوغها لا تُعرض عليه */
-const BADGE_FEATURE: Record<string, Feature> = { voice: 'voice', letter: 'articulation', sign: 'sign', word: 'sign' }
 export function Achievements() {
   const q = useLoad('/achievements'), d = q.data, { has } = useApp(), [tab, setTab] = useState('me'), [more, setMore] = useState(false), gifts = d?.metrics.gift ?? 0
-  const badges = d?.badges.filter((b: any) => b.earned || !BADGE_FEATURE[b.metric] || has(BADGE_FEATURE[b.metric])).sort((a: any, b: any) => +!!b.earned - +!!a.earned || b.value / b.threshold - a.value / a.threshold)
+  const badges = d?.badges.filter((b: any) => b.earned || !EVENT_FEATURE[b.metric] || has(EVENT_FEATURE[b.metric])).sort((a: any, b: any) => +!!b.earned - +!!a.earned || b.value / b.threshold - a.value / a.threshold)
   return <div className="stack"><Head title="إنجازي" help="كل ما تعلّمته يترك أثرًا هنا." /><Wait q={q}>{d && <>
     <Chips label="أقسام إنجازي" list={[['me', 'تقدّمي'], ['medals', 'أوسمتي'], ...(d.cheers.length + d.evaluations.length ? [['words', 'من معلمي وأهلي']] as [string, string][] : [])]} value={tab} onChange={setTab} />
     {tab === 'me' && <><section className="card stack"><LevelBar points={d.metrics.points} /><div className="stats">{[[d.metrics.points, 'نقطة', 'star'], [d.metrics.streak, 'أيام متتالية', 'flame'], [d.metrics.ayah ?? 0, 'آيات أتقنتها', 'hifz'], [d.metrics.lesson ?? 0, 'دروس أنهيتها', 'noorani']].map(([v, l, i]) => <div className="stat" key={l}><Icon n={i} size={26} /><strong className="num">{v}</strong><span>{l}</span></div>)}</div></section>
@@ -104,7 +103,7 @@ export function Profile() {
   const save = (e: React.FormEvent) => { e.preventDefault(); act.run(async () => { await api('/me', 'PATCH', { name, grade, need, class_code: code, prefs: { features: over } }); setCode(''); await reload() }, 'حُفظت التغييرات') }, goal = goalOf(u.prefs)
   return <div className="stack"><Head title="حسابي" />{st && <><Display /><Fold title="هدفي اليومي" icon="flame"><div className="goals" role="group" aria-label="الهدف اليومي">{[['هادئ', 'slow'], ['متوسط', 'flame'], ['نشيط', 'rocket']].map(([l, i], k) => <button key={l} type="button" className={goal === GOALS[k] ? 'on' : ''} aria-pressed={goal === GOALS[k]} disabled={act.busy} onClick={() => act.run(async () => { await api('/me', 'PATCH', { prefs: { goal: GOALS[k] } }); await reload() })}><Icon n={i} size={28} /><strong>{l}</strong><small>{GOALS[k]} نقطة</small></button>)}</div></Fold></>}
     <Fold title="بياناتي" icon="user" open={!st}><form className="stack" onSubmit={save}><div className="grid2"><Field label="الاسم"><input required value={name} onChange={e => setName(e.target.value)} /></Field>{st && <><Field label="الصف"><input value={grade} onChange={e => setGrade(e.target.value)} /></Field><Field label="رمز فصل جديد" hint={u.class_id ? 'أنت في فصل الآن. اكتب رمزًا لتنتقل إلى غيره.' : 'يعطيك إياه معلمك'}><input dir="ltr" value={code} onChange={e => setCode(e.target.value)} /></Field></>}</div><Btn type="submit" disabled={act.busy}>احفظ</Btn></form></Fold>
-    <Fold title={st ? 'نوعي وأدواتي' : 'الأدوات التي تظهر لك'} icon="sliders"><form className="stack" onSubmit={save}>{st && <NeedPicker value={need} onChange={k => { setNeed(k); setOver({}) }} />}<FeatureToggles n={n} over={over} onChange={setOver} /><Btn type="submit" disabled={act.busy}>احفظ</Btn></form></Fold>
+    <Fold title={st ? 'نوعي وأدواتي' : 'الأدوات التي تظهر لك'} icon="sliders"><form className="stack" onSubmit={save}>{st && <NeedPicker value={need} onChange={k => { setNeed(k); setOver({}) }} />}<FeatureToggles n={n} own={st} over={over} onChange={setOver} /><Btn type="submit" disabled={act.busy}>احفظ</Btn></form></Fold>
     {has('clarity') && <SoundBox />}{st && <Fold title="متابعة أهلي" icon="users"><MyFamily /></Fold>}
     <Install /><Fold title="كلمة المرور" icon="key" open={!!u.must_change}><form className="stack" id="password" onSubmit={async e => { e.preventDefault(); if (await act.run(async () => { await api('/me/password', 'POST', { current: cur, password: pw }); await reload() }, 'تغيّرت كلمة المرور')) { setCur(''); setPw('') } }}><div className="grid2"><Field label="الحالية"><input required type="password" dir="ltr" autoComplete="current-password" value={cur} onChange={e => setCur(e.target.value)} /></Field><Field label="الجديدة" hint="8 أحرف على الأقل"><input required minLength={8} type="password" dir="ltr" autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} /></Field></div><Btn type="submit" disabled={act.busy}>غيّر كلمة المرور</Btn></form></Fold>
     {st && <><Link className="card fold" to="/suggestions"><Icon n="suggestions" />اقتراح أو مشكلة<Icon n="next" size={20} /></Link><Btn kind="quiet full" icon="logout" onClick={async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await reload() }}>خروج من الحساب</Btn></>}</div>

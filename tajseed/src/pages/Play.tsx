@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GAMES, GAME_MIN, type Game, JOURNEY, LETTERS, STAGES, journeyOf } from '../../shared/config'
+import { GAME_FEATURE, GAMES, GAME_MIN, type Game, JOURNEY, LETTERS, STAGES, journeyOf } from '../../shared/config'
 import { type Content, type Gain, Btn, Check, Head, Icon, Video, Wait, api, count, shuffle, useAct, useApp, useLoad, useSurahs } from '../core'
 import { RULES, type Rule, tajweed } from '../../shared/tajweed'
 import { letterInfo } from '../letters'
@@ -37,7 +37,7 @@ export function Games() {
   const { has, settings } = useApp(), best = useLoad<Record<string, number>>('/game'), dict = useLoad<Content[]>(has('sign') ? '/content/dict' : null), surahs = useSurahs(), [g, setG] = useState<Game>(), [calm, setCalm] = useState(() => localStorage.getItem('tj-calm') === '1')
   // آيات قصيرة من السور المتاحة، بلا كلمة مكررة حتى يكون الجواب واحدًا
   const pool = useMemo(() => surahs.flatMap(s => s.ayahs.map((t, i) => ({ w: t.split(' '), from: `${s.name} ${i + 1}` }))).filter(a => a.w.length >= 3 && a.w.length <= 7 && new Set(a.w).size === a.w.length), [settings.surahs]) // eslint-disable-line
-  const signs = [...new Map((dict.data ?? []).filter(c => c.url).map(c => [c.title, c])).values()], list = (Object.keys(GAMES) as Game[]).filter(k => k === 'makhraj' ? has('articulation') : k === 'sign' ? signs.length >= 4 : pool.length > 3)
+  const signs = [...new Map((dict.data ?? []).filter(c => c.url).map(c => [c.title, c])).values()], list = (Object.keys(GAMES) as Game[]).filter(k => GAME_FEATURE[k] && !has(GAME_FEATURE[k]) ? false : k === 'makhraj' ? true : k === 'sign' ? signs.length >= 4 : pool.length > 3)
   const all = useMemo(() => [...new Set(pool.flatMap(a => a.w))], [pool])
   const hits = useMemo(() => surahs.flatMap(s => s.ayahs.flatMap((t, i) => { const l = tajweed(t); return l.map(h => ({ ...h, from: `${s.name} ${i + 1}`, also: l.filter(x => x.w.includes(h.w) || h.w.includes(x.w)).map(x => x.k) })) })), [settings.surahs]) // eslint-disable-line
   const make = (k: Game, last?: string): Q => {

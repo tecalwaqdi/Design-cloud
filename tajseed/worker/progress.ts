@@ -1,8 +1,12 @@
-import { AYAHS, DAILY, EVENTS, GIFT, LETTERS, WEEKLY, type EventType, goalOf, JOURNEY, journeyOf } from '../shared/config'
+import { AYAHS, EVENT_FEATURE, type Feature, DAILY, EVENTS, GIFT, LETTERS, WEEKLY, type EventType, goalOf, JOURNEY, journeyOf } from '../shared/config'
 import { type C, type User, need, settings, today, weekStart } from './lib'
 
 /** المحتوى الموجّه لاحتياج معيّن، أو للجميع إن كانت القائمة فارغة */
 export const forNeed = (col: string) => `(${col}='[]' OR EXISTS (SELECT 1 FROM json_each(${col}) WHERE json_each.value=?))`
+
+/** أدوات نوع الطالب */
+export const typeFeatures = async (c: C, u: User): Promise<Feature[]> => JSON.parse((await c.env.DB.prepare('SELECT features FROM needs WHERE key=?').bind(u.need).first<{ features: string }>())?.features ?? '[]')
+export const allows = async (c: C, u: User, f?: Feature) => !f || (await typeFeatures(c, u)).includes(f)
 
 export async function streak(c: C, uid: number) {
   const { results } = await c.env.DB.prepare('SELECT DISTINCT day FROM events WHERE user_id=? ORDER BY day DESC LIMIT 400').bind(uid).all<{ day: string }>()
@@ -15,6 +19,7 @@ export async function streak(c: C, uid: number) {
 
 async function validRef(c: C, u: User, type: EventType, ref: string) {
   const db = c.env.DB
+  if (!await allows(c, u, EVENT_FEATURE[type])) return false
   if (type === 'read') return !!AYAHS[+ref] && String(+ref) === ref
   if (type === 'review' || type === 'ayah') { const m = /^([1-9]\d{0,2}):([1-9]\d?)$/.exec(ref); return !!m && +m[2] <= (AYAHS[+m[1]] ?? 0) }
   if (type === 'letter' || type === 'voice') return LETTERS.includes(ref)
@@ -47,8 +52,9 @@ export async function badgeList(c: C, uid: number) {
 export async function dailyTasks(c: C, u: User) {
   const { results } = await c.env.DB.prepare(
     `SELECT t.id,t.title,t.event_type,t.target,t.points,(SELECT COUNT(*) FROM events e WHERE e.user_id=?1 AND e.type=t.event_type AND e.day=?2) done
-     FROM tasks t WHERE t.active=1 AND ${forNeed('t.needs').replace('?', '?3')} ORDER BY t.sort,t.id`).bind(u.id, today(), u.need).all<any>()
-  return results
+     FROM tasks t WHERE t.active=1 AND ${forNeed('t.needs').replace('?', '?3')}
+       AND (t.event_type NOT IN ('sign','word') OR EXISTS (SELECT 1 FROM content WHERE module=CASE t.event_type WHEN 'sign' THEN 'sign' ELSE 'dict' END AND published=1 AND ${forNeed('content.needs').replace('?', '?3')})) ORDER BY t.sort,t.id`).bind(u.id, today(), u.need).all<any>(), own = await typeFeatures(c, u)
+  return results.filter(t => !EVENT_FEATURE[t.event_type] || own.includes(EVENT_FEATURE[t.event_type]))
 }
 
 export async function record(c: C, u: User, type: EventType, ref: string) {

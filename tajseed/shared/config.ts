@@ -17,6 +17,16 @@ export const FEATURES = {
 } as const
 export type Feature = keyof typeof FEATURES
 export type Module = keyof typeof MODULES
+/** ما يخص نوعًا بعينه: لا يظهر ولا يُحتسب إلا إن كانت الأداة مفتوحة لنوع الطالب */
+export const EVENT_FEATURE: Record<string, Feature> = { sign: 'sign', word: 'sign', voice: 'voice', letter: 'articulation' }
+export const GAME_FEATURE: Record<string, Feature> = { sign: 'sign', makhraj: 'articulation', tajweed: 'audio' }
+export const CONTENT_FEATURE: Record<string, Feature> = { sign: 'sign', dict: 'sign', makhraj: 'articulation' }
+/** ما يضبطه الطالب بنفسه، والأداة التي يتبعها. وما عداه يحدده نوعه */
+export const OWN: Partial<Record<Feature, Feature | null>> = { flash: 'sign', haptics: null, highContrast: null, clarity: 'audio', narration: 'audio' }
+/** أدوات الطالب: أدوات نوعه، مع ما ضبطه لنفسه ضمن نوعه */
+export function studentHas(type: Feature[], own: Partial<Record<Feature, boolean>> | undefined, f: Feature) {
+  const by = OWN[f]; return by === undefined ? type.includes(f) : (by === null || type.includes(by)) && (own?.[f] ?? type.includes(f))
+}
 export const EVENTS = {
   read: 'قراءة سورة', review: 'مراجعة آية', ayah: 'إتقان آية', letter: 'إتقان مخرج حرف', voice: 'تدريب صوت حرف',
   lesson: 'إنهاء درس نوراني', sign: 'مشاهدة مقطع إشارة', word: 'معرفة كلمة بالإشارة', recite: 'تسميع مقبول', attend: 'حضور حلقة', game: 'لعب تحدي الدقيقة',

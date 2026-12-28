@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { capture, refused } from './capture'
-import { type Feature, GIFT, ITEMS, MODULES, type Module, WEEKLY, levelOf } from '../shared/config'
+import { studentHas, type Feature, GIFT, ITEMS, MODULES, type Module, WEEKLY, levelOf } from '../shared/config'
 import { Link, useLocation } from 'react-router-dom'
 import { Celebrate, type Party } from './fun'
 import { Rosette } from './motif'
@@ -43,7 +43,7 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => { reload() }, [reload])
   const toast = useCallback((t: string, bad?: boolean) => { const id = ++n.current; setToasts(x => [...x.slice(-2), { id, t, bad }]); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), 5000) }, [])
   const u = boot?.user, preview = isStaff(u ?? null) && !path.startsWith('/admin'), me = boot && (boot.needs.find(x => x.key === (preview ? view : u?.role === 'student' ? u.need : '')) ?? (preview || u?.role === 'student' ? boot.needs[0] : PLAIN))
-  const has = (f: Feature) => !!me && ((preview ? undefined : u?.prefs.features?.[f]) ?? me.features.includes(f))
+  const has = (f: Feature) => !!me && (preview ? me.features.includes(f) : u?.role === 'student' ? studentHas(me.features, u.prefs.features, f) : u?.prefs.features?.[f] ?? me.features.includes(f))
   const contrast = has('highContrast'), big = has('bigText') || (u?.role === 'student' && size >= 1.4), color = boot?.settings.color, name = boot?.settings.name, key = me?.key, scale = !u || preview || u.role === 'student' ? size || (has('bigText') ? 1.2 : 1) : 1
   useEffect(() => {
     const d = document.documentElement
@@ -128,7 +128,7 @@ export const ZONE: Record<string, { icon: string; label: string; hint: string }>
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }
 /** أقسام التعلّم مرتبة في مجموعات صغيرة */
-export const GROUPS: [string, string[]][] = [['القرآن', ['tilawah', 'hifz', 'recite']], ['الحروف والصوت', ['noorani', 'makhraj', 'voice']], ['لغة الإشارة', ['sign', 'dict', 'say']], ['العب وتعلّم', ['game', 'journey']], ['مع معلمك', ['live', 'enrich']]]
+export const GROUPS: [string, string[]][] = [['لغة الإشارة', ['sign', 'dict', 'say']], ['القرآن', ['tilawah', 'hifz', 'recite']], ['الحروف والصوت', ['noorani', 'makhraj', 'voice']], ['العب وتعلّم', ['game', 'journey']], ['مع معلمك', ['live', 'enrich']]]
 export function Head({ title, text, help, children }: { title: string; text?: string; help?: string; children?: ReactNode }) {
   const z = useZone(), { user } = useApp(), [show, setShow] = useState(false), up = z && !['achievements', 'aac'].includes(z) ? user?.role === 'parent' ? '/' : z === 'suggestions' ? '/profile' : '/learn' : '', navy = !useLocation().pathname.startsWith('/admin')
   return <header className={'head' + (navy ? ' navy' : '')}>{navy && <Rosette />}<div className="htop">{up && navy && <Link className="hbtn" to={up} aria-label="رجوع"><Icon n="back" /></Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{help && <button type="button" className="hbtn" aria-label="كيف تعمل هذه الصفحة؟" aria-expanded={show} onClick={() => setShow(!show)}>؟</button>}</div>{show && <p>{help}</p>}{children && <div className="row">{children}</div>}</header>

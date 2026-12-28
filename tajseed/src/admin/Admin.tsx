@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { CheerForm } from '../fun'
-import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, TOPICS, contrastWithWhite } from '../../shared/config'
+import { AYAHS, EVENT_FEATURE, EVENTS, FEATURES, LETTERS, MODULES, TOPICS, contrastWithWhite } from '../../shared/config'
 import { uthmani } from '../../shared/compose'
 import { localMedia } from '../../shared/embed'
-import { ALL_SURAHS, Btn, Check, Chips, Fold, Empty, Field, Head, Icon, Modal, Video, Wait, api, surahName, upload, useRecorder, useAct, useApp, useLoad, when } from '../core'
+import { type Need, ALL_SURAHS, Btn, Check, Chips, Fold, Empty, Field, Head, Icon, Modal, Video, Wait, api, surahName, upload, useRecorder, useAct, useApp, useLoad, when } from '../core'
 import { allWords, findWords, formsOf, isTool } from '../words'
 import { EvalRow } from '../pages/Me'
 
@@ -40,11 +40,11 @@ export function Users() {
     {pw && <Modal title="كلمة المرور المؤقتة" onClose={() => setPw(undefined)}><p>أعطها إلى {pw.name}. لن تظهر مرة أخرى، وسيُطلب منه تغييرها.</p><p dir="ltr" style={{ fontSize: '1.8rem', fontWeight: 700, textAlign: 'center' }}>{pw.pw}</p></Modal>}</div>
 }
 
-function Assign({ id, list, onDone }: { id: string; list: any[]; onDone: () => void }) {
+function Assign({ id, type, list, onDone }: { id: string; type?: Need; list: any[]; onDone: () => void }) {
   const act = useAct(), [f, setF] = useState({ title: '', event_type: 'ayah', target: 3, points: 20 }), set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value })
   return <form className="card stack noprint" onSubmit={async e => { e.preventDefault(); if (await act.run(() => api(`/staff/students/${id}/tasks`, 'POST', f), 'وصلت المهمة إلى الطالب')) { setF({ ...f, title: '' }); onDone() } }}><div><h2>مهمة خاصة له</h2><p className="muted">تظهر أول مهامه، وتُحتسب وحدها حين ينجزها.</p></div>
     {list.map(t => <div className="row between nowrap" key={t.id}><span className="grow"><strong>{t.title}</strong><br /><small className="muted num">{t.done_day ? 'أنجزها اليوم' : `${Math.min(t.done, t.target)} من ${t.target}`}</small></span><Btn kind="bad sm" aria-label={`احذف ${t.title}`} disabled={act.busy} onClick={() => act.run(async () => { await api(`/staff/students/${id}/tasks/${t.id}`, 'DELETE'); onDone() })}><Icon n="trash" size={18} /></Btn></div>)}
-    <Field label="المهمة"><input required maxLength={120} placeholder="مثل: أتقن ثلاث آيات من سورة النبأ" value={f.title} onChange={set('title')} /></Field><div className="grid3"><Field label="تُحتسب من"><select value={f.event_type} onChange={set('event_type')}>{EV.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field><Field label="العدد"><input required type="number" min={1} max={50} value={f.target} onChange={set('target')} /></Field><Field label="النقاط"><input required type="number" min={0} max={100} value={f.points} onChange={set('points')} /></Field></div><Btn type="submit" icon="plus" disabled={act.busy}>أرسل المهمة</Btn></form>
+    <Field label="المهمة"><input required maxLength={120} placeholder="مثل: أتقن ثلاث آيات من سورة النبأ" value={f.title} onChange={set('title')} /></Field><div className="grid3"><Field label="تُحتسب من"><select value={f.event_type} onChange={set('event_type')}>{EV.filter(([k]) => !EVENT_FEATURE[k] || !type || type.features.includes(EVENT_FEATURE[k])).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field><Field label="العدد"><input required type="number" min={1} max={50} value={f.target} onChange={set('target')} /></Field><Field label="النقاط"><input required type="number" min={0} max={100} value={f.points} onChange={set('points')} /></Field></div><Btn type="submit" icon="plus" disabled={act.busy}>أرسل المهمة</Btn></form>
 }
 export function Student() {
   const { id } = useParams(), { needs } = useApp(), q = useLoad(`/staff/students/${id}`), d = q.data, act = useAct(), blank = { tilawah: '', hifz: '', makhraj: '', noorani: '', note: '' }, [f, setF] = useState<any>(blank)
@@ -53,7 +53,7 @@ export function Student() {
     <div className="stats">{[[d.metrics.points, 'نقطة'], [d.metrics.streak, 'أيام متتالية'], [d.metrics.ayah ?? 0, 'آيات أتقنها'], [d.metrics.letter ?? 0, 'مخارج عرفها'], [d.metrics.voice ?? 0, 'تدريبات صوت'], [d.metrics.lesson ?? 0, 'دروس أنهاها'], [d.metrics.recite ?? 0, 'تسميعات مقبولة'], [d.metrics.attend ?? 0, 'حلقات حضرها']].map(([v, l]) => <div className="card stat" key={l}><strong className="num">{v}</strong>{l}</div>)}</div>
     <div className="grid2"><section className="card stack"><h2>الحفظ حسب السورة</h2>{surahs.length ? surahs.map(([s, n]: [string, number]) => <div className="hbar" key={s}><span>{surahName(s)}</span><div className="bar"><i style={{ width: `${n / AYAHS[+s] * 100}%`, height: '100%' }} /></div><span className="num">{n}/{AYAHS[+s]}</span></div>) : <p className="muted">لم يتقن آيات بعد.</p>}</section>
       <form className="card stack noprint" onSubmit={async e => { e.preventDefault(); if (await act.run(() => api(`/staff/students/${id}/evaluations`, 'POST', f), 'حُفظ التقييم، ويراه الطالب في إنجازي')) { setF(blank); q.load() } }}><h2>تقييم جديد</h2><div className="grid2">{[['tilawah', 'التلاوة'], ['hifz', 'الحفظ'], ['makhraj', 'المخارج'], ['noorani', 'النورانية']].map(([k, l]) => <Field label={l} key={k}><select value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })}><option value="">لم يُقيَّم</option>{[5, 4, 3, 2, 1].map(x => <option key={x} value={x}>{x} من 5</option>)}</select></Field>)}</div><Field label="ملاحظة للطالب"><textarea maxLength={1000} value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></Field><Btn type="submit" disabled={act.busy}>احفظ التقييم</Btn></form></div>
-    <div className="grid2"><CheerForm path={`/staff/students/${id}/cheers`} name={d.student.name.split(' ')[0]} /><Assign id={id!} list={d.assigned} onDone={q.load} /></div>
+    <div className="grid2"><CheerForm path={`/staff/students/${id}/cheers`} name={d.student.name.split(' ')[0]} /><Assign id={id!} type={needs.find(n => n.key === d.student.need)} list={d.assigned} onDone={q.load} /></div>
     {d.voice.length > 0 && <section className="card stack tight"><h2>حروف يطلب المساعدة في نطقها</h2><p className="muted">من تقدير الطالب نفسه في تدريب الصوت.</p><div className="row">{d.voice.map((x: any) => <span key={x.letter} className={'chip ' + (x.level === 3 ? 'bad' : 'gold')}><b style={{ fontSize: '1.4rem' }}>{x.letter}</b>{x.level === 3 ? 'صعب' : 'يحتاج تدريبًا'}</span>)}</div></section>}
     <section className="card"><h2>التقييمات السابقة</h2>{d.evaluations.length ? d.evaluations.map((e: any) => <EvalRow key={e.id} e={e} />) : <p className="muted">لا تقييمات بعد.</p>}</section></>}</Wait></div>
 }

@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
-import { FEATURES, LETTERS, goalOf, GAMES, GAME_MIN } from '../shared/config'
+import { CONTENT_FEATURE, GAME_FEATURE, FEATURES, LETTERS, goalOf, GAMES, GAME_MIN } from '../shared/config'
 import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today, weekStart } from './lib'
-import { assigned, badgeList, dailyTasks, forNeed, metrics, record, openChest } from './progress'
+import { allows, typeFeatures, assigned, badgeList, dailyTasks, forNeed, metrics, record, openChest } from './progress'
 import { serveMedia, sweep, uploads } from './media'
 import { family, guardians } from './family'
 import { recite } from './recite'
@@ -49,7 +49,7 @@ app.get('/boot', async c => {
     c.env.DB.prepare('SELECT * FROM needs ORDER BY sort'),
     c.env.DB.prepare(`SELECT id FROM users WHERE role='admin' LIMIT 1`)])
   const news = u ? (await c.env.DB.prepare(`SELECT id,title,body FROM announcements WHERE active=1 AND ${forNeed('needs')} ORDER BY id DESC LIMIT 3`).bind(u.need).all()).results : []
-  const filled = u ? (await c.env.DB.prepare(`SELECT DISTINCT module m FROM content WHERE published=1 ${isStaff(u) ? '' : 'AND ' + forNeed('needs')}`).bind(...(isStaff(u) ? [] : [u.need])).all<{ m: string }>()).results.map(x => x.m) : []
+  const own = u?.role === 'student' ? await typeFeatures(c, u) : null, filled = u ? (await c.env.DB.prepare(`SELECT DISTINCT module m FROM content WHERE published=1 ${isStaff(u) ? '' : 'AND ' + forNeed('needs')}`).bind(...(isStaff(u) ? [] : [u.need])).all<{ m: string }>()).results.map(x => x.m).filter(m => !own || !CONTENT_FEATURE[m] || own.includes(CONTENT_FEATURE[m])) : []
   return c.json({
     filled, settings: Object.fromEntries(PUBLIC.map(k => [k, s[k]])), user: pub(u), news, needsSetup: !a.results.length,
     needs: n.results.map(x => ({ ...x, modules: JSON.parse(x.modules), features: JSON.parse(x.features) })),
@@ -147,7 +147,7 @@ app.get('/home', async c => {
     c.env.DB.prepare('SELECT status,surah FROM recitations WHERE student_id=? AND seen=0 ORDER BY id DESC').bind(u.id),
     c.env.DB.prepare(`SELECT h.id,h.kind,h.note,f.name,f.role FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? AND h.seen=0 ORDER BY h.id DESC LIMIT 5`).bind(u.id),
     c.env.DB.prepare('SELECT COALESCE(SUM(points),0) n FROM events WHERE user_id=? AND day=?').bind(u.id, today())])
-  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: sign.results[0] ?? null, live: live.results[0] ?? null, replies: rep.results, cheers: cheers.results, points: pts.results[0].n, goal: goalOf(JSON.parse(u.prefs)), assigned: await assigned(c, u.id) })
+  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: await allows(c, u, 'sign') ? sign.results[0] ?? null : null, live: live.results[0] ?? null, replies: rep.results, cheers: cheers.results, points: pts.results[0].n, goal: goalOf(JSON.parse(u.prefs)), assigned: await assigned(c, u.id) })
 })
 app.post('/cheers/seen', async c => { await c.env.DB.prepare('UPDATE cheers SET seen=1 WHERE student_id=? AND seen=0').bind(c.get('user').id).run(); return c.json({ ok: true }) })
 app.get('/progress', async c => {
@@ -167,7 +167,7 @@ app.post('/chest', async c => { const u = c.get('user'); need(u.role === 'studen
 app.get('/game', async c => c.json(Object.fromEntries((await c.env.DB.prepare('SELECT game,best FROM game_scores WHERE user_id=?').bind(c.get('user').id).all<any>()).results.map(r => [r.game, r.best]))))
 app.post('/game', async c => {
   const b = await body(c), u = c.get('user'), game = String(b.game); need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403)
-  need(Object.hasOwn(GAMES, game), 'اللعبة غير موجودة.'); const score = int(b.score, 'النتيجة', 0, 150)
+  need(Object.hasOwn(GAMES, game) && await allows(c, u, GAME_FEATURE[game]), 'اللعبة غير موجودة.'); const score = int(b.score, 'النتيجة', 0, 150)
   const old = await c.env.DB.prepare('SELECT best FROM game_scores WHERE user_id=? AND game=?').bind(u.id, game).first<{ best: number }>()
   if (score > (old?.best ?? 0)) await c.env.DB.prepare('INSERT INTO game_scores (user_id,game,best,day) VALUES (?1,?2,?3,?4) ON CONFLICT DO UPDATE SET best=MAX(best,?3),day=?4').bind(u.id, game, score, today()).run()
   return c.json({ best: Math.max(score, old?.best ?? 0), record: score > (old?.best ?? 0) && !!old, gain: score >= GAME_MIN ? await record(c, u, 'game', game) : null })
@@ -184,7 +184,7 @@ app.delete('/phrases/:id', async c => { await c.env.DB.prepare('DELETE FROM my_p
 app.get('/voice', async c => c.json((await c.env.DB.prepare('SELECT letter,level,day FROM voice_letters WHERE user_id=?').bind(c.get('user').id).all()).results))
 app.post('/voice', async c => {
   const u = c.get('user'), b = await body(c), level = int(b.level, 'التقدير', 1, 3), letter = String(b.letter ?? '')
-  need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403); need(LETTERS.includes(letter), 'اختر الحرف.')
+  need(u.role === 'student', 'التقدّم يُسجَّل لحسابات الطلاب فقط.', 403); need(LETTERS.includes(letter), 'اختر الحرف.'); need(await allows(c, u, 'voice'), 'هذا القسم ليس ضمن واجهتك.', 403)
   await c.env.DB.prepare('INSERT INTO voice_letters (user_id,letter,level,day) VALUES (?1,?2,?3,?4) ON CONFLICT DO UPDATE SET level=?3,day=?4').bind(u.id, letter, level, today()).run()
   return c.json(await record(c, u, 'voice', letter))
 })
@@ -195,7 +195,7 @@ app.route('/me/guardians', guardians)
 app.route('/parent', family)
 app.get('/content/:module', async c => {
   const u = c.get('user')
-  const all = isStaff(u)
+  const all = isStaff(u); if (u.role === 'student' && !await allows(c, u, CONTENT_FEATURE[c.req.param('module')])) return c.json([])
   const q = c.env.DB.prepare(`SELECT id,title,body,data,url,ref,captions,(SELECT json_group_object(cell,url) FROM cell_media WHERE content_id=content.id) clips FROM content WHERE module=? AND published=1 ${all ? '' : 'AND ' + forNeed('needs')} ORDER BY sort,id`)
   return c.json((await (all ? q.bind(c.req.param('module')) : q.bind(c.req.param('module'), u.need)).all()).results)
 })

@@ -65,7 +65,7 @@ function Shell({ items, home }: { items: Item[]; home: string }) {
   useEffect(() => { setMore(false); scrollTo(0, 0); if (first.current) first.current = false; else main.current?.focus({ preventScroll: true }) }, [loc.pathname])
   const out = async () => { await api('/auth/logout', 'POST', {}).catch(() => {}); await reload() }
   const link = (i: Item) => <NavLink key={i.to} to={i.to} end={i.to === home} className="nav"><Icon n={i.icon} />{i.label}</NavLink>
-  const tabs = student ? items.filter(i => i.tab) : items.slice(0, 4), inLearn = !!zone && !tabs.some(i => i.to === '/' + zone)
+  const tabs = student ? items.filter(i => i.tab) : items.slice(0, 4), foreign = student && !!zone && zone !== 'suggestions' && !items.some(i => i.to === '/' + zone), inLearn = !!zone && !tabs.some(i => i.to === '/' + zone)
   const foot = <>{staff && <NavLink to={home === '/' ? '/admin' : '/view'} className="nav"><Icon n="eye" />{home === '/' ? 'لوحة الإدارة' : 'عاين واجهة الطالب'}</NavLink>}<NavLink to={staff ? '/admin/profile' : '/profile'} className="nav"><Icon n="user" />حسابي</NavLink><button type="button" className="nav" onClick={out}><Icon n="logout" />خروج</button></>
   const list = (k: string) => items.map((i, n) => <div key={k + i.to}>{i.group && i.group !== items[n - 1]?.group && <p className="ngroup">{i.group}</p>}{link(i)}</div>)
   return <div className={'shell' + (admin ? ' admin' : '')}><a className="skip" href="#main">انتقل إلى المحتوى</a>
@@ -73,7 +73,7 @@ function Shell({ items, home }: { items: Item[]; home: string }) {
     <main className="main" id="main" ref={main} tabIndex={-1}>
       {(admin || !student) && <div className="top noprint"><Link className="brand" to={home}><Logo size={28} />{settings.name}</Link></div>}<Tools />
       {staff && !admin && <div className="peekbar noprint" role="group" aria-label="الواجهة التي تعاينها">{needs.map(n => <button key={n.key} type="button" aria-pressed={me.key === n.key} onClick={() => setView(n.key)}>{n.label}</button>)}</div>}
-      {user!.must_change && <p className="notice"><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={staff ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
+      {user!.must_change && <p className="notice"><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={staff ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}>{foreign ? <Navigate to={home === '/' && !staff ? '/' : '/view'} replace /> : <Outlet />}</Suspense></main>
     <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={25} />{SHORT[i.label] ?? i.label}</NavLink>)}{(!student || staff) && <button type="button" onClick={() => setMore(true)}><Icon n="more" size={25} />المزيد</button>}</nav>
     {more && <Modal title="كل الأقسام" onClose={() => setMore(false)}><nav>{list('m')}{foot}</nav></Modal>}</div>
 }

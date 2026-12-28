@@ -150,11 +150,13 @@ test('قاموس الإشارة، وحذف المقاطع مع أصحابها', 
 })
 test('حد محاولات الدخول', async () => { let r; for (let i = 0; i < 11; i++) r = await anon('/auth/login', 'POST', { email: mail('none'), password: 'x' }); assert.equal(r.s, 429) })
 test('ضعف السمع والنطق: تدريب الصوت، وعباراتي، والتسميع باللمس، والحلقة بالكتابة', async () => {
+  const v = client(); await reg(v, 'student-voice', { need: 'mute' })
   const n = (await s1('/boot')).d.needs, f = k => n.find(x => x.key === k).features
   assert.deepEqual(n.map(x => x.key), ['deaf', 'mute']); assert.ok(['audio', 'aac'].every(x => f('mute').includes(x))); assert.ok(['sign', 'aac'].every(x => f('deaf').includes(x))); assert.ok(!f('deaf').includes('audio'))
-  assert.equal((await s1('/voice', 'POST', { letter: 'x', level: 1 })).s, 400); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 4 })).s, 400); assert.equal((await t1('/voice', 'POST', { letter: 'ر', level: 1 })).s, 403)
-  assert.ok((await s1('/voice', 'POST', { letter: 'ر', level: 3 })).d.gained >= 10); assert.equal((await s1('/voice', 'POST', { letter: 'ر', level: 2 })).d.gained, 0); assert.equal((await s1('/voice')).d[0].level, 2)
-  const sid = users[mail('student1')].id; assert.deepEqual((await t1('/staff/students/' + sid)).d.voice, [{ letter: 'ر', level: 2 }])
+  assert.equal((await v('/voice', 'POST', { letter: 'x', level: 1 })).s, 400); assert.equal((await v('/voice', 'POST', { letter: 'ر', level: 4 })).s, 400); assert.equal((await t1('/voice', 'POST', { letter: 'ر', level: 1 })).s, 403)
+  assert.ok((await v('/voice', 'POST', { letter: 'ر', level: 3 })).d.gained >= 10); assert.equal((await v('/voice', 'POST', { letter: 'ر', level: 2 })).d.gained, 0); assert.equal((await v('/voice')).d[0].level, 2)
+  const sid = users[mail('student1')].id; const vid = (await v('/boot')).d.user.id; assert.deepEqual((await admin('/staff/students/' + vid)).d.voice, [{ letter: 'ر', level: 2 }])
+  const task = { title: 'مهمة', target: 1, points: 5 }; assert.equal((await admin(`/staff/students/${sid}/tasks`, 'POST', { ...task, event_type: 'voice' })).s, 400); assert.equal((await admin(`/staff/students/${vid}/tasks`, 'POST', { ...task, event_type: 'voice' })).s, 200)
   await s1('/phrases', 'POST', { text: 'عبارتي' }); await s1('/phrases', 'POST', { text: 'عبارتي' }); const p = (await s1('/phrases')).d; assert.equal(p.length, 1)
   await t1('/phrases/' + p[0].id, 'DELETE'); assert.equal((await s1('/phrases')).d.length, 1, 'لا يحذف عبارة غيره'); assert.deepEqual((await t1('/phrases')).d, []); await s1('/phrases/' + p[0].id, 'DELETE'); assert.equal((await s1('/phrases')).d.length, 0)
   const send = x => s1('/recite', 'POST', { surah: 112, from: 1, to: 4, ...x })
@@ -193,7 +195,7 @@ test('البث المباشر: المعلم وحده يبث، والطالب ل�
 })
 
 test('رحلة النور وتحدي الدقيقة: مصابيح من المهام، وصندوق مرة واحدة، وأفضل نتيجة', async () => {
-  const c = client(); await reg(c, 'student6', { need: 'deaf' }); const play = (game, score) => c('/game', 'POST', { game, score })
+  const c = client(); await reg(c, 'student6', { need: 'mute' }); const play = (game, score) => c('/game', 'POST', { game, score })
   assert.equal((await play('x', 5)).s, 400); assert.equal((await play('gap', 151)).s, 400); assert.equal((await play('gap', -1)).s, 400); assert.equal((await t1('/game', 'POST', { game: 'gap', score: 5 })).s, 403); assert.equal((await c('/progress', 'POST', { type: 'game', ref: 'gap' })).s, 400)
   assert.equal((await play('gap', 2)).d.gain, null); const a = (await play('gap', 9)).d; assert.equal(a.record, true); assert.ok(a.gain.gained >= 10); assert.ok(a.gain.tasks.includes('العب تحدي الدقيقة'))
   const b = (await play('gap', 4)).d; assert.equal(b.best, 9); assert.equal(b.record, false); assert.equal(b.gain.gained, 0); assert.equal((await c('/game')).d.gap, 9)
@@ -222,4 +224,18 @@ test('الأقسام الفارغة لا تُعلن للطالب', async () => {
   assert.equal(await has(), false); const x = { module: 'enrich', title: 'نص', body: 'نص للقراءة', url: '', published: true }
   assert.equal((await admin('/staff/t/content', 'POST', { ...x, needs: ['mute'] })).s, 200); assert.equal(await has(), false)
   assert.equal((await admin('/staff/t/content', 'POST', { ...x, needs: [] })).s, 200); assert.equal(await has(), true)
+})
+test('كل نوع يرى أقسامه فقط، ولو طلب غيرها مباشرة', async () => {
+  const d = client(), m = client(); await reg(d, 'only-deaf', { need: 'deaf' }); await reg(m, 'only-mute', { need: 'mute' })
+  const add = async x => assert.equal((await admin('/staff/t/content', 'POST', { title: 'كلمة', body: 'شرح', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', needs: [], published: true, ref: '112', ...x })).s, 200)
+  await add({ module: 'sign' }); const types = async c => (await c('/home')).d.tasks.map(t => t.event_type)
+  assert.ok((await d('/content/sign')).d.length); assert.deepEqual((await m('/content/sign')).d, []); assert.deepEqual((await m('/content/dict')).d, []); assert.deepEqual((await d('/content/makhraj')).d, [])
+  assert.ok((await d('/boot')).d.filled.includes('sign')); assert.ok(!(await m('/boot')).d.filled.includes('sign')); assert.equal((await m('/home')).d.sign, null)
+  const td = await types(d), tm = await types(m); assert.ok(td.includes('sign') && !td.includes('voice') && !td.includes('letter')); assert.ok(tm.includes('voice') && tm.includes('letter') && !tm.includes('sign') && !tm.includes('word'))
+  const p = (c, type, ref) => c('/progress', 'POST', { type, ref }); assert.equal((await p(d, 'letter', 'ب')).s, 400); assert.equal((await p(m, 'letter', 'ب')).s, 200)
+  assert.equal((await d('/voice', 'POST', { letter: 'ب', level: 1 })).s, 403); assert.equal((await d('/voice')).d.length, 0); assert.equal((await m('/voice', 'POST', { letter: 'ب', level: 1 })).s, 200)
+  assert.equal((await d('/game', 'POST', { game: 'makhraj', score: 5 })).s, 400); assert.equal((await m('/game', 'POST', { game: 'sign', score: 5 })).s, 400); assert.equal((await m('/game', 'POST', { game: 'gap', score: 5 })).s, 200)
+  // تفعيل أداة النوع الآخر يدويًا لا يفتح شيئًا
+  await d('/me', 'PATCH', { prefs: { features: { voice: true, articulation: true } } }); assert.equal((await p(d, 'letter', 'ب')).s, 400)
+  const f = async c => (await c('/content/fact')).d.map(x => x.title); const fd = await f(d), fm = await f(m); assert.ok(fd.length && fm.length && !fd.some(x => fm.includes(x)))
 })
