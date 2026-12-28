@@ -1,6 +1,6 @@
 // يضمّن dist داخل الخادم، للنشر حين يتعذّر رفع الملفات الثابتة منفصلة
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', woff: 'font/woff', png: 'image/png', json: 'application/json' }
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', svg: 'image/svg+xml', woff2: 'font/woff2', woff: 'font/woff', png: 'image/png', json: 'application/json', webmanifest: 'application/manifest+json' }
 const files = {}
 for (const e of readdirSync('dist', { recursive: true, withFileTypes: true })) {
   if (!e.isFile() || e.name === '_headers') continue

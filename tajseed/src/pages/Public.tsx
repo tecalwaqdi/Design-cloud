@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { FEATURES, type Feature } from '../../shared/config'
 import { Rosette } from '../motif'
+import { Install } from '../install'
 import { Btn, Check, Field, Icon, Logo, type Need, api, useAct, useApp } from '../core'
 
 const Top = ({ children }: { children?: React.ReactNode }) => { const { settings } = useApp(); return <div className="pubtop"><Link to="/" className="brand"><Logo />{settings.name}</Link><div className="row">{children}</div></div> }
@@ -14,7 +15,7 @@ export function Landing() {
   const { settings, needsSetup } = useApp(), open = settings.registration_open === '1'
   if (needsSetup) return <Navigate to="/setup" replace />
   return <main className="gate navy"><Rosette /><header><span className="brand"><Logo />{settings.name}</span><Link className="btn quiet sm" to="/login">دخول</Link></header>
-    <div className="gatebody"><div><h1>{settings.slogan || settings.name}</h1><p>اختر الطريقة التي تناسبك لنبدأ معًا</p></div><Types to={k => open ? `/register?need=${k}` : '/login'} /><p className="gatefoot">لديك حساب؟ <Link to="/login">سجّل الدخول</Link></p></div></main>
+    <div className="gatebody"><div><h1>{settings.slogan || settings.name}</h1><p>اختر الطريقة التي تناسبك لنبدأ معًا</p></div><Types to={k => open ? `/register?need=${k}` : '/login'} /><p className="gatefoot">لديك حساب؟ <Link to="/login">سجّل الدخول</Link></p><Install /></div></main>
 }
 const Frame = ({ children, title, text }: { children: React.ReactNode; title: string; text?: React.ReactNode }) => { const name = useApp().settings.name; return <div className="signin"><header className="navy"><Rosette /><Link className="brand" to="/"><Logo />{name}</Link><div><h1>{title}</h1>{text && <p>{text}</p>}</div></header><main>{children}</main></div> }
 
@@ -28,6 +29,7 @@ export function Login() {
       <Btn type="submit" kind="big full" disabled={act.busy}>{forgot ? 'أرسل الطلب' : 'ادخل'}<Icon n="next" /></Btn></>}
     <button type="button" className="link" onClick={() => { setForgot(!forgot); setSent(false) }}>{forgot ? 'رجوع إلى الدخول' : 'نسيت كلمة المرور؟'}</button>
     {open && <div className="newhere"><h2>حساب جديد</h2><Link className="btn quiet" to="/register">أنا طالب</Link><Link className="btn quiet" to="/register?role=parent">أنا ولي أمر</Link>{settings.teacher_signup === '1' && <Link className="btn quiet" to="/register?role=teacher">أنا معلم</Link>}</div>}
+    <Install />
   </form></Frame>
 }
 
