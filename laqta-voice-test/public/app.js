@@ -262,10 +262,12 @@ document.addEventListener("visibilitychange", () => {
 async function join(name) {
   const s = await session();
   room = s.roomId;
-  zg = new ZegoExpressEngine(s.appId, s.server);
-  zg.setLogConfig({ logLevel: "error", remoteLogLevel: "error" });
+  if (!zg) { // one engine for the life of the page: destroying it cuts off the goodbye to the room
+    zg = new ZegoExpressEngine(s.appId, s.server);
+    zg.setLogConfig({ logLevel: "error", remoteLogLevel: "error" });
+    listen();
+  }
   if (!(await zg.checkSystemRequirements("webRTC")).result) throw fail("unsupported");
-  listen();
   try {
     localStream = await zg.createZegoStream({
       camera: { video: false, audio: { AEC: true, ANS: true, AGC: true } },
@@ -298,9 +300,8 @@ function leave() {
       zg.destroyStream(localStream);
     }
     if (room) zg.logoutRoom(room);
-    zg.destroyEngine();
   }
-  zg = localStream = room = undefined;
+  localStream = room = undefined;
   muted = publishing = false;
   members.clear();
   $("mic").setAttribute("aria-pressed", "false");
@@ -323,7 +324,7 @@ $("join").onsubmit = async (e) => {
     store.set("laqta-name", name);
     keepAwake();
     await shutter($("iris"), () => {
-      if (!zg) return;
+      if (!joined) return;
       $("join").hidden = true;
       $("room").hidden = false;
     });
@@ -343,7 +344,7 @@ $("mic").onclick = () => {
   if (muted) setLevel(userID, 0);
 };
 $("leave").onclick = () => shutter($("iris"), () => {
-  if (zg) leave();
+  if (joined) leave();
   openMark($("mark"));
 });
 function details() {
@@ -361,7 +362,7 @@ $("copy").onclick = async () => {
     $("copy").textContent = "تم النسخ";
   } catch { $("copy").textContent = "صوّر الشاشة بدل النسخ"; }
 };
-addEventListener("pagehide", () => { if (zg) leave(); });
+addEventListener("pagehide", () => { if (joined) leave(); });
 
 $("name").value = store.get("laqta-name") || "";
 strands($("strands"), () => Math.max(0, ...levels.values()));
