@@ -33,6 +33,7 @@
       <div><dt>التأخير</dt><dd id="delay">–</dd></div>
       <div><dt>الفقد</dt><dd id="loss">–</dd></div>
     </dl>
+    <button id="details" class="plain">تفاصيل الاتصال</button>
     <p id="notice" class="error" role="alert"></p>
     <nav>
       <button id="mic" class="round" aria-pressed="false" aria-label="كتم المايك">
@@ -71,6 +72,11 @@
     </g>
   </svg>
 </template>
+<dialog id="panel" aria-label="تفاصيل الاتصال">
+  <pre id="report" dir="ltr"></pre>
+  <div><button id="copy" class="primary">نسخ</button><button id="closePanel" class="plain">إغلاق</button></div>
+</dialog>
+<script src="diag.js"></script>
 <script src="vendor/zego.js"></script>
 <script src="app.js" type="module"></script>
 </body>

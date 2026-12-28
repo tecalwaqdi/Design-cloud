@@ -34,14 +34,14 @@ const FAKE = `window.ZegoExpressEngine = class {
   async createZegoStream() { if (window.denyMic) throw new Error("denied"); return {} }
   async loginRoom(r, t, user) { this.r = r; this.user = user;
     this.bus.onmessage = ({ data: d }) => {
-      if (d.t === "hi") { if (!this.seen.has(d.pub)) { this.seen.add(d.pub); if (this.pub) this.hi() }
+      if (d.t === "hi") { if (!this.seen.has(d.pub)) { this.seen.add(d.pub); this.emit("roomUserUpdate", r, "ADD", [d.user]); if (this.pub) this.hi() }
         this.emit("roomStreamUpdate", r, "ADD", [{ streamID: d.pub, user: d.user }]) }
-      if (d.t === "bye") { this.emit("roomStreamUpdate", r, "DELETE", [{ streamID: d.pub }]); }
+      if (d.t === "bye") { this.emit("roomStreamUpdate", r, "DELETE", [{ streamID: d.pub }]); this.emit("roomUserUpdate", r, "DELETE", [d.user]) }
       if (d.t === "mic") this.emit("remoteMicStatusUpdate", d.pub, d.mute ? "MUTE" : "OPEN");
       if (d.t === "msg") this.emit("IMRecvBroadcastMessage", r, [{ fromUser: d.user, message: d.m }]) };
     return true }
   hi() { this.bus.postMessage({ t: "hi", user: this.user, pub: this.pub }) }
-  startPublishingStream(id) { this.pub = id; this.hi(); return true }
+  startPublishingStream(id) { this.pub = id; this.hi(); setTimeout(() => this.emit("publisherStateUpdate", { streamID: id, state: "PUBLISHING", errorCode: 0 })); return true }
   async startPlayingStream(id) { if (id.includes("dead")) return new Promise(() => {}); setTimeout(() => { this.emit("playerStateUpdate", { streamID: id, state: "PLAYING" }); this.emit("playQualityUpdate", id, { peerToPeerDelay: 184, peerToPeerPacketLostRate: 0.004 }); this.emit("soundLevelUpdate", [{ streamID: id, soundLevel: 30 }]) }, 50); return {} }
   createRemoteStreamView() { return { playAudio() {}, stop() {} } }
   mutePublishStreamAudio(s, mute) { this.bus.postMessage({ t: "mic", pub: this.pub, mute }); return true }
@@ -155,14 +155,20 @@ try {
   // Our own leftover stream is ignored; a stranger's dead stream disappears by itself.
   await a.evaluate(() => {
     const bus = new BroadcastChannel("zego");
-    bus.postMessage({ t: "hi", user: { userID: "x", userName: "شبح" }, pub: "s-dead-1" });
-    bus.postMessage({ t: "hi", user: { userID: "x", userName: "أنا القديم" }, pub: `s-${localStorage.getItem("laqta-id")}-1` });
+    bus.postMessage({ t: "hi", user: { userID: "dead", userName: "شبح" }, pub: "s-dead-1" });
+    bus.postMessage({ t: "hi", user: { userID: localStorage.getItem("laqta-id"), userName: "أنا القديم" }, pub: `s-${localStorage.getItem("laqta-id")}-1` });
   });
-  for (const p of [a, b]) await p.getByText("شبح").waitFor();
+  // Audio that never arrives: the person stays, with an honest status, until ZEGO says they left.
+  for (const p of [a, b]) await p.locator("li", { hasText: "شبح" }).getByText("الصوت لا يصل").waitFor({ timeout: 15000 });
+  assert.equal(await a.locator("li").count(), 3);
+  await a.evaluate(() => new BroadcastChannel("zego").postMessage({ t: "bye", user: { userID: "dead", userName: "شبح" }, pub: "s-dead-1" }));
   for (const p of [a, b]) {
-    await p.getByText("شبح").waitFor({ state: "detached", timeout: 13000 });
+    await p.getByText("شبح").waitFor({ state: "detached" });
     assert.equal(await p.locator("li").count(), 2);
   }
+  await a.click("#details");
+  assert.match(await a.textContent("#report"), /play PLAYING/);
+  await a.click("#closePanel");
   console.log("ok rejoin");
 
   await a.click("#mic");

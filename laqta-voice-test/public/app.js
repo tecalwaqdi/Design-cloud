@@ -13,7 +13,7 @@ if (!/^[a-f0-9]{16}$/.test(userID || "")) {
   store.set("laqta-id", userID);
 }
 let streamID; // new for every entry: s-<userID>-<time>
-const GONE_AFTER = 10000; // a stream silent this long belongs to someone who closed the page
+const SLOW_AFTER = 12000; // one ZEGO attempt takes about 10 s before it tries another route
 
 const ERRORS = {
   bad_link: "الرابط ناقص أو غير صحيح. اطلب الرابط الكامل.",
@@ -28,13 +28,17 @@ const fail = (kind) => Object.assign(new Error(kind), { kind });
 let zg, room, localStream, wakeLock;
 let muted = false;
 let joined = false;
+let publishing = false;
+let country = "";
+const members = new Map(); // userID -> name, as ZEGO reports the room
 const people = new Map(); // userID -> seat element
-const views = new Map(); // remote streamID -> { name, view, timer }
+const views = new Map(); // remote streamID -> { name, view, timer, playing, slow, muted }
 const stats = new Map(); // remote streamID -> { delay, loss }
 
 async function session() {
   const res = await fetch(`/api/session?${new URLSearchParams({ k: code, user: userID })}`);
   const data = await res.json();
+  if (data.country) country = data.country;
   if (!res.ok) throw fail(ERRORS[data.error] ? data.error : "join");
   return data;
 }
@@ -49,7 +53,6 @@ function addPerson(id, name) {
   if (id === userID) li.className = "me";
   people.set(id, li);
   $("seats").append(li);
-  setState(id, id === userID ? "أنت" : "جاري توصيل الصوت");
   $("alone").hidden = people.size > 1;
 }
 function removePerson(id) {
@@ -62,6 +65,20 @@ function setState(id, text) {
   const li = people.get(id);
   if (li) li.querySelector(".state").textContent = text;
 }
+// The one place that decides who has a seat and what it says. Nobody is hidden because audio is slow.
+function refresh(id) {
+  if (id === userID) {
+    if (muted) return setState(id, "المايك مكتوم");
+    return setState(id, publishing ? "أنت" : "جاري توصيل صوتك");
+  }
+  const entry = [...views].find(([stream]) => ownerOf(stream) === id)?.[1];
+  const name = entry?.name || members.get(id);
+  if (!name) return removePerson(id);
+  addPerson(id, name);
+  if (!entry) return setState(id, "صوته لم يصل بعد");
+  if (entry.playing) return setState(id, entry.muted ? "المايك مكتوم" : "متصل بالصوت");
+  setState(id, entry.slow ? "الصوت لا يصل، نعيد المحاولة" : "جاري توصيل الصوت");
+}
 const levels = new Map(); // userID -> 0..1
 function setLevel(id, raw) {
   if (!people.has(id)) return;
@@ -73,7 +90,6 @@ const ownerOf = (stream) => stream.split("-")[1];
 const startOf = (stream) => Number(stream.split("-")[2]);
 
 /* ---------- audio ---------- */
-// Seats follow streams, not Zego's user list, which keeps people who closed the page for a while.
 function addStream(stream, name) {
   const owner = ownerOf(stream);
   if (views.has(stream) || !owner || owner === userID) return; // our own previous session
@@ -84,21 +100,23 @@ function addStream(stream, name) {
   }
   const entry = { name };
   views.set(stream, entry);
-  addPerson(owner, name);
-  waitFor(stream, entry);
+  waitFor(entry, owner);
+  refresh(owner);
   play(stream, entry);
 }
-function waitFor(stream, entry) {
-  entry.timer ??= setTimeout(() => removePerson(ownerOf(stream)), GONE_AFTER);
+function waitFor(entry, owner) {
+  entry.playing = false;
+  entry.timer ??= setTimeout(() => { entry.slow = true; refresh(owner); }, SLOW_AFTER);
 }
 async function play(stream, entry) {
   try {
-    const media = await zg.startPlayingStream(stream, { video: false, audio: true });
+    const media = await zg.startPlayingStream(stream);
     if (views.get(stream) !== entry) return;
     entry.view = zg.createRemoteStreamView(media);
     entry.view.playAudio();
   } catch (e) {
     console.error(e);
+    laqtaDiag.add(`play failed ${e?.errorCode ?? e?.name ?? ""}`);
     setTimeout(() => { if (views.get(stream) === entry) play(stream, entry); }, 4000);
   }
 }
@@ -110,7 +128,7 @@ function stopPlaying(stream) {
   clearTimeout(entry.timer);
   entry.view?.stop();
   zg.stopPlayingStream(stream);
-  removePerson(ownerOf(stream));
+  refresh(ownerOf(stream));
   showStats();
 }
 function showStats() {
@@ -157,31 +175,56 @@ $("gift").onclick = async () => {
 };
 
 /* ---------- room ---------- */
+// ZEGO puts its numeric reason inside a long English text; "err:3002" means a firewall blocked the audio.
+const reason = (r) => String(r.extendedData || "").match(/reason:\s*\d+|err:\s*\d+/g)?.slice(0, 2).join(" ") || "";
 function listen() {
+  zg.on("roomUserUpdate", (_, type, users) => {
+    for (const u of users) {
+      if (u.userID === userID) continue;
+      type === "ADD" ? members.set(u.userID, u.userName || "ضيف") : members.delete(u.userID);
+      refresh(u.userID);
+    }
+  });
   zg.on("roomStreamUpdate", (_, type, list) => {
-    for (const s of list) type === "ADD" ? addStream(s.streamID, s.user.userName || "ضيف") : stopPlaying(s.streamID);
+    for (const s of list) {
+      if (ownerOf(s.streamID) !== userID) laqtaDiag.add(`their stream ${type}`);
+      type === "ADD" ? addStream(s.streamID, s.user.userName || "ضيف") : stopPlaying(s.streamID);
+    }
   });
   zg.on("playerStateUpdate", (r) => {
+    laqtaDiag.add(`play ${r.state} ${r.errorCode || ""} ${reason(r)}`);
     const entry = views.get(r.streamID);
     if (!entry) return;
     if (r.state === "PLAYING") {
       clearTimeout(entry.timer);
       entry.timer = undefined;
-      addPerson(ownerOf(r.streamID), entry.name);
-      setState(ownerOf(r.streamID), "متصل بالصوت");
+      entry.playing = true;
+      entry.slow = false;
     } else {
-      setState(ownerOf(r.streamID), "جاري توصيل الصوت");
       stats.delete(r.streamID);
       showStats();
-      waitFor(r.streamID, entry);
+      waitFor(entry, ownerOf(r.streamID));
     }
+    refresh(ownerOf(r.streamID));
   });
   zg.on("publisherStateUpdate", (r) => {
-    if (r.state === "NO_PUBLISH" && r.errorCode) $("notice").textContent = "صوتك لا يصل للغرفة. اخرج وادخل مرة ثانية.";
+    laqtaDiag.add(`publish ${r.state} ${r.errorCode || ""} ${reason(r)}`);
+    if (r.streamID !== streamID) return;
+    publishing = r.state === "PUBLISHING";
+    refresh(userID);
+    if (publishing) $("notice").textContent = "";
+    else if (r.errorCode) $("notice").textContent = r.state === "NO_PUBLISH"
+      ? "صوتك لا يصل للغرفة. اخرج وادخل مرة ثانية."
+      : "شبكتك تعطل الصوت، ونجرب طريقًا آخر.";
   });
-  zg.on("remoteMicStatusUpdate", (stream, status) =>
-    setState(ownerOf(stream), status === "MUTE" ? "المايك مكتوم" : "متصل بالصوت"));
+  zg.on("remoteMicStatusUpdate", (stream, status) => {
+    const entry = views.get(stream);
+    if (!entry) return;
+    entry.muted = status === "MUTE";
+    refresh(ownerOf(stream));
+  });
   zg.on("roomStateUpdate", (_, state) => {
+    laqtaDiag.add(`room ${state}`);
     $("conn").textContent = { CONNECTED: "متصل", CONNECTING: "جاري إعادة الاتصال", DISCONNECTED: "انقطع الاتصال" }[state];
     $("conn").classList.toggle("bad", state !== "CONNECTED");
     if (state === "DISCONNECTED" && joined) {
@@ -233,9 +276,10 @@ async function join(name) {
     throw fail("mic");
   }
   addPerson(userID, name);
+  refresh(userID);
   // The SDK retries silently for a long time when its server is unreachable.
   await Promise.race([
-    zg.loginRoom(room, s.token, { userID, userName: name }),
+    zg.loginRoom(room, s.token, { userID, userName: name }, { userUpdate: true }),
     new Promise((_, reject) => setTimeout(() => reject(fail("join")), 15000)),
   ]);
   joined = true;
@@ -257,7 +301,8 @@ function leave() {
     zg.destroyEngine();
   }
   zg = localStream = room = undefined;
-  muted = false;
+  muted = publishing = false;
+  members.clear();
   $("mic").setAttribute("aria-pressed", "false");
   $("notice").textContent = "";
   for (const id of [...people.keys()]) removePerson(id);
@@ -294,13 +339,28 @@ $("mic").onclick = () => {
   if (!zg.mutePublishStreamAudio(localStream, !muted)) return;
   muted = !muted;
   $("mic").setAttribute("aria-pressed", String(muted));
-  setState(userID, muted ? "المايك مكتوم" : "أنت");
+  refresh(userID);
   if (muted) setLevel(userID, 0);
 };
 $("leave").onclick = () => shutter($("iris"), () => {
   if (zg) leave();
   openMark($("mark"));
 });
+function details() {
+  return [`country ${country || "?"}`, navigator.userAgent.match(/\(([^)]*)\)/)?.[1] || "", laqtaDiag.text()].join("\n");
+}
+$("details").onclick = () => {
+  $("report").textContent = details();
+  $("copy").textContent = "نسخ";
+  $("panel").showModal();
+};
+$("closePanel").onclick = () => $("panel").close();
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("report").textContent);
+    $("copy").textContent = "تم النسخ";
+  } catch { $("copy").textContent = "صوّر الشاشة بدل النسخ"; }
+};
 addEventListener("pagehide", () => { if (zg) leave(); });
 
 $("name").value = store.get("laqta-name") || "";

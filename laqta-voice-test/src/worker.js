@@ -35,6 +35,7 @@ export default {
       appId,
       server: ZEGO_SERVER_URL,
       roomId: ROOM_ID,
+      country: request.cf?.country || "",
       token: await generateToken04(appId, userId, ZEGO_SERVER_SECRET, TOKEN_TTL),
     });
   },
