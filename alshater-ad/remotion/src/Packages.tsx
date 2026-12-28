@@ -6,7 +6,8 @@ import '@fontsource/almarai/800.css';
 import '@fontsource/noto-sans/700.css';
 import { AR, C, EN } from './fx';
 import { Mark, Wordmark } from './logo';
-import { IcPhone } from './icons';
+import { IcAt, IcGlobe, IcPhone, IcPin } from './icons';
+import { CONTACT } from './data';
 
 /* «باقات قسم التقنية والتطوير» v2 (client: one design per service, ordered tiers, light & clean, no prices).
    Series of 4 posts (1080×1350), tiers side by side (client: «الباقات جنب بعض»): website · store · app · systems. Each has 3 cumulative tiers 01 → 02 → 03.
@@ -116,12 +117,37 @@ const TierCol: React.FC<{ t: Tier; n: number; featured: boolean }> = ({ t, n, fe
   );
 };
 
+/* contact footer (client): general administration number, both addresses and social accounts */
+const Footer: React.FC = () => {
+  const lbl = { fontFamily: AR, fontWeight: 800, fontSize: 21, color: NAVY } as const;
+  const txt = { fontFamily: AR, fontWeight: 700, fontSize: 19, color: MUTED, lineHeight: 1.35 } as const;
+  const en = { fontFamily: EN, fontWeight: 700, fontSize: 21, color: NAVY, direction: 'ltr' as const, unicodeBidi: 'isolate' as const };
+  return (
+    <div style={{ alignSelf: 'stretch', direction: 'rtl', background: '#fff', border: `1.5px solid ${LINE}`, borderRadius: 24, padding: '14px 22px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 18 }}>
+        {CONTACT.branches.map((b) => (
+          <div key={b.name} style={{ flex: 1, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <div style={{ marginTop: 2 }}><IcPin size={26} color={GREEN} sw={4.5} /></div>
+            <div><div style={lbl}>{b.name}</div><div style={txt}>{b.addr}</div></div>
+          </div>
+        ))}
+      </div>
+      <div style={{ height: 1.5, background: LINE }} />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><IcPhone size={24} color={GREEN} sw={4.5} /><span style={lbl}>الإدارة العامة</span><span style={en}>{CONTACT.customer}</span></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IcGlobe size={24} color={GREEN} sw={4.5} /><span style={en}>{CONTACT.web}</span></div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}><IcAt size={24} color={GREEN} sw={4.5} /><span style={en}>{CONTACT.social}</span></div>
+      </div>
+    </div>
+  );
+};
+
 const PackagesPost: React.FC<{ s: Service }> = ({ s }) => (
   <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
     <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', right: -380, top: -420, background: 'radial-gradient(circle, rgba(111,227,174,0.38), rgba(111,227,174,0) 65%)' }} />
     <div style={{ position: 'absolute', width: 820, height: 820, borderRadius: '50%', left: -440, bottom: -380, background: 'radial-gradient(circle, rgba(8,24,84,0.12), rgba(8,24,84,0) 65%)' }} />
     {/* cards take only the height of their content; free space is spread evenly between the blocks */}
-    <AbsoluteFill style={{ padding: '50px 34px 44px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center' }}>
+    <AbsoluteFill style={{ padding: '36px 34px 30px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: 'center' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, direction: 'ltr' }}>
         <Mark size={70} arrowColor={NAVY} />
         <div style={{ filter: 'brightness(0) saturate(100%) invert(9%) sepia(60%) saturate(4000%) hue-rotate(225deg)' }}><Wordmark width={220} /></div>
@@ -147,6 +173,7 @@ const PackagesPost: React.FC<{ s: Service }> = ({ s }) => (
           <IcPhone size={36} color={GREEN} sw={4.5} />
         </div>
       </div>
+      <Footer />
     </AbsoluteFill>
   </AbsoluteFill>
 );
