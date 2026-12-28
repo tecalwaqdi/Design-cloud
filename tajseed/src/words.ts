@@ -16,3 +16,10 @@ const TOOLS = new Set('ان انا انه انهم انما ما وما فما �
 export const isTool = (x: Word) => x.keys.some(k => TOOLS.has(k))
 export const findWords = (q: string) => { const k = bare(q.trim(), ''); return k.length < 2 ? [] : allWords().filter(x => x.keys.some(y => y.includes(k))) }
 export const formsOf = (data: string) => data.split(/\s+/).filter(Boolean)
+
+const SAVED = 'tj-saved'
+/** كلمات حفظها الطالب في هذا الجهاز */
+export const savedWords = (): number[] => { try { return JSON.parse(localStorage.getItem(SAVED) ?? '[]') } catch { return [] } }
+export const toggleWord = (id: number) => { const s = savedWords(), n = s.includes(id) ? s.filter(x => x !== id) : [...s, id]; try { localStorage.setItem(SAVED, JSON.stringify(n)) } catch { /* لا يُحفظ */ } return n }
+/** كلمة بالإملاء المعتاد دون تشكيل ولا علامات */
+export const plain = (w: string) => bare(w, 'ا').replace(/[^\u0621-\u064A0-9 ]/g, ' ').replace(/ء/g, '').replace(/\s+/g, ' ').trim()

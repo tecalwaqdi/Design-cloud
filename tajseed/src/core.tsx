@@ -120,7 +120,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 export const ZONE: Record<string, { icon: string; label: string; hint: string }> = {
   tilawah: { icon: 'tilawah', label: 'التلاوة', hint: 'اقرأ السور' }, hifz: { icon: 'hifz', label: 'الحفظ', hint: 'احفظ آية آية' }, recite: { icon: 'recite', label: 'التسميع', hint: 'سمّع لمعلمك' },
   noorani: { icon: 'noorani', label: 'النورانية', hint: 'الحروف والحركات' }, voice: { icon: 'voice', label: 'تدريب الصوت', hint: 'درّب صوتك' }, makhraj: { icon: 'articulation', label: 'مخارج الحروف', hint: 'من أين يخرج الحرف؟' },
-  sign: { icon: 'sign', label: 'التفسير بالإشارة', hint: 'شاهد وافهم' }, dict: { icon: 'dict', label: 'قاموس الإشارة', hint: 'كلمة وإشارتها' }, aac: { icon: 'aac', label: 'لوحة التواصل', hint: 'قل ما تريد' },
+  sign: { icon: 'sign', label: 'التفسير بالإشارة', hint: 'شاهد وافهم' }, dict: { icon: 'dict', label: 'قاموس الإشارة', hint: 'كلمة وإشارتها' }, say: { icon: 'pen', label: 'اكتب وشاهد', hint: 'جملتك بالإشارة' }, aac: { icon: 'aac', label: 'لوحة التواصل', hint: 'قل ما تريد' },
   live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, journey: { icon: 'rocket', label: 'رحلة النور', hint: 'أضئ الطريق' }, game: { icon: 'clock', label: 'تحدي الدقيقة', hint: 'العب وتعلّم' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }

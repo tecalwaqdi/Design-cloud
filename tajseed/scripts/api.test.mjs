@@ -142,7 +142,7 @@ test('ولي الأمر يرى أبناءه فقط، وبرمز يُستعمل �
 })
 test('قاموس الإشارة، وحذف المقاطع مع أصحابها', async () => {
   const w = { module: 'dict', title: 'الرحمن', data: 'ٱلرَّحۡمَٰنِ', url: 'https://youtu.be/abcdefghijk', needs: [], published: true }
-  assert.equal((await admin('/staff/t/content', 'POST', { ...w, data: '' })).s, 400); assert.equal((await admin('/staff/t/content', 'POST', { ...w, url: '' })).s, 400)
+  assert.equal((await admin('/staff/t/content', 'POST', { ...w, url: '' })).s, 400)
   const id = (await admin('/staff/t/content', 'POST', w)).d.id; assert.ok((await s1('/content/dict')).d.some(x => x.id === id)); assert.ok((await s1('/progress', 'POST', { type: 'word', ref: String(id) })).d.gained >= 5); assert.equal((await s1('/progress', 'POST', { type: 'sign', ref: String(id) })).s, 400)
   const r = (await s1('/recite')).d[0]; assert.equal((await s3('/recite/' + r.id, 'DELETE')).s, 404); assert.equal((await s1('/recite/' + r.id, 'DELETE')).s, 200); assert.equal(await file(s1, r.url), 404)
   const url = await clip(s3); await s3('/recite', 'POST', { surah: 1, from: 1, to: 1, url }); assert.equal(await file(admin, url), 200)
@@ -202,4 +202,16 @@ test('رحلة النور وتحدي الدقيقة: مصابيح من المه�
   for (const [t, r] of [['read', '1'], ['ayah', '112:1'], ['ayah', '112:2'], ['letter', 'ب'], ['letter', 'ت'], ['voice', 'ر'], ...[1, 2, 3, 4].map(i => ['review', '112:' + i]), ['review', '1:1']]) { const g = await p(t, r); hit += g.chest ? 1 : 0; all.push(...g.tasks) }
   const m = (await c('/achievements')).d.metrics; assert.ok(m.task >= 5, `مهام: ${m.task}`); assert.equal(hit, 1)
   const o = await c('/chest', 'POST', {}); assert.equal(o.s, 200); assert.equal(o.d.gained, 30); assert.equal(o.d.points, m.points + 30); assert.equal((await c('/chest', 'POST', {})).s, 400); assert.equal((await c('/achievements')).d.metrics.chest, 1)
+})
+
+test('أحكام التجويد من رسم المصحف', async () => {
+  const { tajweed } = await import('../shared/tajweed.ts'), q = (await import('../shared/quran.json', { with: { type: 'json' } })).default, at = (s, n) => tajweed(q.find(x => x.id === s).ayahs[n - 1]).map(h => h.k).join()
+  for (const [s, n, r] of [[1, 7, 'izhar,lazim'], [112, 1, 'qalqala'], [113, 2, 'ikhfa,qalqala'], [105, 4, 'ikhfaM,idgham,ikhfa'], [104, 4, 'iqlab,ghunna'], [83, 32, 'munfasil,ghunna,munfasil,muttasil,lazim'], [111, 1, 'munfasil,idgham,qalqala'], [109, 1, 'munfasil']]) assert.equal(at(s, n), r, `${s}:${n}`)
+  // كل علامة مد مصنفة، عدا مد البدل
+  for (const s of q) for (const a of s.ayahs) assert.equal(tajweed(a).some(h => !h.w), false)
+})
+test('القاموس العام ومعلومة اليوم', async () => {
+  const w = { module: 'dict', title: 'مرحبا', ref: 'التحية', data: '', url: 'https://youtu.be/abcdefghijk', needs: [], published: true }
+  assert.equal((await admin('/staff/t/content', 'POST', { ...w, ref: 'غير موجود' })).s, 400); const r = await admin('/staff/t/content', 'POST', w); assert.equal(r.s, 200); assert.ok((await s1('/content/dict')).d.some(x => x.id === r.d.id && x.ref === 'التحية'))
+  assert.equal((await admin('/staff/t/content', 'POST', { module: 'fact', title: 'أ', body: '', url: '', needs: [], published: true })).s, 400); assert.ok((await s1('/content/fact')).d.length >= 8)
 })

@@ -62,5 +62,9 @@ export function journeyOf(m: Record<string, number>) {
   return { stage, lit, ready: lit === JOURNEY.step, name: STAGES[stage % STAGES.length][0], icon: STAGES[stage % STAGES.length][1] }
 }
 /** أقل نتيجة تُحتسب لعبًا، حتى لا تُنال النقاط بفتح اللعبة فقط */
-export const GAMES = { gap: 'الكلمة الناقصة', order: 'رتّب الآية', makhraj: 'من أين يخرج؟', sign: 'الإشارة والكلمة' } as const, GAME_MIN = 3
+export const GAMES = { gap: 'الكلمة الناقصة', order: 'رتّب الآية', makhraj: 'من أين يخرج؟', sign: 'الإشارة والكلمة', match: 'طابق البطاقات', tajweed: 'ما الحكم؟' } as const, GAME_MIN = 3
 export type Game = keyof typeof GAMES
+
+/* ——— قاموس الإشارة العام ——— */
+export const TOPICS = ['كلمات القرآن', 'الحروف', 'الأرقام', 'التحية', 'الأسرة', 'المدرسة', 'المسجد والعبادة', 'الوقت والأيام', 'المشاعر', 'الأفعال', 'الصفات', 'الألوان', 'الاتجاهات', 'الطعام', 'الأماكن', 'المهن', 'الصحة', 'أخرى']
+export const topicOf = (c: { ref: string; data: string }) => TOPICS.includes(c.ref) ? c.ref : c.data ? TOPICS[0] : 'أخرى'

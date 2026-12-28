@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite } from '../shared/config'
+import { AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite, TOPICS } from '../shared/config'
 import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
 import { dropMedia, mediaRoutes, playable, sweep } from './media'
 import { assigned, badgeList } from './progress'
@@ -24,11 +24,12 @@ const TABLES: Record<string, { label: string; order: string; teacher?: boolean; 
     if (teacher_id) need(await c.env.DB.prepare(`SELECT 1 FROM users WHERE id=? AND role IN ('teacher','admin')`).bind(teacher_id).first(), 'اختر معلمًا.')
     return { name: str(b.name, 'اسم الفصل', 80), code: str(b.code, 'رمز الفصل', 20, false) || tempPassword().slice(0, 6), teacher_id } } },
   content: { label: 'محتوى', order: 'module,sort,id', teacher: true, read: async (b, c) => {
-    const module = String(b.module); need(['sign', 'meaning', 'makhraj', 'noorani', 'enrich', 'phrase', 'dict'].includes(module), 'اختر القسم.')
+    const module = String(b.module); need(['sign', 'meaning', 'makhraj', 'noorani', 'enrich', 'phrase', 'dict', 'fact'].includes(module), 'اختر القسم.')
     const ref = str(b.ref, module === 'phrase' ? 'التصنيف' : 'المرجع', 40, ['meaning', 'makhraj', 'phrase'].includes(module))
     if (module === 'meaning' || (module === 'sign' && ref)) need(AYAHS[+ref], 'اختر السورة.')
+    if (module === 'dict' && ref) need(TOPICS.includes(ref), 'اختر التصنيف.')
     if (module === 'makhraj') need(LETTERS.includes(ref), 'اختر الحرف.')
-    return { module, ref, title: str(b.title, 'العنوان', 160), body: str(b.body, 'النص', 5000, module === 'meaning'), data: str(b.data, module === 'dict' ? 'الكلمة في المصحف' : 'بطاقات الدرس', 3000, module === 'noorani' || module === 'dict'),
+    return { module, ref, title: str(b.title, 'العنوان', 160), body: str(b.body, 'النص', 5000, module === 'meaning' || module === 'fact'), data: str(b.data, module === 'dict' ? 'الكلمة في المصحف' : 'بطاقات الدرس', 3000, module === 'noorani'),
       url: await playable(c, b.url, ['sign', 'makhraj', 'dict'].includes(module)), captions: await playable(c, b.captions, false, true), needs: list(b.needs, await needKeys(c)), sort: int(b.sort ?? 0, 'الترتيب', 0, 9999), published: flag(b.published) } } },
   live: { label: 'حلقة', order: 'starts_at DESC', teacher: true, read: async (b, c) => {
     const class_id = optId(b.class_id), t = Date.parse(String(b.starts_at)); need(t, 'حدّد موعد الحلقة.')

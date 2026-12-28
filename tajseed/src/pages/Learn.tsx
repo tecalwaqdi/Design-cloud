@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { capture, refused } from '../capture'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LETTERS } from '../../shared/config'
-import { ALL_SURAHS, Btn, type Content, Empty, Head, Icon, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
+import { ALL_SURAHS, Btn, type Content, Empty, Head, Icon, Modal, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
 import { Scope, SoundBox, snd, sound } from '../sound'
 import { useDict } from './Dict'
+import { RULES, type Rule, tajweed } from '../../shared/tajweed'
 import { Mouth, ZONES, type Zone, letterInfo } from '../letters'
 
 type Prog = Record<'ayah' | 'letter' | 'lesson' | 'sign' | 'reviewToday' | 'readToday', string[]>
@@ -30,7 +31,13 @@ function usePlayer(s: Surah) {
   return { cur, play, stop, slow, setSlow: (v: boolean) => { stop(); setSlow(v) } }
 }
 
+/** أحكام الآية: الكلمة واسم حكمها، والمس لتعرف كيف تُنطق */
+function Rules({ text, open }: { text: string; open: (k: Rule) => void }) {
+  const l = tajweed(text); if (!l.length) return null
+  return <ul className="tj">{l.map((h, i) => <li key={i}><button type="button" className={'t-' + RULES[h.k][2]} onClick={() => open(h.k)}><span className="qw">{h.w}</span><small>{RULES[h.k][0]}</small></button></li>)}</ul>
+}
 export function Tilawah() {
+  const [rules, setRules] = useState(() => localStorage.getItem('tj-rules') === '1'), [rule, setRule] = useState<Rule>()
   const { has, log } = useApp(), { list, s, set } = useSurah(), pl = usePlayer(s), prog = useLoad<Prog>('/progress'), meaning = useLoad<Content[]>('/content/meaning'), sign = useLoad<Content[]>(has('sign') ? '/content/sign' : null), dict = useDict(has('sign'))
   const audio = has('audio'), read = prog.data?.readToday.includes(String(s.id)), mean = meaning.data?.filter(m => +m.ref === s.id) ?? [], sg = sign.data?.filter(m => +m.ref === s.id) ?? []
   useEffect(() => { document.querySelector('.playing')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [pl.cur])
@@ -39,12 +46,12 @@ export function Tilawah() {
       {audio && <div className="row"><Btn icon={pl.cur ? 'pause' : 'play'} onClick={() => pl.cur ? pl.stop() : pl.play(1, true)}>{pl.cur ? 'أوقف' : 'استمع للسورة'}</Btn><Btn kind={pl.slow ? 'on' : 'quiet'} aria-pressed={pl.slow} icon="slow" onClick={() => pl.setSlow(!pl.slow)}>تلاوة تعليمية</Btn></div>}</div>
     {audio && <SoundBox />}
     {sg.map(v => <section className="card stack" key={v.id}><h2>{v.title}</h2><Video url={v.url} title={v.title} captions={v.captions} /></section>)}
-    <article className="card"><div className="row between"><h2>سورة {s.name}</h2><span className="chip plain">{s.type}</span></div>{dict.any && <p className="muted small">المس الكلمة التي تحتها خط لترى إشارتها.</p>}
-      <ol>{s.ayahs.map((t, i) => <li key={i} className={'ayah' + (pl.cur === i + 1 ? ' playing' : '')}><span className="mark" aria-label={`الآية ${i + 1}`}>{ar(i + 1)}</span><p className="quran" data-quran>{dict.text(t)}</p>
+    <article className="card"><div className="row between"><h2>سورة {s.name}</h2><Btn kind={rules ? 'on sm' : 'quiet sm'} icon="wave" aria-pressed={rules} onClick={() => { setRules(!rules); localStorage.setItem('tj-rules', rules ? '0' : '1') }}>أحكام التجويد</Btn></div>{rules && <p className="muted small">الأحكام مأخوذة من علامات المصحف برواية حفص، ومعلمك هو المرجع. المس الحكم لتعرف كيف تنطقه.</p>}{dict.any && <p className="muted small">المس الكلمة التي تحتها خط لترى إشارتها.</p>}
+      <ol>{s.ayahs.map((t, i) => <li key={i} className={'ayah' + (pl.cur === i + 1 ? ' playing' : '')}><span className="mark" aria-label={`الآية ${i + 1}`}>{ar(i + 1)}</span><div><p className="quran" data-quran>{dict.text(t)}</p>{rules && <Rules text={t} open={setRule} />}</div>
         {audio && <div className="acts"><Btn kind="quiet sm" icon={pl.cur === i + 1 ? 'pause' : 'play'} aria-label={`${pl.cur === i + 1 ? 'أوقف' : 'استمع إلى'} الآية ${i + 1}`} onClick={() => pl.cur === i + 1 ? pl.stop() : pl.play(i + 1)}>{pl.cur === i + 1 ? 'أوقف' : 'استمع'}</Btn>{pl.cur === i + 1 && has('clarity') && <Scope />}</div>}</li>)}</ol></article>
     <div className="row"><Btn kind="big" icon="check" disabled={read} onClick={async () => { if (await log('read', s.id)) prog.load() }}>{read ? 'قرأتها اليوم' : 'أتممت قراءة السورة'}</Btn><Link className="btn quiet" to={`/hifz?s=${s.id}`}><Icon n="hifz" />احفظها</Link></div>
     {mean.length > 0 && <section className="card stack"><h2>معنى السورة</h2>{mean.map(m => <div key={m.id} className="stack tight"><h3>{m.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}>{m.body}</p>{m.url && <Video url={m.url} title={m.title} captions={m.captions} />}</div>)}</section>}
-    {dict.sheet}</div>
+    {dict.sheet}{rule && <Modal title={RULES[rule][0]} onClose={() => setRule(undefined)}><p style={{ fontSize: '1.15rem' }}>{RULES[rule][1]}</p><h3>في هذه السورة</h3><p className="row">{[...new Set(s.ayahs.flatMap(a => tajweed(a).filter(h => h.k === rule).map(h => h.w)))].slice(0, 12).map(w => <span key={w} className="chip qw" style={{ fontSize: '1.4rem' }}>{w}</span>)}</p></Modal>}</div>
 }
 
 function AyahTrainer({ s, n, onDone, onClose, play }: { s: Surah; n: number; onDone: () => void; onClose: () => void; play?: () => void }) {

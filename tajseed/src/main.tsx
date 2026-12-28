@@ -11,6 +11,7 @@ import { Enrich, Hifz, Makhraj, Sign, Tilawah } from './pages/Learn'
 import { Games, Journey } from './pages/Play'
 import { Voice } from './pages/Voice'
 import { Dict } from './pages/Dict'
+import { Say } from './pages/Say'
 import { Child, Children } from './pages/Family'
 import { Recite } from './pages/Recite'
 import { Noorani } from './pages/Noorani'
@@ -47,7 +48,7 @@ function useStudentNav(): Item[] {
   out.push({ to: '/journey', label: 'رحلة النور', icon: 'rocket' })
   if (me.modules.includes('hifz')) out.push({ to: '/game', label: 'تحدي الدقيقة', icon: 'clock' })
   if (has('voice')) out.push({ to: '/voice', label: 'تدريب الصوت', icon: 'voice' })
-  for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
+  for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }, { to: '/say', label: 'اكتب وشاهد', icon: 'pen' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
   return out
 }
 /** زر ثابت يقرأ الصفحة لمن فعّله من حسابه */
@@ -85,7 +86,7 @@ function Shell({ items, home }: { items: Item[]; home: string }) {
 function App() {
   const { user } = useApp(), student = useStudentNav()
   if (!user) return <Routes><Route path="/" element={<Landing />} /><Route path="/login" element={<Login />} /><Route path="/register" element={<Register />} /><Route path="/setup" element={<Setup />} /><Route path="*" element={<Navigate to="/login" replace />} /></Routes>
-  const learn = <><Route path="/tilawah" element={<Tilawah />} /><Route path="/recite" element={<Recite />} /><Route path="/learn" element={<Learn />} /><Route path="/voice" element={<Voice />} /><Route path="/dict" element={<Dict />} /><Route path="/hifz" element={<Hifz />} /><Route path="/makhraj" element={<Makhraj />} /><Route path="/noorani" element={<Noorani />} /><Route path="/enrich" element={<Enrich />} /><Route path="/sign" element={<Sign />} /><Route path="/aac" element={<Aac />} /><Route path="/live" element={<LiveList />} /><Route path="/live/:id" element={<Room />} /><Route path="/achievements" element={<Achievements />} /><Route path="/journey" element={<Journey />} /><Route path="/game" element={<Games />} /><Route path="/suggestions" element={<Suggestions />} /></>
+  const learn = <><Route path="/tilawah" element={<Tilawah />} /><Route path="/recite" element={<Recite />} /><Route path="/learn" element={<Learn />} /><Route path="/voice" element={<Voice />} /><Route path="/dict" element={<Dict />} /><Route path="/say" element={<Say />} /><Route path="/hifz" element={<Hifz />} /><Route path="/makhraj" element={<Makhraj />} /><Route path="/noorani" element={<Noorani />} /><Route path="/enrich" element={<Enrich />} /><Route path="/sign" element={<Sign />} /><Route path="/aac" element={<Aac />} /><Route path="/live" element={<LiveList />} /><Route path="/live/:id" element={<Room />} /><Route path="/achievements" element={<Achievements />} /><Route path="/journey" element={<Journey />} /><Route path="/game" element={<Games />} /><Route path="/suggestions" element={<Suggestions />} /></>
   if (user.role === 'student') return <Routes><Route element={<Shell items={student} home="/" />}><Route path="/" element={<Home />} />{learn}<Route path="/profile" element={<Profile />} /></Route><Route path="*" element={<Navigate to="/" replace />} /></Routes>
   if (user.role === 'parent') return <Routes><Route element={<Shell items={[{ to: '/', label: 'أبنائي', icon: 'users' }, { to: '/suggestions', label: 'اقتراحاتي', icon: 'suggestions' }]} home="/" />}><Route path="/" element={<Children />} /><Route path="/child/:id" element={<Child />} /><Route path="/suggestions" element={<Suggestions />} /><Route path="/profile" element={<Profile />} /></Route><Route path="*" element={<Navigate to="/" replace />} /></Routes>
   const pages = ADMIN.filter(p => user.role === 'admin' || p.teacher)

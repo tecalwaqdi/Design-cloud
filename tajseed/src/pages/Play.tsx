@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GAMES, GAME_MIN, type Game, JOURNEY, LETTERS, STAGES, journeyOf } from '../../shared/config'
 import { type Content, type Gain, Btn, Check, Head, Icon, Video, Wait, api, count, shuffle, useAct, useApp, useLoad, useSurahs } from '../core'
+import { RULES, type Rule, tajweed } from '../../shared/tajweed'
 import { letterInfo } from '../letters'
 import { Emblem } from '../motif'
 
@@ -30,7 +31,7 @@ export function Journey() {
 
 /* ——— تحدي الدقيقة ——— */
 const TIME = 60, CALM = 10
-const GAME: Record<Game, [string, string]> = { gap: ['search', 'أكمل الآية بالكلمة الصحيحة'], order: ['repeat', 'المس كلمات الآية بالترتيب'], makhraj: ['articulation', 'اختر مخرج الحرف'], sign: ['sign', 'شاهد الإشارة واختر الكلمة'] }
+const GAME: Record<Game, [string, string]> = { gap: ['search', 'أكمل الآية بالكلمة الصحيحة'], order: ['repeat', 'المس كلمات الآية بالترتيب'], makhraj: ['articulation', 'اختر مخرج الحرف'], sign: ['sign', 'شاهد الإشارة واختر الكلمة'], match: ['dict', 'اقلب بطاقتين متشابهتين'], tajweed: ['wave', 'اختر حكم التجويد'] }
 type Q = { ask: string; words?: string[]; gap?: number; url?: string; from?: string; answer: string[]; opts: string[]; quran?: boolean }
 const PLACES = [...new Set(LETTERS.map(l => letterInfo(l).place))]
 export function Games() {
@@ -39,17 +40,36 @@ export function Games() {
   const pool = useMemo(() => surahs.flatMap(s => s.ayahs.map((t, i) => ({ w: t.split(' '), from: `${s.name} ${i + 1}` }))).filter(a => a.w.length >= 3 && a.w.length <= 7 && new Set(a.w).size === a.w.length), [settings.surahs]) // eslint-disable-line
   const signs = [...new Map((dict.data ?? []).filter(c => c.url).map(c => [c.title, c])).values()], list = (Object.keys(GAMES) as Game[]).filter(k => k === 'makhraj' ? has('articulation') : k === 'sign' ? signs.length >= 4 : pool.length > 3)
   const all = useMemo(() => [...new Set(pool.flatMap(a => a.w))], [pool])
+  const hits = useMemo(() => surahs.flatMap(s => s.ayahs.flatMap((t, i) => { const l = tajweed(t); return l.map(h => ({ ...h, from: `${s.name} ${i + 1}`, also: l.filter(x => x.w.includes(h.w) || h.w.includes(x.w)).map(x => x.k) })) })), [settings.surahs]) // eslint-disable-line
   const make = (k: Game, last?: string): Q => {
+    if (k === 'tajweed') { const kind = shuffle([...new Set(hits.map(h => h.k))])[0], h = shuffle(hits.filter(x => x.k === kind))[0], n = (r: Rule) => RULES[r][0]; return { ask: h.w, words: [h.w], from: h.from, answer: [n(h.k)], opts: shuffle([n(h.k), ...shuffle((Object.keys(RULES) as Rule[]).filter(r => !h.also.includes(r))).slice(0, 2).map(n)]) } }
     if (k === 'makhraj') { const l = shuffle(LETTERS.filter(x => x !== last))[0], p = letterInfo(l).place; return { ask: l, answer: [p], opts: shuffle([p, ...shuffle(PLACES.filter(x => x !== p)).slice(0, 2)]) } }
     if (k === 'sign') { const c = shuffle(signs.filter(x => x.title !== last))[0]; return { ask: c.title, url: c.url, answer: [c.title], opts: shuffle([c.title, ...shuffle(signs.filter(x => x.id !== c.id)).slice(0, 3).map(x => x.title)]) } }
     const a = shuffle(pool.filter(x => x.from !== last))[0]
     if (k === 'order') return { ask: a.from, from: a.from, answer: a.w, opts: shuffle(a.w), quran: true }
     const i = Math.floor(Math.random() * a.w.length); return { ask: a.from, from: a.from, words: a.w, gap: i, answer: [a.w[i]], opts: shuffle([a.w[i], ...shuffle(all.filter(w => !a.w.includes(w))).slice(0, 2)]), quran: true }
   }
+  if (g === 'match') return <Match words={all} onClose={() => { setG(undefined); best.load() }} />
   if (g) return <Round key={g} game={g} calm={calm} make={l => make(g, l)} onClose={() => { setG(undefined); best.load() }} />
   return <div className="stack"><Head title="تحدي الدقيقة" text="كم جوابًا صحيحًا تجمع في دقيقة واحدة؟" />
     <Wait q={best}><div className="games">{list.map(k => <button key={k} type="button" className="game" onClick={() => setG(k)}><Icon n={GAME[k][0]} size={34} /><span className="grow"><strong>{GAMES[k]}</strong><small>{GAME[k][1]}</small></span>{best.data?.[k] ? <span className="chip gold"><Icon n="trophy" size={16} />{best.data[k]}</span> : <Icon n="play" />}</button>)}</div></Wait>
     <div className="card"><Check label="العب بدون وقت" hint={`${CALM} أسئلة على مهلك، وتُحتسب مثل غيرها`} checked={calm} onChange={v => { setCalm(v); localStorage.setItem('tj-calm', v ? '1' : '0') }} /></div></div>
+}
+/** لعبة الذاكرة: بلا وقت، وثلاثة مستويات */
+function Match({ words, onClose }: { words: string[]; onClose: () => void }) {
+  const deal = (n: number) => shuffle(shuffle(words).slice(0, n).flatMap(w => [w, w])), [n, setN] = useState(3), [cards, setCards] = useState(() => deal(3)), [up, setUp] = useState<number[]>([]), [got, setGot] = useState<string[]>([]), [tries, setTries] = useState(0), { gain, user, toast, pop } = useApp(), t = useRef(0), won = got.length === n
+  useEffect(() => () => clearTimeout(t.current), [])
+  const start = (k: number) => { clearTimeout(t.current); setN(k); setCards(deal(k)); setUp([]); setGot([]); setTries(0) }
+  const flip = (i: number) => {
+    if (up.length === 2 || up.includes(i) || got.includes(cards[i])) return
+    const u = [...up, i]; setUp(u); if (u.length < 2) return; setTries(tries + 1)
+    if (cards[u[0]] !== cards[u[1]]) { t.current = window.setTimeout(() => setUp([]), 1100); return }
+    const g = [...got, cards[i]]; setGot(g); setUp([]); pop(); if (g.length === n && user?.role === 'student') api('/game', 'POST', { game: 'match', score: n }).then(r => r.gain && gain(r.gain), e => toast(e.message, true))
+  }
+  return <div className="stack round"><div className="row between nowrap"><Btn kind="quiet sm" icon="x" onClick={onClose}>خروج</Btn><strong className="num">{got.length} من {n}</strong><span className="muted num">{tries} محاولة</span></div><h1 className="ask">{won ? 'أحسنت، طابقتها كلها' : GAME.match[1]}</h1>
+    <div className="row" role="group" aria-label="المستوى">{([[3, 'سهل'], [6, 'متوسط'], [8, 'صعب']] as const).map(([k, l]) => <Btn key={k} kind={k === n ? 'on sm' : 'quiet sm'} aria-pressed={k === n} onClick={() => start(k)}>{l}</Btn>)}</div>
+    <div className={'memo' + (n === 8 ? ' four' : '')}>{cards.map((w, i) => { const on = up.includes(i) || got.includes(w); return <button key={i} type="button" className={on ? got.includes(w) ? 'ok' : 'up' : ''} aria-label={on ? w : `بطاقة ${i + 1} مقلوبة`} onClick={() => flip(i)}>{on ? <span className="qw">{w}</span> : <Icon n="star" size={24} />}</button> })}</div>
+    {won && <Again onAgain={() => start(n)} onClose={onClose} />}</div>
 }
 function Round({ game, calm, make, onClose }: { game: Game; calm: boolean; make: (last?: string) => Q; onClose: () => void }) {
   const { gain, user, toast } = useApp(), [q, setQ] = useState(() => make()), [n, setN] = useState(0), [score, setScore] = useState(0), [run, setRun] = useState(0), [put, setPut] = useState<string[]>([]), [bad, setBad] = useState(''), [lock, setLock] = useState(false)

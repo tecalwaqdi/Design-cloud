@@ -3,6 +3,7 @@ import { holdMic, refused } from '../capture'
 import { Link, useParams, useLocation, useNavigate } from 'react-router-dom'
 import { type Feature, GIFT, GOALS, ITEMS, WEEKLY, goalOf, levelOf } from '../../shared/config'
 import { CheerCard, LevelBar } from '../fun'
+import { Siraj } from '../siraj'
 import { Emblem, Ring, Rosette } from '../motif'
 import { ALL_SURAHS, Btn, Check, type Content, Empty, SIZES, Field, Head, Icon, Modal, Video, Wait, ZONE, api, count, speak, surahName, useAct, useApp, useLoad, when } from '../core'
 import { MyFamily } from './Family'
@@ -21,7 +22,7 @@ function Task({ t, own }: { t: any; own?: boolean }) {
 /** أقسام الطالب حسب احتياجه */
 function useZones() {
   const { has, me } = useApp()
-  return ['tilawah', 'hifz', 'game', 'recite', 'noorani', 'sign', 'dict', 'voice', 'makhraj', 'aac', 'live', 'enrich', 'suggestions'].filter(k => k === 'sign' || k === 'dict' ? has('sign') : k === 'voice' ? has('voice') : k === 'makhraj' ? has('articulation') : k === 'aac' ? has('aac') : k === 'game' ? me.modules.includes('hifz') : me.modules.includes(k as any))
+  return ['tilawah', 'hifz', 'game', 'recite', 'noorani', 'sign', 'dict', 'say', 'voice', 'makhraj', 'aac', 'live', 'enrich', 'suggestions'].filter(k => k === 'sign' || k === 'dict' || k === 'say' ? has('sign') : k === 'voice' ? has('voice') : k === 'makhraj' ? has('articulation') : k === 'aac' ? has('aac') : k === 'game' ? me.modules.includes('hifz') : me.modules.includes(k as any))
 }
 const Tiles = ({ list }: { list: string[] }) => <div className="zones">{list.map(k => <Link key={k} to={'/' + k} className="zone"><Icon n={ZONE[k].icon} size={32} /><span><strong>{ZONE[k].label}</strong><small>{ZONE[k].hint}</small></span></Link>)}</div>
 export function Learn() { return <div className="stack"><Head title="ماذا تتعلم الآن؟" text="اختر قسمًا وابدأ" /><Tiles list={useZones()} /></div> }
@@ -40,6 +41,7 @@ export function Home() {
       {d.tasks.length + d.assigned.length > 0 && <section><div className="row between"><h2>مهام اليوم</h2>{need > 0 && <span className="muted">{Math.min(done, need)} من {need}</span>}</div>
         <ul className="quests">{d.assigned.map((t: any) => <Task key={'a' + t.id} t={t} own />)}{(all ? open : open.slice(0, 3)).map((t: any) => <Task key={t.id} t={t} />)}</ul>{!all && open.length > 3 && <button type="button" className="link" onClick={() => setAll(true)}>كل المهام ({open.length})</button>}
         {need > 0 && <Link className="giftrow" to="/achievements"><Emblem icon={next[1]} on={done >= need} size={26} /><span className="grow"><strong>{done >= need ? 'أخذت وسام اليوم' : `وسام «${next[0]}» ينتظرك`}</strong><small>{done >= need ? 'شاهد أوسمتك' : `أنجز ${need} مهام اليوم لتأخذه`}</small></span><Icon n="next" /></Link>}</section>}
+      <Siraj happy={d.points >= d.goal} />
       <section><div className="row between"><h2>الأقسام</h2><Link className="link" to="/learn">الكل</Link></div><div className="quick">{zones.filter(k => k !== 'achievements' && k !== 'suggestions').slice(0, 6).map(k => <Link key={k} to={'/' + k}><Icon n={ZONE[k].icon} size={28} />{ZONE[k].label}</Link>)}</div></section>
       {d.live && d.live.status !== 'live' && <Link className="tile" to="/live"><Icon n="live" size={28} /><span className="grow"><strong>{d.live.title}</strong><br /><span className="muted">{when(d.live.starts_at)}</span></span><Icon n="next" /></Link>}
     </>}</Wait></div>
