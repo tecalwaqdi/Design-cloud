@@ -1,5 +1,8 @@
 import app from './index'
 import { FILES, HEADERS } from './files.gen'
+/** تُفك الملفات مرة واحدة لكل خادم، فلا يتكرر العمل مع كل زائر */
+const ready = new Map<string, Uint8Array<ArrayBuffer>>()
+const bytes = (p: string, d: string) => { let b = ready.get(p); if (!b) ready.set(p, b = (Uint8Array as any).fromBase64?.(d) ?? Uint8Array.from(atob(d), c => c.charCodeAt(0))); return b! }
 /** نسخة النشر: الواجهة مضمّنة في الخادم. تُبنى بـ npm run deploy */
 export default {
   scheduled: app.scheduled,
@@ -10,6 +13,6 @@ export default {
     const hit = Object.hasOwn(FILES, p) ? FILES[p] : null, asset = p.startsWith('/assets/')
     if (!hit && asset) return new Response('Not found', { status: 404, headers: HEADERS })
     const [type, data] = hit ?? FILES['/index.html']
-    return new Response(req.method === 'HEAD' ? null : Uint8Array.from(atob(data), c => c.charCodeAt(0)), { headers: { ...HEADERS, 'Content-Type': type, 'Cache-Control': asset ? 'public, max-age=31536000, immutable' : 'no-cache' } })
+    return new Response(req.method === 'HEAD' ? null : bytes(hit ? p : '/index.html', data), { headers: { ...HEADERS, 'Content-Type': type, 'Cache-Control': asset ? 'public, max-age=31536000, immutable' : 'no-cache' } })
   },
 }

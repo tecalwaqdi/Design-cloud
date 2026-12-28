@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { CONTENT_FEATURE, GAME_FEATURE, FEATURES, LETTERS, goalOf, GAMES, GAME_MIN } from '../shared/config'
-import { type C, type Env, type User, body, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today, weekStart } from './lib'
-import { allows, typeFeatures, assigned, badgeList, dailyTasks, forNeed, metrics, record, openChest } from './progress'
+import { type C, type Env, type User, body, conf, DUMMY, Fail, checkPw, email, hashPw, int, need, password, randomToken, settings, isStaff, sha, str, throttle, today, weekStart } from './lib'
+import { allows, typeFeatures, badgeList, forNeed, overview, record, openChest } from './progress'
 import { serveMedia, sweep, uploads } from './media'
 import { family, guardians } from './family'
 import { recite } from './recite'
@@ -44,15 +44,12 @@ const ip = (c: C) => c.req.header('cf-connecting-ip') ?? 'local'
 const PUBLIC = ['name', 'slogan', 'color', 'registration_open', 'teacher_signup', 'surahs', 'reciter_teach', 'reciter_murattal']
 
 app.get('/boot', async c => {
-  const s = await settings(c), u = c.get('user')
-  const [n, a] = await c.env.DB.batch<any>([
-    c.env.DB.prepare('SELECT * FROM needs ORDER BY sort'),
-    c.env.DB.prepare(`SELECT id FROM users WHERE role='admin' LIMIT 1`)])
-  const news = u ? (await c.env.DB.prepare(`SELECT id,title,body FROM announcements WHERE active=1 AND ${forNeed('needs')} ORDER BY id DESC LIMIT 3`).bind(u.need).all()).results : []
-  const own = u?.role === 'student' ? await typeFeatures(c, u) : null, filled = u ? (await c.env.DB.prepare(`SELECT DISTINCT module m FROM content WHERE published=1 ${isStaff(u) ? '' : 'AND ' + forNeed('needs')}`).bind(...(isStaff(u) ? [] : [u.need])).all<{ m: string }>()).results.map(x => x.m).filter(m => !own || !CONTENT_FEATURE[m] || own.includes(CONTENT_FEATURE[m])) : []
+  const u = c.get('user'), { settings: s, needs: n } = await conf(c, !!u && isStaff(u)), db = c.env.DB, own = u?.role === 'student' ? await typeFeatures(c, u) : null
+  const [a, w, f] = await db.batch<any>([db.prepare(`SELECT id FROM users WHERE role='admin' LIMIT 1`), ...(u ? [db.prepare(`SELECT id,title,body FROM announcements WHERE active=1 AND ${forNeed('needs')} ORDER BY id DESC LIMIT 3`).bind(u.need), db.prepare(`SELECT DISTINCT module m FROM content WHERE published=1 ${isStaff(u) ? '' : 'AND ' + forNeed('needs')}`).bind(...(isStaff(u) ? [] : [u.need]))] : [])])
+  const news = w?.results ?? [], filled = (f?.results ?? []).map(x => x.m as string).filter(m => !own || !CONTENT_FEATURE[m] || own.includes(CONTENT_FEATURE[m]))
   return c.json({
     filled, settings: Object.fromEntries(PUBLIC.map(k => [k, s[k]])), user: pub(u), news, needsSetup: !a.results.length,
-    needs: n.results.map(x => ({ ...x, modules: JSON.parse(x.modules), features: JSON.parse(x.features) })),
+    needs: n.map(x => ({ ...x, modules: JSON.parse(x.modules), features: JSON.parse(x.features) })),
   })
 })
 
@@ -139,19 +136,19 @@ app.post('/me/password', async c => {
 
 app.get('/home', async c => {
   const u = c.get('user')
-  const [last, week, sign, live, rep, cheers, pts] = await c.env.DB.batch<any>([
-    c.env.DB.prepare(`SELECT type,ref FROM events WHERE user_id=? AND type IN ('read','review','ayah') ORDER BY id DESC LIMIT 1`).bind(u.id),
+  const o = await overview(c, u, [
+    c.env.DB.prepare(`SELECT type,ref FROM events INDEXED BY events_user_day WHERE user_id=? AND type IN ('read','review','ayah') ORDER BY day DESC,id DESC LIMIT 1`).bind(u.id),
     c.env.DB.prepare(`SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day`).bind(u.id, today(-6)),
     c.env.DB.prepare(`SELECT id,title,url,ref FROM content WHERE module='sign' AND published=1 AND ${forNeed('needs')} AND CAST(id AS TEXT) NOT IN (SELECT ref FROM events WHERE user_id=? AND type='sign') ORDER BY sort,id LIMIT 1`).bind(u.need, u.id),
     c.env.DB.prepare(`SELECT id,title,starts_at,duration,status,mode FROM live WHERE status!='ended' AND (class_id IS NULL OR class_id=?) AND starts_at>? ORDER BY status='live' DESC,starts_at LIMIT 1`).bind(u.class_id, new Date(Date.now() - 6 * 3600_000).toISOString()),
     c.env.DB.prepare('SELECT status,surah FROM recitations WHERE student_id=? AND seen=0 ORDER BY id DESC').bind(u.id),
     c.env.DB.prepare(`SELECT h.id,h.kind,h.note,f.name,f.role FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? AND h.seen=0 ORDER BY h.id DESC LIMIT 5`).bind(u.id),
-    c.env.DB.prepare('SELECT COALESCE(SUM(points),0) n FROM events WHERE user_id=? AND day=?').bind(u.id, today())])
-  return c.json({ metrics: await metrics(c, u.id), tasks: await dailyTasks(c, u), last: last.results[0] ?? null, today: today(), week: week.results, sign: await allows(c, u, 'sign') ? sign.results[0] ?? null : null, live: live.results[0] ?? null, replies: rep.results, cheers: cheers.results, points: pts.results[0].n, goal: goalOf(JSON.parse(u.prefs)), assigned: await assigned(c, u.id) })
+    c.env.DB.prepare('SELECT COALESCE(SUM(points),0) n FROM events WHERE user_id=? AND day=?').bind(u.id, today())]), [last, week, sign, live, rep, cheers, pts] = o.rest
+  return c.json({ metrics: o.metrics, tasks: o.tasks, last: last[0] ?? null, today: today(), week, sign: await allows(c, u, 'sign') ? sign[0] ?? null : null, live: live[0] ?? null, replies: rep, cheers, points: pts[0].n, goal: goalOf(JSON.parse(u.prefs)), assigned: o.assigned })
 })
 app.post('/cheers/seen', async c => { await c.env.DB.prepare('UPDATE cheers SET seen=1 WHERE student_id=? AND seen=0').bind(c.get('user').id).run(); return c.json({ ok: true }) })
 app.get('/progress', async c => {
-  const { results } = await c.env.DB.prepare(`SELECT type,ref,day FROM events WHERE user_id=? AND type IN ('ayah','letter','lesson','sign','word','review','read')`).bind(c.get('user').id).all<any>()
+  const { results } = await c.env.DB.prepare(`SELECT type,ref,day FROM events WHERE user_id=?1 AND type IN ('ayah','letter','lesson','sign','word') UNION ALL SELECT type,ref,day FROM events INDEXED BY events_user_day WHERE user_id=?1 AND day=?2 AND type IN ('review','read')`).bind(c.get('user').id, today()).all<any>()
   const out: Record<string, string[]> = { ayah: [], letter: [], lesson: [], sign: [], word: [], reviewToday: [], readToday: [] }, d = today()
   for (const r of results) { if (r.type in out) out[r.type].push(r.ref); else if (r.day === d) out[r.type + 'Today'].push(r.ref) }
   return c.json(out)
@@ -200,10 +197,8 @@ app.get('/content/:module', async c => {
   return c.json((await (all ? q.bind(c.req.param('module')) : q.bind(c.req.param('module'), u.need)).all()).results)
 })
 app.get('/achievements', async c => {
-  const u = c.get('user'), r = await badgeList(c, u.id)
-  const ev = await c.env.DB.prepare('SELECT tilawah,hifz,makhraj,noorani,note,created_at FROM evaluations WHERE student_id=? ORDER BY id DESC LIMIT 5').bind(u.id).all()
-  const [ch, wk] = await c.env.DB.batch<any>([c.env.DB.prepare('SELECT h.id,h.kind,h.note,f.name,h.created_at FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? ORDER BY h.id DESC LIMIT 12').bind(u.id), c.env.DB.prepare('SELECT DISTINCT day FROM events WHERE user_id=? AND day>=?').bind(u.id, weekStart())])
-  return c.json({ ...r, evaluations: ev.results, cheers: ch.results, week: wk.results.map(x => x.day), start: weekStart(), today: today() })
+  const u = c.get('user'), { list: r, rest: [ev, ch, wk] } = await badgeList(c, u.id, [c.env.DB.prepare('SELECT tilawah,hifz,makhraj,noorani,note,created_at FROM evaluations WHERE student_id=? ORDER BY id DESC LIMIT 5').bind(u.id), c.env.DB.prepare('SELECT h.id,h.kind,h.note,f.name,h.created_at FROM cheers h LEFT JOIN users f ON f.id=h.from_id WHERE h.student_id=? ORDER BY h.id DESC LIMIT 12').bind(u.id), c.env.DB.prepare('SELECT DISTINCT day FROM events WHERE user_id=? AND day>=?').bind(u.id, weekStart())])
+  return c.json({ ...r, evaluations: ev, cheers: ch, week: wk.map(x => x.day), start: weekStart(), today: today() })
 })
 app.get('/suggestions', async c => c.json((await c.env.DB.prepare('SELECT id,kind,body,status,reply,created_at FROM suggestions WHERE user_id=? ORDER BY id DESC').bind(c.get('user').id).all()).results))
 app.post('/suggestions', async c => {
@@ -227,14 +222,16 @@ async function room(c: C) {
 }
 app.get('/live/:id', async c => {
   const { l, host, u } = await room(c), now = Math.floor(Date.now() / 1000)
-  if (!host && l.status === 'live') {
+  let me = await c.env.DB.prepare('SELECT hand,reaction,message,seen_at FROM live_people WHERE live_id=? AND user_id=?').bind(l.id, u.id).first<any>()
+  // الغرفة تسأل كل ثوانٍ، فالحضور يُسجَّل مرة، وعلامة الوجود كل 10 ثوانٍ
+  if (!host && l.status === 'live' && (!me || now - me.seen_at >= 10)) {
+    if (!me) await record(c, u, 'attend', String(l.id))
     await c.env.DB.prepare('INSERT INTO live_people (live_id,user_id,seen_at) VALUES (?1,?2,?3) ON CONFLICT DO UPDATE SET seen_at=?3').bind(l.id, u.id, now).run()
-    await record(c, u, 'attend', String(l.id))
+    me ??= { hand: 0, reaction: '', message: '' }
   }
-  const me = await c.env.DB.prepare('SELECT hand,reaction,message FROM live_people WHERE live_id=? AND user_id=?').bind(l.id, u.id).first()
   // أسماء الحاضرين وإشاراتهم للمعلم فقط
-  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction,p.message,COALESCE(r.cam,0) cam,COALESCE(r.mic,0) mic FROM live_people p JOIN users u ON u.id=p.user_id LEFT JOIN live_rtc r ON r.live_id=p.live_id AND r.user_id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.message!=\'\' DESC,p.hand DESC,u.name').bind(l.id, now - 20).all()).results : []
-  if (host && l.cast_info && JSON.parse(l.cast_info).by === u.id) await c.env.DB.prepare('UPDATE live SET cast_at=? WHERE id=?').bind(now, l.id).run()
+  const people = host ? (await c.env.DB.prepare('SELECT u.id,u.name,u.need,p.hand,p.reaction,p.message,COALESCE(r.cam,0) cam,COALESCE(r.mic,0) mic FROM live_people p JOIN users u ON u.id=p.user_id LEFT JOIN live_rtc r ON r.live_id=p.live_id AND r.user_id=p.user_id WHERE p.live_id=? AND p.seen_at>? ORDER BY p.message!=\'\' DESC,p.hand DESC,u.name').bind(l.id, now - 25).all()).results : []
+  if (host && l.cast_info && now - l.cast_at >= 15 && JSON.parse(l.cast_info).by === u.id) await c.env.DB.prepare('UPDATE live SET cast_at=? WHERE id=?').bind(now, l.id).run()
   // بث انقطع صاحبه أكثر من دقيقة وربع يعدّ متوقفًا
   const cast = l.status === 'live' && l.cast_info && (host || now - l.cast_at < 75) ? JSON.parse(l.cast_info) : null
   const rtc = !cast ? null : host ? cast.by !== u.id ? [] : (await c.env.DB.prepare("SELECT user_id,oid,offer FROM live_rtc WHERE live_id=? AND cast_id=? AND answer=''").bind(l.id, cast.id).all()).results

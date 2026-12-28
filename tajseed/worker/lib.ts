@@ -72,10 +72,20 @@ export const httpsUrl = (v: unknown, required = false) => {
 export const email = (v: unknown) => { const s = str(v, 'البريد الإلكتروني', 120).toLowerCase(); need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s), 'البريد الإلكتروني غير صحيح.'); return s }
 export const password = (v: unknown) => { const s = typeof v === 'string' ? v : ''; need(s.length >= 8 && s.length <= 128, 'كلمة المرور يجب ألا تقل عن 8 أحرف.'); return s }
 
-export async function settings(c: C) {
-  const { results } = await c.env.DB.prepare('SELECT key,value FROM settings').all<{ key: string; value: string }>()
-  return Object.fromEntries(results.map(r => [r.key, r.value])) as Record<string, string>
+/** الإعدادات وأنواع الطلاب تُقرأ مع كل ضغطة ونادرًا ما تتغيّر، فتُحفظ في الخادم ثوانيَ قليلة */
+type Conf = { settings: Record<string, string>; needs: any[] }
+let kept: { at: number; v: Conf } | null = null
+export const forget = () => { kept = null }
+export async function conf(c: C, now = false): Promise<Conf> {
+  if (now || !kept || Date.now() - kept.at > 10_000) {
+    const v = c.env.DB.batch<any>([c.env.DB.prepare('SELECT key,value FROM settings'), c.env.DB.prepare('SELECT * FROM needs ORDER BY sort')])
+      .then(([s, n]) => ({ settings: Object.fromEntries(s.results.map(r => [r.key, r.value])), needs: n.results }))
+    // تُنتظر داخل الطلب نفسه؛ لا يُشارك طلب آخر وعدًا لم يكتمل
+    return v.then(x => { kept = { at: Date.now(), v: x }; return x })
+  }
+  return kept.v
 }
+export const settings = async (c: C, now = false) => (await conf(c, now)).settings
 export const audit = (c: C, action: string, target = '') =>
   c.env.DB.prepare('INSERT INTO audit (user_id,action,target) VALUES (?,?,?)').bind(c.get('user').id, action, target.slice(0, 200)).run()
 export async function body(c: { req: { json: () => Promise<unknown> } }): Promise<any> {

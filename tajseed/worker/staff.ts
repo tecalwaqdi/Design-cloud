@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { EVENT_FEATURE, AYAHS, EVENTS, FEATURES, LETTERS, MODULES, contrastWithWhite, TOPICS } from '../shared/config'
-import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
+import { type C, type Env, Fail, body, audit, email, hashPw, httpsUrl, int, need, forget, settings, str, isStaff, tempPassword, today, visible as scope } from './lib'
 import { dropMedia, mediaRoutes, playable, sweep } from './media'
-import { allows, assigned, badgeList } from './progress'
+import { allows, badgeList, overview } from './progress'
 import { sendCheer } from './family'
 
 export const staff = new Hono<Env>()
@@ -63,9 +63,9 @@ staff.delete('/t/:t/:id', async c => {
 staff.put('/needs/:key', async c => {
   admin(c); const b = await body(c), enabled = flag(b.enabled)
   const r = await c.env.DB.prepare('UPDATE needs SET label=?,description=?,modules=?,features=?,enabled=? WHERE key=?').bind(str(b.label, 'الاسم', 60), str(b.description, 'الوصف', 200, false), list(b.modules, Object.keys(MODULES)), list(b.features, Object.keys(FEATURES)), enabled, c.req.param('key')).run()
-  need(r.meta.changes, 'غير موجود.', 404); await audit(c, 'تعديل واجهة احتياج', b.label); return c.json({ ok: true })
+  forget(); need(r.meta.changes, 'غير موجود.', 404); await audit(c, 'تعديل واجهة احتياج', b.label); return c.json({ ok: true })
 })
-staff.get('/settings', async c => { admin(c); return c.json(await settings(c)) })
+staff.get('/settings', async c => { admin(c); return c.json(await settings(c, true)) })
 staff.put('/settings', async c => {
   admin(c); const b = await body(c), out: Record<string, string> = {}
   for (const k of ['name', 'slogan']) if (k in b) out[k] = str(b[k], k === 'name' ? 'اسم المنصة' : 'الشعار', 80, k === 'name')
@@ -76,14 +76,14 @@ staff.put('/settings', async c => {
   if ('surahs' in b) out.surahs = JSON.stringify(Array.isArray(b.surahs) ? b.surahs.filter((x: number) => AYAHS[x]) : [])
   need(Object.keys(out).length, 'لا يوجد ما يُحفظ.')
   await c.env.DB.batch(Object.entries(out).map(([k, v]) => c.env.DB.prepare('INSERT INTO settings (key,value) VALUES (?1,?2) ON CONFLICT(key) DO UPDATE SET value=?2').bind(k, v)))
-  await audit(c, 'تعديل الإعدادات', Object.keys(out).join('، ')); return c.json({ ok: true })
+  forget(); await audit(c, 'تعديل الإعدادات', Object.keys(out).join('، ')); return c.json({ ok: true })
 })
 
 /* ——— المستخدمون ——— */
 staff.get('/users', async c => {
   const role = isAdmin(c) ? '' : ` AND u.role='student'`
   return c.json((await c.env.DB.prepare(`SELECT u.id,u.name,u.email,u.role,u.status,u.need,u.grade,u.class_id,u.created_at,u.last_seen,k.name class_name,
-    (SELECT COALESCE(SUM(points),0) FROM events WHERE user_id=u.id) points,(SELECT json_group_array(student_id) FROM guardians WHERE parent_id=u.id) children, r.id IS NOT NULL reset FROM users u LEFT JOIN classes k ON k.id=u.class_id LEFT JOIN reset_requests r ON r.user_id=u.id
+    (SELECT COALESCE(SUM(points),0) FROM event_totals WHERE user_id=u.id) points,(SELECT json_group_array(student_id) FROM guardians WHERE parent_id=u.id) children, r.id IS NOT NULL reset FROM users u LEFT JOIN classes k ON k.id=u.class_id LEFT JOIN reset_requests r ON r.user_id=u.id
     WHERE ${scope(c)}${role} ORDER BY u.status='pending' DESC, reset DESC, u.id DESC LIMIT 2000`).all()).results)
 })
 const userFields = async (c: C, b: Row) => {
@@ -136,7 +136,7 @@ staff.get('/students/:id', async c => {
     c.env.DB.prepare('SELECT day,COUNT(*) n FROM events WHERE user_id=? AND day>=? GROUP BY day').bind(s.id, today(-29)),
     c.env.DB.prepare('SELECT letter,level FROM voice_letters WHERE user_id=? AND level>1 ORDER BY level DESC,letter').bind(s.id)])
   const g = await c.env.DB.prepare('SELECT u.name FROM guardians g JOIN users u ON u.id=g.parent_id WHERE g.student_id=?').bind(s.id).all<{ name: string }>()
-  return c.json({ student: s, guardians: g.results.map(x => x.name), ...await badgeList(c, s.id), done: done.results, evaluations: evs.results, days: days.results, voice: voice.results, assigned: await assigned(c, s.id), today: today() })
+  return c.json({ student: s, guardians: g.results.map(x => x.name), ...(await badgeList(c, s.id)).list, done: done.results, evaluations: evs.results, days: days.results, voice: voice.results, assigned: (await overview(c, s)).assigned, today: today() })
 })
 staff.post('/students/:id/cheers', async c => { await student(c); return sendCheer(c) })
 staff.post('/students/:id/tasks', async c => {

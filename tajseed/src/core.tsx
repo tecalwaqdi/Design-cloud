@@ -15,9 +15,19 @@ export type Boot = { filled: string[]; settings: Record<string, string>; user: U
 export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string; captions: string; clips?: string }
 export type Gain = { gained: number; tasks: string[]; badges: string[]; points: number; gift: number; goal: boolean; week: boolean; chest: boolean }
 
+/** آخر نسخة من الصفحات المتكررة: تظهر فورًا عند الرجوع إليها ثم تتحدّث. في الذاكرة فقط */
+const KEEP = new Map<string, unknown>(), keeps = (p: string | null) => !!p && (p === '/home' || p === '/live' || p.startsWith('/content/'))
+
 export async function api<T = any>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let r: Response
-  try { r = await fetch('/api' + path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }) }
+  const go = () => fetch('/api' + path, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout?.(method === 'GET' ? 15000 : 40000) })
+  if (method !== 'GET' && !/^\/(live|progress)/.test(path)) KEEP.clear()
+  // انقطاع أو زحمة لحظية: القراءة وتسجيل التقدم يُعادان مرة وحدهما لأن تكرارهما لا يضاعف شيئًا، وغيرهما لا يتكرر
+  const again = method === 'GET' || path === '/progress', rest = () => new Promise(k => setTimeout(k, 500 + Math.random() * 1000))
+  try {
+    r = await go().catch(async e => { if (!again) throw e; await rest(); return go() })
+    if (again && r.status >= 500) { await rest(); r = await go() }
+  }
   catch { throw new Error('تعذّر الاتصال. تأكد من الإنترنت ثم حاول مرة أخرى.') }
   const j: any = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(j.error ?? 'حدث خطأ. حاول مرة أخرى.')
@@ -81,12 +91,17 @@ export function Provider({ children }: { children: ReactNode }) {
   </AppCtx.Provider>
 }
 
-/** تحميل بيانات مع حالات الانتظار والخطأ */
-export function useLoad<T = any>(path: string | null, every = 0, bg?: { current: boolean }) {
-  const [data, set] = useState<T>(), [error, setErr] = useState('')
-  const cur = useRef(path)
-  const load = useCallback(async () => { if (!path) return; cur.current = path; try { const d = await api<T>(path); if (cur.current === path) { set(d); setErr('') } } catch (e: any) { if (cur.current === path) setErr(e.message) } }, [path])
-  useEffect(() => { set(undefined); load(); if (!every) return; const t = setInterval(() => { if (!document.hidden || bg?.current) load() }, every); return () => clearInterval(t) }, [load, every])
+/** تحميل بيانات مع حالات الانتظار والخطأ. التكرار ينتظر انتهاء الطلب السابق، فلا تتراكم الطلبات على شبكة بطيئة */
+export function useLoad<T = any>(path: string | null, every?: (d?: T) => number, bg?: { current: boolean }) {
+  const [data, set] = useState<T | undefined>(() => KEEP.get(path!) as T), [error, setErr] = useState('')
+  const cur = useRef(path), last = useRef<T>(undefined), pace = useRef(every); pace.current = every
+  const load = useCallback(async () => { if (!path) return; cur.current = path; try { const d = await api<T>(path); if (keeps(path)) KEEP.set(path, d); if (cur.current === path) { last.current = d; set(d); setErr('') } } catch (e: any) { if (cur.current === path) setErr(e.message) } }, [path])
+  useEffect(() => {
+    let off = false, t: ReturnType<typeof setTimeout>
+    set(KEEP.get(path!) as T); const first = load(); if (!pace.current) return
+    const next = () => { if (!off) t = setTimeout(async () => { if (!document.hidden || bg?.current) await load(); next() }, pace.current!(last.current)) }
+    first.then(next); return () => { off = true; clearTimeout(t) }
+  }, [load]) // eslint-disable-line
   return { data, error, load }
 }
 export function Wait({ q, children }: { q: { data: any; error: string; load: () => void }; children: ReactNode }) {

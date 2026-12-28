@@ -4,6 +4,8 @@
   "account_id": "d7f0fe97e428601d819fd0fd380d8352",
   "main": "worker/live.ts",
   "compatibility_date": "2026-11-01",
+  // القاعدة في أمستردام، فيعمل الخادم بجانبها: عدة استعلامات في الضغطة الواحدة بلا ذهاب وإياب بين القارات
+  "placement": { "region": "azure:westeurope" },
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
@@ -11,6 +13,6 @@
   // ينظّف يوميًا المقاطع التي لم تعد مستخدمة
   "triggers": { "crons": ["20 0 * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "tajseed-db", "database_id": "1b6d72c3-1409-450b-96d3-0423f4f77ca3", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "tajseed-db-eu", "database_id": "10fa0755-b5d7-4746-b42c-caf1de7d3447", "migrations_dir": "migrations" }
   ]
 }

@@ -1,7 +1,7 @@
 import { Hono } from 'hono'
 import { CHEERS } from '../shared/config'
 import { type C, type Env, type User, body, need, str, tempPassword, throttle, plus, today, visible, weekStart } from './lib'
-import { dailyTasks, metrics } from './progress'
+import { overview } from './progress'
 
 /** بطاقة تشجيع من معلم أو ولي أمر. تحقق من الصلاحية قبل الاستدعاء */
 export async function sendCheer(c: C) {
@@ -49,7 +49,7 @@ family.get('/children/:id', async c => {
   const s = await c.env.DB.prepare(`SELECT u.*,k.name class_name FROM users u LEFT JOIN classes k ON k.id=u.class_id WHERE u.id=? AND u.role='student' AND ${visible(c)}`).bind(c.req.param('id')).first<User & { class_name: string }>()
   need(s, 'الطالب غير موجود.', 404)
   const back = Math.min(12, Math.max(0, Math.trunc(Number(c.req.query('back')) || 0))), start = weekStart(-back), end = plus(start, 6), id = s!.id
-  const [cur, prev, all, tasks, rest] = await Promise.all([week(c, id, start), week(c, id, plus(start, -7)), metrics(c, id), dailyTasks(c, s!), c.env.DB.batch<any>([
+  const [cur, prev, { metrics: all, tasks }, rest] = await Promise.all([week(c, id, start), week(c, id, plus(start, -7)), overview(c, s!), c.env.DB.batch<any>([
     c.env.DB.prepare('SELECT e.*,t.name teacher FROM evaluations e LEFT JOIN users t ON t.id=e.teacher_id WHERE student_id=? ORDER BY e.id DESC LIMIT 5').bind(id),
     c.env.DB.prepare(`SELECT b.title,e.day FROM events e JOIN badges b ON b.id=CAST(e.ref AS INTEGER) WHERE e.user_id=? AND e.type='badge' AND e.day BETWEEN ? AND ?`).bind(id, start, end),
     c.env.DB.prepare(`SELECT title,starts_at FROM live WHERE status!='ended' AND (class_id IS NULL OR class_id=?) AND starts_at>? ORDER BY starts_at LIMIT 3`).bind(s!.class_id, new Date().toISOString()),

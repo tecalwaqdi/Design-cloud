@@ -131,8 +131,10 @@ function Captioner({ send }: { send: (t: string) => Promise<unknown> }) {
   }
   return <div className="stack tight"><div className="row"><Btn kind={on ? 'bad' : 'quiet'} icon="captions" onClick={() => { if (on) { stop(); buf.current = { done: '', now: '', sent: '' }; setText(''); cb.current('').catch(() => {}) } else start() }}>{on ? 'أوقف كتابة كلامي' : 'اكتب كلامي للطلاب'}</Btn></div>{on && <p className="caption">{text || 'تكلّم الآن…'}</p>}<small className="muted">يحوّل متصفحك صوتك إلى نص، وقد يرسله إلى شركة المتصفح لذلك. لا تعتمد عليه في نص الآيات.</small></div>
 }
+/** أسرع عند بدء الاتصال وعند وجود كتابة حيّة، وأهدأ بعد ذلك */
+const pace = (d?: any) => !d || d.host || d.caption || (d.cast && !d.rtc?.answer) ? 3000 : 5000
 export function Room() {
-  const { id } = useParams(), bg = useRef(false), q = useLoad(`/live/${id}`, 3000, bg), act = useAct(), d = q.data, [text, setText] = useState(''), [full, setFull] = useState(false), { needs, flash } = useApp(), [msg, setMsg] = useState(''), ph = useLoad<Content[]>('/content/phrase'), seen = useRef<string | null>(null)
+  const { id } = useParams(), bg = useRef(false), q = useLoad<any>(`/live/${id}`, pace, bg), act = useAct(), d = q.data, [text, setText] = useState(''), [full, setFull] = useState(false), { needs, flash } = useApp(), [msg, setMsg] = useState(''), ph = useLoad<Content[]>('/content/phrase'), seen = useRef<string | null>(null)
   // تنبيه بالضوء حين يتغيّر ما على السبورة أو تبدأ الحلقة
   useEffect(() => { if (!d || d.host) return; const k = d.status + d.board; if (seen.current !== null && seen.current !== k) flash(); seen.current = k }, [d?.status, d?.board]) // eslint-disable-line
   const post = (p: string, b: unknown) => act.run(async () => { await api(`/live/${id}/${p}`, 'POST', b); await q.load() }), hand = !!d?.me?.hand, re = d?.me?.reaction ?? ''

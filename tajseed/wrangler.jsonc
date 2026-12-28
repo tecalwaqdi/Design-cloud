@@ -15,6 +15,6 @@
   // ينظّف يوميًا المقاطع التي لم تعد مستخدمة
   "triggers": { "crons": ["20 0 * * *"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "tajseed-db", "database_id": "1b6d72c3-1409-450b-96d3-0423f4f77ca3", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "tajseed-db-eu", "database_id": "10fa0755-b5d7-4746-b42c-caf1de7d3447", "migrations_dir": "migrations" }
   ]
 }
