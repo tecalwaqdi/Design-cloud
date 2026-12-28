@@ -1,5 +1,6 @@
 import React from 'react';
 import { Composition, Still } from 'remotion';
+import { PackagesPost, PackagesStory } from './Packages';
 import { WhatsappTechPhone, WhatsappTechSquare } from './WhatsappBg';
 import { AlshaterAd, DURATION } from './Ad';
 import { SoftwarePost, SoftwareStory } from './Software';
@@ -28,6 +29,8 @@ export const Root: React.FC = () => (
     <Still id="SoftwareStory" component={SoftwareStory} width={1080} height={1920} />
     <Still id="WhatsappTechSquare" component={WhatsappTechSquare} width={1080} height={1080} />
     <Still id="WhatsappTechPhone" component={WhatsappTechPhone} width={1080} height={1920} />
+    <Still id="PackagesStory" component={PackagesStory} width={1080} height={1920} />
+    <Still id="PackagesPost" component={PackagesPost} width={1080} height={1350} />
     <Still id="SoftwarePost" component={SoftwarePost} width={1080} height={1350} />
   </>
 );
