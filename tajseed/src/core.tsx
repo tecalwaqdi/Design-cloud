@@ -11,7 +11,7 @@ import { route } from './sound'
 
 export type Need = { key: string; label: string; description: string; icon: string; modules: Module[]; features: Feature[]; enabled: number }
 export type User = { id: number; name: string; email: string; role: 'student' | 'teacher' | 'admin' | 'parent'; need: string; prefs: { features?: Partial<Record<Feature, boolean>>; goal?: number }; grade: string; class_id: number | null; must_change: boolean }
-export type Boot = { settings: Record<string, string>; user: User | null; needs: Need[]; news: { id: number; title: string; body: string }[]; needsSetup: boolean }
+export type Boot = { filled: string[]; settings: Record<string, string>; user: User | null; needs: Need[]; news: { id: number; title: string; body: string }[]; needsSetup: boolean }
 export type Content = { id: number; title: string; body: string; data: string; url: string; ref: string; captions: string; clips?: string }
 export type Gain = { gained: number; tasks: string[]; badges: string[]; points: number; gift: number; goal: boolean; week: boolean; chest: boolean }
 
@@ -100,7 +100,7 @@ export function useAct() {
   return { busy, run: async (f: () => Promise<unknown>, ok?: string) => { if (busy) return false; setBusy(true); try { await f(); if (ok) toast(ok); return true } catch (e: any) { toast(e.message, true); return false } finally { setBusy(false) } } }
 }
 
-const ICONS = { home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.Lightbulb, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
+const ICONS = { open: L.ChevronDown, home: L.House, tilawah: L.BookOpen, hifz: L.Brain, noorani: L.Shapes, recite: L.Video, dict: L.BookA, share: L.Share2, enrich: L.Library, live: L.Presentation, sign: L.Hand, aac: L.MessageSquareText, articulation: L.Smile, voice: L.AudioLines, flip: L.FlipVertical2, touch: L.Pointer, moon: L.Moon, palm: L.TreePalm, flower: L.Flower2, lamp: L.Lightbulb, pen: L.PenLine, boat: L.Sailboat, mountain: L.Mountain, crown: L.Crown, minus: L.Minus, contrast: L.Contrast, gift: L.Gift, sun: L.Sun, trophy: L.Trophy, medal: L.Medal, heart: L.Heart, sparkles: L.Sparkles, rocket: L.Rocket, learn: L.LayoutGrid, send: L.Send, captions: L.Captions, achievements: L.Trophy, suggestions: L.Lightbulb,
   'ear-off': L.EarOff, ear: L.Ear, 'mic-off': L.MicOff, hand: L.Hand, 'eye-off': L.EyeOff, eye: L.Eye, glasses: L.Glasses, user: L.User, users: L.Users, check: L.Check, alert: L.TriangleAlert, vibrate: L.Vibrate, x: L.X, play: L.Play, pause: L.Pause, next: L.ArrowLeft, back: L.ArrowRight,
   settings: L.Settings, logout: L.LogOut, star: L.Star, flame: L.Flame, clock: L.Clock, more: L.Menu, speaker: L.Volume2, camera: L.Camera, video: L.Video, 'video-off': L.VideoOff, screen: L.ScreenShare, 'screen-off': L.ScreenShareOff, swap: L.SwitchCamera, mic: L.Mic, stop: L.Square, upload: L.Upload, link: L.Link, wave: L.AudioLines, plus: L.Plus, edit: L.Pencil, trash: L.Trash2, down: L.Download, print: L.Printer, chart: L.ChartColumn, class: L.School, tasks: L.ListChecks, megaphone: L.Megaphone, history: L.History, key: L.KeyRound, content: L.FilePlay, sliders: L.SlidersHorizontal, repeat: L.Repeat, slow: L.Snail, search: L.Search, external: L.ExternalLink, full: L.Maximize, dash: L.LayoutDashboard }
 export type IconName = keyof typeof ICONS
@@ -111,6 +111,9 @@ export function Btn({ kind = '', icon, children, ...p }: { kind?: string; icon?:
 }
 export const Empty = ({ title, text, children, icon = 'content' }: { title: string; text?: string; children?: ReactNode; icon?: string }) => <div className="empty"><Icon n={icon} size={36} /><h3>{title}</h3>{text && <p>{text}</p>}{children}</div>
 export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>
+export const Fold = ({ title, icon, open, children }: { title: string; icon?: string; open?: boolean; children: ReactNode }) => <details className="card fold" open={open}><summary>{icon && <Icon n={icon} />}{title}<Icon n="open" size={20} /></summary><div className="stack">{children}</div></details>
+/** صف خيارات يُسحب بدل أن يتكدس في أسطر */
+export const Chips = ({ list, value, onChange, label }: { list: [string, ReactNode][]; value: string; onChange: (k: string) => void; label: string }) => <div className="chips" role="group" aria-label={label}>{list.map(([k, l]) => <Btn key={k} kind={k === value ? 'on sm' : 'quiet sm'} aria-pressed={k === value} onClick={() => onChange(k)}>{l}</Btn>)}</div>
 export const Check = ({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) => <label className="check"><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} /><span>{label}{hint && <small>{hint}</small>}</span></label>
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const r = useRef<HTMLDialogElement>(null); useEffect(() => { r.current?.showModal() }, [])
@@ -124,9 +127,11 @@ export const ZONE: Record<string, { icon: string; label: string; hint: string }>
   live: { icon: 'live', label: 'الحلقات', hint: 'مع معلمك' }, enrich: { icon: 'enrich', label: 'الإثراء', hint: 'نصوص ومقاطع' }, journey: { icon: 'rocket', label: 'رحلة النور', hint: 'أضئ الطريق' }, game: { icon: 'clock', label: 'تحدي الدقيقة', hint: 'العب وتعلّم' }, achievements: { icon: 'achievements', label: 'إنجازي', hint: 'نقاطك وشاراتك' }, suggestions: { icon: 'suggestions', label: 'اقتراحاتي', hint: 'اكتب لنا' },
 }
 export const useZone = () => { const k = useLocation().pathname.split('/')[1]; return Object.hasOwn(ZONE, k) ? k : '' }
-export function Head({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {
-  const z = useZone(), { user } = useApp(), navy = !useLocation().pathname.startsWith('/admin')
-  return <header className={'head' + (navy ? ' navy' : '')}>{navy && <Rosette />}{z && z !== 'achievements' && navy && <Link className="up1" to={user?.role === 'parent' ? '/' : '/learn'}><Icon n="back" />الأقسام</Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{children && <div className="row">{children}</div>}</header>
+/** أقسام التعلّم مرتبة في مجموعات صغيرة */
+export const GROUPS: [string, string[]][] = [['القرآن', ['tilawah', 'hifz', 'recite']], ['الحروف والصوت', ['noorani', 'makhraj', 'voice']], ['لغة الإشارة', ['sign', 'dict', 'say']], ['العب وتعلّم', ['game', 'journey']], ['مع معلمك', ['live', 'enrich']]]
+export function Head({ title, text, help, children }: { title: string; text?: string; help?: string; children?: ReactNode }) {
+  const z = useZone(), { user } = useApp(), [show, setShow] = useState(false), up = z && !['achievements', 'aac'].includes(z) ? user?.role === 'parent' ? '/' : z === 'suggestions' ? '/profile' : '/learn' : '', navy = !useLocation().pathname.startsWith('/admin')
+  return <header className={'head' + (navy ? ' navy' : '')}>{navy && <Rosette />}<div className="htop">{up && navy && <Link className="hbtn" to={up} aria-label="رجوع"><Icon n="back" /></Link>}<div className="htext"><h1>{title}</h1>{text && <p>{text}</p>}</div>{help && <button type="button" className="hbtn" aria-label="كيف تعمل هذه الصفحة؟" aria-expanded={show} onClick={() => setShow(!show)}>؟</button>}</div>{show && <p>{help}</p>}{children && <div className="row">{children}</div>}</header>
 }
 export const Logo = ({ size = 34 }: { size?: number }) => <svg className="logo" width={size} height={size} viewBox="-20 -20 40 40" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="-12.500" y="-12.500" width="25" height="25" rx="1" /><rect x="-12.500" y="-12.500" width="25" height="25" rx="1" transform="rotate(45)" /><circle r="5" fill="currentColor" stroke="none" /></svg>
 

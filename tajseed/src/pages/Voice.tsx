@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { baseLetter, compose, voweled } from '../../shared/compose'
 import { LETTERS } from '../../shared/config'
 import { resolveMedia } from '../../shared/embed'
-import { ALL_SURAHS, Btn, type Content, type Gain, Head, Icon, api, ar, useAct, useApp, useLoad, useRecorder } from '../core'
+import { ALL_SURAHS, Btn, Fold, type Content, type Gain, Head, Icon, api, ar, useAct, useApp, useLoad, useRecorder } from '../core'
 import { Mouth, letterInfo } from '../letters'
 import { Compare, Scope, SoundBox, sound, useMeter } from '../sound'
 import { Mirror } from './Learn'
@@ -81,10 +81,10 @@ export function Voice() {
   const q = useLoad<{ letter: string; level: number; day: string }[]>('/voice'), nr = useLoad<Content[]>('/content/noorani'), [l, setL] = useState(''), lv = Object.fromEntries(q.data?.map(x => [x.letter, x.level]) ?? []), hard = VOICED.filter(x => lv[x] > 1), next = [...VOICED.slice(1), 'ء'].find(x => !lv[x]) ?? hard[0] ?? 'ب'
   const clips = Object.assign({}, ...(nr.data?.map(clipsOf) ?? [])), open = (x: string) => { setL(x); scrollTo(0, 0) }
   if (l) return <Practice key={l} l={l} level={lv[l]} clips={clips} onClose={n => { open(n ?? ''); q.load() }} />
-  return <div className="stack"><Head title="تدريب الصوت" text="نفَس هادئ، ثم صوت ممدود، ثم حرف في كلمة. تدرّب بالسرعة التي تريحك." />
+  return <div className="stack"><Head title="تدريب الصوت" help="نفَس هادئ، ثم صوت ممدود، ثم حرف في كلمة. تدرّب بالسرعة التي تريحك." />
     <section className="next"><div><h2>{hard.length && lv[next] ? `أعد تدريب حرف ${next}` : `تدرّب على حرف ${next}`}</h2><p>من الحرف وحده إلى كلمة من القرآن.</p></div><Btn kind="big" onClick={() => open(next)}>ابدأ<Icon n="next" /></Btn></section>
     <section className="card stack"><div><h2>اختر حرفًا</h2><p className="muted">اللون والعلامة من تقديرك أنت: {[1, 2, 3].map(n => <span key={n} className={'chip ' + LEVEL[n][1]} style={{ marginInlineEnd: '.4rem' }}><Icon n={LEVEL[n][2]} size={16} />{LEVEL[n][0]}</span>)}</p></div>
       <div className="letters">{VOICED.map(x => <button key={x} type="button" className={'letter v' + (lv[x] ?? 0)} aria-label={`${x}${lv[x] ? '، ' + LEVEL[lv[x]][0] : ''}`} onClick={() => open(x)}>{x}{lv[x] && <Icon n={LEVEL[lv[x]][2]} size={16} />}</button>)}</div></section>
-    <div className="grid2"><Breath /><Hold /></div><SoundBox />
+    <Fold title="تمارين النفَس" icon="wave"><div className="grid2"><Breath /><Hold /></div></Fold>
     <p className="notice"><Icon n="alert" /><span>هذه تمارين مساعدة، ولا تغني عن أخصائي النطق. إن تعب صوتك أو آلمك حلقك فتوقف.</span></p></div>
 }

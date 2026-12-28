@@ -4,8 +4,7 @@ import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes, useLocat
 import '@fontsource-variable/readex-pro'
 import '@fontsource/amiri-quran'
 import './app.css'
-import { MODULES, type Module } from '../shared/config'
-import { Icon, Logo, Modal, Provider, api, isStaff, speak, useApp, useZone } from './core'
+import { GROUPS, Icon, Logo, Modal, Provider, api, isStaff, speak, useApp, useZone, ZONE } from './core'
 import { Landing, Login, Register, Setup } from './pages/Public'
 import { Enrich, Hifz, Makhraj, Sign, Tilawah } from './pages/Learn'
 import { Games, Journey } from './pages/Play'
@@ -15,7 +14,7 @@ import { Say } from './pages/Say'
 import { Child, Children } from './pages/Family'
 import { Recite } from './pages/Recite'
 import { Noorani } from './pages/Noorani'
-import { Aac, Achievements, Home, Learn, LiveList, Profile, Room, Suggestions } from './pages/Me'
+import { Aac, Achievements, Home, Learn, LiveList, Profile, Room, Suggestions, useZones } from './pages/Me'
 type A = typeof import('./admin/Admin')
 const adm = (k: keyof A) => lazy(async () => ({ default: (await import('./admin/Admin'))[k] as React.FC }))
 const Reports = lazy(async () => ({ default: (await import('./admin/Reports')).Reports }))
@@ -40,16 +39,11 @@ const Student = adm('Student'), Cells = adm('Cells')
 type Item = { to: string; label: string; icon: string; group?: string; tab?: boolean }
 /** أسماء قصيرة لشريط الجوال */
 const SHORT: Record<string, string> = { 'التفسير بالإشارة': 'الإشارة', 'لوحة التواصل': 'التواصل', 'نظرة عامة': 'الرئيسية', 'مخارج الحروف': 'المخارج', 'تدريب الصوت': 'صوتي', 'القاعدة النورانية': 'النورانية', 'قاموس الإشارة': 'القاموس', 'الإثراء اللغوي': 'الإثراء' }
-/** قائمة الطالب تتكوّن من ملف احتياجه: ما يناسبه أولًا */
+/** قائمة الطالب تتكوّن من ملف احتياجه */
 function useStudentNav(): Item[] {
-  const { has, me } = useApp(), out: Item[] = [{ to: '/', label: 'الرئيسية', icon: 'home', tab: true }, { to: '/learn', label: 'تعلّم', icon: 'learn', tab: true }]
-  if (has('sign')) out.push({ to: '/sign', label: 'التفسير بالإشارة', icon: 'sign' })
-  if (has('aac')) out.push({ to: '/aac', label: 'لوحة التواصل', icon: 'aac', tab: true })
-  out.push({ to: '/journey', label: 'رحلة النور', icon: 'rocket' })
-  if (me.modules.includes('hifz')) out.push({ to: '/game', label: 'تحدي الدقيقة', icon: 'clock' })
-  if (has('voice')) out.push({ to: '/voice', label: 'تدريب الصوت', icon: 'voice' })
-  for (const m of Object.keys(MODULES) as Module[]) { if (m === 'noorani' && has('sign')) out.push({ to: '/dict', label: 'قاموس الإشارة', icon: 'dict' }, { to: '/say', label: 'اكتب وشاهد', icon: 'pen' }); if (m === 'noorani' && has('articulation')) out.push({ to: '/makhraj', label: 'مخارج الحروف', icon: 'articulation' }); if (me.modules.includes(m)) out.push({ to: '/' + m, label: MODULES[m], icon: m, tab: m === 'achievements' }) }
-  return out
+  const { has, me } = useApp(), z = useZones()
+  return [{ to: '/', label: 'الرئيسية', icon: 'home', tab: true }, { to: '/learn', label: 'تعلّم', icon: 'learn', tab: true }, ...GROUPS.flatMap(([g, l]) => l.filter(k => z.includes(k)).map(k => ({ to: '/' + k, label: ZONE[k].label, icon: ZONE[k].icon, group: g }))),
+    ...(has('aac') ? [{ to: '/aac', label: 'لوحة التواصل', icon: 'aac', tab: true, group: 'لك' }] : []), ...(me.modules.includes('achievements') ? [{ to: '/achievements', label: 'إنجازي', icon: 'achievements', tab: true, group: 'لك' }] : [])]
 }
 /** زر ثابت يقرأ الصفحة لمن فعّله من حسابه */
 export function Tools() {
@@ -80,7 +74,7 @@ function Shell({ items, home }: { items: Item[]; home: string }) {
       {(admin || !student) && <div className="top noprint"><Link className="brand" to={home}><Logo size={28} />{settings.name}</Link></div>}<Tools />
       {staff && !admin && <div className="peekbar noprint" role="group" aria-label="الواجهة التي تعاينها">{needs.map(n => <button key={n.key} type="button" aria-pressed={me.key === n.key} onClick={() => setView(n.key)}>{n.label}</button>)}</div>}
       {user!.must_change && <p className="notice"><Icon n="key" /><span>كلمة مرورك مؤقتة. <Link to={staff ? '/admin/profile' : '/profile'}>غيّرها الآن</Link></span></p>}<Suspense fallback={<p className="empty" role="status">جارٍ التحميل…</p>}><Outlet /></Suspense></main>
-    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={25} />{SHORT[i.label] ?? i.label}</NavLink>)}{student && !staff ? <NavLink to="/profile"><Icon n="user" size={25} />حسابي</NavLink> : <button type="button" onClick={() => setMore(true)}><Icon n="more" size={25} />المزيد</button>}</nav>
+    <nav className="tabs" aria-label="الأقسام الرئيسية">{tabs.map(i => <NavLink key={i.to} to={i.to} end={i.to === home} className={({ isActive }) => isActive || (i.to === '/learn' && inLearn) ? 'active' : ''}><Icon n={i.icon} size={25} />{SHORT[i.label] ?? i.label}</NavLink>)}{(!student || staff) && <button type="button" onClick={() => setMore(true)}><Icon n="more" size={25} />المزيد</button>}</nav>
     {more && <Modal title="كل الأقسام" onClose={() => setMore(false)}><nav>{list('m')}{foot}</nav></Modal>}</div>
 }
 function App() {

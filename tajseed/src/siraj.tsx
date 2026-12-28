@@ -1,4 +1,5 @@
-import { type Content, useLoad } from './core'
+import { useState } from 'react'
+import { type Content, Icon, Modal, useLoad } from './core'
 
 /** سراج: فانوس يرافق الطالب، ويقول له معلومة كل يوم */
 export const Lantern = ({ happy }: { happy?: boolean }) => <svg className="siraj" viewBox="0 0 120 150" aria-hidden>
@@ -9,7 +10,8 @@ export const Lantern = ({ happy }: { happy?: boolean }) => <svg className="siraj
   <path d="M96 84q14-4 14-22" stroke="#A87314" strokeWidth="5" strokeLinecap="round" fill="none" className="wave" /><path d="M24 84Q12 92 14 104" stroke="#A87314" strokeWidth="5" strokeLinecap="round" fill="none" />
 </svg>
 export function Siraj({ happy }: { happy: boolean }) {
-  const q = useLoad<Content[]>('/content/fact'), l = q.data ?? [], d = new Date(), f = l[Math.floor((+d - d.getTimezoneOffset() * 6e4) / 864e5) % (l.length || 1)]
+  const q = useLoad<Content[]>('/content/fact'), [open, setOpen] = useState(false), l = q.data ?? [], d = new Date(), f = l[Math.floor((+d - d.getTimezoneOffset() * 6e4) / 864e5) % (l.length || 1)]
   if (!f) return null
-  return <section className="fact"><Lantern happy={happy} /><div><small>سراج يخبرك</small><h2>{f.title}</h2><p>{f.body}</p></div></section>
+  return <><button type="button" className="fact" onClick={() => setOpen(true)}><Lantern happy={happy} /><span className="grow"><strong>معلومة اليوم</strong><small>{f.title}</small></span><Icon n="next" /></button>
+    {open && <Modal title={f.title} onClose={() => setOpen(false)}><div className="stack" style={{ justifyItems: 'center' }}><Lantern happy /><p style={{ fontSize: '1.15rem' }}>{f.body}</p></div></Modal>}</>
 }

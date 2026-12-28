@@ -49,7 +49,7 @@ export function Child() {
 /** في حساب الطالب: من يتابعني؟ */
 export function MyFamily() {
   const q = useLoad<any[]>('/me/guardians'), act = useAct(), [code, setCode] = useState('')
-  return <section className="card stack" id="family"><div><h2>متابعة أهلي</h2><p className="muted">أعطِ الرمز لأبيك أو أمك ليريا تقدّمك وتسميعك. يعمل مرة واحدة خلال ثلاثة أيام.</p></div>
+  return <section className="stack" id="family"><div><p className="muted">أعطِ الرمز لأبيك أو أمك ليريا تقدّمك وتسميعك. يعمل مرة واحدة خلال ثلاثة أيام.</p></div>
     {q.data?.map(g => <div className="row between" key={g.id}><span><strong>{g.name}</strong> <span className="muted small">يتابعك منذ {when(g.created_at)}</span></span><Btn kind="quiet sm" disabled={act.busy} aria-label={`أوقف متابعة ${g.name}`} onClick={() => act.run(async () => { await api('/me/guardians/' + g.id, 'DELETE'); await q.load() }, 'توقفت المتابعة')}>أوقف المتابعة</Btn></div>)}
     {code && <p className="codebox" dir="ltr" aria-live="polite">{code}</p>}<div><Btn kind="quiet" icon="key" disabled={act.busy} onClick={() => act.run(async () => setCode((await api('/me/guardians/code', 'POST', {})).code))}>{code ? 'أنشئ رمزًا آخر' : 'أنشئ رمزًا'}</Btn></div></section>
 }

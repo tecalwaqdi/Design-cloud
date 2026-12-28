@@ -215,3 +215,11 @@ test('القاموس العام ومعلومة اليوم', async () => {
   assert.equal((await admin('/staff/t/content', 'POST', { ...w, ref: 'غير موجود' })).s, 400); const r = await admin('/staff/t/content', 'POST', w); assert.equal(r.s, 200); assert.ok((await s1('/content/dict')).d.some(x => x.id === r.d.id && x.ref === 'التحية'))
   assert.equal((await admin('/staff/t/content', 'POST', { module: 'fact', title: 'أ', body: '', url: '', needs: [], published: true })).s, 400); assert.ok((await s1('/content/fact')).d.length >= 8)
 })
+test('الأقسام الفارغة لا تُعلن للطالب', async () => {
+  const has = async () => (await s1('/boot')).d.filled.includes('enrich')
+  assert.ok((await s1('/boot')).d.filled.includes('noorani')); assert.deepEqual((await anon('/boot')).d.filled, [])
+  for (const x of (await admin('/staff/t/content')).d.filter(x => x.module === 'enrich')) await admin('/staff/t/content/' + x.id, 'DELETE')
+  assert.equal(await has(), false); const x = { module: 'enrich', title: 'نص', body: 'نص للقراءة', url: '', published: true }
+  assert.equal((await admin('/staff/t/content', 'POST', { ...x, needs: ['mute'] })).s, 200); assert.equal(await has(), false)
+  assert.equal((await admin('/staff/t/content', 'POST', { ...x, needs: [] })).s, 200); assert.equal(await has(), true)
+})

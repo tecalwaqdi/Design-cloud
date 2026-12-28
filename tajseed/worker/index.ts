@@ -49,8 +49,9 @@ app.get('/boot', async c => {
     c.env.DB.prepare('SELECT * FROM needs ORDER BY sort'),
     c.env.DB.prepare(`SELECT id FROM users WHERE role='admin' LIMIT 1`)])
   const news = u ? (await c.env.DB.prepare(`SELECT id,title,body FROM announcements WHERE active=1 AND ${forNeed('needs')} ORDER BY id DESC LIMIT 3`).bind(u.need).all()).results : []
+  const filled = u ? (await c.env.DB.prepare(`SELECT DISTINCT module m FROM content WHERE published=1 ${isStaff(u) ? '' : 'AND ' + forNeed('needs')}`).bind(...(isStaff(u) ? [] : [u.need])).all<{ m: string }>()).results.map(x => x.m) : []
   return c.json({
-    settings: Object.fromEntries(PUBLIC.map(k => [k, s[k]])), user: pub(u), news, needsSetup: !a.results.length,
+    filled, settings: Object.fromEntries(PUBLIC.map(k => [k, s[k]])), user: pub(u), news, needsSetup: !a.results.length,
     needs: n.results.map(x => ({ ...x, modules: JSON.parse(x.modules), features: JSON.parse(x.features) })),
   })
 })

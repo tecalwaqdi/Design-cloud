@@ -10,16 +10,15 @@ import { Emblem } from '../motif'
 const lamps = (n: number) => count(n, 'مصباح واحد', 'مصباحان', 'مصابيح', 'مصباحًا')
 export function JourneyStrip({ m }: { m: Record<string, number> }) {
   const j = journeyOf(m)
-  return <Link className="journey navy" to="/journey"><span className="row between nowrap"><span><small>رحلة النور</small><strong>{j.name}</strong></span><Icon n={j.icon} size={34} /></span>
-    <span className="lamps" role="img" aria-label={`أضأت ${j.lit} من ${JOURNEY.step}`}>{Array.from({ length: JOURNEY.step }, (_, i) => <i key={i} className={i < j.lit ? 'on' : ''}><Icon n="lamp" size={20} /></i>)}<i className={'box' + (j.ready ? ' on' : '')}><Icon n="gift" size={22} /></i></span>
-    <span className="row between nowrap"><span>{j.ready ? 'وصلت! افتح صندوقك' : `بقي ${lamps(JOURNEY.step - j.lit)} لتصل إلى الصندوق`}</span><Icon n="next" /></span></Link>
+  return <Link className="journey navy" to="/journey"><span className="grow"><strong>رحلة النور</strong><small>{j.ready ? 'وصلت! افتح صندوقك' : `بقي ${lamps(JOURNEY.step - j.lit)} للصندوق`}</small></span>
+    <span className="lamps" role="img" aria-label={`أضأت ${j.lit} من ${JOURNEY.step}`}>{Array.from({ length: JOURNEY.step }, (_, i) => <i key={i} className={i < j.lit ? 'on' : ''} />)}<Icon n="gift" size={24} /></span><Icon n="next" /></Link>
 }
 const X = [50, 76, 62, 36, 22, 50], ROW = 92
 export function Journey() {
   const q = useLoad('/achievements'), act = useAct(), { gain, user } = useApp(), here = useRef<HTMLDivElement>(null), [won, setWon] = useState(false), j = q.data && journeyOf(q.data.metrics)
   useEffect(() => { here.current?.scrollIntoView({ block: 'center' }) }, [j?.stage, j?.lit])
   const open = () => act.run(async () => { const g = await api<Gain>('/chest', 'POST', {}); setWon(true); gain(g); setTimeout(() => setWon(false), 1200); await q.load() })
-  return <div className="stack"><Head title="رحلة النور" text={`كل مهمة تنجزها تضيء مصباحًا. وبعد كل ${JOURNEY.step} مصابيح صندوق فيه ${JOURNEY.points} نقطة.`} />
+  return <div className="stack"><Head title="رحلة النور" help={`كل مهمة تنجزها تضيء مصباحًا. وبعد كل ${JOURNEY.step} مصابيح صندوق فيه ${JOURNEY.points} نقطة.`} />
     <Wait q={q}>{j && <div className="map">{Array.from({ length: j.stage + 2 }, (_, k) => { const [name, icon] = STAGES[k % STAGES.length], past = k < j.stage, now = k === j.stage, lit = past ? JOURNEY.step : now ? j.lit : 0, h = ROW * X.length + 20
       return <section key={k} className={'leg' + (k > j.stage ? ' locked' : '')} aria-label={`المحطة ${k + 1}: ${name}`}><header><Emblem icon={icon} on={!(k > j.stage)} size={30} /><div><small>المحطة {k + 1}</small><h2>{name}</h2></div>{past && <span className="chip ok"><Icon n="check" size={16} />أكملتها</span>}{k > j.stage && <span className="chip">التالية</span>}</header>
         {now && <div className="trail" style={{ height: h }}><svg viewBox={`0 0 100 ${h}`} preserveAspectRatio="none" aria-hidden><path d={X.map((x, i) => { const y = ROW * (i + .5); return i ? `C ${X[i - 1]} ${y - ROW / 2} ${x} ${y - ROW / 2} ${x} ${y}` : `M ${x} ${y}` }).join(' ')} /></svg>
@@ -51,7 +50,7 @@ export function Games() {
   }
   if (g === 'match') return <Match words={all} onClose={() => { setG(undefined); best.load() }} />
   if (g) return <Round key={g} game={g} calm={calm} make={l => make(g, l)} onClose={() => { setG(undefined); best.load() }} />
-  return <div className="stack"><Head title="تحدي الدقيقة" text="كم جوابًا صحيحًا تجمع في دقيقة واحدة؟" />
+  return <div className="stack"><Head title="تحدي الدقيقة" help="كم جوابًا صحيحًا تجمع في دقيقة واحدة؟" />
     <Wait q={best}><div className="games">{list.map(k => <button key={k} type="button" className="game" onClick={() => setG(k)}><Icon n={GAME[k][0]} size={34} /><span className="grow"><strong>{GAMES[k]}</strong><small>{GAME[k][1]}</small></span>{best.data?.[k] ? <span className="chip gold"><Icon n="trophy" size={16} />{best.data[k]}</span> : <Icon n="play" />}</button>)}</div></Wait>
     <div className="card"><Check label="العب بدون وقت" hint={`${CALM} أسئلة على مهلك، وتُحتسب مثل غيرها`} checked={calm} onChange={v => { setCalm(v); localStorage.setItem('tj-calm', v ? '1' : '0') }} /></div></div>
 }

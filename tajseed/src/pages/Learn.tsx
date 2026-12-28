@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { capture, refused } from '../capture'
 import { Link, useSearchParams } from 'react-router-dom'
 import { LETTERS } from '../../shared/config'
-import { ALL_SURAHS, Btn, type Content, Empty, Head, Icon, Modal, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
+import { ALL_SURAHS, Btn, Check, Chips, type Content, Empty, Fold, Head, Icon, Modal, type Surah, Video, Wait, ar, count, shuffle, surahName, useApp, useLoad, useSurahs } from '../core'
 import { Scope, SoundBox, snd, sound } from '../sound'
 import { useDict } from './Dict'
 import { RULES, type Rule, tajweed } from '../../shared/tajweed'
@@ -12,7 +12,7 @@ type Prog = Record<'ayah' | 'letter' | 'lesson' | 'sign' | 'reviewToday' | 'read
 const pad = (n: number) => String(n).padStart(3, '0')
 
 export function SurahPick({ list, value, onChange }: { list: Surah[]; value: number; onChange: (n: number) => void }) {
-  return <label className="field" style={{ maxWidth: '22rem' }}><span>السورة</span><select value={value} onChange={e => onChange(+e.target.value)}>{list.map(s => <option key={s.id} value={s.id}>{s.name} — {count(s.ayahs.length, 'آية', 'آيتان', 'آيات', 'آية')}</option>)}</select></label>
+  return <label className="field grow"><span className="sr">السورة</span><select value={value} onChange={e => onChange(+e.target.value)}>{list.map(s => <option key={s.id} value={s.id}>{s.name} — {count(s.ayahs.length, 'آية', 'آيتان', 'آيات', 'آية')}</option>)}</select></label>
 }
 export function useSurah() {
   const list = useSurahs(), [q, setQ] = useSearchParams(), s = list.find(x => x.id === +(q.get('s') ?? '')) ?? list[0]
@@ -36,21 +36,23 @@ function Rules({ text, open }: { text: string; open: (k: Rule) => void }) {
   const l = tajweed(text); if (!l.length) return null
   return <ul className="tj">{l.map((h, i) => <li key={i}><button type="button" className={'t-' + RULES[h.k][2]} onClick={() => open(h.k)}><span className="qw">{h.w}</span><small>{RULES[h.k][0]}</small></button></li>)}</ul>
 }
+const Num = ({ n, done }: { n: number; done?: boolean }) => <span className={'anum' + (done ? ' done' : '')} role="img" aria-label={`الآية ${n}${done ? '، أتقنتها' : ''}`}>{ar(n)}</span>
 export function Tilawah() {
-  const [rules, setRules] = useState(() => localStorage.getItem('tj-rules') === '1'), [rule, setRule] = useState<Rule>()
+  const [rules, setRules] = useState(() => localStorage.getItem('tj-rules') === '1'), [rule, setRule] = useState<Rule>(), [opts, setOpts] = useState(false)
   const { has, log } = useApp(), { list, s, set } = useSurah(), pl = usePlayer(s), prog = useLoad<Prog>('/progress'), meaning = useLoad<Content[]>('/content/meaning'), sign = useLoad<Content[]>(has('sign') ? '/content/sign' : null), dict = useDict(has('sign'))
   const audio = has('audio'), read = prog.data?.readToday.includes(String(s.id)), mean = meaning.data?.filter(m => +m.ref === s.id) ?? [], sg = sign.data?.filter(m => +m.ref === s.id) ?? []
   useEffect(() => { document.querySelector('.playing')?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [pl.cur])
-  return <div className="stack"><Head title="التلاوة" text={audio ? 'اقرأ بعينك واستمع، والآية المسموعة تُظلَّل لك.' : 'اقرأ السورة آية آية، ثم سجّل قراءتك.'} />
-    <div className="card row between"><SurahPick list={list} value={s.id} onChange={set} />
-      {audio && <div className="row"><Btn icon={pl.cur ? 'pause' : 'play'} onClick={() => pl.cur ? pl.stop() : pl.play(1, true)}>{pl.cur ? 'أوقف' : 'استمع للسورة'}</Btn><Btn kind={pl.slow ? 'on' : 'quiet'} aria-pressed={pl.slow} icon="slow" onClick={() => pl.setSlow(!pl.slow)}>تلاوة تعليمية</Btn></div>}</div>
-    {audio && <SoundBox />}
+  const opt = (k: boolean) => { setRules(k); localStorage.setItem('tj-rules', k ? '1' : '0') }
+  return <div className="stack"><Head title="التلاوة" help={audio ? 'اقرأ بعينك واستمع. المس المثلث بجانب الآية لتسمعها وحدها. ومن الخيارات تظهر أحكام التجويد وسرعة التلاوة.' : 'اقرأ السورة، ثم المس «أتممت القراءة». ومن الخيارات تظهر أحكام التجويد.'} />
+    <div className="row nowrap"><SurahPick list={list} value={s.id} onChange={set} /><Btn kind="quiet" icon="sliders" onClick={() => setOpts(true)}>خيارات</Btn></div>
+    {audio && <Btn kind="big full" icon={pl.cur ? 'pause' : 'play'} onClick={() => pl.cur ? pl.stop() : pl.play(1, true)}>{pl.cur ? 'أوقف' : 'استمع للسورة'}</Btn>}
     {sg.map(v => <section className="card stack" key={v.id}><h2>{v.title}</h2><Video url={v.url} title={v.title} captions={v.captions} /></section>)}
-    <article className="card"><div className="row between"><h2>سورة {s.name}</h2><Btn kind={rules ? 'on sm' : 'quiet sm'} icon="wave" aria-pressed={rules} onClick={() => { setRules(!rules); localStorage.setItem('tj-rules', rules ? '0' : '1') }}>أحكام التجويد</Btn></div>{rules && <p className="muted small">الأحكام مأخوذة من علامات المصحف برواية حفص، ومعلمك هو المرجع. المس الحكم لتعرف كيف تنطقه.</p>}{dict.any && <p className="muted small">المس الكلمة التي تحتها خط لترى إشارتها.</p>}
-      <ol>{s.ayahs.map((t, i) => <li key={i} className={'ayah' + (pl.cur === i + 1 ? ' playing' : '')}><span className="mark" aria-label={`الآية ${i + 1}`}>{ar(i + 1)}</span><div><p className="quran" data-quran>{dict.text(t)}</p>{rules && <Rules text={t} open={setRule} />}</div>
-        {audio && <div className="acts"><Btn kind="quiet sm" icon={pl.cur === i + 1 ? 'pause' : 'play'} aria-label={`${pl.cur === i + 1 ? 'أوقف' : 'استمع إلى'} الآية ${i + 1}`} onClick={() => pl.cur === i + 1 ? pl.stop() : pl.play(i + 1)}>{pl.cur === i + 1 ? 'أوقف' : 'استمع'}</Btn>{pl.cur === i + 1 && has('clarity') && <Scope />}</div>}</li>)}</ol></article>
-    <div className="row"><Btn kind="big" icon="check" disabled={read} onClick={async () => { if (await log('read', s.id)) prog.load() }}>{read ? 'قرأتها اليوم' : 'أتممت قراءة السورة'}</Btn><Link className="btn quiet" to={`/hifz?s=${s.id}`}><Icon n="hifz" />احفظها</Link></div>
-    {mean.length > 0 && <section className="card stack"><h2>معنى السورة</h2>{mean.map(m => <div key={m.id} className="stack tight"><h3>{m.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}>{m.body}</p>{m.url && <Video url={m.url} title={m.title} captions={m.captions} />}</div>)}</section>}
+    <article className="card" aria-label={`سورة ${s.name}`}>{dict.any && <p className="muted small">المس الكلمة التي تحتها خط لترى إشارتها.</p>}
+      <ol>{s.ayahs.map((t, i) => { const on = pl.cur === i + 1; return <li key={i} className={'ayah' + (on ? ' playing' : '')}><div><p className="quran" data-quran>{dict.text(t)}{'\u00a0'}<Num n={i + 1} /></p>{rules && <Rules text={t} open={setRule} />}{on && has('clarity') && <Scope />}</div>
+        {audio && <button type="button" className="round1" aria-label={`${on ? 'أوقف' : 'استمع إلى'} الآية ${i + 1}`} onClick={() => on ? pl.stop() : pl.play(i + 1)}><Icon n={on ? 'pause' : 'play'} size={20} /></button>}</li> })}</ol></article>
+    <div className="duo"><Btn kind="big" icon="check" disabled={read} onClick={async () => { if (await log('read', s.id)) prog.load() }}>{read ? 'قرأتها اليوم' : 'أتممت القراءة'}</Btn><Link className="btn big quiet" to={`/hifz?s=${s.id}`}><Icon n="hifz" />احفظها</Link></div>
+    {opts && <Modal title="خيارات التلاوة" onClose={() => setOpts(false)}><div><Check label="أحكام التجويد" hint="تظهر تحت كل آية. وهي من علامات المصحف برواية حفص، ومعلمك هو المرجع." checked={rules} onChange={opt} />{audio && <Check label="تلاوة تعليمية بطيئة" checked={pl.slow} onChange={pl.setSlow} />}</div>{audio && <SoundBox />}</Modal>}
+    {mean.length > 0 && <Fold title="معنى السورة" icon="enrich">{mean.map(m => <div key={m.id} className="stack tight"><h3>{m.title}</h3><p style={{ whiteSpace: 'pre-wrap' }}>{m.body}</p>{m.url && <Video url={m.url} title={m.title} captions={m.captions} />}</div>)}</Fold>}
     {dict.sheet}{rule && <Modal title={RULES[rule][0]} onClose={() => setRule(undefined)}><p style={{ fontSize: '1.15rem' }}>{RULES[rule][1]}</p><h3>في هذه السورة</h3><p className="row">{[...new Set(s.ayahs.flatMap(a => tajweed(a).filter(h => h.k === rule).map(h => h.w)))].slice(0, 12).map(w => <span key={w} className="chip qw" style={{ fontSize: '1.4rem' }}>{w}</span>)}</p></Modal>}</div>
 }
 
@@ -71,17 +73,17 @@ function AyahTrainer({ s, n, onDone, onClose, play }: { s: Surah; n: number; onD
   </section>
 }
 export function Hifz() {
-  const { has, log, me } = useApp(), { list, s, set } = useSurah(), pl = usePlayer(s), prog = useLoad<Prog>('/progress'), [n, setN] = useState(0), [hide, setHide] = useState(false), [seen, setSeen] = useState<number[]>([])
-  const done = (i: number) => prog.data?.ayah.includes(`${s.id}:${i}`), rev = (i: number) => prog.data?.reviewToday.includes(`${s.id}:${i}`), total = s.ayahs.filter((_, i) => done(i + 1)).length
+  const { has, log, me } = useApp(), { list, s, set } = useSurah(), pl = usePlayer(s), prog = useLoad<Prog>('/progress'), [n, setN] = useState(0), [mode, setMode] = useState(() => location.search.includes('m=review') ? 'review' : 'learn'), [seen, setSeen] = useState<number[]>([]), review = mode === 'review'
+  const done = (i: number) => !!prog.data?.ayah.includes(`${s.id}:${i}`), rev = (i: number) => prog.data?.reviewToday.includes(`${s.id}:${i}`), total = s.ayahs.filter((_, i) => done(i + 1)).length, next = s.ayahs.findIndex((_, i) => !done(i + 1)) + 1, start = (k: number) => { pl.stop(); setN(k); scrollTo(0, 0) }
   useEffect(() => { setN(0); setSeen([]) }, [s.id])
-  return <div className="stack"><Head title="الحفظ" text="انظر إلى الآية، ثم اختبر نفسك بالكلمة الناقصة وترتيب الكلمات. الاختبار كله باللمس." />
-    <div className="card stack"><div className="row between"><SurahPick list={list} value={s.id} onChange={set} /><strong className="num">أتقنت {total} من {s.ayahs.length}</strong></div><div className="bar" role="img" aria-label={`أتقنت ${total} من ${s.ayahs.length}`}><i style={{ width: `${total / s.ayahs.length * 100}%` }} /></div>{total > 0 && me.modules.includes('recite') && <div><Link className="btn quiet sm" to={`/recite?s=${s.id}`}><Icon n="recite" />سمّعها لمعلمك</Link></div>}</div>
-    {has('audio') && !n && <SoundBox />}
-    {n > 0 ? <AyahTrainer key={n} s={s} n={n} onClose={() => { setN(0); pl.stop() }} play={has('audio') ? () => pl.play(n) : undefined} onDone={async () => { await log('ayah', `${s.id}:${n}`); prog.load(); setN(n < s.ayahs.length ? n + 1 : 0); scrollTo(0, 0) }} /> :
-      <Wait q={prog}><article className="card"><div className="row between"><h2>سورة {s.name}</h2><Btn kind={hide ? 'on sm' : 'quiet sm'} icon={hide ? 'eye' : 'eye-off'} aria-pressed={hide} onClick={() => { setHide(!hide); setSeen([]) }}>أخفِ الآيات وتذكّر</Btn></div>
-        <ol>{s.ayahs.map((t, i) => { const k = i + 1, h = hide && !seen.includes(k); return <li key={k} className={'ayah' + (pl.cur === k ? ' playing' : '')}><span className={'mark' + (done(k) ? ' done' : '')} aria-label={`الآية ${k}${done(k) ? '، أتقنتها' : ''}`}>{done(k) ? <Icon n="check" size={18} /> : ar(k)}</span><p className={'quran' + (h ? ' hid' : '')} aria-hidden={h} data-quran>{t}</p>
-          <div className="acts row">{h && <Btn kind="quiet sm" icon="eye" onClick={() => setSeen([...seen, k])}>أظهرها</Btn>}{has('audio') && <Btn kind="quiet sm" icon={pl.cur === k ? 'pause' : 'play'} aria-label={`استمع إلى الآية ${k}`} onClick={() => pl.cur === k ? pl.stop() : pl.play(k)}>{pl.cur === k ? 'أوقف' : 'استمع'}</Btn>}
-            {!done(k) && <Btn kind="sm" aria-label={`احفظ الآية ${k}`} onClick={() => { pl.stop(); setN(k); scrollTo(0, 0) }}>احفظها</Btn>}<Btn kind="quiet sm" icon="repeat" disabled={rev(k)} aria-label={`سجّل مراجعة الآية ${k}`} onClick={async () => { if (await log('review', `${s.id}:${k}`)) prog.load() }}>{rev(k) ? 'راجعتها اليوم' : 'راجعتها'}</Btn></div></li> })}</ol></article></Wait>}
+  if (n > 0) return <div className="stack"><Head title={`سورة ${s.name}`} /><AyahTrainer key={n} s={s} n={n} onClose={() => { setN(0); pl.stop() }} play={has('audio') ? () => pl.play(n) : undefined} onDone={async () => { await log('ayah', `${s.id}:${n}`); prog.load(); setN(n < s.ayahs.length ? n + 1 : 0); scrollTo(0, 0) }} /></div>
+  return <div className="stack"><Head title="الحفظ" help="احفظ: انظر إلى الآية، ثم اختبر نفسك بالكلمة الناقصة وترتيب الكلمات. راجع: تذكّر الآية وهي مخفية، ثم أظهرها. كل شيء باللمس." />
+    <SurahPick list={list} value={s.id} onChange={set} />
+    <Chips label="ماذا تريد؟" list={[['learn', 'احفظ'], ['review', 'راجع']]} value={mode} onChange={m => { setMode(m); setSeen([]) }} />
+    <Wait q={prog}><div className="row nowrap"><div className="bar grow" aria-hidden><i style={{ width: `${total / s.ayahs.length * 100}%` }} /></div><span className="num">أتقنت {total} من {s.ayahs.length}</span></div>
+      {!review && (next ? <Btn kind="big full" onClick={() => start(next)}>{total ? 'احفظ الآية التالية' : 'ابدأ الحفظ'}<Icon n="next" /></Btn> : me.modules.includes('recite') && <Link className="btn big full" to={`/recite?s=${s.id}`}><Icon n="recite" />سمّعها لمعلمك</Link>)}
+      <article className="card" aria-label={`سورة ${s.name}`}><ol>{s.ayahs.map((t, i) => { const k = i + 1, h = review && !seen.includes(k) && !rev(k); return <li key={k} className="ayah"><div><p className={'quran' + (h ? ' hid' : '')} aria-hidden={h} data-quran>{t}{'\u00a0'}<Num n={k} done={done(k)} /></p></div>
+        {!review ? !done(k) && k !== next && <Btn kind="quiet sm" aria-label={`احفظ الآية ${k}`} onClick={() => start(k)}>احفظها</Btn> : h ? <Btn kind="quiet sm" aria-label={`أظهر الآية ${k}`} onClick={() => setSeen([...seen, k])}>أظهرها</Btn> : <Btn kind={rev(k) ? 'quiet sm' : 'sm'} disabled={rev(k)} aria-label={`سجّل مراجعة الآية ${k}`} onClick={async () => { if (await log('review', `${s.id}:${k}`)) prog.load() }}>{rev(k) ? 'تمت' : 'راجعتها'}</Btn>}</li> })}</ol></article></Wait>
   </div>
 }
 
@@ -96,7 +98,7 @@ export function Makhraj() {
   const { log, toast } = useApp(), prog = useLoad<Prog>('/progress'), vids = useLoad<Content[]>('/content/makhraj'), [l, setL] = useState('ب'), [quiz, setQuiz] = useState<string[] | null>(null), info = letterInfo(l), ref = useRef<HTMLDivElement>(null)
   const pick = (x: string) => { setL(x); setQuiz(null); ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }) }
   const start = () => { const all = [...new Set(LETTERS.map(x => letterInfo(x).place))].filter(p => p !== info.place); setQuiz(shuffle([info.place, ...shuffle(all).slice(0, 2)])) }
-  return <div className="stack"><Head title="مخارج الحروف" text="اختر حرفًا، وانظر أين يخرج، ثم جرّبه أمام المرآة." />
+  return <div className="stack"><Head title="مخارج الحروف" help="اختر حرفًا، وانظر أين يخرج، ثم جرّبه أمام المرآة." />
     <div className="grid2" ref={ref}><section className="card stack"><div className="row between"><h2 style={{ fontSize: '2.6rem', lineHeight: 1.3 }}>{l}</h2><span className="chip" style={{ color: `var(--${info.zone})` }}>{ZONES[info.zone]}</span></div><Mouth letter={l} /></section>
       <section className="card stack">{quiz ? <><h2>من أين يخرج حرف {l}؟</h2>{quiz.map(p => <Btn key={p} kind="quiet full" onClick={async () => { if (p !== info.place) return toast('راجع الرسم ثم حاول مرة أخرى.', true); await log('letter', l); prog.load(); setQuiz(null); toast('إجابة صحيحة') }}>{p}</Btn>)}</> : <>
         <div><h3>المخرج</h3><p>{info.place}</p></div><div><h3>ماذا ترى؟</h3><p>{info.look}</p></div>{info.sifa && <div><h3>النفَس</h3><p>{info.sifa}</p></div>}<Mirror />
@@ -108,9 +110,9 @@ export function Makhraj() {
 
 export function Sign() {
   const { log } = useApp(), q = useLoad<Content[]>('/content/sign'), prog = useLoad<Prog>('/progress')
-  return <div className="stack"><Head title="التفسير بالإشارة" text="شاهد المقطع، ثم سجّل أنك فهمته." /><Wait q={q}>{q.data?.length ? <div className="grid2">{q.data.map(v => { const d = prog.data?.sign.includes(String(v.id)); return <article className="card stack" key={v.id}><Video url={v.url} title={v.title} captions={v.captions} /><div><h2>{v.title}</h2>{v.ref && <p className="muted">سورة {surahName(v.ref)}</p>}</div>{v.body && <p style={{ whiteSpace: 'pre-wrap' }}>{v.body}</p>}<div className="row"><Btn icon="check" disabled={d} onClick={async () => { if (await log('sign', v.id)) prog.load() }}>{d ? 'شاهدته' : 'شاهدته وفهمته'}</Btn>{v.ref && <Link className="btn quiet" to={`/tilawah?s=${v.ref}`}>اقرأ السورة</Link>}</div></article> })}</div> : <Empty icon="sign" title="لا توجد مقاطع إشارة بعد" text="ستظهر هنا المقاطع التي تعتمدها الإدارة. يمكنك الآن القراءة والحفظ."><Link className="btn" to="/tilawah">اذهب إلى التلاوة</Link></Empty>}</Wait></div>
+  return <div className="stack"><Head title="التفسير بالإشارة" help="شاهد المقطع، ثم سجّل أنك فهمته." /><Wait q={q}>{q.data?.length ? <div className="grid2">{q.data.map(v => { const d = prog.data?.sign.includes(String(v.id)); return <article className="card stack" key={v.id}><Video url={v.url} title={v.title} captions={v.captions} /><div><h2>{v.title}</h2>{v.ref && <p className="muted">سورة {surahName(v.ref)}</p>}</div>{v.body && <p style={{ whiteSpace: 'pre-wrap' }}>{v.body}</p>}<div className="row"><Btn icon="check" disabled={d} onClick={async () => { if (await log('sign', v.id)) prog.load() }}>{d ? 'شاهدته' : 'شاهدته وفهمته'}</Btn>{v.ref && <Link className="btn quiet" to={`/tilawah?s=${v.ref}`}>اقرأ السورة</Link>}</div></article> })}</div> : <Empty icon="sign" title="لا توجد مقاطع إشارة بعد" text="ستظهر هنا المقاطع التي تعتمدها الإدارة. يمكنك الآن القراءة والحفظ."><Link className="btn" to="/tilawah">اذهب إلى التلاوة</Link></Empty>}</Wait></div>
 }
 export function Enrich() {
   const q = useLoad<Content[]>('/content/enrich')
-  return <div className="stack"><Head title="الإثراء اللغوي" text="نصوص ومقاطع يضيفها معلمك." /><Wait q={q}>{q.data?.length ? <div className="grid2">{q.data.map(v => <article className="card stack" key={v.id}><h2>{v.title}</h2>{v.url && <Video url={v.url} title={v.title} captions={v.captions} />}{v.body && <p style={{ whiteSpace: 'pre-wrap' }}>{v.body}</p>}</article>)}</div> : <Empty title="لا توجد مواد بعد" text="ستظهر هنا حين ينشرها معلمك." />}</Wait></div>
+  return <div className="stack"><Head title="الإثراء اللغوي" help="نصوص ومقاطع يضيفها معلمك." /><Wait q={q}>{q.data?.length ? <div className="grid2">{q.data.map(v => <article className="card stack" key={v.id}><h2>{v.title}</h2>{v.url && <Video url={v.url} title={v.title} captions={v.captions} />}{v.body && <p style={{ whiteSpace: 'pre-wrap' }}>{v.body}</p>}</article>)}</div> : <Empty title="لا توجد مواد بعد" text="ستظهر هنا حين ينشرها معلمك." />}</Wait></div>
 }
