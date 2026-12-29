@@ -1,0 +1,58 @@
+# نقش
+
+> نقش متجر سعودي متخصص في خواتم العقيق اليماني الطبيعي للرجال، بإطار منقوش وتصاميم مميزة. تتنوع الألوان بين العقيق الأحمر والعسلي والأزرق والأسود والمشجّر، إضافةً إلى خواتم النخبة.
+>
+> تتراوح الأسعار بين 119 و299 ريال، مع إمكانية التقسيط عبر تمارا، والتوصيل للسعودية ودول الخليج.
+- WhatsApp: +966577118808
+- Mobile: +966577118808
+- Email: naqshring@gmail.com
+
+## Agents
+
+AI agents can shop this store directly. Read the agent guide first.
+
+- [Agent guide](https://naqshring.com/agents.md): How AI agents discover, shop and sign a shopper in on this store
+- [UCP profile](https://naqshring.com/.well-known/ucp): Universal Commerce Protocol business profile: services, capabilities, payment handlers
+- [UCP MCP](https://naqshring.com/_app/ucp/mcp): POST JSON-RPC (MCP streamable HTTP) endpoint for catalog search, cart and checkout
+- [Poppy manifest](https://naqshring.com/.well-known/poppy.json): Poppy 1.0 manifest: how a personal agent signs a shopper in
+- [Agent sign-in](https://naqshring.com/auth.md): How an agent registers and signs a shopper in
+- [Agent skills](https://naqshring.com/.well-known/agent-skills/index.json): Agent Skills index for this store
+
+## Policies
+
+- [Privacy policy](https://naqshring.com/ar/سياسة-الخصوصية-والاستخدام/page-476995770): سياسة الخصوصية والاستخدام
+- [About the store](https://naqshring.com/ar/من-نحن/page-1115767225): من نحن
+
+## Supported Languages
+
+- العربية (rtl)
+
+## Payment Methods
+
+- بوابات الدفع الإلكتروني (سلة)
+
+## Product Categories
+
+- [تخفيضات](https://naqshring.com/ar/offers)
+- [خواتم النخبة](https://naqshring.com/ar/خواتم-النخبة/c272007335)
+- [عقيق مشجر](https://naqshring.com/ar/عقيق-مشجر/c1181245862)
+- [عقيق أزرق وسماوي](https://naqshring.com/ar/عقيق-أزرق-وسماوي/c163966370)
+- [عقيق عسلي](https://naqshring.com/ar/عقيق-عسلي/c1645457312)
+- [عقيق أحمر](https://naqshring.com/ar/عقيق-أحمر/c1073270433)
+- [عقيق أسود](https://naqshring.com/ar/عقيق-أسود/c1954759333)
+- [خواتم عقيق](https://naqshring.com/ar/خواتم-عقيق/c2013001828)
+
+## Support / FAQ
+
+- [من نحن](https://naqshring.com/ar/من-نحن/page-1115767225)
+- [سياسة الخصوصية والاستخدام](https://naqshring.com/ar/سياسة-الخصوصية-والاستخدام/page-476995770)
+- [الشروط الأحكام](https://naqshring.com/ar/الشروط-الأحكام/page-1848938427)
+
+## Docs
+
+- [API Catalog](https://naqshring.com/.well-known/api-catalog): Full list of available store API endpoints
+- [MCP](https://naqshring.com/_app/ucp/mcp): Model Context Protocol endpoint (UCP), POST JSON-RPC (MCP streamable HTTP), for catalog search, cart and checkout
+- [UCP](https://naqshring.com/.well-known/ucp): Universal Commerce Protocol discovery — agent-facing catalog search, cart, and checkout
+- [Sitemap](https://naqshring.com/sitemap.xml): Complete sitemap of all store pages and products
+- [Robots.txt](https://naqshring.com/robots.txt): Crawl and indexing directives for search engines
+- [OAuth Discovery](https://naqshring.com/.well-known/openid-configuration): OAuth 2.0/OpenID Connect discovery endpoint
