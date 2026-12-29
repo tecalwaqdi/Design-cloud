@@ -13,7 +13,7 @@
 
 ## تجربة مجانية في المتصفح: GitHub Codespaces
 
-افتح [هذا الرابط](https://codespaces.new/tecalwaqdi/Design-cloud?ref=claude%2Felegant-fermi-n2w5xb&devcontainer_path=.devcontainer%2Fglobal-ai-trading%2Fdevcontainer.json) واضغط Create codespace. تفتح المنصة على رابط خاص لا يراه غيرك، ويظهر رمز إنشاء المالك في الطرفية. للمحاكاة فقط: يتوقف الجهاز عند الخمول، وتتوقف معه الأتمتة، وحذفه يحذف بياناته.
+افتح [هذا الرابط](https://github.com/codespaces/new?hide_repo_select=true&ref=claude%2Felegant-fermi-n2w5xb&repo=1459692375&devcontainer_path=.devcontainer%2Fglobal-ai-trading%2Fdevcontainer.json) واضغط Create codespace. تفتح المنصة على رابط خاص لا يراه غيرك، ويظهر رمز إنشاء المالك في الطرفية. للمحاكاة فقط: يتوقف الجهاز عند الخمول، وتتوقف معه الأتمتة، وحذفه يحذف بياناته.
 
 ## خادم: تجريبي (staging) أو إنتاج
 
