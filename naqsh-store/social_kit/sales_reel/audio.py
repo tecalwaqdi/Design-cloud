@@ -1,4 +1,4 @@
-import numpy as np, json, wave
+import numpy as np, json, wave, os
 SR=44100; T=36.0; n=int(SR*T); out=np.zeros(n)
 rng=np.random.default_rng(7)
 def env(L,a=.002,d=.2):
@@ -53,11 +53,11 @@ for t0,kind in json.load(open('sfx.json')):
     if fn: put(fn(),max(0,t0-(.2 if kind=='whoosh' else 0)),{'whoosh':.55,'ding':.8}.get(kind,1))
 fx=out.copy()
 import subprocess
-raw=subprocess.run(['ffmpeg','-v','error','-i','vo.mp3','-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True).stdout
+raw=subprocess.run(['ffmpeg','-v','error','-i',os.environ.get('VO','vo.mp3'),'-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True).stdout
 vo=np.frombuffer(raw,np.int16).astype(np.float32)/32768
 v=np.zeros(n)
 for at,s0,s1 in json.load(open('vo.json')):
-    i0=max(0,int((s0-.04)*SR));i1=min(len(vo),int((s1+.12)*SR));seg_=vo[i0:i1].copy()
+    i0=max(0,int((s0-.04)*SR));i1=min(len(vo),int(s1*SR));seg_=vo[i0:i1].copy()
     r=int(.015*SR);seg_[:r]*=np.linspace(0,1,r);seg_[-r:]*=np.linspace(1,0,r)
     j=int(at*SR);v[j:j+len(seg_)]+=seg_[:n-j]
 v/=np.max(np.abs(v))

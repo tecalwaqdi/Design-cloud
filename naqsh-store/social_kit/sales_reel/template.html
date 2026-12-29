@@ -1,0 +1,45 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Plex;src:url(fonts/Plex-300.ttf);font-weight:300}
+@font-face{font-family:Plex;src:url(fonts/Plex-500.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(fonts/Plex-700.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden;width:1080px;height:1920px}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#0b0806;font-family:Plex}
+.shot{position:absolute;inset:0;overflow:hidden;opacity:0}
+.shot img.bd{position:absolute;inset:-120px;width:1320px;height:2160px;object-fit:cover;filter:blur(40px) brightness(.8)}
+.shot img.fg{position:absolute;left:0;top:0;will-change:transform;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,5,3,.55),rgba(8,5,3,.15) 38%,rgba(8,5,3,0) 55%,rgba(8,5,3,0) 80%,rgba(8,5,3,.35));pointer-events:none}
+.cap{position:absolute;left:0;right:0;top:250px;text-align:center;color:#fff;opacity:0;will-change:transform,opacity,filter;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.l1{font:500 66px Plex;letter-spacing:0;color:rgba(255,255,255,.92)}
+.l2{font:700 112px Plex;line-height:1.25;color:#fff}
+.gold{color:#EBCB86}
+.rule{width:90px;height:3px;margin:26px auto 0;background:linear-gradient(90deg,rgba(235,203,134,0),#EBCB86,rgba(235,203,134,0))}
+.pill{display:inline-block;margin-top:34px;font:500 52px Plex;color:#1d140e;background:linear-gradient(180deg,#F6E2AE,#D8B36A);padding:16px 56px;border-radius:60px;direction:ltr}
+.brand{position:absolute;left:0;right:0;bottom:150px;text-align:center;font:300 40px Plex;letter-spacing:.32em;color:rgba(255,255,255,.75);opacity:0}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 75% at 50% 52%,rgba(0,0,0,0) 60%,rgba(0,0,0,.32) 100%)}
+</style></head><body>
+<div id="stage"></div><div class="vig"></div><div class="brand" id="brand">NAQSH · نقش</div>
+<script>
+const C={"5009": [0.514, 0.545, 0.637, 0.507], "4997": [0.399, 0.517, 0.519, 0.384], "5004": [0.477, 0.627, 0.639, 0.475], "5041": [0.654, 0.419, 0.617, 0.479], "5015": [0.453, 0.483, 0.66, 0.43], "4985": [0.332, 0.411, 0.505, 0.293], "5007": [0.667, 0.594, 0.597, 0.481], "5018": [0.404, 0.484, 0.612, 0.454], "4995": [0.393, 0.478, 0.651, 0.401], "5036": [0.56, 0.332, 0.46, 0.362]};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eOut=x=>1-Math.pow(1-x,3);
+const D=4.2,STEP=3.4,CTA=5.4;
+const SEG=__SEG__;
+// id, motion (in/out/drift), caption [line1, line2, gold?]
+const SH=__SH__;
+const st=document.getElementById('stage');const S=[];
+SH.forEach(([id,mv,cap,vi],k)=>{const d=document.createElement('div');d.className='shot';const [cx,cy,bw,bh]=C[id];const z=Math.min(1.5,Math.max(.7,Math.min(600/(bw*1512),700/(bh*2016))));const W=1512*z,H=2016*z;
+ const left=540-cx*W,top=1200-cy*H;
+ d.innerHTML=`<img class="bd" src="img/b_${id}.jpg"><img class="fg" src="img/p_${id}.jpg"><div class="shade"></div>`+(cap?`<div class="cap">${cap[0]?`<div class="l1">${cap[0]}</div>`:''}<div class="l2 ${cap[2]?'gold':''}">${cap[1]}</div><div class="rule"></div>${mv=='cta'?'<div class="pill">naqshring.com</div>':''}</div>`:'');
+ st.appendChild(d);const t0=k*STEP,dur=mv=='cta'?CTA:D;S.push({vi,d,img:d.querySelector('img.fg'),cap:d.querySelector('.cap'),t0,dur,mv,left,top,W,H,ox:cx*W,oy:cy*H})});
+window.TOTAL=S[S.length-1].t0+S[S.length-1].dur;
+window.SFX=[...S.slice(1).map(s=>[s.t0+.25,'whoosh']),[S[S.length-1].t0+1.0,'ding']];
+window.VO=S.filter(s=>s.vi>=0).map(s=>[s.t0===0?.3:s.t0+.6,...SEG[s.vi]]);
+window.render=function(t){
+ for(const s of S){const lt=t-s.t0,on=lt>-0.01&&lt<s.dur;s.d.style.display=on?'block':'none';if(!on)continue;
+  const fin=s.t0===0?1:ease(seg(lt,0,.7)),fout=s.mv=='cta'?1-ease(seg(lt,s.dur-.5,.5)):1-ease(seg(lt,s.dur-.7,.7));s.d.style.opacity=Math.min(fin,fout);
+  const p=lt/s.dur;let sc=s.mv=='in'?1.0+.10*ease(p):s.mv=='out'?1.12-.10*ease(p):1.0+.07*ease(p);
+  s.img.style.transformOrigin=`${s.ox}px ${s.oy}px`;s.img.style.width=s.W+'px';s.img.style.height=s.H+'px';s.img.style.transform=`translate(${s.left}px,${s.top}px) scale(${sc})`;
+  if(s.cap){const a=s.t0===0?.3:.55,c=eOut(seg(lt,a,.7))*(s.mv=='cta'?1-ease(seg(lt,s.dur-.5,.5)):1-ease(seg(lt,s.dur-.95,.6)));
+   s.cap.style.opacity=c;s.cap.style.transform=`translateY(${(1-eOut(seg(lt,a,.8)))*22}px)`;s.cap.style.filter=`blur(${(1-eOut(seg(lt,a,.6)))*8}px)`}}
+ const last=S[S.length-1],b=document.getElementById('brand');b.style.opacity=eOut(seg(t,last.t0+1.2,.8))*(1-ease(seg(t,TOTAL-.4,.4)));
+};
+</script></body></html>

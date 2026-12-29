@@ -4,7 +4,7 @@ if(fs.existsSync(path.join(__dirname,'clips')))for(const f of fs.readdirSync(pat
  execFileSync('ffmpeg',['-v','error','-i',path.join(__dirname,'clips',f),'-q:v','2',path.join(d,'%03d.jpg')]);}
 const settle=async p=>{if(await p.evaluate(()=>{const c=window._chg;window._chg=0;return c}))await p.waitForTimeout(400);return settle0(p)};const settle0=p=>p.evaluate(()=>Promise.all([...document.images].filter(i=>i.src&&i.offsetParent!==null||i.closest('.sc')&&i.src).map(i=>i.complete&&i.naturalWidth?0:i.decode().catch(()=>0)))).then(()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
-await p.goto('file://'+path.resolve(__dirname,"reel.html"));await p.evaluate(()=>document.fonts.ready);
+await p.goto('file://'+path.resolve(__dirname,process.env.HTML||"reel.html"));await p.evaluate(()=>document.fonts.ready);
 await p.waitForFunction(()=>[...document.images].every(i=>i.complete));
 const total=await p.evaluate(()=>TOTAL);fs.writeFileSync(path.join(__dirname,'sfx.json'),JSON.stringify(await p.evaluate(()=>SFX)));fs.writeFileSync(path.join(__dirname,'vo.json'),JSON.stringify(await p.evaluate(()=>window.VO||[])));
 if(ONLY){for(const t of ONLY.split(',')){await p.evaluate(t=>render(t),+t);await settle(p);await p.screenshot({path:path.join(__dirname,'_f'+t+'.jpg'),type:'jpeg',quality:80});}await b.close();return}
