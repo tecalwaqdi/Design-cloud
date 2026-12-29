@@ -1,5 +1,5 @@
 import numpy as np, json, wave
-SR=44100; T=19.8; n=int(SR*T); out=np.zeros(n)
+SR=44100; T=21.3; n=int(SR*T); out=np.zeros(n)
 rng=np.random.default_rng(7)
 def env(L,a=.002,d=.2):
     t=np.arange(L)/SR; return np.minimum(1,t/a)*np.exp(-t/d)
@@ -34,24 +34,23 @@ def boing():
     L=int(.35*SR); t=np.arange(L)/SR; f=220+180*np.sin(2*np.pi*9*t)*np.exp(-t*6)+120*np.exp(-t*10); return np.sin(2*np.pi*np.cumsum(f)/SR)*env(L,.003,.16)*.35
 def scribble():
     L=int(.55*SR); x=rng.standard_normal(L); t=np.arange(L)/SR; am=.5+.5*np.sign(np.sin(2*np.pi*14*t)); return x*am*np.exp(-t*2)*.12
-bpm=100; b=60/bpm
+bpm=80; b=60/bpm
 t=0;k=0
-while t<T-.6:
-    put(kick(),t,.6 if k%2==0 else .35)
-    put(hat(),t+b/2,.4)
-    if k%4==2: put(clap(),t,.25)
+while t<T-1.0:
+    if t>=1.0: put(kick(),t,.45 if k%2==0 else .22)
+    if t>=5.0: put(hat(),t+b/2,.22)
     t+=b;k+=1
 tt=np.arange(n)/SR
-notes=[110,110,130.8,98]
+notes=[73.4,73.4,87.3,65.4]
 for i in range(int(T/(4*b))+1):
-    f=notes[i%4]; put(bass(f,4*b*.95),i*4*b,.7)
-pad=sum(np.sin(2*np.pi*f*tt+ph)*a for f,a,ph in [(220,.3,0),(277.2,.22,1),(329.6,.2,2),(440,.08,1.5)])
-pad*=(.7+.3*np.sin(2*np.pi*.2*tt))*np.minimum(1,tt/.8)
-out+=pad*.35
+    f=notes[i%4]; put(bass(f,4*b*.95),i*4*b,.55)
+pad=sum(np.sin(2*np.pi*f*tt+ph)*a for f,a,ph in [(146.8,.32,0),(174.6,.22,1),(220,.22,2),(293.7,.1,1.5),(440,.04,.4)])
+pad*=(.7+.3*np.sin(2*np.pi*.12*tt))*np.minimum(1,tt/1.5)
+out+=pad*.5
 beat=out.copy(); out[:]=0
 for t0,kind in json.load(open('sfx.json')):
     fn={'pop':pop,'ding':ding,'whoosh':whoosh,'boom':boom}.get(kind)
-    if fn: put(fn(),max(0,t0-(.2 if kind=='whoosh' else 0)),{'boom':.6,'pop':.5}.get(kind,1))
+    if fn: put(fn(),max(0,t0-(.2 if kind=='whoosh' else 0)),{'whoosh':.55,'ding':.8}.get(kind,1))
 fx=out.copy()
 mix=beat/np.max(np.abs(beat))*.75+fx/np.max(np.abs(fx))*.32
 fade=int(1.0*SR); mix[-fade:]*=np.linspace(1,0,fade)

@@ -1,60 +1,45 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
-@font-face{font-family:Alx;src:url(../react_ad/fonts/Alexandria.ttf);font-weight:100 900}
-@font-face{font-family:Kufi;src:url(../../logo/fonts/reem-kufi-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/Plex-300.ttf);font-weight:300}
+@font-face{font-family:Plex;src:url(fonts/Plex-500.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(fonts/Plex-700.ttf);font-weight:700}
 *{margin:0;padding:0;box-sizing:border-box}html{overflow:hidden;width:1080px;height:1920px}
-body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#000;font-family:Alx}
-.sc{position:absolute;inset:0;overflow:hidden;display:none}
-.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 45%}
-.top{position:absolute;left:0;right:0;top:0;height:780px;background:linear-gradient(180deg,rgba(10,6,4,.62),rgba(10,6,4,.28) 55%,rgba(10,6,4,0));pointer-events:none}
-.t{position:absolute;left:0;right:0;text-align:center;color:#fff;font-weight:900;text-shadow:0 4px 24px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.5);opacity:0;will-change:transform,opacity}
-.g{color:#F0CD84}
-.bar{display:block;margin:22px auto 0;width:120px;height:6px;border-radius:3px;background:linear-gradient(90deg,#F8E2A6,#C9A04E)}
-.chip{display:flex;align-items:center;gap:22px;margin:0 auto 26px;width:max-content;font:800 58px Alx;color:#fff;background:rgba(20,12,8,.55);border:2px solid rgba(240,205,132,.55);padding:20px 44px;border-radius:70px;backdrop-filter:blur(6px);opacity:0}
-.chip b{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,#F8E2A6,#C9A04E);color:#2B1A12;font:900 38px Alx}
-.cta{display:block;width:max-content;margin:0 auto;font:900 64px Alx;color:#2B1A12;background:linear-gradient(180deg,#F8E2A6,#D9B262);padding:22px 64px;border-radius:80px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
-.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 50%,rgba(0,0,0,0) 62%,rgba(0,0,0,.28) 100%)}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#0b0806;font-family:Plex}
+.shot{position:absolute;inset:0;overflow:hidden;opacity:0}
+.shot img.bd{position:absolute;inset:-120px;width:1320px;height:2160px;object-fit:cover;filter:blur(40px) brightness(.8)}
+.shot img.fg{position:absolute;left:0;top:0;will-change:transform;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 62%,transparent 100%)}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,5,3,.55),rgba(8,5,3,.15) 38%,rgba(8,5,3,0) 55%,rgba(8,5,3,0) 80%,rgba(8,5,3,.35));pointer-events:none}
+.cap{position:absolute;left:0;right:0;top:250px;text-align:center;color:#fff;opacity:0;will-change:transform,opacity,filter;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.l1{font:500 66px Plex;letter-spacing:0;color:rgba(255,255,255,.92)}
+.l2{font:700 112px Plex;line-height:1.25;color:#fff}
+.gold{color:#EBCB86}
+.rule{width:90px;height:3px;margin:26px auto 0;background:linear-gradient(90deg,rgba(235,203,134,0),#EBCB86,rgba(235,203,134,0))}
+.pill{display:inline-block;margin-top:34px;font:500 52px Plex;color:#1d140e;background:linear-gradient(180deg,#F6E2AE,#D8B36A);padding:16px 56px;border-radius:60px;direction:ltr}
+.brand{position:absolute;left:0;right:0;bottom:150px;text-align:center;font:300 40px Plex;letter-spacing:.32em;color:rgba(255,255,255,.75);opacity:0}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 90% 75% at 50% 52%,rgba(0,0,0,0) 60%,rgba(0,0,0,.32) 100%)}
 </style></head><body>
-<div class="sc" id="s0"><img class="ph" id="va"><div class="top"></div>
- <div class="t" id="h1" style="top:250px;font-size:104px">لا تلبس خاتم</div>
- <div class="t" id="h2" style="top:390px;font-size:132px"><span class="g">يشبه غيرك</span></div></div>
-<div class="sc" id="s1"><img class="ph" src="img/5009.jpg" style="object-position:50% 50%"><div class="top"></div>
- <div class="t" id="t1" style="top:280px;font-size:88px">كل فص…<br><span class="g" style="font-size:112px">نقشته الطبيعة</span><i class="bar"></i></div></div>
-<div class="sc" id="s2"><img class="ph" src="img/4997.jpg" style="object-position:58% 50%"><div class="top"></div>
- <div class="t" id="t2" style="top:300px;font-size:96px">ولا فص<br><span class="g" style="font-size:118px">يشبه الثاني</span><i class="bar"></i></div></div>
-<div class="sc" id="s3"><img class="ph" src="img/5004.jpg" style="object-position:42% 50%"><div class="top"></div>
- <div class="t" id="t3" style="top:300px;font-size:84px">عقيق يماني<br><span class="g" style="font-size:124px">طبيعـــي</span><i class="bar"></i></div></div>
-<div class="sc" id="s4"><img class="ph" id="vb"><div class="top"></div>
- <div class="t" id="t4" style="top:300px;font-size:84px">حلق منقوش<br><span class="g" style="font-size:110px">بتفاصيل فخمة</span><i class="bar"></i></div></div>
-<div class="sc" id="s5"><img class="ph" id="mont"><div class="top"></div>
- <div class="t" id="t5" style="top:290px;font-size:96px">اختار اللي<br><span class="g" style="font-size:124px">يشبهك</span></div></div>
-<div class="sc" id="s6"><img class="ph" id="p6" src="img/5036.jpg" style="object-position:60% 50%"><div style="position:absolute;inset:0;background:rgba(10,6,4,.42)"></div>
- <div class="t" id="t6" style="top:330px;font-size:92px">ليش <span class="g">نقش</span>؟</div>
- <div style="position:absolute;left:0;right:0;top:620px">
-  <div class="chip" id="c1"><b>✓</b>عقيق يماني بحلق منقوش</div>
-  <div class="chip" id="c2"><b>✓</b>قسّطها مع تمارا</div>
-  <div class="chip" id="c3"><b>✓</b>توصيل للسعودية والخليج</div></div></div>
-<div class="sc" id="s7"><img class="ph" id="p7" src="img/5041.jpg" style="object-position:55% 50%"><div class="top" style="height:1000px"></div>
- <div class="t" id="t7" style="top:260px;font-size:110px">اطلب خاتمك<br><span class="g" style="font-size:150px">الحين</span></div>
- <div class="t" id="t8" style="top:660px"><span class="cta">naqshring.com</span></div>
- <div class="t" id="t9" style="top:1700px;font:700 64px Kufi;color:#F0CD84">نقش</div></div>
-<div class="vig"></div><div id="flash"></div>
+<div id="stage"></div><div class="vig"></div><div class="brand" id="brand">NAQSH · نقش</div>
 <script>
-const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),eOut=x=>1-Math.pow(1-x,3);
-const SC=[['s0',0,2.5],['s1',2.5,4.3],['s2',4.3,6.1],['s3',6.1,7.9],['s4',7.9,9.65],['s5',9.65,13.25],['s6',13.25,16.25],['s7',16.25,19.8]];
-const CUTS=SC.slice(1).map(s=>s[1]);
-const MONT=['4985','5007','5018','4995','5015','5023'];const MPOS={'4985':'45%','5007':'65%','5018':'55%','4995':'40%','5015':'45%','5023':'60%'};
-const TX=[['h1',.15],['h2',.75],['t1',2.62],['t2',4.42],['t3',6.22],['t4',8.02],['t5',9.8],['t6',13.4],['c1',14.0],['c2',14.6],['c3',15.2],['t7',16.4],['t8',17.0],['t9',17.4]];
-window.SFX=[...CUTS.map(c=>[c,'whoosh']),...TX.map(x=>[x[1],'pop']),[17.0,'ding'],[0.75,'boom']];window.TOTAL=19.8;
-const f3=n=>String(n).padStart(3,'0');let _cur='';
+const C={"5009": [0.514, 0.545, 0.637, 0.507], "4997": [0.399, 0.517, 0.519, 0.384], "5004": [0.477, 0.627, 0.639, 0.475], "5041": [0.654, 0.419, 0.617, 0.479], "5015": [0.453, 0.483, 0.66, 0.43], "4985": [0.332, 0.411, 0.505, 0.293], "5007": [0.667, 0.594, 0.597, 0.481], "5018": [0.404, 0.484, 0.612, 0.454], "4995": [0.393, 0.478, 0.651, 0.401], "5036": [0.56, 0.332, 0.46, 0.362]};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,eOut=x=>1-Math.pow(1-x,3);
+const D=2.6,STEP=1.9;
+// id, motion (in/out/drift), caption [line1, line2, gold?]
+const SH=[['5009','in',['لا تلبس خاتم','يشبه غيرك',1]],['4997','out',['كل فص','نقشته الطبيعة',1]],['5004','in',['','ولا فص يشبه الثاني',0]],
+ ['5041','out',['عقيق يماني','طبيعي',1]],['5015','in',['بحلق منقوش','بتفاصيل فخمة',1]],['4985','out',['','اختار اللي يشبهك',0]],
+ ['5007','in',null],['5018','out',['','قسّطها مع تمارا',0]],['4995','in',['','توصيل للسعودية والخليج',0]],['5036','cta',['اطلب خاتمك','الحين',1]]];
+const st=document.getElementById('stage');const S=[];
+SH.forEach(([id,mv,cap],k)=>{const d=document.createElement('div');d.className='shot';const [cx,cy,bw,bh]=C[id];const z=Math.min(1.5,Math.max(.7,Math.min(600/(bw*1512),700/(bh*2016))));const W=1512*z,H=2016*z;
+ const left=540-cx*W,top=1200-cy*H;
+ d.innerHTML=`<img class="bd" src="img/b_${id}.jpg"><img class="fg" src="img/p_${id}.jpg"><div class="shade"></div>`+(cap?`<div class="cap">${cap[0]?`<div class="l1">${cap[0]}</div>`:''}<div class="l2 ${cap[2]?'gold':''}">${cap[1]}</div><div class="rule"></div>${mv=='cta'?'<div class="pill">naqshring.com</div>':''}</div>`:'');
+ st.appendChild(d);const t0=k*STEP,dur=mv=='cta'?4.2:D;S.push({d,img:d.querySelector('img.fg'),cap:d.querySelector('.cap'),t0,dur,mv,left,top,W,H,ox:cx*W,oy:cy*H})});
+window.TOTAL=S[S.length-1].t0+S[S.length-1].dur;
+window.SFX=[...S.slice(1).map(s=>[s.t0+.25,'whoosh']),[S[S.length-1].t0+.9,'ding']];
 window.render=function(t){
- for(const [id,a,b] of SC){const on=t>=a&&t<b;document.getElementById(id).style.display=on?'block':'none';if(on&&_cur!==id){_cur=id;window._chg=1}
-  if(on){const lt=t-a,img=document.querySelector('#'+id+' .ph');const punch=1+.05*(1-eOut(seg(lt,0,.35)));img.style.transform=`scale(${(1.04+.05*lt/(b-a))*punch})`}}
- document.getElementById('va').src='../sales_reel/_frames/a_hook/'+f3(Math.min(78,1+Math.floor(t*30*.6)))+'.jpg';
- document.getElementById('vb').src='../sales_reel/_frames/b_side/'+f3(Math.min(53,1+Math.floor(Math.max(0,t-7.9)*30*.72)))+'.jpg';
- {const k=Math.min(5,Math.max(0,Math.floor((t-9.65)/.6))),m=document.getElementById('mont'),src='img/'+MONT[k]+'.jpg';if(!m.src.endsWith(src)){m.src=src;window._chg=1}m.style.objectPosition=MPOS[MONT[k]]+' 50%';
-  if(t>=9.65&&t<13.25){const lt=(t-9.65)%.6;m.style.transform=`scale(${(MONT[k]=='5023'?1.35:1.06)*(1+.06*(1-eOut(seg(lt,0,.25))))})`}}
- for(const [id,t0] of TX){const e=document.getElementById(id),p=eOut(seg(t,t0,.4));e.style.opacity=p;e.style.transform=`translateY(${(1-p)*40}px)`}
- let f=0;for(const c of CUTS){if(t>=c&&t<c+.1)f=Math.max(f,.35*(1-(t-c)/.1))}document.getElementById('flash').style.opacity=f;
+ for(const s of S){const lt=t-s.t0,on=lt>-0.01&&lt<s.dur;s.d.style.display=on?'block':'none';if(!on)continue;
+  const fin=s.t0===0?1:ease(seg(lt,0,.7)),fout=s.mv=='cta'?1-ease(seg(lt,s.dur-.5,.5)):1-ease(seg(lt,s.dur-.7,.7));s.d.style.opacity=Math.min(fin,fout);
+  const p=lt/s.dur;let sc=s.mv=='in'?1.0+.12*ease(p):s.mv=='out'?1.14-.12*ease(p):1.0+.08*ease(p);
+  s.img.style.transformOrigin=`${s.ox}px ${s.oy}px`;s.img.style.width=s.W+'px';s.img.style.height=s.H+'px';s.img.style.transform=`translate(${s.left}px,${s.top}px) scale(${sc})`;
+  if(s.cap){const a=s.t0===0?.35:.55,c=eOut(seg(lt,a,.7))*(1-ease(seg(lt,s.dur-.8,.5)))*(s.mv=='cta'?1/(1-ease(seg(lt,s.dur-.8,.5))+1e-9)*Math.min(1,1-ease(seg(lt,s.dur-.4,.4))):1);
+   s.cap.style.opacity=c;s.cap.style.transform=`translateY(${(1-eOut(seg(lt,a,.8)))*22}px)`;s.cap.style.filter=`blur(${(1-eOut(seg(lt,a,.6)))*8}px)`}}
+ const last=S[S.length-1],b=document.getElementById('brand');b.style.opacity=eOut(seg(t,last.t0+1.2,.8))*(1-ease(seg(t,TOTAL-.4,.4)));
 };
 </script></body></html>
