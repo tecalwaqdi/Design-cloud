@@ -20,22 +20,23 @@ import { Watermark } from './watermark';
    VO: assets/inspection/vo.mp3 (voice: Rashed), one part at +0.25 s; music drop on «مبناك سليم» (24.30 s).
    ============================================================================================ */
 const A = (v: number) => +(v + 0.25).toFixed(3);
+// v3 (client): «السبب غالباً:» removed (straight to «تقرير المعاينة الهندسية») and the «وأي نقص فيه…» scene deleted.
+// idea + when lines move by E1, solution + CTA by E2.
+const E1 = -1.12, E2 = -5.72;
 export const IT = {
-  // hook re-recorded (vo_hook.mp3 at 0.45 s): «نشاطك جاهز… بس الرخصة واقفة؟» (client: not limited to hotels/commercial buildings)
+  // hook (vo_hook.mp3 at 0.45 s): «نشاطك جاهز… بس الرخصة واقفة؟»
   funduq: 0.53, mabnak: 0.53, jahiz: 1.13, rukhsa: 2.53, waqfa: 2.93,
-  sabab: A(4.373), taqrir: A(5.52), muayana: A(6.08), wathiqa: A(7.76), salama: A(9.36), halatu: A(10.4), tatamiduha: A(11.84), amana: A(12.64),
-  // «ويُطلب في خدمات كثيرة: تراخيص البناء، والقرارات المساحية، وترخيص الأنشطة التجارية» (vo_when.wav at 13.45 s, 1.05× tempo)
-  yutlab: 13.5, khadamat: 14.03, kathira: 14.45, fanadiq: 15.25, mabani: 16.39, idariya: 17.95,
-  // everything after the new «when» line is shifted by +0.85 s
-  ay: A(18.88) + 0.85, naqs: A(19.36) + 0.85, tarkhisak: A(20.52) + 0.85, yataakhar: A(21.12) + 0.85, mashruak: A(22.04) + 0.85, yantadhir: A(22.76) + 0.85,
-  mabnak2: A(23.726) + 0.85, salim: A(24.08) + 0.85, taqrirak: A(24.84) + 0.85, jahiz2: A(25.52) + 0.85, ma3: A(26.32) + 0.85, shater: A(26.48) + 0.85,
-  // CTA «ابدأ ترخيصك بثقة» (vo_cta.mp3 from 0 s)
-  rakhis: 27.66 + 0.85, munshaatak: 28.11 + 0.85, bithiqa: 28.79 + 0.85, otlub: 29.59 + 0.85, taqrirak2: 29.95 + 0.85, shater2: 30.75 + 0.85, end: 31.55 + 0.85,
-  card: 32.6 + 0.85,
-  final: 36.0 + 0.85,
+  taqrir: A(5.52) + E1, muayana: A(6.08) + E1, wathiqa: A(7.76) + E1, salama: A(9.36) + E1, halatu: A(10.4) + E1, tatamiduha: A(11.84) + E1, amana: A(12.64) + E1,
+  // «ويُطلب في خدمات كثيرة: …» (vo_when.wav)
+  yutlab: 13.5 + E1, khadamat: 14.03 + E1, kathira: 14.45 + E1, fanadiq: 15.25 + E1, mabani: 16.39 + E1, idariya: 17.95 + E1,
+  mabnak2: A(23.726) + 0.85 + E2, salim: A(24.08) + 0.85 + E2, taqrirak: A(24.84) + 0.85 + E2, jahiz2: A(25.52) + 0.85 + E2, ma3: A(26.32) + 0.85 + E2, shater: A(26.48) + 0.85 + E2,
+  // CTA «ابدأ ترخيصك بثقة» (vo_cta.mp3)
+  rakhis: 28.51 + E2, munshaatak: 28.96 + E2, bithiqa: 29.64 + E2, otlub: 30.44 + E2, taqrirak2: 30.8 + E2, shater2: 31.6 + E2, end: 32.4 + E2,
+  card: 33.45 + E2,
+  final: 36.85 + E2,
 };
-export const INSPECTION_DURATION = s2f(37.8 + 0.85);
-export const ICUTS = { idea: s2f(4.45), when: s2f(13.45), problem: s2f(19.0 + 0.85), solution: s2f(23.8 + 0.85), cta: s2f(27.5 + 0.85) };
+export const INSPECTION_DURATION = s2f(38.65 + E2);
+export const ICUTS = { idea: s2f(4.45), when: s2f(13.45 + E1), solution: s2f(18.75), cta: s2f(28.35 + E2) };
 
 const NAVY = C.navy;
 const GREEN = C.green;
@@ -137,7 +138,6 @@ const Idea: React.FC = () => {
     <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
       <AbsoluteFill style={{ backgroundImage: 'linear-gradient(rgba(111,227,174,0.06) 2px, transparent 2px), linear-gradient(90deg, rgba(111,227,174,0.06) 2px, transparent 2px)', backgroundSize: '60px 60px' }} />
       <div style={{ position: 'absolute', top: 200, right: PAD, left: PAD }}>
-        <Line at={s2f(IT.sabab) - 4} size={58} color="rgba(255,255,255,0.8)">السبب غالباً:</Line>
         <Line at={s2f(IT.taqrir) - 4} size={92} color={C.mint}>تقرير المعاينة الهندسية</Line>
       </div>
       {/* scanned building (fades back when the report arrives) */}
@@ -226,37 +226,6 @@ const When: React.FC = () => {
 };
 
 /* ======================= 4. PROBLEM ======================= */
-const Problem: React.FC = () => {
-  const f = useCurrentFrame();
-  const ty = s2f(IT.yataakhar), ms = s2f(IT.mashruak);
-  return (
-    <AbsoluteFill style={{ background: `linear-gradient(180deg, ${C.navyDeep}, ${NAVY})` }}>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 40% at 50% 55%, rgba(229,72,77,0.4), rgba(0,0,0,0) 70%)', opacity: lerp(f, ty - 4, ty + 8, 0, 1) }} />
-      <div style={{ position: 'absolute', top: 220, right: PAD, left: PAD }}>
-        <Line at={s2f(IT.ay) - 2} size={100} color="#fff">وأي نقص فيه…</Line>
-      </div>
-      <div style={{ position: 'absolute', top: 640, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: shake(f, ty, 12, 18) }}>
-        <Licence state={f >= ty - 2 ? 'stop' : 'wait'} progress={lerp(f, ICUTS.problem, ty, 0.5, 0.62) - (f >= ty ? Math.sin((f - ty) / 3) * 0.01 : 0)} />
-      </div>
-      {f >= ty - 4 && (
-        <div style={{ position: 'absolute', top: 1000, right: PAD, left: PAD, display: 'flex', alignItems: 'center', gap: 24, direction: 'rtl', transform: `scale(${lerp(f, ty - 4, ty + 6, 1.3, 1, back)})`, transformOrigin: 'right center' }}>
-          <div style={{ width: 120, height: 120, borderRadius: 60, background: RED, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><IcClock size={84} color="#fff" sw={4.5} t={f / 2} /></div>
-          <Tag bg={RED} size={84}>ترخيصك يتأخر</Tag>
-        </div>
-      )}
-      {f >= ms - 4 && (
-        <div style={{ position: 'absolute', top: 1250, right: PAD, left: PAD, display: 'flex', alignItems: 'center', gap: 24, direction: 'rtl', opacity: lerp(f, ms - 4, ms + 6, 0, 1) }}>
-          <svg width={120} height={120} viewBox="0 0 64 64" style={{ transform: `rotate(${Math.floor((f - ms) / 20) * 180}deg)` }}>
-            <path d="M16 6 h32 M16 58 h32 M20 6 c0 16 24 16 24 26 c0 10 -24 10 -24 26 M44 6 c0 16 -24 16 -24 26 c0 10 24 10 24 26" stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round" />
-          </svg>
-          <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 80, color: '#fff' }}>ومشروعك ينتظر</span>
-        </div>
-      )}
-    </AbsoluteFill>
-  );
-};
-
-/* ======================= 5. SOLUTION (drop on «مبناك سليم») ======================= */
 const CONTENTS = ['بيانات العقار', 'المعاينة الميدانية', 'الفحوصات الفنية', 'الخلاصة والاعتماد'];
 const Solution: React.FC = () => {
   const f = useCurrentFrame();
@@ -333,7 +302,7 @@ const Cta: React.FC = () => {
 };
 
 /* persistent HUD: screen brackets + «REC»-style inspection label */
-const isDark = (f: number) => !((f >= ICUTS.when && f < ICUTS.problem) || (f >= ICUTS.solution && f < ICUTS.cta));
+const isDark = (f: number) => !((f >= ICUTS.when && f < ICUTS.solution) || (f >= ICUTS.solution && f < ICUTS.cta));
 const Hud: React.FC = () => {
   const f = useCurrentFrame();
   const dark = isDark(f);
@@ -376,8 +345,7 @@ export const InspectionAd: React.FC = () => (
   <AbsoluteFill style={{ background: NAVY }}>
     <Range from={0} to={ICUTS.idea}><Hook /></Range>
     <Range from={ICUTS.idea} to={ICUTS.when}><Idea /></Range>
-    <Range from={ICUTS.when} to={ICUTS.problem}><When /></Range>
-    <Range from={ICUTS.problem} to={ICUTS.solution}><Problem /></Range>
+    <Range from={ICUTS.when} to={ICUTS.solution}><When /></Range>
     <Range from={ICUTS.solution} to={ICUTS.cta}><Solution /></Range>
     <Range from={ICUTS.cta} to={INSPECTION_DURATION}><Cta /></Range>
     <WM />
