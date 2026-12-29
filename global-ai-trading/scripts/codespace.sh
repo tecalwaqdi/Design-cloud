@@ -20,6 +20,9 @@ case "${1:-}" in
     ./scripts/init-env.sh >/dev/null
     # GitHub's tunnel hands requests over as if they came from localhost.
     [ -z "${CODESPACE_NAME:-}" ] || grep -q ^FORWARDED_ORIGIN= .env || echo "FORWARDED_ORIGIN=http://localhost:3000,https://localhost:3000" >> .env
+    # After a stop, process numbers written earlier may belong to other programs.
+    curl -fsS -o /dev/null http://127.0.0.1:4000/api/health 2>/dev/null || rm -f var/run/*.pid
+    pg_isready -q -h 127.0.0.1 -p 55432 || rm -f var/pg/postmaster.pid
     if ls apps/web/.next/BUILD_ID apps/api/dist/main.js >/dev/null 2>&1; then SKIP_BUILD=1 ./scripts/dev.sh up; else ./scripts/dev.sh up; fi ;;
   show)
     for _ in $(seq 120); do curl -fsS -o /dev/null http://127.0.0.1:3000/api/health 2>/dev/null && break; sleep 2; done

@@ -73,3 +73,10 @@ jobs:
       - run: npm install -g @devcontainers/cli@0
       - run: devcontainer up --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json
       - run: devcontainer exec --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json bash -c 'cd global-ai-trading && ./scripts/codespace.sh show && export NATIVE_DB=1 && ./scripts/dev.sh status && curl -fsS http://127.0.0.1:3000/setup -o /dev/null && curl -fsS http://127.0.0.1:8000/health && ! ./scripts/dev.sh status | grep -i stopped'
+      # Stopped without warning and opened again: the same data and all services.
+      - run: |
+          D="--workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json"
+          Q="PGPASSWORD=gat psql -h 127.0.0.1 -p 55432 -U gat gat -tAc"
+          devcontainer exec $D bash -c "$Q \"create table trial_check as select 42 as n\""
+          C=$(docker ps -q --filter label=devcontainer.local_folder); docker kill $C; devcontainer up $D
+          devcontainer exec $D bash -c "$Q \"select n from trial_check\" | grep -qx 42 && cd global-ai-trading && NATIVE_DB=1 ./scripts/dev.sh status | tee /tmp/s && ! grep stopped /tmp/s && curl -fsS http://127.0.0.1:3000/api/health"
