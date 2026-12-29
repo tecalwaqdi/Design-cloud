@@ -1,6 +1,6 @@
 name: global-ai-trading
 on:
-  push: { paths: ["global-ai-trading/**", ".github/workflows/global-ai-trading.yml"] }
+  push: { paths: ["global-ai-trading/**", ".devcontainer/global-ai-trading/**", ".github/workflows/global-ai-trading.yml"] }
   pull_request: { paths: ["global-ai-trading/**"] }
 permissions: { contents: read }
 concurrency: { group: "gat-${{ github.ref }}", cancel-in-progress: true }
@@ -61,3 +61,15 @@ jobs:
       - run: curl -fsk --resolve staging.localhost:8444:127.0.0.1 https://staging.localhost:8444/api/health
       - if: failure()
         run: ./scripts/server.sh staging logs
+  # The free trial machine: built and started exactly as GitHub Codespaces does it.
+  codespace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g @devcontainers/cli@0
+      - run: devcontainer up --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json
+      - run: devcontainer exec --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json bash -c 'cd global-ai-trading && ./scripts/codespace.sh show && ./scripts/dev.sh status && curl -fsS http://127.0.0.1:3000/setup -o /dev/null && curl -fsS http://127.0.0.1:8000/health && ! ./scripts/dev.sh status | grep -i stopped'

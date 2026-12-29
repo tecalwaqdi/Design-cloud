@@ -7,6 +7,8 @@ const schema = z.object({
   MASTER_KEY: z.string().optional(),
   MASTER_KEY_FILE: z.string().optional(),
   APP_ORIGIN: z.string().default('http://localhost:3000'),
+  /** Development only. A tunnel such as GitHub Codespaces replaces the Origin header with this one. */
+  FORWARDED_ORIGIN: z.string().optional(),
   PORT: z.coerce.number().default(4000),
   HOST: z.string().default('127.0.0.1'),
   QUANT_URL: z.string().default('http://127.0.0.1:8000'),
@@ -36,6 +38,8 @@ export function config(): Config {
   if (masterKey.length !== 32) throw new Error('The master key must be 32 bytes encoded in base64');
   const { MASTER_KEY: _drop, ...rest } = e;
   if (rest.DEPLOY_ENV === 'production' && !rest.APP_ORIGIN.startsWith('https://')) throw new Error('APP_ORIGIN must use https in production');
+  if (rest.FORWARDED_ORIGIN && rest.DEPLOY_ENV !== 'development' && rest.DEPLOY_ENV !== 'test') throw new Error('FORWARDED_ORIGIN is for a trial machine only');
   return (cached = { ...rest, masterKey, secureCookies: rest.APP_ORIGIN.startsWith('https://') });
 }
+export const isOurOrigin = (o: string | undefined) => !!o && (o === config().APP_ORIGIN || (!!config().FORWARDED_ORIGIN && config().FORWARDED_ORIGIN!.split(',').includes(o)));
 export const CONFIG = 'CONFIG';

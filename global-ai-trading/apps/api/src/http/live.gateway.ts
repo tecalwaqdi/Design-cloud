@@ -1,7 +1,7 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import type { IncomingMessage, Server } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
-import { config } from '../core/config.js';
+import { isOurOrigin } from '../core/config.js';
 import { RedisBus } from '../core/redis.service.js';
 import { accountScope } from '../domain/permissions.js';
 import { Auth } from '../identity/auth.service.js';
@@ -30,7 +30,7 @@ export class LiveGateway implements OnModuleDestroy {
       socket.on('error', () => undefined);
       try {
         if (new URL(req.url ?? '/', 'http://x').pathname !== '/ws') return deny('404 Not Found');
-        if (req.headers.origin !== config().APP_ORIGIN) return deny('403 Forbidden');
+        if (!isOurOrigin(req.headers.origin)) return deny('403 Forbidden');
         const token = decodeURIComponent((req.headers.cookie ?? '').split(/;\s*/).find((x) => x.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? '');
         const scope = await this.identify(token);
         if (!scope) return deny('401 Unauthorized');

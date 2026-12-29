@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { randomUUID } from 'node:crypto';
-import { config } from '../core/config.js';
+import { isOurOrigin } from '../core/config.js';
 import { AppError } from '../core/errors.js';
 import { RedisBus } from '../core/redis.service.js';
 import { Auth } from '../identity/auth.service.js';
@@ -32,7 +32,7 @@ export class AuthGuard implements CanActivate {
     const mutating = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
     if (mutating) {
       const origin = req.headers.origin;
-      if ((origin && origin !== config().APP_ORIGIN) || req.headers['x-gat-csrf'] !== '1') throw new AppError('CSRF', 403);
+      if ((origin && !isOurOrigin(origin)) || req.headers['x-gat-csrf'] !== '1') throw new AppError('CSRF', 403);
     }
     const isHalt = req.path === '/api/halts' && req.method === 'POST';
     const net = await this.settings.get('security.network');

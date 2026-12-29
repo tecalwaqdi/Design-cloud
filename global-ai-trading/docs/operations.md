@@ -11,6 +11,10 @@
 
 يطبع الأمر العنوان `http://localhost:3000` ورمز إنشاء المالك. كل شيء يستمع على جهازك فقط.
 
+## تجربة مجانية في المتصفح: GitHub Codespaces
+
+افتح [هذا الرابط](https://codespaces.new/tecalwaqdi/Design-cloud?ref=claude%2Felegant-fermi-n2w5xb&devcontainer_path=.devcontainer%2Fglobal-ai-trading%2Fdevcontainer.json) واضغط Create codespace. تفتح المنصة على رابط خاص لا يراه غيرك، ويظهر رمز إنشاء المالك في الطرفية. للمحاكاة فقط: يتوقف الجهاز عند الخمول، وتتوقف معه الأتمتة، وحذفه يحذف بياناته.
+
 ## خادم: تجريبي (staging) أو إنتاج
 
 **أسهل طريقة:** خادم Ubuntu جديد، وأمر واحد بصلاحية root:

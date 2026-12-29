@@ -1,0 +1,16 @@
+{
+  "name": "Global AI Trading (free trial, virtual money)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "onCreateCommand": "global-ai-trading/scripts/codespace.sh setup",
+  "postStartCommand": "global-ai-trading/scripts/codespace.sh start",
+  "postAttachCommand": "global-ai-trading/scripts/codespace.sh show",
+  "waitFor": "postStartCommand",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Global AI Trading", "onAutoForward": "openBrowser" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}
