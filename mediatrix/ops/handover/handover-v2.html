@@ -51,7 +51,7 @@ pre{direction:ltr;text-align:left;background:#f1f5f7;border-radius:8px;padding:1
 <tr><td>3</td><td>لوحة تحكم المتجر</td><td class="ltr">https://mediatrixglobal.com/admin/store</td><td class="ok">تعمل</td></tr>
 <tr><td>4</td><td>لوحة تحكم الموقع التعريفي</td><td class="ltr">https://mediatrixglobal.com/admin</td><td class="ok">تعمل</td></tr>
 <tr><td>5</td><td>متجر سلة (السعودية)</td><td class="ltr">https://store.mediatrixglobal.com</td><td class="ok">يعمل</td></tr>
-<tr><td>6</td><td>الموقع السعودي</td><td class="ltr">https://mediatrix.sa</td><td class="pend">جاهز — بانتظار تفعيل النطاق لدى المسجّل</td></tr>
+<tr><td>6</td><td>الموقع السعودي</td><td>—</td><td class="pend">جاهز من طرفنا — بانتظار تفعيل النطاق من طرف العميل</td></tr>
 <tr><td>7</td><td>ملفات تصميم متجر سلة (CSS + JavaScript)</td><td>مرفقة في حزمة الكود: <code>salla-theme/</code></td><td class="ok">جاهزة</td></tr>
 <tr><td>8</td><td>صور المنتجات المصمّمة</td><td>مرفقة: <code>mediatrix/public/products/</code></td><td class="ok">جاهزة</td></tr>
 <tr><td>9</td><td>الكود المصدري الكامل للموقعين</td><td>ملف <code>Mediatrix-Source-Code.zip</code></td><td class="ok">مرفق</td></tr>
@@ -164,10 +164,8 @@ pre{direction:ltr;text-align:left;background:#f1f5f7;border-radius:8px;padding:1
 <tr><td>Cloudflare</td><td>استضافة الموقعين، قواعد البيانات، الصور، نطاق mediatrixglobal.com وDNS</td><td>الاستضافة مجانية حالياً + تجديد النطاق سنوياً</td><td>حساب باسم الشركة وبطاقتها + التحقق بخطوتين</td></tr>
 <tr><td>سلة</td><td>متجر السعودية</td><td>حسب الباقة</td><td>تغيير كلمة المرور والجوال وبيانات الدفع</td></tr>
 <tr><td>Google Workspace</td><td>البريد الرسمي</td><td>اشتراك شهري لكل مستخدم</td><td>كلمة المرور، بريد / جوال الاسترداد، بطاقة الدفع</td></tr>
-<tr><td>DNET (رقميات نت)</td><td>نطاق mediatrix.sa</td><td>~99 ريال سنوياً</td><td>تغيير Nameservers إلى Cloudflare + التجديد التلقائي</td></tr>
 <tr><td>Stripe / PayPal / Tap / Moyasar</td><td>الدفع الإلكتروني</td><td>عمولة لكل عملية</td><td>فتح الحسابات باسم الشركة وإدخال المفاتيح في اللوحة</td></tr>
 <tr><td>Google Search Console</td><td>الظهور في جوجل</td><td>مجاني</td><td>إضافة بريد الشركة كمالك</td></tr>
-<tr><td>GitHub</td><td>حفظ الكود</td><td>مجاني</td><td>استلام المستودع أو رفع الحزمة المرفقة</td></tr>
 </table>
 
 <h3>الأسرار (تُضبط في Cloudflare — لا تُكتب في أي ملف)</h3>
@@ -202,7 +200,7 @@ npx wrangler deploy -c deploy/wrangler.sites.jsonc</pre>
 
 <h2>٨. المتبقي على المستلم</h2>
 <table class="chk">
-<tr><td>☐</td><td>تغيير Nameservers لنطاق mediatrix.sa في DNET إلى Cloudflare</td></tr>
+<tr><td>☐</td><td>تفعيل نطاق الموقع السعودي (من طرف العميل)</td></tr>
 <tr><td>☐</td><td>لصق ملفي CSS وJavaScript في سلة (القسم ٥)</td></tr>
 <tr><td>☐</td><td>تغيير رقم الجوال والواتساب داخل إعدادات سلة إلى 0558738485 (يحتاج رمز تحقق على الجوال)</td></tr>
 <tr><td>☐</td><td>تفعيل اللغة الإنجليزية والعملات من إعدادات سلة</td></tr>
