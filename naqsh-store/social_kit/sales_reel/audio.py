@@ -1,5 +1,5 @@
 import numpy as np, json, wave, os
-SR=44100; T=36.0; n=int(SR*T); out=np.zeros(n)
+SR=44100; T=float(os.environ.get('T','36')); n=int(SR*T); out=np.zeros(n)
 rng=np.random.default_rng(7)
 def env(L,a=.002,d=.2):
     t=np.arange(L)/SR; return np.minimum(1,t/a)*np.exp(-t/d)
@@ -50,7 +50,7 @@ out+=pad*.5
 beat=out.copy(); out[:]=0
 for t0,kind in json.load(open('sfx.json')):
     fn={'pop':pop,'ding':ding,'whoosh':whoosh,'boom':boom}.get(kind)
-    if fn: put(fn(),max(0,t0-(.2 if kind=='whoosh' else 0)),{'whoosh':.55,'ding':.8}.get(kind,1))
+    if fn: put(fn(),max(0,t0-(.2 if kind=='whoosh' else 0)),{'whoosh':.3,'ding':.6}.get(kind,1))
 fx=out.copy()
 import subprocess
 raw=subprocess.run(['ffmpeg','-v','error','-i',os.environ.get('VO','vo.mp3'),'-ac','1','-ar',str(SR),'-f','s16le','-'],capture_output=True).stdout
@@ -63,7 +63,7 @@ for at,s0,s1 in json.load(open('vo.json')):
 v/=np.max(np.abs(v))
 e=np.abs(v);k=int(.12*SR);e=np.convolve(e,np.ones(k)/k,'same');e=np.clip(e/(e.max()*.2),0,1)
 beat=beat/np.max(np.abs(beat))
-mix=v*1.0+beat*(0.34-0.20*e)+fx/np.max(np.abs(fx))*0.22
+mix=v*1.0+beat*(0.28-0.17*e)+fx/np.max(np.abs(fx))*0.07
 fade=int(1.2*SR); mix[-fade:]*=np.linspace(1,0,fade)
 out=mix/np.max(np.abs(mix))*0.95
 w=wave.open('audio.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((out*32767).astype(np.int16).tobytes()); w.close()
