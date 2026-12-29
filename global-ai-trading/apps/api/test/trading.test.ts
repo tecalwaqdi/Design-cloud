@@ -191,6 +191,8 @@ describe('standing mandate', () => {
     const m = await a.get(Mandates).grant({ accountId: acc.id, mic: 'XNYS', instrumentIds: [i.id], strategyVersionId: s.versions[0].id, budget: '5000', maxOrderValue: '2000', maxOrdersPerDay: 5, allowedSides: ['BUY', 'SELL'] }, a.owner, trace());
     const full = await a.db.mandate.findUniqueOrThrow({ where: { id: m.id }, include: { strategyVersion: true } });
     const run = a.get(StrategyRunner);
+    // A new minute brings a new bar, which may rightly signal again. Stay inside one minute.
+    const left = 60_000 - (Date.now() % 60_000); if (left < 10_000) await new Promise((ok) => setTimeout(ok, left + 200));
     expect((await run.runOne(full, i.id))?.outcome).toBe('RECORDED_ONLY'); // automatic mode is off by default
     await a.db.signal.deleteMany({ where: { mandateId: m.id } });
     await a.db.operatingMode.create({ data: { accountId: acc.id, mode: 'AUTO', updatedBy: a.owner.id } });
