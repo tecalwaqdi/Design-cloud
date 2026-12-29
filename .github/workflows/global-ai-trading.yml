@@ -72,4 +72,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm install -g @devcontainers/cli@0
       - run: devcontainer up --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json
-      - run: devcontainer exec --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json bash -c 'cd global-ai-trading && ./scripts/codespace.sh show && ./scripts/dev.sh status && curl -fsS http://127.0.0.1:3000/setup -o /dev/null && curl -fsS http://127.0.0.1:8000/health && ! ./scripts/dev.sh status | grep -i stopped'
+      - run: devcontainer exec --workspace-folder . --config .devcontainer/global-ai-trading/devcontainer.json bash -c 'cd global-ai-trading && ./scripts/codespace.sh show && export NATIVE_DB=1 && ./scripts/dev.sh status && curl -fsS http://127.0.0.1:3000/setup -o /dev/null && curl -fsS http://127.0.0.1:8000/health && ! ./scripts/dev.sh status | grep -i stopped'
