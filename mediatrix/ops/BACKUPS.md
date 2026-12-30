@@ -41,3 +41,4 @@
 | 2026-12-21 | d491661c-4485-40af-a9d0-6b6b1c435951 | 5 منتجات جديدة بصورها: مناشف مايكروفايبر، زي طبي، موزّع مناشف، قفازات مطاطية، قفازات نيتريل طويلة | احذف p-microfiber-cloths و p-medical-scrubs و p-towel-dispenser و p-rubber-gloves و p-nitrile-chemical-gloves |
 | 2026-12-21 | b2526e8a-ef80-40ce-883b-a9310223ebff | إخفاء 20 منتجاً بلا صور (مسودة) وإخفاء الأقسام الفارغة | نسخ المنتجات في backup/product-<id>-hide، ارجع لـ d491661c |
 | 2026-12-26 | D1 فقط (بدون نشر كود) | 19 منتج جديد بصورها (MTX-1026…1047) و4 أقسام: c-hotcold, c-footcare, c-painrelief, c-medgel | احذف المنتجات p-<slug> للـ 19 منتج والأقسام الأربعة من docs |
+| 2026-12-30 | Worker قديم في حساب Lufystore (mediatrix) | استبدال النسخة القديمة على mediatrix.mediatrix.workers.dev بتحويل 301 إلى mediatrixglobal.com | الرجوع للإصدار 13585b43-30d7-430a-8d39-5ddc851baa32 من Workers ← mediatrix ← Deployments في حساب Lufystore |
