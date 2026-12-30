@@ -3,15 +3,16 @@ import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from mixlib import ROOT, S, L, build_all
 VO = os.path.join(ROOT, 'assets', 'launch', 'vo.mp3')
+HOOK = os.path.join(ROOT, 'assets', 'launch', 'vo_hook.mp3')  # «الكل يعرفنا…» (client: «تعرفنا» was wrong)
 # three parts: hook+departments at +0.25, solution at +0.5 (breath before the drop), CTA at +0.6
-VO_PARTS = [(VO, 0.0, 28.9, 0.25), (VO, 28.9, 33.9, 29.4), (VO, 33.9, 37.07, 34.5)]
+VO_PARTS = [(HOOK, 0.0, 5.45, 0.05), (VO, 5.3, 28.9, 5.55), (VO, 28.9, 33.9, 29.4), (VO, 33.9, 37.07, 34.5)]
 # music_a (downbeats 16.31 ± 2.0025k): drop (16.31) at 29.69 on «من الترخيص», resolve 41.71
 MUSIC_PARTS = [(2.64, 16.31, 0.0), (0.29, 24.32, 13.67), (44.34, 50.0, 37.70)]
 VO_END = max(at + b - a for _, a, b, at in VO_PARTS)
 A = lambda v: v + 0.25
 B = lambda v: v + 0.5
 K = lambda v: v + 0.6
-T = dict(tarakhis=A(1.72), alheen=A(2.8), qismain=A(4.0), jdad=A(4.64),
+T = dict(tarakhis=2.09, alheen=3.29, qismain=4.37, jdad=4.77,
          qism=A(5.8), nutawwir=A(7.6), mawaqi=A(12.88), matajir=A(14.24), tatbiqat=A(15.067), idariya=A(16.32), mabiat=A(17.6),
          qism2=A(19.72), nuassis=A(21.28), nusammim=A(23.12), muhtawa=A(25.6), nujahhiz=A(26.96),
          drop=B(29.187), amalak=B(31.04), saqf=B(32.48), shater=B(33.36),

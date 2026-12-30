@@ -26,7 +26,8 @@ const A = (v: number) => +(v + 0.25).toFixed(3);
 const B = (v: number) => +(v + 0.5).toFixed(3);
 const K = (v: number) => +(v + 0.6).toFixed(3);
 export const UT = {
-  taarafna: A(0.343), amal: A(1.24), tarakhis: A(1.72), alheen: A(2.8), qismain: A(4.0), jdad: A(4.64),
+  // hook re-recorded (client): «الكل يعرفنا في خدمات الأعمال والتراخيص…» — vo_hook.mp3 at 0.05 s
+  taarafna: 0.26, amal: 1.65, tarakhis: 2.09, alheen: 3.29, qismain: 4.37, jdad: 4.77,
   qism: A(5.8), barmajiyat: A(5.92), tatwir: A(6.72), nutawwir: A(7.6), nuhawwil: A(9.36), mashari: A(10.72), mutakamila: A(11.92),
   mawaqi: A(12.88), matajir: A(14.24), tatbiqat: A(15.067), idariya: A(16.32), mabiat: A(17.6), makhzun: A(18.72),
   qism2: A(19.72), taswiq: A(20.0), nuassis: A(21.28), nusammim: A(23.12), hawiya: A(24.4), muhtawa: A(25.6), nujahhiz: A(26.96), malaffat: A(27.52),
@@ -103,7 +104,7 @@ const Hook: React.FC = () => {
     <AbsoluteFill>
       <BrandBg />
       <div style={{ position: 'absolute', top: 150, right: PAD, left: PAD }}>
-        <Line at={s2f(UT.taarafna) - 3} size={76} color="#fff">تعرفنا في خدمات الأعمال</Line>
+        <Line at={s2f(UT.taarafna) - 3} size={74} color="#fff">الكل يعرفنا في خدمات الأعمال</Line>
         <Line at={s2f(UT.tarakhis) - 3} size={76} color={MINT}>والتراخيص…</Line>
       </div>
       <div style={{ position: 'absolute', left: 210, top: 500, transform: `translateY(${(1 - phoneIn) * 500}px)`, opacity: phoneIn }}>
