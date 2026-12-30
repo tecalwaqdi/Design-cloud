@@ -50,16 +50,16 @@ type IP = { size?: number; color?: string; sw?: number };
 const Svg: React.FC<IP & { children: React.ReactNode }> = ({ size = 80, color = MINT, sw = 3.4, children }) => (
   <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">{children}</svg>
 );
-const IcCode: React.FC<IP> = (p) => <Svg {...p}><path d="M22 18 L8 32 L22 46 M42 18 L56 32 L42 46 M36 12 L28 52" /></Svg>;
+export const IcCode: React.FC<IP> = (p) => <Svg {...p}><path d="M22 18 L8 32 L22 46 M42 18 L56 32 L42 46 M36 12 L28 52" /></Svg>;
 const IcCart: React.FC<IP> = (p) => <Svg {...p}><path d="M6 10 h8 l6 30 h30 l6 -20 H18" /><circle cx="24" cy="50" r="4" /><circle cx="46" cy="50" r="4" /></Svg>;
 const IcMobile: React.FC<IP> = (p) => <Svg {...p}><rect x="18" y="6" width="28" height="52" rx="6" /><path d="M28 50 h8" /></Svg>;
 const IcGear: React.FC<IP> = (p) => <Svg {...p}><circle cx="32" cy="32" r="9" /><path d="M32 6 v8 M32 50 v8 M6 32 h8 M50 32 h8 M13.6 13.6 l5.6 5.6 M44.8 44.8 l5.6 5.6 M13.6 50.4 l5.6 -5.6 M44.8 19.2 l5.6 -5.6" /></Svg>;
 const IcBox: React.FC<IP> = (p) => <Svg {...p}><path d="M32 6 L56 18 V46 L32 58 L8 46 V18 Z M8 18 L32 30 L56 18 M32 30 V58" /></Svg>;
-const IcMega: React.FC<IP> = (p) => <Svg {...p}><path d="M8 26 v12 h8 l22 12 V14 L16 26 Z M16 38 l4 14 h6 l-3 -12 M46 24 c4 4 4 12 0 16 M52 18 c8 8 8 20 0 28" /></Svg>;
+export const IcMega: React.FC<IP> = (p) => <Svg {...p}><path d="M8 26 v12 h8 l22 12 V14 L16 26 Z M16 38 l4 14 h6 l-3 -12 M46 24 c4 4 4 12 0 16 M52 18 c8 8 8 20 0 28" /></Svg>;
 const IcPen: React.FC<IP> = (p) => <Svg {...p}><path d="M32 6 L46 28 L38 50 H26 L18 28 Z M32 6 V30 M26 58 h12" /><circle cx="32" cy="32" r="3" /></Svg>;
 const IcUsers: React.FC<IP> = (p) => <Svg {...p}><circle cx="24" cy="22" r="8" /><path d="M10 50 c0 -10 6 -16 14 -16 s14 6 14 16" /><circle cx="44" cy="20" r="6" /><path d="M42 32 c8 0 12 6 12 14" /></Svg>;
 const IcImage: React.FC<IP> = (p) => <Svg {...p}><rect x="8" y="12" width="48" height="40" rx="6" /><circle cx="22" cy="26" r="5" /><path d="M8 46 l16 -14 l12 10 l8 -6 l12 10" /></Svg>;
-const IcHeart: React.FC<IP> = (p) => <Svg {...p}><path d="M32 54 C10 40 6 28 10 20 C14 12 26 10 32 20 C38 10 50 12 54 20 C58 28 54 40 32 54 Z" /></Svg>;
+export const IcHeart: React.FC<IP> = (p) => <Svg {...p}><path d="M32 54 C10 40 6 28 10 20 C14 12 26 10 32 20 C38 10 50 12 54 20 C58 28 54 40 32 54 Z" /></Svg>;
 
 /* ---------- app icon tile ---------- */
 const AppIcon: React.FC<{ label: string; bg: string; children: React.ReactNode; p?: number; install?: number; size?: number; dark?: boolean }> = ({ label, bg, children, p = 1, install, size = 190, dark = true }) => (

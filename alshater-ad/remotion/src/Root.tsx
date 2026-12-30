@@ -13,6 +13,7 @@ import { BENEFICIAL_DURATION, BeneficialAd } from './Beneficial';
 import { INSPECTION_DURATION, InspectionAd } from './Inspection';
 import { LINKING_DURATION, LinkingAd } from './Linking';
 import { LAUNCH_DURATION, LaunchAd } from './Launch';
+import { NEWYEAR_DURATION, NewYearAd } from './NewYear';
 
 export const Root: React.FC = () => (
   <>
@@ -25,6 +26,7 @@ export const Root: React.FC = () => (
     <Composition id="BeneficialAd" component={BeneficialAd} durationInFrames={BENEFICIAL_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="LinkingAd" component={LinkingAd} durationInFrames={LINKING_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="LaunchAd" component={LaunchAd} durationInFrames={LAUNCH_DURATION} fps={30} width={1080} height={1920} />
+    <Composition id="NewYearAd" component={NewYearAd} durationInFrames={NEWYEAR_DURATION} fps={30} width={1080} height={1920} />
     <Composition id="InspectionAd" component={InspectionAd} durationInFrames={INSPECTION_DURATION} fps={30} width={1080} height={1920} />
     <Still id="SoftwareStory" component={SoftwareStory} width={1080} height={1920} />
     <Still id="WhatsappTechSquare" component={WhatsappTechSquare} width={1080} height={1080} />
