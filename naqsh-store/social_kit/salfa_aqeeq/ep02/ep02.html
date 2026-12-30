@@ -44,7 +44,7 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#F4
  <div class="it" id="rockg" style="width:1000px;height:1000px">
   <img src="art/rock.png" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 40px 60px rgba(0,0,0,.7))">
   <div id="water" style="position:absolute;left:133.3px;top:133.3px;width:733.3px;height:733.3px;clip-path:ellipse(36% 42.5% at 50% 50%);opacity:0;background:radial-gradient(ellipse at 40% 35%,rgba(170,220,245,.75),rgba(60,130,175,.6) 60%,rgba(25,70,105,.7))"><div id="wsh" style="position:absolute;left:-40%;top:0;width:40%;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0));transform:skewX(-18deg)"></div></div>
-  <img id="ag3" src="art/agate.png" style="position:absolute;left:133.3px;top:133.3px;width:733.3px;height:733.3px">
+  <img id="ag3" src="art/stone.png" style="position:absolute;left:133.3px;top:133.3px;width:733.3px;height:733.3px">
   <div id="drops"></div>
  </div>
 </div>
@@ -52,10 +52,10 @@ body{width:1080px;height:1920px;overflow:hidden;position:relative;background:#F4
 <div class="sc dark" id="s5"><div class="it" id="halo5" style="width:1300px;height:1300px;border-radius:50%;background:radial-gradient(circle,rgba(226,184,102,.20),rgba(226,184,102,0) 65%)"></div></div>
 <div class="sc dark" id="s6">
  <div class="it" id="halo" style="width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(226,184,102,.30),rgba(226,184,102,0) 65%)"></div>
- <div class="it" id="agwrap" style="width:720px;height:720px"><img src="art/agate.png" style="position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))">
-  <div style="position:absolute;inset:0;clip-path:ellipse(36% 42.5% at 50% 50%);overflow:hidden"><div id="sw" style="position:absolute;top:-20%;width:30%;height:140%;transform:rotate(20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,250,235,.55),rgba(255,255,255,0))"></div></div></div>
+ <div class="it" id="agwrap" style="width:760px;height:760px"><img src="art/ring_5009.png" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 40px 50px rgba(0,0,0,.6))">
+  <div style="position:absolute;inset:0;display:none"><div id="sw" style="position:absolute;top:-20%;width:30%;height:140%;transform:rotate(20deg);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,250,235,.55),rgba(255,255,255,0))"></div></div></div>
 </div>
-<div class="sc dark" id="s7"><img src="art/agate.png" id="agbg" style="position:absolute;width:1400px;height:1400px;left:-160px;top:260px;opacity:.16;filter:blur(6px)"></div>
+<div class="sc dark" id="s7"><img src="art/ring_5009.png" id="agbg" style="position:absolute;width:1400px;height:1400px;left:-160px;top:260px;opacity:.16;filter:blur(6px)"></div>
 <div id="flash"></div>
 <script>
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),seg=(t,a,d)=>cl((t-a)/d),eOut=x=>1-Math.pow(1-x,3),eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,
@@ -74,7 +74,7 @@ const PILL=(t)=>`<span style="font:700 42px Alx;color:#FFF1DE;background:rgba(25
 
 // S1 hook
 add('s1','<span class="chip">سالفة عقيق #2</span>',{y:230,t0:.05,rot:-4,sfx:null});
-add('s1','<img src="art/agate.png" style="width:600px;filter:drop-shadow(0 34px 40px rgba(43,26,18,.45))">',{y:1450,t0:.15,kind:'rise',dur:.8,fl:8,spin:5,sfx:null});
+add('s1','<img src="art/ring_5009.png" style="width:640px;filter:drop-shadow(0 34px 40px rgba(43,26,18,.45))">',{y:1460,t0:.15,kind:'rise',dur:.8,fl:8,spin:2,sfx:null});
 add('s1',T('الخطوط','700 170px Kufi','#9E2318'),{y:450,t0:.47,kind:'slam',dur:.3});
 line('s1',['اللي','تشوفها','في'],620,'800 84px Alx','ts',[.79,.95,1.35]);
 line('s1',['فصّ',{t:'العقيق؟',c:'#9E2318'}],735,'900 96px Alx','ts',[1.55,1.71]);
@@ -105,13 +105,13 @@ add('s4',T('مثلاً…','800 60px Alx','#6b4a36'),{y:1230,t0:19.46,kind:'rise
 add('s4','<div style="width:250px;height:250px;border-radius:26px;background:linear-gradient(180deg,#fffdf8,#efe4d4);border:5px solid #2B1A12;box-shadow:0 18px 30px -8px rgba(43,26,18,.4);position:relative;font-family:Alx;color:#2B1A12"><span style="position:absolute;top:14px;left:20px;font:700 38px Alx">26</span><span style="position:absolute;top:44px;left:0;right:0;text-align:center;font:900 120px Alx;direction:ltr">Fe</span><span style="position:absolute;bottom:14px;left:0;right:0;text-align:center;font:800 40px Alx">حديد</span></div>',{x:800,y:1440,t0:19.91,rot:-4});
 add('s4',T('أكاسيد الحديد','900 64px Alx','#2B1A12'),{x:800,y:1640,t0:20.39,kind:'rise'});
 add('s4','<svg width="160" height="80" viewBox="0 0 160 80"><path d="M150 40 H30 M60 12 L28 40 L60 68" fill="none" stroke="#2B1A12" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>',{x:540,y:1440,t0:20.87,kind:'pop'});
-add('s4','<div style="width:250px;height:250px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f07a52,#a82c16 45%,#3a0905);box-shadow:0 20px 34px -8px rgba(138,29,18,.55)"></div>',{x:280,y:1440,t0:21.15,kind:'slam',dur:.25});
+add('s4','<img src="art/ring_5004.png" style="width:290px;filter:drop-shadow(0 20px 26px rgba(43,26,18,.45))">',{x:280,y:1430,t0:21.15,kind:'slam',dur:.25});
 add('s4',T('= الأحمر','900 80px Alx','#9E2318'),{x:280,y:1640,t0:21.47,kind:'rise'});
 // S5 two stones
 add('s5',T('عشان كذا تلقى عقيق…','800 74px Alx','#FFF1DE','td'),{y:330,t0:22.07,kind:'rise'});
-add('s5','<img src="art/agate.png" style="width:440px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">',{x:800,y:950,t0:22.95,kind:'pop',dur:.5,fl:8,spin:4});
+add('s5','<img src="art/ring_5010.png" style="width:470px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">',{x:800,y:950,t0:22.95,kind:'pop',dur:.5,fl:8,spin:2});
 add('s5','<div class="tag" style="background:linear-gradient(180deg,#B23423,#8A1D12);color:#fff">فيه خطوط</div>',{x:800,y:1310,t0:23.51,rot:-3});
-add('s5','<img src="art/dendritic.png" style="width:440px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">',{x:280,y:950,t0:24.23,kind:'pop',dur:.5,fl:8,spin:-4});
+add('s5','<img src="art/ring_5023.png" style="width:450px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">',{x:280,y:950,t0:24.23,kind:'pop',dur:.5,fl:8,spin:-2});
 add('s5','<div class="tag" style="background:#fffdf8;color:#2B1A12">فيه رسومات</div>',{x:280,y:1310,t0:24.87,rot:3});
 add('s5',T('كأنها شجر!','900 130px Alx','#F0CD84','td'),{y:1600,t0:25.62,kind:'slam',dur:.28,sfx:'ding'});
 // S6 nature drew it
@@ -156,7 +156,7 @@ let _cur='';window.render=function(t){
  // S4: nothing extra
  {const lt=t-22;document.getElementById('halo5').style.transform=`translate(540px,950px) translate(-50%,-50%) scale(${1+.05*Math.sin(lt*2.5)})`}
  // S6 agate
- {const lt=t-26.62;const w=document.getElementById('agwrap');w.style.transform=`translate(540px,${860+Math.sin(lt*1.4)*12}px) translate(-50%,-50%) rotate(${-8+lt*3}deg) scale(${.6+.4*eBack(seg(lt,0,.7))+.03*lt})`;
+ {const lt=t-26.62;const w=document.getElementById('agwrap');w.style.transform=`translate(540px,${860+Math.sin(lt*1.4)*12}px) translate(-50%,-50%) rotate(${-3+lt*1.2}deg) scale(${.6+.4*eBack(seg(lt,0,.7))+.03*lt})`;
   document.getElementById('halo').style.transform=`translate(540px,860px) translate(-50%,-50%) scale(${1+.06*Math.sin(lt*3)})`;
   document.getElementById('sw').style.left=(-40+170*eIO(seg(lt,1.3,1.3)))+'%'}
  {const lt=t-29.2;document.getElementById('agbg').style.transform=`rotate(${lt*4}deg)`}
