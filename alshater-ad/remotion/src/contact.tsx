@@ -14,7 +14,8 @@ const INDENT = 52;
 
 export type CardSection = { name: string; addr?: string; phones: string[]; icon?: 'pin' | 'gov' | 'phone' };
 /** `sections` overrides the default branches list (e.g. department numbers in the launch video). «الإدارة العامة» is always last. */
-export const ContactCard: React.FC<{ card: number; up: number; top: number; sections?: CardSection[] }> = ({ card, up, top, sections: custom }) => {
+/** `row` = sections shown side by side in one block (e.g. the two department lines), placed before «الإدارة العامة». */
+export const ContactCard: React.FC<{ card: number; up: number; top: number; sections?: CardSection[]; row?: CardSection[] }> = ({ card, up, top, sections: custom, row }) => {
   const f = useCurrentFrame();
   if (f < card - 4) return null;
   const fade = (k: number) => {
@@ -30,8 +31,8 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number; sect
     ...(custom
       ? custom.map((c) => ({ Icon: icon[c.icon ?? 'phone'], name: c.name, addr: c.addr, phones: c.phones }))
       : CONTACT.branches.map((b) => ({ Icon: IcPin, name: b.name, addr: b.addr as string | undefined, phones: b.phones }))),
-    { Icon: IcGov, name: 'الإدارة العامة', addr: undefined as string | undefined, phones: [CONTACT.customer] },
   ];
+  const mgmt = { Icon: IcGov, name: 'الإدارة العامة', addr: undefined as string | undefined, phones: [CONTACT.customer] };
   return (
     <div style={{ position: 'absolute', left: 50, right: 50, top, transform: `translateY(${(1 - up) * 900}px)`, borderRadius: 40, background: 'rgba(5,14,58,0.92)', border: '2px solid rgba(111,227,174,0.6)', boxShadow: '0 30px 70px rgba(0,0,0,0.5)', padding: '24px 40px 26px', direction: 'rtl' }}>
       {/* web · social · hours */}
@@ -47,7 +48,22 @@ export const ContactCard: React.FC<{ card: number; up: number; top: number; sect
       </div>
       <div style={{ fontFamily: AR, fontWeight: 700, fontSize: 26, color: '#bfc8e6', marginTop: 8, textAlign: 'center', ...fade(0) }}>{CONTACT.hours}</div>
       {/* branches + general administration (last) — identical structure */}
-      {sections.map((s, i) => (
+      {[...sections, ...(row ? [null] : []), mgmt].map((s, i) => s === null ? (
+        <div key="row" style={fade(1 + i)}>
+          {divider('14px 0')}
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 20 }}>
+            {row!.map((r) => (
+              <div key={r.name} style={{ flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <IcPhone size={34} sw={4} />
+                  <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 30, color: C.mint, whiteSpace: 'nowrap' }}>{r.name}</span>
+                </div>
+                <div style={{ marginTop: 6, marginRight: 46 }}>{num(r.phones[0])}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
         <div key={s.name} style={fade(1 + i)}>
           {divider(i === 0 ? '16px 0 14px' : '14px 0')}
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

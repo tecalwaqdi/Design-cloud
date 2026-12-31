@@ -8,6 +8,7 @@ import { AR, BrandBg, C, EN, Grain, back, clamp, ease, easeInOut, lerp, s2f } fr
 import { Mark, Wordmark } from './logo';
 import { IcCheck, IcPhone } from './icons';
 import { ContactCard } from './contact';
+import { CONTACT } from './data';
 import { Line, Tag } from './AnnualEditorial';
 import { IcCode, IcHeart, IcMega } from './Launch';
 import { Watermark } from './watermark';
@@ -270,18 +271,18 @@ const Cta: React.FC = () => {
         </div>
       )}
       {f >= mn - 2 && (
-        <AbsoluteFill style={{ alignItems: 'center', transform: `translateY(${-up * 150}px)` }}>
+        <AbsoluteFill style={{ alignItems: 'center', transform: `translateY(${-up * 210}px)` }}>
           <div style={{ marginTop: 300, transform: `scale(${bp})`, background: '#fff', borderRadius: 99, padding: '22px 56px 32px', display: 'flex', alignItems: 'center', gap: 22, direction: 'rtl', boxShadow: '0 20px 50px rgba(0,0,0,0.35)' }}>
             <span style={{ fontFamily: AR, fontWeight: 800, fontSize: 70, color: NAVY, whiteSpace: 'nowrap' }}>من الشاطر</span>
             <IcPhone size={66} color={NAVY} sw={4} />
           </div>
-          <div style={{ marginTop: 80 - up * 40, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - up * 0.3})` }}>
+          <div style={{ marginTop: 80 - up * 40, display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `scale(${1 - up * 0.42})`, transformOrigin: '50% 0' }}>
             <Mark size={300} p={interpolate(f, [mn, mn + 20], [0, 1], clamp)} glow={0.8} arrowLift={f >= fin ? lerp(f, fin, fin + 8, 0, 14, back) : 0} />
             <div style={{ marginTop: 24, opacity: lerp(f, mn + 12, mn + 22, 0, 1) }}><Wordmark width={720} /></div>
           </div>
         </AbsoluteFill>
       )}
-      <ContactCard card={card} up={up} top={1060} />
+      <ContactCard card={card} up={up} top={940} row={CONTACT.departments} />
     </AbsoluteFill>
   );
 };
