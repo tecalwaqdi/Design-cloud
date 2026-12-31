@@ -67,8 +67,11 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 
 /* ---- المبنى يتركّب ---- */
 const N = 64, cv = $('#cv'), cx = cv.getContext('2d'), shots = [], caps = $$('.caps div'), build = $('#build'); let drawn = -1;
-const shot = i => { const m = new Image; m.onload = () => { shots[i] = m; drawn = -1; tick(); }; m.src = `media/b${String(i).padStart(2, '0')}.webp`; };
-new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (calm) return shot(N - 1); for (const s of [8, 4, 2, 1]) for (let i = N - 1; i >= 0; i -= s) if (!shots[i] && shots[i] !== null) { shots[i] = null; shot(i); } }, { rootMargin: '1500px' }).observe(build);
+new IntersectionObserver(async ([e], o) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  const all = await (await fetch('media/build.json')).json(); // إطارات webp مجموعة في ملف واحد
+  for (const i of calm ? [N - 1] : all.keys()) { const m = new Image; m.onload = () => { shots[i] = m; drawn = -1; tick(); }; m.src = 'data:image/webp;base64,' + all[i]; }
+}, { rootMargin: '1500px' }).observe(build);
 function assemble(k) {
   if (calm) k = 1; const want = Math.round(clamp(k * 1.18) * (N - 1)); let i = want, d = 0;
   while (d < N && !shots[i]) { d++; i = shots[want - d] ? want - d : shots[want + d] ? want + d : i; }
