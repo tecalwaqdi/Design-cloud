@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>دار القمة للتطوير العقاري</title>
-<meta name="claude:search" content="الموقع التعريفي لشركة دار القمة للتطوير العقاري: فيديو للمبنى في الصفحة الأولى، ومشاريع الشركة، ومبنى يتركّب مع التمرير، ومخطط شقة تفاعلي، وقائمة الشقق المتاحة مع تصفية، ونموذج حجز عبر واتساب. ألوان نبيذية ورملية. Real estate developer website, landing page, apartments.">
+<meta name="claude:search" content="الموقع التعريفي لشركة دار القمة للتطوير العقاري: بحث عن الشقق بعدد الغرف أو القسط الشهري، ومجسّم ثلاثي الأبعاد لكل مبنى تُضاء فيه الشقق المتاحة، ومقارنة، وحاسبة قسط، ومخطط شقة تفاعلي، وحجز عبر واتساب. Real estate developer website, 3D apartment picker, mortgage calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="دار القمة للتطوير العقاري: شقق للتمليك في حي النزهة وحي الفيصلية. شاهد المشاريع والشقق المتاحة واحجز وحدتك.">
 <meta name="theme-color" content="#2b0f12">
 <link rel="icon" href="media/icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;700&display=swap">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -19,41 +19,70 @@
   <symbol id="i-tel" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 3h3l2 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></symbol>
   <symbol id="i-go" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-6-6 6 6 6"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.600 5.600 7 7m10 10 1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/></symbol>
 </svg>
 
 <div id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div id="splash" role="status" aria-label="جارٍ التحميل">
-  <svg viewBox="0 0 240 345" aria-hidden="true"><g><path d="M0 60L44 25V190H0zM0 202H44V245H0zM0 263H44V345H0z"/></g><g><path d="M67 20L109 0V143H67zM67 155H109V345H67z"/></g><g><path d="M132 67L175 92V225H132zM132 235H175V345H132z"/></g><g><path d="M197 103L240 127V187H197zM197 202H240V255H197zM197 273H240V345H197z"/></g></svg>
-  <b>دار القمة</b><span>للتطوير العقاري</span>
-</div>
+
 
 <header id="bar">
   <a class="logo" href="#top" aria-label="دار القمة، الصفحة الأولى"><svg class="dim"><use href="#mark"/></svg><svg class="lit"><use href="#mark"/></svg><b>دار القمة</b></a>
-  <nav aria-label="الأقسام"><a href="#projects">المشاريع</a><a href="#build">البناء</a><a href="#plan">من الداخل</a><a href="#units">الشقق</a><a href="#contact">تواصل</a></nav>
+  <nav aria-label="الأقسام"><a href="#units">الشقق</a><a href="#pay">القسط</a><a href="#projects">المشاريع</a><a href="#plan">من الداخل</a><a href="#contact">تواصل</a></nav>
   <a class="btn hot" href="#contact"><span>احجز وحدتك</span></a>
   <button id="menu" aria-label="افتح القائمة" aria-haspopup="dialog"><i></i><i></i><i></i><i></i></button>
 </header>
 
 <dialog id="side" aria-label="القائمة">
   <button class="shut" data-close aria-label="أغلق القائمة"><svg><use href="#i-x"/></svg></button>
-  <nav><a href="#top">الرئيسية</a><a href="#projects">المشاريع</a><a href="#build">كيف نبني</a><a href="#plan">الشقة من الداخل</a><a href="#units">الشقق المتاحة</a><a href="#contact">تواصل معنا</a></nav>
+  <nav><a href="#top">الرئيسية</a><a href="#units">اختر شقتك</a><a href="#pay">احسب قسطك</a><a href="#projects">المشاريع</a><a href="#build">كيف نبني</a><a href="#plan">الشقة من الداخل</a><a href="#contact">تواصل معنا</a></nav>
   <div id="sideP"></div>
   <p><a data-wa href="#contact"><svg><use href="#i-wa"/></svg>واتساب</a><a data-tel href="#contact"><svg><use href="#i-tel"/></svg><bdi dir="ltr" data-num></bdi></a></p>
 </dialog>
 
 <main id="home">
   <section id="top">
-    <video id="film" muted loop playsinline preload="auto" aria-label="المبنى 107 من الغروب إلى الليل"></video>
-    <div class="fins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="film"><video id="film" muted loop playsinline preload="auto" aria-label="المبنى 107 من الغروب إلى الليل"></video></div>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="bars" aria-hidden="true"><svg viewBox="0 0 240 345" aria-hidden="true"><g><path d="M0 60L44 25V190H0zM0 202H44V245H0zM0 263H44V345H0z"/></g><g><path d="M67 20L109 0V143H67zM67 155H109V345H67z"/></g><g><path d="M132 67L175 92V225H132zM132 235H175V345H132z"/></g><g><path d="M197 103L240 127V187H197zM197 202H240V255H197zM197 273H240V345H197z"/></g></svg><b>دار القمة</b><span>للتطوير العقاري</span></div>
     <div class="say">
-      <h1><span><i>نبنيه</i></span> <span><i>كما لو</i></span> <span><i>كان لنا</i></span></h1>
-      <p>دار القمة للتطوير العقاري. شقق للتمليك في حي النزهة وحي الفيصلية.</p>
-      <div class="acts"><a class="btn hot" href="#units"><span>شاهد الشقق المتاحة</span></a><a class="btn line" href="#projects"><span>مشاريعنا</span></a></div>
+      <h1><span><i>اختر شقتك</i></span> <span><i>من نافذتها</i></span></h1>
+      <p>شقق للتمليك في حي النزهة وحي الفيصلية. حدّد غرفك وميزانيتك، وشاهد مكان شقتك في المبنى.</p>
+      <form class="find" id="find" aria-label="ابحث عن شقتك">
+        <div class="chips" data-rooms role="group" aria-label="عدد الغرف"></div>
+        <div class="bud"><div class="seg" role="group" aria-label="طريقة الميزانية"><button type="button" data-mode="price">السعر</button><button type="button" data-mode="month">القسط الشهري</button></div>
+          <label for="fBud"><span id="budName"></span><output id="budOut" for="fBud"></output></label><input type="range" id="fBud"></div>
+        <button class="btn hot"><span id="findGo"></span></button>
+      </form>
     </div>
-    <div class="now"><p><b data-count="free">0</b>شقة متاحة الآن</p><p><b data-count="from">0</b><span data-cur></span> تبدأ منها الأسعار</p><button id="play" aria-pressed="true"><i></i><span>أوقف الفيديو</span></button><small>مشاهد تخيلية</small></div>
+    <div class="now"><button id="play" aria-pressed="true"><i></i><span>أوقف الفيديو</span></button><small>مشاهد تخيلية</small></div>
+    <script>(function(){var t=document.getElementById('top'),s=0;try{s=sessionStorage.seen;sessionStorage.seen=1}catch(e){}if(!s&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.body.classList.add('hold');t.classList.add('veiled');window.lift=function(){t.classList.remove('veiled');document.body.classList.remove('hold')};setTimeout(window.lift,7000)}})()</script>
   </section>
 
-  <div class="skyline" aria-hidden="true"><i></i></div>
+  <section id="units">
+    <div class="head"><h2>الشقق المضاءة متاحة</h2><p>أدر المبنى بإصبعك، واضغط أي شقة مضاءة لترى تفاصيلها.</p></div>
+    <div class="tabs" id="tabs" role="group" aria-label="المبنى"></div>
+    <div class="duo">
+      <div class="scene" id="scene"><canvas id="gl" tabindex="0" role="application" aria-label="مجسّم المبنى. السهمان يمينًا ويسارًا لتدويره، والقائمة المجاورة فيها كل الشقق."></canvas><div id="tags"></div>
+        <div class="floors" id="floors" role="group" aria-label="الدور"></div>
+        <button class="sun" id="sun" aria-pressed="false"><svg><use href="#i-sun"/></svg><span>ليل</span></button>
+        <p id="hint" role="status"></p></div>
+      <div class="res"><div class="tools"><div class="chips" data-rooms role="group" aria-label="عدد الغرف"></div><div class="row2"><button id="budChip" class="chip" hidden></button><label for="sort">الترتيب<select id="sort"><option value="up">الأقل سعرًا</option><option value="down">الأعلى سعرًا</option><option value="big">الأكبر مساحة</option><option value="floor">الأعلى دورًا</option></select></label></div></div>
+        <p id="tally" role="status"></p><div id="list"></div><button class="btn dark" id="more"><span>اعرض الباقي</span></button></div>
+    </div>
+    <p class="fine" id="fine"></p>
+  </section>
+
+  <section id="pay">
+    <div class="head"><h2>ابدأ من قسطك</h2><p>حدّد ما يناسبك كل شهر، ونضيء لك الشقق التي تصل إليها.</p></div>
+    <div class="calc">
+      <div class="dials"><label for="cM"><span>القسط الشهري</span><output id="oM"></output><input type="range" id="cM" min="1000" max="6000" step="100"></label><label for="cD"><span>الدفعة الأولى</span><output id="oD"></output><input type="range" id="cD" min="0" max="250000" step="5000"></label><label for="cY"><span>مدة التمويل</span><output id="oY"></output><input type="range" id="cY" min="5" max="30" step="1"></label><label for="cR"><span>نسبة الربح السنوية</span><output id="oR"></output><input type="range" id="cR" min="2" max="9" step="0.25"></label></div>
+      <div class="reach"><p>تصل إلى شقة بسعر</p><b id="cMax"></b><div id="wins" aria-hidden="true"></div><p id="cN" role="status"></p><button class="btn hot" id="cGo"><span>أرني إياها في المبنى</span></button></div>
+    </div>
+    <p class="fine">حساب تقديري للاسترشاد بنسبة ربح مفترضة، وليس عرض تمويل. القسط النهائي يحدده البنك.</p>
+  </section>
 
   <section id="projects">
     <div class="head"><h2>مشاريعنا</h2><p>اختر مبنى لتدخله وترى صوره وشققه.</p></div>
@@ -70,13 +99,7 @@
     <div class="head"><h2>ادخل الشقة قبل أن تزورها</h2><p>مخطط شقة 105 م² في دار النزهة 107. المس أي غرفة لترى مقاسها.</p></div>
     <div class="flat"><div class="draw"><svg id="map" viewBox="0 0 690 762" role="group" aria-label="مخطط الشقة"></svg></div>
       <div class="info"><div id="room" aria-live="polite"></div><div id="rooms"></div>
-        <ul><li>مدخلان</li><li>عداد مستقل</li><li>خزانات خاصة</li><li>موقف خاص</li></ul><a class="btn dark" href="#units" data-pick="b107|3"><span>شقق بهذا المخطط</span></a></div></div>
-  </section>
-
-  <section id="units">
-    <div class="head"><h2>الشقق المتاحة</h2><p id="tally" role="status"></p></div>
-    <div class="tools"><div class="chips" id="fp" role="group" aria-label="المشروع"></div><div class="chips" id="fr" role="group" aria-label="عدد الغرف"></div><label>الترتيب<select id="sort"><option value="up">الأقل سعرًا</option><option value="down">الأعلى سعرًا</option><option value="big">الأكبر مساحة</option></select></label></div>
-    <div id="list"></div><button class="btn dark" id="more"><span>اعرض المزيد</span></button>
+        <ul><li>مدخلان</li><li>عداد مستقل</li><li>خزانات خاصة</li><li>موقف خاص</li></ul><a class="btn dark" href="#units" data-pick="nuzha-107|3"><span>شقق بهذا المخطط</span></a></div></div>
   </section>
 
   <section id="contact">
@@ -87,7 +110,10 @@
   </section>
 </main>
 <main id="proj" hidden></main>
-<footer><div class="skyline" aria-hidden="true"><i></i></div><div class="in"><span class="full" role="img" aria-label="دار القمة للتطوير العقاري"></span><nav aria-label="روابط"><a href="#projects">المشاريع</a><a href="#plan">من الداخل</a><a href="#units">الشقق</a><a href="#contact">تواصل</a></nav><p>صور دار النزهة 107 ومشاهد الفيديو تخيلية. الأسعار والتوفر قد تتغير.</p></div></footer>
+<footer><div class="skyline" aria-hidden="true"><i></i></div><div class="in"><span class="full" role="img" aria-label="دار القمة للتطوير العقاري"></span><nav aria-label="روابط"><a href="#projects">المشاريع</a><a href="#plan">من الداخل</a><a href="#units">الشقق</a><a href="#contact">تواصل</a></nav><p>صور دار النزهة 107 ومشاهد الفيديو والمجسّمات تخيلية. الأسعار والتوفر قد تتغير.</p></div></footer>
+<div id="tray" hidden><span id="trayN"></span><button class="btn hot" id="cmp"><span>قارن بينها</span></button></div>
+<dialog id="sheet" aria-labelledby="shT"><button class="shut" data-close aria-label="أغلق"><svg><use href="#i-x"/></svg></button><div id="shB"></div></dialog>
+<dialog id="versus" aria-label="مقارنة الشقق"><button class="shut" data-close aria-label="أغلق"><svg><use href="#i-x"/></svg></button><h2>قارن وشارك أهلك</h2><div id="vsB"></div></dialog>
 <a id="fab" data-wa href="#contact" aria-label="راسلنا على واتساب"><svg><use href="#i-wa"/></svg></a>
 <script type="module" src="site.js"></script>
 </body>
